@@ -356,5 +356,5 @@ function tapinakHizala() {
   m.style.backgroundPosition = fazla ? `center bottom calc(-16vh - ${fazla}px)` : '';
 }
 addEventListener('resize', () => setTimeout(tapinakHizala, 160));
-addEventListener('lawris:lang', () => setTimeout(tapinakHizala, 60));
+addEventListener('lexstack:lang', () => setTimeout(tapinakHizala, 60));
 setTimeout(tapinakHizala, 50); setTimeout(tapinakHizala, 600);

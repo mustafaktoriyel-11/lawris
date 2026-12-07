@@ -1,5 +1,5 @@
 // Lex Stack - çok dillilik (tr / en / es / pt-BR). Yeni dil eklemek için DICT'e bir sözlük ve LANGS'a kod eklemek yeter.
-const KEY = 'lawris.dil';
+const KEY = 'lexstack.dil';
 export const LANGS = ['tr', 'en', 'es', 'pt'];
 // Dil adları (seçici) ve Intl yerel kodları
 export const LANG_NAMES = { tr: 'Türkçe', en: 'English', es: 'Español', pt: 'Português' };
@@ -79,6 +79,8 @@ const tr = {
   'pause.title': 'Duraklatıldı',
   'pause.resume': 'Devam',
   'pause.menu': 'Ana menü',
+  'vib.on': 'Titreşim: Açık',
+  'vib.off': 'Titreşim: Kapalı',
   'over.title': 'Dava düştü',
   'over.score': 'İçtihat puanı: ',
   'over.best': 'En iyi: ',
@@ -201,6 +203,8 @@ const en = {
   'pause.title': 'Paused',
   'pause.resume': 'Resume',
   'pause.menu': 'Main menu',
+  'vib.on': 'Vibration: On',
+  'vib.off': 'Vibration: Off',
   'over.title': 'Case dismissed',
   'over.score': 'Precedent: ',
   'over.best': 'Best: ',
@@ -323,6 +327,8 @@ const es = {
   'pause.title': 'En pausa',
   'pause.resume': 'Continuar',
   'pause.menu': 'Menú principal',
+  'vib.on': 'Vibración: sí',
+  'vib.off': 'Vibración: no',
   'over.title': 'Caso desestimado',
   'over.score': 'Precedente: ',
   'over.best': 'Mejor: ',
@@ -445,6 +451,8 @@ const pt = {
   'pause.title': 'Pausado',
   'pause.resume': 'Continuar',
   'pause.menu': 'Menu principal',
+  'vib.on': 'Vibração: ligada',
+  'vib.off': 'Vibração: desligada',
   'over.title': 'Caso arquivado',
   'over.score': 'Precedente: ',
   'over.best': 'Melhor: ',
@@ -495,7 +503,7 @@ const pt = {
 };
 
 export const DICT = { tr, en, es, pt };
-export const EVENT = 'lawris:lang';
+export const EVENT = 'lexstack:lang';
 
 function detect() {
   try { const s = localStorage.getItem(KEY); if (s && DICT[s]) return s; } catch (_) { /* yoksay */ }

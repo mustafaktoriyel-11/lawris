@@ -6,6 +6,7 @@ import { setLevelColors, tickColors } from './theme.js';
 import { initInput } from './input.js';
 import { music } from './music.js';
 import { sfx } from './sfx.js';
+import { haptic, vibSupported } from './haptic.js';
 import * as skor from './skor.js';
 import { initRehber } from './rehber.js';
 import { initLangSw } from './langsw.js';
@@ -216,7 +217,7 @@ function lockPiece(hard) {
   board.lock({ ...piece, golden: false });   // etkisini gösterince söner
   if (wasGold) { flashInfo = { id: piece.id, t0: performance.now() }; applyGolden(piece); }
   const full = board.fullRows();
-  if (!full.length) { if (!hard) sfx.lock(ltype); }   // satır silinmiyorsa tok yerleşme sesi (hard: whoosh+thud ayrıca çalındı)
+  if (!full.length) { if (!hard) sfx.lock(ltype); haptic[hard ? 'drop' : 'lock'](); }   // satır silinmiyorsa tok yerleşme sesi (hard: whoosh+thud ayrıca çalındı)
   if (full.length) {
     burst({ rows: full });
     board.removeRows(full);
@@ -225,7 +226,7 @@ function lockPiece(hard) {
     score += pts; rows += n;
     flash(t('flash.verdict'));
     if (n >= 2) aslanHukum(n);
-    sfx.lineClear(n, level);
+    sfx.lineClear(n, level); haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
     if (nl > level) {
@@ -482,7 +483,7 @@ function gameOver() {
   music.startMenu(2800);   // sting bitince menü müziği (Tekrar oyna başlatırsa iptal olur)
   if (!daily && score > best) {
     best = score;
-    try { localStorage.setItem('lawris.best', String(best)); } catch (_) { /* yoksay */ }
+    try { localStorage.setItem('lexstack.best', String(best)); } catch (_) { /* yoksay */ }
   }
   kayitHazirla();
   $('final').textContent = score;
@@ -611,10 +612,21 @@ document.querySelectorAll('[data-snd]').forEach((b) => b.addEventListener('click
   showSnd();
 }));
 showSnd();
+// Titreşim düğmesi (duraklatma kartı); yalnız titreşim desteklenen cihazlarda görünür
+const vibBtn = $('vibBtn');
+function showVib() {
+  const on = haptic.isOn();
+  vibBtn.hidden = !vibSupported();
+  vibBtn.classList.toggle('off', !on);
+  vibBtn.setAttribute('aria-pressed', String(on));
+  vibBtn.textContent = t(on ? 'vib.on' : 'vib.off');
+}
+vibBtn.addEventListener('click', () => { haptic.setOn(!haptic.isOn()); showVib(); });
+showVib();
 // Dil düğmeleri (açılış ekranı + duraklatma kartı) ve canlı yenileme
 initLangSw();
 onLang(() => {
-  showSnd(); hud(); dailyMenu();
+  showSnd(); showVib(); hud(); dailyMenu();
   if (!$('over').hidden && daily && daily.res) dailyOverRender();
   if (!$('kursu').hidden) kursuCiz();
   const r = $('kayitSonuc');
@@ -658,7 +670,7 @@ kediMenu();
 dailyMenu();
 layout();
 requestAnimationFrame((t) => { last = t; frame(t); });
-window.__lawris = { startDaily, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
+window.__lexstack = { startDaily, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
 
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez

@@ -1,6 +1,6 @@
 // Lex Stack - cihazda saklanan isimli skor listesi (localStorage; hiçbir yere gönderilmez)
 import { t, fmtDate, isDefaultName } from './i18n.js';
-const KEY = 'lawris.skorlar', BEST = 'lawris.best', AD = 'lawris.ad';
+const KEY = 'lexstack.skorlar', BEST = 'lexstack.best', AD = 'lexstack.ad';
 export const MAX = 10;
 
 const oku = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };

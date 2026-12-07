@@ -3,7 +3,7 @@ import { getSprite, sizeOf } from './pieces.js';
 import { createDemo } from './demo.js';
 import { t, onLang } from './i18n.js';
 
-const KEY = 'lawris.rehber';
+const KEY = 'lexstack.rehber';
 const $ = (id) => document.getElementById(id);
 
 export function initRehber({ onStart }) {

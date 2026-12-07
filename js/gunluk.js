@@ -1,8 +1,8 @@
 // Lex Stack - Günlük Dava: UTC gününe bağlı tohum, belirlenimci rastgelelik, yerel kayıt (seri, en iyi, ilk deneme)
-const KEY = 'lawris.gunluk';
+const KEY = 'lexstack.gunluk';
 export const EPOCH = Date.UTC(2026, 10, 24);   // 24 Kasım 2026 = Dava #1
 export const DURATION_MS = 120000;
-export const SHARE_URL = 'https://mustafaktoriyel-11.github.io/lawris/';
+export const SHARE_URL = 'https://mustafaktoriyel-11.github.io/lexstack/';
 const DAY = 86400000;
 
 // mulberry32: küçük, hızlı, tohumlu PRNG (yalnız günlük modda kullanılır)

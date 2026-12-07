@@ -100,6 +100,9 @@ jobs:
           # telefonda dikey oyun daha rahat: ekran yönü dikeye kilitli; her açılışta oyun kendi ana ekranından başlasın
           sed -i 's#android:name=".MainActivity"#android:name=".MainActivity" android:screenOrientation="portrait" android:clearTaskOnLaunch="true"#' $M
           grep -n "screenOrientation" $M
+          # titreşim izni (yoksa ekle)
+          grep -q "android.permission.VIBRATE" $M || sed -i '0,/<application/s#<application#<uses-permission android:name="android.permission.VIBRATE" />\n    <application#' $M
+          grep -n "VIBRATE" $M
           tail -4 $M
 
       - name: Yerel Java kodu (MainActivity) ve kaynaklar

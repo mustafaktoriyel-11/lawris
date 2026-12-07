@@ -1,3 +1,14 @@
+/* Tek seferlik depolama göçü: eski 'lawris.*' anahtarlarını 'lexstack.*' adına taşır (modüllerden önce çalışır). */
+(function(){
+  try{
+    var ls=window.localStorage,ks=[],i,k;
+    for(i=0;i<ls.length;i++){k=ls.key(i);if(k&&k.indexOf('lawris.')===0)ks.push(k);}
+    ks.forEach(function(o){
+      var n='lexstack.'+o.slice(7);
+      try{if(ls.getItem(n)===null){var v=ls.getItem(o);if(v!==null)ls.setItem(n,v);}ls.removeItem(o);}catch(e){}
+    });
+  }catch(e){}
+})();
 /* Android uygulaması (Capacitor) köprüsü. Web'de (tarayıcı/PWA) window.Capacitor yoktur: hiçbir şey yapmaz.
    - Sistem açılış ekranı, web sayfasının ilk karesi çizilince kapanır.
    - Donanım/hareket geri tuşu: açık kart varsa kapatır, oyundaysa duraklatır, duraklatmadaysa ana menüye döner;

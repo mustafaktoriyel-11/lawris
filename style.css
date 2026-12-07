@@ -740,3 +740,9 @@ html.daily-mode #sure { font-size: 1.5em; line-height: 1; opacity: 1; font-weigh
 html.ui-mix.rails #app #hud .box:nth-child(1) { grid-row: 1; }
 html.ui-mix.rails #app #hud .box:nth-child(2) { grid-row: 2; }
 html.ui-mix.rails #app #hud #holdBox { grid-row: 4 / 8; align-self: end; }
+
+/* Duraklat simgesi: iki çubuk CSS ile çizilir, düğmeye göre ölçeklenir; yazı tipine bağlı değildir, taşamaz */
+#pauseBtn, body.playing #pauseBtn { position: relative; font-size: 0; line-height: 0; overflow: hidden; }
+#pauseBtn::before { content: ''; position: absolute; left: 50%; top: 50%; width: min(38%, .85rem); height: min(46%, 1.05rem); background: linear-gradient(90deg, currentColor 0 36%, transparent 36% 64%, currentColor 64% 100%); transform: translate(-50%, -50%); }
+#vibBtn[hidden] { display: none; }
+#vibBtn.off { opacity: .6; }

@@ -571,14 +571,15 @@ function cypress2(c, x, gy, hh, ww, cols) {
 
 // ---------- 2. Rostra: öğle ----------
 function rostraC(c, w, h, u, sky) {
-  const gy = 15.4 * u, cx = w / 2, lw = Math.max(1, u * 0.05);
+  const gy = 15.4 * u, cx = w / 2, lw = Math.max(1, u * 0.05), ux = w / 9;
   if (sky) {
     c.fillStyle = vgrad(c, 0, gy, [[0, '#1672DA'], [0.5, '#4FAEF0'], [1, '#C4E8FC']]); c.fillRect(0, 0, w, h);
     glow(c, w * 0.8, 2.6 * u, 6 * u, '255,250,228', 0.85); glow(c, w * 0.8, 2.6 * u, 1.5 * u, '255,255,248', 0.95);
     cloud(c, 1.6 * u, 2.0 * u, 0.9 * u, '#FFFFFF', 0.95); cloud(c, 6.2 * u, 4.4 * u, 0.7 * u, '#FFFFFF', 0.85); cloud(c, 3.6 * u, 0.9 * u, 0.55 * u, '#FFFFFF', 0.8);
   }
+  const top = 10.5 * u;   // kürsü üst yüzeyi
   // arka plan: Satürn tapınağı (altı İyon sütunu, alınlık), öğle ışığında krem taş
-  const tx0 = 1.7 * u, tx1 = 7.3 * u, cw = 0.5 * u, ctop = 7.3 * u, cb = 11.8 * u;
+  const tx0 = 1.9 * ux, tx1 = 7.1 * ux, cw = 0.5 * u, ctop = 6.0 * u, cb = top;
   cyl(c, tx0 - 0.1 * u, ctop, tx1 - tx0 + 0.2 * u + cw, cb - ctop, [[0, '#3A2616'], [1, '#7A5632']]);   // cella gölgesi
   for (let i = 0; i < 6; i++) {
     const x = tx0 + i * ((tx1 - tx0) / 5);
@@ -590,12 +591,12 @@ function rostraC(c, w, h, u, sky) {
   cyl(c, tx0 - 0.5 * u, ctop - 0.95 * u, tx1 - tx0 + cw + 1.0 * u, 0.75 * u, [[0, '#D6B676'], [0.5, '#FFF0C4'], [1, '#EBD296']]);   // arşitrav + friz
   rr(c, tx0 - 0.5 * u, ctop - 0.38 * u, tx1 - tx0 + cw + 1.0 * u, 0.1 * u, 'rgba(90,55,20,0.45)');
   rr(c, tx0 - 0.65 * u, ctop - 1.18 * u, tx1 - tx0 + cw + 1.3 * u, 0.24 * u, '#FFF6D6');
-  c.fillStyle = '#E4C888'; c.beginPath(); c.moveTo(tx0 - 0.65 * u, ctop - 1.18 * u); c.lineTo(cx + 0.25 * u, ctop - 2.95 * u); c.lineTo(tx1 + cw + 0.65 * u, ctop - 1.18 * u); c.closePath(); c.fill();   // tympanum
-  c.strokeStyle = '#FFF6D6'; c.lineWidth = u * 0.16; c.lineJoin = 'miter'; c.beginPath(); c.moveTo(tx0 - 0.65 * u, ctop - 1.18 * u); c.lineTo(cx + 0.25 * u, ctop - 2.95 * u); c.lineTo(tx1 + cw + 0.65 * u, ctop - 1.18 * u); c.stroke();
-  ell(c, cx + 0.25 * u, ctop - 1.75 * u, 0.28 * u, 0.28 * u, '#C9A227');
+  c.fillStyle = '#E4C888'; c.beginPath(); c.moveTo(tx0 - 0.65 * u, ctop - 1.18 * u); c.lineTo(cx + 0.25 * u, ctop - 2.7 * u); c.lineTo(tx1 + cw + 0.65 * u, ctop - 1.18 * u); c.closePath(); c.fill();   // tympanum
+  c.strokeStyle = '#FFF6D6'; c.lineWidth = u * 0.16; c.lineJoin = 'miter'; c.beginPath(); c.moveTo(tx0 - 0.65 * u, ctop - 1.18 * u); c.lineTo(cx + 0.25 * u, ctop - 2.7 * u); c.lineTo(tx1 + cw + 0.65 * u, ctop - 1.18 * u); c.stroke();
+  ell(c, cx + 0.25 * u, ctop - 1.7 * u, 0.26 * u, 0.26 * u, '#C9A227');
   // onur sütunları: üstünde yaldızlı heykel
-  for (const hx of [0.5 * u, 8.5 * u]) {
-    const y0 = 3.9 * u;
+  for (const hx of [0.5 * ux, 8.5 * ux]) {
+    const y0 = 3.2 * u;
     cyl(c, hx - 0.26 * u, y0, 0.52 * u, cb - y0, [[0, '#B9B4A6'], [0.4, '#F2EEE2'], [1, '#FFFFFF']]);
     for (let k = 0; k < 5; k++) rr(c, hx - 0.28 * u, y0 + 0.8 * u + k * 1.4 * u, 0.56 * u, 0.1 * u, 'rgba(120,110,90,0.5)');
     cyl(c, hx - 0.4 * u, y0 - 0.25 * u, 0.8 * u, 0.28 * u, [[0, '#C9C2B0'], [1, '#FFFFFF']]);
@@ -603,33 +604,53 @@ function rostraC(c, w, h, u, sky) {
     toga(c, hx, y0 - 0.45 * u, u, 0.85, [[0, '#8A5C00'], [0.5, '#FFD54A'], [1, '#FFF0A0']]);
     c.fillStyle = '#FFD54A'; c.fillRect(hx + 0.14 * u, y0 - 2.15 * u, 0.08 * u, 0.7 * u);   // kalkık kol
   }
-  // kürsü (Rostra): kavisli, traverten, bronz gemi başları
-  const edge = (c2) => { c2.moveTo(-0.3 * u, 11.55 * u); c2.quadraticCurveTo(cx, 12.45 * u, w + 0.3 * u, 11.55 * u); };
-  c.beginPath(); c.moveTo(-0.3 * u, 11.3 * u); c.lineTo(w + 0.3 * u, 11.3 * u); c.lineTo(w + 0.3 * u, 11.55 * u); c.quadraticCurveTo(cx, 12.45 * u, -0.3 * u, 11.55 * u); c.closePath();
-  c.fillStyle = vgrad(c, 11.3 * u, 12.2 * u, [[0, '#F8E6B6'], [1, '#FFF8DE']]); c.fill();   // üst yüzey (aydınlık)
-  for (const sx of [2.0 * u, 7.0 * u]) { c.save(); toga(c, sx, 11.75 * u, u, 0.95, [[0, '#B9B4A6'], [0.5, '#F4F0E4'], [1, '#FFFFFF']]); c.restore(); }
-  c.save(); c.beginPath(); c.moveTo(-0.3 * u, 11.55 * u); c.quadraticCurveTo(cx, 12.45 * u, w + 0.3 * u, 11.55 * u); c.lineTo(w + 0.3 * u, gy); c.lineTo(-0.3 * u, gy); c.closePath(); c.clip();
-  ashlar(c, -0.3 * u, 11.3 * u, w + 0.6 * u, gy - 11.3 * u, 0.62 * u, '#EBCF98', '#C79E58', 'rgba(110,70,25,0.55)', lw * 1.2);
-  rr(c, -0.3 * u, 14.9 * u, w + 0.6 * u, 0.5 * u, 'rgba(90,50,20,0.28)');   // alt gölge
-  c.restore();
-  c.strokeStyle = '#FFF4D2'; c.lineWidth = 0.2 * u; c.beginPath(); edge(c); c.stroke();
-  c.strokeStyle = 'rgba(100,60,20,0.55)'; c.lineWidth = 0.08 * u; c.beginPath(); c.moveTo(-0.3 * u, 11.72 * u); c.quadraticCurveTo(cx, 12.62 * u, w + 0.3 * u, 11.72 * u); c.stroke();
-  for (let i = 0; i < 5; i++) {   // bronz rostra: gemi başı levhası + üç kanatlı mahmuz
-    const x = (0.9 + i * 1.8) * u, y = 12.45 * u + Math.sin((i / 4) * Math.PI) * 0.42 * u;
-    c.fillStyle = 'rgba(60,30,10,0.4)'; c.beginPath(); c.ellipse(x + 0.12 * u, y + 0.5 * u, 0.5 * u, 0.42 * u, 0, 0, 7); c.fill(); c.beginPath(); c.moveTo(x - 0.25 * u, y + 0.7 * u); c.lineTo(x + 0.4 * u, y + 0.7 * u); c.lineTo(x + 0.2 * u, y + 2.0 * u); c.closePath(); c.fill();
-    // mahmuz: üç üst üste kanat, aşağı ve öne
-    for (let k = 0; k < 3; k++) {
-      const yy = y + 0.55 * u + k * 0.32 * u, ww = (0.55 - k * 0.08) * u, ln = (1.0 - k * 0.2) * u;
-      c.fillStyle = hgrad(c, x - ww, x + ww, [[0, '#6B4310'], [0.4, '#E0A040'], [0.7, '#FFE08A'], [1, '#9A6420']]);
-      c.beginPath(); c.moveTo(x - ww, yy); c.lineTo(x + ww, yy); c.lineTo(x + ww * 0.25, yy + ln * 0.5); c.lineTo(x, yy + ln * 0.62); c.lineTo(x - ww * 0.25, yy + ln * 0.5); c.closePath(); c.fill();
-      c.strokeStyle = 'rgba(70,35,5,0.85)'; c.lineWidth = lw * 1.3; c.stroke();
-    }
-    // levha: yuvarlak köşeli bronz plaka + perçin
-    c.fillStyle = hgrad(c, x - 0.45 * u, x + 0.45 * u, [[0, '#6B4310'], [0.35, '#D9983A'], [0.65, '#FFD36A'], [1, '#9A6420']]);
-    c.beginPath(); c.moveTo(x - 0.46 * u, y + 0.1 * u); c.quadraticCurveTo(x, y - 0.1 * u, x + 0.46 * u, y + 0.1 * u); c.lineTo(x + 0.4 * u, y + 0.55 * u); c.lineTo(x - 0.4 * u, y + 0.55 * u); c.closePath(); c.fill();
-    c.strokeStyle = 'rgba(70,35,5,0.85)'; c.lineWidth = lw * 1.5; c.stroke();
-    c.fillStyle = '#FFF0B0'; for (const dx of [-0.28, 0, 0.28]) { c.beginPath(); c.arc(x + dx * u, y + 0.25 * u, 0.05 * u, 0, 7); c.fill(); }
+  // ---- KÜRSÜ: yüksek podyum, korkuluk (balustrade), ön duvarda bronz gemi başları ----
+  const bx0 = -0.2 * u, bx1 = w + 0.2 * u, bw = bx1 - bx0;
+  // yüzeydeki heykeller (korkuluğun arkasında)
+  for (const sx of [2.6 * u, 6.4 * u]) toga(c, sx, top + 0.1 * u, u, 0.9, [[0, '#B9B4A6'], [0.5, '#F4F0E4'], [1, '#FFFFFF']]);
+  // korkuluk: küçük korniş + şişkin balüstrler
+  const bt = top - 0.05 * u, bb = top + 0.55 * u;
+  rr(c, bx0, bt, bw, 0.12 * u, '#FFF6D8');
+  cyl(c, bx0, bt + 0.12 * u, bw, 0.12 * u, [[0, '#D8BC80'], [1, '#FFF2C8']]);
+  for (let x = bx0 + 0.15 * u; x < bx1; x += 0.42 * u) {
+    c.fillStyle = hgrad(c, x, x + 0.26 * u, [[0, '#C9AC70'], [0.5, '#FFF3CE'], [1, '#E2C88C']]);
+    c.beginPath(); c.moveTo(x + 0.06 * u, bt + 0.24 * u); c.lineTo(x + 0.2 * u, bt + 0.24 * u); c.quadraticCurveTo(x + 0.3 * u, bt + 0.34 * u, x + 0.2 * u, bt + 0.44 * u); c.lineTo(x + 0.2 * u, bb - 0.04 * u); c.lineTo(x + 0.06 * u, bb - 0.04 * u); c.lineTo(x + 0.06 * u, bt + 0.44 * u); c.quadraticCurveTo(x - 0.04 * u, bt + 0.34 * u, x + 0.06 * u, bt + 0.24 * u); c.closePath(); c.fill();
   }
+  for (const px of [bx0 + 0.1 * u, cx - 0.2 * u, bx1 - 0.5 * u]) cyl(c, px, bt - 0.45 * u, 0.4 * u, bb - bt + 0.45 * u, [[0, '#C9AC70'], [0.5, '#FFF3CE'], [1, '#E2C88C']]);
+  rr(c, bx0, bb - 0.04 * u, bw, 0.14 * u, '#FFF6D8');
+  // ön duvar (traverten) + korniş
+  const wt = bb + 0.1 * u;
+  cyl(c, bx0, wt, bw, 0.28 * u, [[0, '#E4C888'], [0.5, '#FFF4D0'], [1, '#EFD59A']]);
+  rr(c, bx0, wt + 0.28 * u, bw, 0.14 * u, 'rgba(90,50,20,0.4)');
+  ashlar(c, bx0, wt + 0.28 * u, bw, gy - wt - 0.28 * u, 0.62 * u, '#EBCF98', '#C79E58', 'rgba(110,70,25,0.55)', lw * 1.2);
+  rr(c, bx0, wt + 0.28 * u, bw, 0.2 * u, 'rgba(90,50,20,0.3)');
+  rr(c, bx0, gy - 0.4 * u, bw, 0.4 * u, 'rgba(90,50,20,0.3)');
+  // bronz gemi başları (rostra): profilden, duvardan dışa taşan; hepsi sola bakar, ışık sağdan
+  const prow = (px, py, k) => {   // px,py = duvara bağlanma noktası (güverte hizası), k = ölçek
+    const K = k * u, KX = k * ux, X = (a) => px - a * KX, Y = (b) => py + b * K;
+    c.fillStyle = 'rgba(60,30,10,0.35)'; c.beginPath(); c.moveTo(X(0.1), Y(-0.1)); c.lineTo(X(1.75), Y(0.1)); c.lineTo(X(1.85), Y(1.3)); c.lineTo(X(0.1), Y(1.35)); c.closePath(); c.fill();
+    const g = c.createLinearGradient(0, Y(-1.5), 0, Y(1.1)); for (const [o, col] of [[0, '#FFE08A'], [0.4, '#D9983A'], [0.8, '#8A5A1A'], [1, '#5E3A10']]) g.addColorStop(o, col);
+    c.fillStyle = g; c.beginPath();
+    c.moveTo(X(0), Y(-0.45));                                                   // güverte kıç
+    c.quadraticCurveTo(X(0.8), Y(-0.38), X(1.2), Y(-0.6));                      // güverte / bordo
+    c.bezierCurveTo(X(1.5), Y(-0.85), X(1.62), Y(-1.35), X(1.35), Y(-1.75));    // yükselen baş kaşı
+    c.bezierCurveTo(X(1.62), Y(-1.5), X(1.9), Y(-1.1), X(1.78), Y(-0.55));      // iç kıvrım (volüt)
+    c.bezierCurveTo(X(1.7), Y(-0.2), X(1.7), Y(0.05), X(1.62), Y(0.2));         // pruva önü
+    c.lineTo(X(1.05), Y(0.62));                                                 // omuz altı
+    c.quadraticCurveTo(X(0.5), Y(0.82), X(0), Y(0.85)); c.closePath(); c.fill();
+    c.strokeStyle = 'rgba(70,35,5,0.9)'; c.lineWidth = lw * 1.5; c.lineJoin = 'round'; c.stroke();
+    c.strokeStyle = 'rgba(70,35,5,0.5)'; c.lineWidth = lw; for (const t of [0.12, 0.32]) { c.beginPath(); c.moveTo(X(0.05), Y(-0.3 + t * 1.3)); c.quadraticCurveTo(X(0.9), Y(-0.25 + t * 1.3), X(1.5), Y(-0.45 + t * 1.2)); c.stroke(); }
+    // üç kanatlı mahmuz: su hattında öne uzanır
+    for (let i = 0; i < 3; i++) {
+      const yy = Y(0.08 + i * 0.17), len = 0.5 - i * 0.08;
+      c.fillStyle = i === 1 ? '#FFDE80' : '#D9983A'; c.beginPath(); c.moveTo(X(1.55), yy - 0.09 * K); c.lineTo(X(1.55 + len), yy + 0.03 * K); c.lineTo(X(1.55), yy + 0.1 * K); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(70,35,5,0.85)'; c.lineWidth = lw * 1.2; c.stroke();
+    }
+    ell(c, X(1.15), Y(-0.2), 0.14 * K, 0.14 * K, '#FFF6DC'); ell(c, X(1.18), Y(-0.2), 0.065 * K, 0.065 * K, '#2A1608');
+    c.fillStyle = '#FFF0B0'; for (const [a2, b2] of [[0.3, -0.15], [0.55, -0.13], [0.8, -0.15]]) { c.beginPath(); c.arc(X(a2), Y(b2), 0.04 * K, 0, 7); c.fill(); }
+  };
+  const py0 = wt + 2.0 * u;
+  for (let i = 0; i < 4; i++) prow(2.35 * ux + i * 2.15 * ux, py0 + (i % 2 ? 0.6 * u : 0), 1.0);
   // zemin: forum traverteni, uzun gölgeler
   c.fillStyle = vgrad(c, gy, h, [[0, '#F0D8A0'], [0.5, '#D9B570'], [1, '#B8884A']]); c.fillRect(0, gy, w, h - gy);
   c.strokeStyle = 'rgba(110,70,25,0.45)'; c.lineWidth = lw * 1.2;
@@ -726,52 +747,77 @@ function capitoliumC(c, w, h, u, sky) {
   // yanlarda yamaç selvileri (koyu)
   const cyc = [[0, '#0B3A1C'], [0.55, '#1B6E30'], [1, '#3E9A44']];
   cypress2(c, 0.35 * u, gy, 6.6 * u, 0.42 * u, cyc); cypress2(c, 8.65 * u, gy, 7.4 * u, 0.46 * u, cyc); cypress2(c, 1.0 * u, gy, 4.2 * u, 0.34 * u, cyc); cypress2(c, 8.0 * u, gy, 4.8 * u, 0.36 * u, cyc);
-  // Jüpiter tapınağı: yüksek podyum, kırmızı-altın çatı, altın quadriga
-  const px0 = 0.6 * u, px1 = 8.4 * u, py = 12.2 * u, colB = py, colT = 7.9 * u;
+  // Jüpiter Optimus Maximus tapınağı: yüksek podyum, geniş merdiven, Toskan sütunlar, terracotta alınlık, zirvede altın quadriga
+  const ux = w / 9, px0 = 0.6 * ux, px1 = 8.4 * ux, py = 12.2 * u, colB = py, colT = 8.3 * u;
+  const pdY0 = 7.6 * u, pdY1 = 5.7 * u;
   // pediment
-  const pdY0 = 7.1 * u, pdY1 = 5.0 * u;
-  c.fillStyle = vgrad(c, pdY1, pdY0, [[0, '#B87832'], [1, '#E8B060']]); c.beginPath(); c.moveTo(px0 - 0.25 * u, pdY0); c.lineTo(cx, pdY1); c.lineTo(px1 + 0.25 * u, pdY0); c.closePath(); c.fill();   // tympanum (terracotta-altın)
-  c.fillStyle = '#7A3A1A'; for (const [fx, fy, fs] of [[cx, 6.2, 0.5], [cx - 1.4, 6.7, 0.32], [cx + 1.4, 6.7, 0.32]]) { c.beginPath(); c.arc(fx * u, fy * u - fs * u * 0.6, fs * u * 0.4, 0, 7); c.fill(); c.fillRect(fx * u - fs * u * 0.45, fy * u - fs * u * 0.3, fs * u * 0.9, fs * u * 0.7); }   // tympanum figürleri
-  c.strokeStyle = '#FFE070'; c.lineWidth = u * 0.28; c.lineJoin = 'miter'; c.beginPath(); c.moveTo(px0 - 0.25 * u, pdY0); c.lineTo(cx, pdY1); c.lineTo(px1 + 0.25 * u, pdY0); c.stroke();   // yaldızlı çatı kenarı
-  c.strokeStyle = '#B8860B'; c.lineWidth = u * 0.08; c.beginPath(); c.moveTo(px0 - 0.25 * u, pdY0 + 0.14 * u); c.lineTo(cx, pdY1 + 0.14 * u); c.lineTo(px1 + 0.25 * u, pdY0 + 0.14 * u); c.stroke();
-  c.fillStyle = '#FFE070'; for (let i = 0; i <= 12; i++) { const t = i / 12, ax = px0 - 0.25 * u + t * (cx - px0 + 0.25 * u), ay = pdY0 + t * (pdY1 - pdY0); for (const sx of [ax, 2 * cx - ax]) { c.beginPath(); c.arc(sx, ay - 0.3 * u, 0.1 * u, 0, 7); c.fill(); } }   // antefikslar
-  // yaldızlı çatı arkası (kiremit)
+  c.fillStyle = vgrad(c, pdY1, pdY0, [[0, '#B87832'], [1, '#E8B060']]); c.beginPath(); c.moveTo(px0 - 0.25 * ux, pdY0); c.lineTo(cx, pdY1); c.lineTo(px1 + 0.25 * ux, pdY0); c.closePath(); c.fill();   // tympanum (terracotta-altın)
+  c.fillStyle = '#7A3A1A'; for (const [fx, fy, fs] of [[cx / u, 6.9, 0.5], [cx / u - 1.5 * ux / u, 7.3, 0.32], [cx / u + 1.5 * ux / u, 7.3, 0.32]]) { c.beginPath(); c.arc(fx * u, fy * u - fs * u * 0.6, fs * u * 0.4, 0, 7); c.fill(); c.fillRect(fx * u - fs * u * 0.45, fy * u - fs * u * 0.3, fs * u * 0.9, fs * u * 0.7); }   // tympanum figürleri
+  c.strokeStyle = '#FFE070'; c.lineWidth = u * 0.28; c.lineJoin = 'miter'; c.beginPath(); c.moveTo(px0 - 0.25 * ux, pdY0); c.lineTo(cx, pdY1); c.lineTo(px1 + 0.25 * ux, pdY0); c.stroke();   // yaldızlı çatı kenarı
+  c.strokeStyle = '#B8860B'; c.lineWidth = u * 0.08; c.beginPath(); c.moveTo(px0 - 0.25 * ux, pdY0 + 0.14 * u); c.lineTo(cx, pdY1 + 0.14 * u); c.lineTo(px1 + 0.25 * ux, pdY0 + 0.14 * u); c.stroke();
+  c.fillStyle = '#FFE070'; for (let i = 0; i <= 12; i++) { const t = i / 12, ax = px0 - 0.25 * ux + t * (cx - px0 + 0.25 * ux), ay = pdY0 + t * (pdY1 - pdY0); for (const sx of [ax, 2 * cx - ax]) { c.beginPath(); c.arc(sx, ay - 0.3 * u, 0.1 * u, 0, 7); c.fill(); } }   // antefikslar
   // entablatür
-  cyl(c, px0 - 0.25 * u, pdY0, px1 - px0 + 0.5 * u, 0.75 * u, [[0, '#D9A64E'], [0.5, '#FFE49A'], [1, '#E8BE6A']]);
-  rr(c, px0 - 0.25 * u, pdY0 + 0.75 * u, px1 - px0 + 0.5 * u, 0.12 * u, 'rgba(90,45,10,0.5)');
-  c.fillStyle = '#B8860B'; for (let x = px0; x < px1; x += 0.5 * u) c.fillRect(x, pdY0 + 0.25 * u, 0.14 * u, 0.3 * u);
-  // quadriga (zirvede, altın): araba solda, dört at sağa doğru şaha kalkmış
-  { const qx = cx, qy = pdY1 - 0.1 * u, gcol = [[0, '#6E4300'], [0.45, '#D79A10'], [0.75, '#FFD54A'], [1, '#FFF2A8']];
-    c.fillStyle = hgrad(c, qx - 1.4 * u, qx + 1.4 * u, gcol);
-    c.fillRect(qx - 1.3 * u, qy - 0.22 * u, 2.6 * u, 0.22 * u);                                         // kaide
-    c.beginPath(); c.moveTo(qx - 1.3 * u, qy - 0.22 * u); c.lineTo(qx - 1.3 * u, qy - 0.95 * u); c.lineTo(qx - 0.45 * u, qy - 0.95 * u); c.lineTo(qx - 0.25 * u, qy - 0.22 * u); c.closePath(); c.fill();   // araba gövdesi
-    c.beginPath(); c.arc(qx - 0.8 * u, qy - 0.5 * u, 0.3 * u, 0, 7); c.fill();                           // tekerlek
-    c.strokeStyle = 'rgba(90,50,0,0.85)'; c.lineWidth = lw * 1.3; c.beginPath(); c.arc(qx - 0.8 * u, qy - 0.5 * u, 0.2 * u, 0, 7); c.moveTo(qx - 1.0 * u, qy - 0.5 * u); c.lineTo(qx - 0.6 * u, qy - 0.5 * u); c.moveTo(qx - 0.8 * u, qy - 0.7 * u); c.lineTo(qx - 0.8 * u, qy - 0.3 * u); c.stroke();
-    c.fillStyle = hgrad(c, qx - 1.4 * u, qx + 1.4 * u, gcol);
-    c.fillRect(qx - 0.95 * u, qy - 1.75 * u, 0.22 * u, 0.85 * u); c.beginPath(); c.arc(qx - 0.84 * u, qy - 1.88 * u, 0.15 * u, 0, 7); c.fill(); c.fillRect(qx - 0.72 * u, qy - 2.2 * u, 0.07 * u, 0.55 * u);   // Jüpiter / Victoria figürü
-    for (let i = 0; i < 4; i++) {   // atlar
-      const hx = qx - 0.15 * u + i * 0.4 * u, hy = qy - 0.22 * u;
-      c.beginPath(); c.ellipse(hx + 0.22 * u, hy - 0.5 * u, 0.3 * u, 0.2 * u, -0.3, 0, 7); c.fill();                         // gövde
-      c.beginPath(); c.moveTo(hx + 0.35 * u, hy - 0.58 * u); c.lineTo(hx + 0.56 * u, hy - 1.15 * u); c.lineTo(hx + 0.8 * u, hy - 1.2 * u); c.lineTo(hx + 0.72 * u, hy - 1.02 * u); c.lineTo(hx + 0.58 * u, hy - 0.45 * u); c.closePath(); c.fill();   // boyun + baş
-      c.beginPath(); c.moveTo(hx + 0.4 * u, hy - 0.4 * u); c.lineTo(hx + 0.78 * u, hy - 0.62 * u); c.lineTo(hx + 0.8 * u, hy - 0.5 * u); c.lineTo(hx + 0.48 * u, hy - 0.3 * u); c.closePath(); c.fill();   // kalkık ön ayak
-      c.fillRect(hx + 0.06 * u, hy - 0.45 * u, 0.1 * u, 0.45 * u);
-    }
-    c.strokeStyle = 'rgba(90,50,0,0.5)'; c.lineWidth = lw; c.strokeRect(qx - 1.3 * u, qy - 0.22 * u, 2.6 * u, 0.22 * u); }
+  cyl(c, px0 - 0.25 * ux, pdY0, px1 - px0 + 0.5 * ux, 0.75 * u, [[0, '#D9A64E'], [0.5, '#FFE49A'], [1, '#E8BE6A']]);
+  rr(c, px0 - 0.25 * ux, pdY0 + 0.75 * u, px1 - px0 + 0.5 * ux, 0.12 * u, 'rgba(90,45,10,0.5)');
+  c.fillStyle = '#B8860B'; for (let x = px0; x < px1; x += 0.5 * ux) c.fillRect(x, pdY0 + 0.25 * u, 0.14 * ux, 0.3 * u);
+  // quadriga: zirvede kaide üzerinde, dört at yan yana sağa şahlanmış, solda araba + Jüpiter; koyu bronz siluet, altın kenar ışığı
+  { const qx = cx, qb = pdY1 - 0.12 * u, Q = ux * 1.12;
+    const dk = '#5A3606', mid = '#9A6410', hi = '#FFE070';
+    // kaide + akroter
+    cyl(c, qx - 1.9 * Q, qb - 0.3 * Q, 3.8 * Q, 0.3 * Q, [[0, '#B88830'], [0.5, '#FFE49A'], [1, '#E0B450']]);
+    cyl(c, qx - 1.7 * Q, qb - 0.55 * Q, 3.4 * Q, 0.25 * Q, [[0, '#9A6820'], [0.5, '#F0C060'], [1, '#C89440']]);
+    const yb = qb - 0.55 * Q;   // heykel taban çizgisi
+    const body = (fn, edge) => { c.fillStyle = dk; fn(); c.fill(); c.strokeStyle = hi; c.lineWidth = Math.max(1, Q * 0.035); fn(); c.stroke(); };
+    const horse = (ox, oy, ph, sc) => {
+      const X = (a) => ox + a * Q * sc, Y = (b) => oy + b * Q * sc;
+      c.fillStyle = ph ? '#4A2C04' : dk; c.strokeStyle = 'rgba(255,224,112,0.85)'; c.lineWidth = Math.max(1, Q * 0.03); c.lineJoin = 'round';
+      c.beginPath();
+      c.moveTo(X(-0.35), Y(-0.55));                                                         // sağrı
+      c.bezierCurveTo(X(-0.4), Y(-0.85), X(-0.05), Y(-1.0), X(0.25), Y(-0.92));            // sırt
+      c.bezierCurveTo(X(0.4), Y(-1.1), X(0.52), Y(-1.5), X(0.66), Y(-1.7));                 // boyun ön sırtı (yele)
+      c.lineTo(X(0.8), Y(-1.78)); c.lineTo(X(0.98), Y(-1.7));                                // kulak/alın
+      c.lineTo(X(1.12), Y(-1.5)); c.lineTo(X(1.02), Y(-1.42)); c.lineTo(X(0.84), Y(-1.5));   // burun, ağız
+      c.bezierCurveTo(X(0.78), Y(-1.3), X(0.78), Y(-1.1), X(0.78), Y(-0.95));                // boğaz
+      c.lineTo(X(0.98), Y(-0.78)); c.lineTo(X(1.18), Y(-0.9)); c.lineTo(X(1.22), Y(-0.8));   // kalkık ön ayak
+      c.lineTo(X(1.0), Y(-0.56)); c.lineTo(X(0.78), Y(-0.55));                               // diz
+      c.lineTo(X(0.5), Y(-0.55)); c.lineTo(X(0.36), Y(-0.1)); c.lineTo(X(0.46), Y(0)); c.lineTo(X(0.28), Y(0));   // arka ayak (önde)
+      c.lineTo(X(0.12), Y(-0.45)); c.lineTo(X(-0.1), Y(-0.1)); c.lineTo(X(0), Y(0)); c.lineTo(X(-0.2), Y(0)); c.lineTo(X(-0.3), Y(-0.4));
+      c.closePath(); c.fill(); c.stroke();
+      c.beginPath(); c.moveTo(X(-0.36), Y(-0.7)); c.quadraticCurveTo(X(-0.7), Y(-0.65), X(-0.62), Y(-0.15)); c.quadraticCurveTo(X(-0.55), Y(-0.55), X(-0.3), Y(-0.55)); c.closePath(); c.fill(); c.stroke();   // kuyruk
+    };
+    const bx = qx - 0.9 * Q;
+    for (let i = 3; i >= 0; i--) horse(bx + i * 0.62 * Q, yb - (i % 2) * 0.08 * Q, i % 2, 0.97);
+    // yedek hatlar (dizgin) ve boyunduruk
+    c.strokeStyle = hi; c.lineWidth = Math.max(1, Q * 0.03); c.beginPath(); c.moveTo(qx - 0.3 * Q, yb - 0.95 * Q); c.lineTo(qx + 2.1 * Q, yb - 1.5 * Q); c.stroke();
+    // araba: sol, tekerlek + gövde + dingil/oka
+    const wx = qx - 1.35 * Q, wr = 0.42 * Q;
+    c.fillStyle = dk; c.strokeStyle = hi; c.lineWidth = Math.max(1, Q * 0.035);
+    c.beginPath(); c.moveTo(qx - 1.85 * Q, yb - 0.95 * Q); c.lineTo(qx - 0.85 * Q, yb - 0.95 * Q); c.quadraticCurveTo(qx - 0.8 * Q, yb - 0.5 * Q, qx - 0.9 * Q, yb - 0.45 * Q); c.lineTo(qx - 1.75 * Q, yb - 0.45 * Q); c.quadraticCurveTo(qx - 1.9 * Q, yb - 0.6 * Q, qx - 1.85 * Q, yb - 0.95 * Q); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(qx - 0.85 * Q, yb - 0.6 * Q); c.lineTo(qx + 0.3 * Q, yb - 0.75 * Q); c.lineWidth = Math.max(1.5, Q * 0.07); c.stroke();   // ok (pole)
+    c.lineWidth = Math.max(1, Q * 0.05); c.beginPath(); c.arc(wx, yb - wr, wr, 0, 7); c.fillStyle = 'rgba(255,224,112,0.15)'; c.fill(); c.stroke();
+    c.lineWidth = Math.max(1, Q * 0.03); c.beginPath(); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 4; c.moveTo(wx + Math.cos(a) * wr, yb - wr + Math.sin(a) * wr); c.lineTo(wx - Math.cos(a) * wr, yb - wr - Math.sin(a) * wr); } c.stroke();
+    // Jüpiter: gövde, kollar (sağ kol yıldırımla yukarı), başlık, pelerin
+    c.fillStyle = dk; c.strokeStyle = hi; c.lineWidth = Math.max(1, Q * 0.03);
+    c.beginPath(); c.moveTo(qx - 1.5 * Q, yb - 0.95 * Q); c.lineTo(qx - 1.45 * Q, yb - 1.65 * Q); c.lineTo(qx - 1.2 * Q, yb - 1.65 * Q); c.lineTo(qx - 1.1 * Q, yb - 0.95 * Q); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.arc(qx - 1.32 * Q, yb - 1.82 * Q, 0.16 * Q, 0, 7); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(qx - 1.2 * Q, yb - 1.55 * Q); c.lineTo(qx - 0.75 * Q, yb - 2.0 * Q); c.lineWidth = Math.max(1.5, Q * 0.1); c.stroke();   // kalkık kol
+    c.lineWidth = Math.max(1, Q * 0.04); c.strokeStyle = hi; c.beginPath(); c.moveTo(qx - 0.75 * Q, yb - 2.0 * Q); c.lineTo(qx - 0.6 * Q, yb - 2.3 * Q); c.lineTo(qx - 0.72 * Q, yb - 2.25 * Q); c.lineTo(qx - 0.55 * Q, yb - 2.6 * Q); c.stroke();   // yıldırım
+    c.beginPath(); c.moveTo(qx - 1.45 * Q, yb - 1.55 * Q); c.quadraticCurveTo(qx - 1.85 * Q, yb - 1.4 * Q, qx - 1.8 * Q, yb - 0.95 * Q); c.lineTo(qx - 1.55 * Q, yb - 0.95 * Q); c.closePath(); c.fillStyle = '#6B4210'; c.fill(); c.stroke(); }
   // cella gölgesi ve altı Korint sütunu
   cyl(c, px0, colT, px1 - px0, colB - colT, [[0, '#6A3E22'], [1, '#B07C48']]);
   for (let i = 0; i < 6; i++) {
-    const cw = 0.78 * u, x = px0 + 0.1 * u + i * ((px1 - px0 - 0.98 * u) / 5);
+    const cw = 0.78 * ux, x = px0 + 0.1 * ux + i * ((px1 - px0 - 0.98 * ux) / 5);
     cyl(c, x, colT, cw, colB - colT, [[0, '#C8944A'], [0.3, '#F8DDA0'], [0.7, '#FFF6D8'], [1, '#EDCB86']]);
     c.strokeStyle = 'rgba(120,70,25,0.4)'; c.lineWidth = lw; for (let k = 1; k < 5; k++) { c.beginPath(); c.moveTo(x + cw * k / 5, colT + 0.2 * u); c.lineTo(x + cw * k / 5, colB - 0.1 * u); c.stroke(); }
-    cyl(c, x - 0.1 * u, colT - 0.05 * u, cw + 0.2 * u, 0.4 * u, [[0, '#C99A3C'], [0.5, '#FFE27A'], [1, '#E8BC52']]);   // yaldızlı başlık
-    cyl(c, x - 0.08 * u, colB - 0.3 * u, cw + 0.16 * u, 0.3 * u, [[0, '#C89A5A'], [1, '#FFF0C8']]);
+    cyl(c, x - 0.1 * ux, colT - 0.05 * u, cw + 0.2 * ux, 0.4 * u, [[0, '#C99A3C'], [0.5, '#FFE27A'], [1, '#E8BC52']]);   // yaldızlı başlık
+    cyl(c, x - 0.08 * ux, colB - 0.3 * u, cw + 0.16 * ux, 0.3 * u, [[0, '#C89A5A'], [1, '#FFF0C8']]);
   }
   // podyum + merdiven
-  ashlar(c, px0 - 0.3 * u, py, px1 - px0 + 0.6 * u, gy - py, 0.62 * u, '#F2D79A', '#D2A460', 'rgba(110,65,20,0.5)', lw * 1.2);
-  cyl(c, px0 - 0.45 * u, py - 0.3 * u, px1 - px0 + 0.9 * u, 0.34 * u, [[0, '#E0B466'], [0.5, '#FFF0C0'], [1, '#EDCB86']]);
-  rr(c, px0 - 0.45 * u, py + 0.04 * u, px1 - px0 + 0.9 * u, 0.12 * u, 'rgba(90,50,15,0.5)');
-  const sw = 2.6 * u, sx = cx - sw / 2, steps = 6, sh = (gy - py) / steps;
-  for (let k = 0; k < steps; k++) { const yy = py + k * sh, inset = (steps - 1 - k) * 0.0; rr(c, sx - 0.15 * u * k * 0.3, yy, sw + 0.3 * u * k * 0.3, sh, k % 2 ? '#F6E3B0' : '#EBD08A'); rr(c, sx - 0.15 * u * k * 0.3, yy, sw + 0.3 * u * k * 0.3, 0.08 * u, 'rgba(255,248,215,0.9)'); rr(c, sx - 0.15 * u * k * 0.3, yy + sh - 0.1 * u, sw + 0.3 * u * k * 0.3, 0.1 * u, 'rgba(90,50,15,0.4)'); }
+  ashlar(c, px0 - 0.3 * ux, py, px1 - px0 + 0.6 * ux, gy - py, 0.62 * u, '#F2D79A', '#D2A460', 'rgba(110,65,20,0.5)', lw * 1.2);
+  cyl(c, px0 - 0.45 * ux, py - 0.3 * u, px1 - px0 + 0.9 * ux, 0.34 * u, [[0, '#E0B466'], [0.5, '#FFF0C0'], [1, '#EDCB86']]);
+  rr(c, px0 - 0.45 * ux, py + 0.04 * u, px1 - px0 + 0.9 * ux, 0.12 * u, 'rgba(90,50,15,0.5)');
+  const sw = 3.4 * ux, sx = cx - sw / 2, steps = 6, sh = (gy - py) / steps;
+  for (let k = 0; k < steps; k++) { const yy = py + k * sh, inset = (steps - 1 - k) * 0.0; rr(c, sx - 0.15 * ux * k * 0.6, yy, sw + 0.3 * ux * k * 0.6, sh, k % 2 ? '#F6E3B0' : '#EBD08A'); rr(c, sx - 0.15 * ux * k * 0.6, yy, sw + 0.3 * ux * k * 0.6, 0.08 * u, 'rgba(255,248,215,0.9)'); rr(c, sx - 0.15 * ux * k * 0.6, yy + sh - 0.1 * u, sw + 0.3 * ux * k * 0.6, 0.1 * u, 'rgba(90,50,15,0.4)'); }
   // yan akroter (altın meşale/tripod) ve zemin
   c.fillStyle = vgrad(c, gy, h, [[0, '#F2D494'], [0.5, '#D9A850'], [1, '#B27A34']]); c.fillRect(0, gy, w, h - gy);
   c.strokeStyle = 'rgba(110,65,20,0.45)'; c.lineWidth = lw * 1.2;

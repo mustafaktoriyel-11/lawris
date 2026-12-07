@@ -8,7 +8,7 @@
 // Kanca (aulos soru -> lir cevap) oyunun kimliğidir. A / B / A' / C = 32 ölçü (~1 dk) döngü.
 // Her mahkeme derecesinde enerji artar (katman + tempo + ton yükselişi); seviye >= 8 (sonsuz mod) güvenle sınırlanır.
 // Gerginlikte darbuka 16'lık dolguları + shaker ve tempo itişi.
-const LS_KEY = 'lawris.music';
+const LS_KEY = 'lexstack.music';
 const BASE_BPM = 124;
 const LOOKAHEAD = 0.3;   // sn (tablette ana iş parçacığı yoğunken kesinti olmasın diye geniş)
 const TICK_MS = 50;
@@ -123,7 +123,7 @@ const R = {};        // katman rampaları: ad -> {v0, v1, t0, t1}
 let muted = false, running = false, paused = false;
 let sfxMuted = false, hidden = false, mode = 'game';   // mode: 'menu' | 'game'
 let duckG = null, holdG = null, sfxIn = null, sfxMaster = null, menuTm = null;
-const LS_SFX = 'lawris.sfx';
+const LS_SFX = 'lexstack.sfx';
 const MUSIC_GAIN = 0.12;   // müzik veriyolu
 const SFX_GAIN = 0.5;      // efekt veriyolu (müzikten belirgin yüksek; hepsi aynı sınırlayıcıdan geçer)
 const MENU_VOL = 0.6;      // menü müziği: oyun müziğinden daha kısık
