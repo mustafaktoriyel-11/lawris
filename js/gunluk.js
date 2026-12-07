@@ -44,6 +44,7 @@ function read() {
   o.streak = Math.max(0, Math.floor(+o.streak) || 0);
   o.bestStreak = Math.max(o.streak, Math.floor(+o.bestStreak) || 0);
   o.last = validKey(o.last);
+  o.total = Math.max(Object.keys(o.days).length, Math.floor(+o.total) || 0);   // ömür boyu tamamlanan dava sayısı (günler 30 ile sınırlı, bu değil)
   return o;
 }
 function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (_) { /* yoksay */ } }
@@ -58,7 +59,9 @@ export function info(key = dayKey()) {
 export function record(score, key = dayKey()) {
   score = Math.max(0, Math.floor(score) || 0);
   const o = read();
+  const yeni = !o.days[key];
   const d = o.days[key] || (o.days[key] = { first: score, best: 0, runs: 0 });
+  if (yeni) o.total += 1;
   d.runs = (d.runs || 0) + 1;
   d.best = Math.max(d.best || 0, score);
   if (!o.last) o.streak = 1;
@@ -76,6 +79,9 @@ export function record(score, key = dayKey()) {
   write(o);
   return { first: d.first, best: d.best, runs: d.runs, isFirst: d.runs === 1, streak: o.streak, bestStreak: o.bestStreak };
 }
+
+// Şimdiye dek oynanan (tamamlanan) farklı Günlük Dava sayısı
+export function completed() { return read().total; }
 
 // Son n gün (bugün dahil) içinde oynanmış günler, yeniden eskiye
 export function recent(n = 7, key = dayKey()) {

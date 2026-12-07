@@ -16,6 +16,10 @@ const tr = {
   'menu.kursu': 'Şeref kürsüsü',
   'menu.rehber': 'Nasıl oynanır',
   'menu.privacy': 'Gizlilik',
+  'menu.cases': 'Dosyalar',
+  'menu.settings': 'Ayarlar',
+  'set.music': 'Müzik',
+  'set.sfx': 'Ses efektleri',
   // --- Günlük Dava ---
   'daily.btn': 'Günlük Dava #{n}',
   'daily.lion': 'Bugünün davası herkes için aynı. Saatin işliyor: iki dakika!',
@@ -140,6 +144,10 @@ const en = {
   'menu.kursu': 'Hall of Fame',
   'menu.rehber': 'How to play',
   'menu.privacy': 'Privacy',
+  'menu.cases': 'Cases',
+  'menu.settings': 'Settings',
+  'set.music': 'Music',
+  'set.sfx': 'Sound effects',
   // --- Daily Case ---
   'daily.btn': 'Daily Case #{n}',
   'daily.lion': 'Today\'s case is the same for everyone. The clock is ticking: two minutes!',
@@ -264,6 +272,10 @@ const es = {
   'menu.kursu': 'Salón de la Fama',
   'menu.rehber': 'Cómo jugar',
   'menu.privacy': 'Privacidad',
+  'menu.cases': 'Casos',
+  'menu.settings': 'Ajustes',
+  'set.music': 'Música',
+  'set.sfx': 'Efectos de sonido',
   // --- Caso del día ---
   'daily.btn': 'Caso del día #{n}',
   'daily.lion': '¡El caso de hoy es igual para todos! El reloj corre: ¡dos minutos!',
@@ -388,6 +400,10 @@ const pt = {
   'menu.kursu': 'Hall da Fama',
   'menu.rehber': 'Como jogar',
   'menu.privacy': 'Privacidade',
+  'menu.cases': 'Casos',
+  'menu.settings': 'Configurações',
+  'set.music': 'Música',
+  'set.sfx': 'Efeitos sonoros',
   // --- Caso do dia ---
   'daily.btn': 'Caso do dia #{n}',
   'daily.lion': 'O caso de hoje é igual para todos. O relógio corre: dois minutos!',

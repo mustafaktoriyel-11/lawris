@@ -25,6 +25,7 @@
     APP.addListener('backButton',function(){
       if(acik('rehber'))tikla('rehberX');
       else if(acik('kursu'))tikla('kursuKapat');
+      else if(acik('mmSettings'))tikla('mmSetX');
       else if(acik('pause'))tikla('pauseMenu');
       else if(acik('over'))tikla('overMenu');
       else if(acik('menu'))APP.exitApp();

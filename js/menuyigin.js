@@ -12,7 +12,7 @@ const stc = stCv.getContext('2d'), c = fxCv.getContext('2d');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLS = 9, ROWS = 5, SURE_ROT = 0.12;
 
-let W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 7;
+let W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 0, lionB = 0;
 let grid = [], kirli = true, filtre = null, fly = null, clr = null, fade = null, bekle = 0.4, son = 0, gizliydi = false;
 let lock = null, pid = 0;
 let ui = [], uiT = 0, parts = [], dirty = [], up = null, tIdle = 0, hazir = false;
@@ -76,15 +76,19 @@ function kur() {
   W = r.width; H = r.height;
   if (!W || !H) return false;
   DPR = Math.min(2, devicePixelRatio || 1);
-  const s0 = clamp(Math.min(W / 13, H / 20), 22, 56);
+  // görsel yüksekliğe sığar (genişlik/yükseklik = 0.558); yığın görselin ortasında, düğme çubuğunun üstündeki plazada durur
+  const iw = Math.min(W, H * 0.558);
+  const s0 = clamp(Math.min(iw / 12.5, H * 0.042), 20, 64);
   s = Math.round(s0 * DPR) / DPR;
   const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';
   menu.appendChild(probe); const safe = parseFloat(getComputedStyle(probe).paddingBottom) || 0; probe.remove();
   bw = COLS * s; bx = Math.round(((W - bw) / 2) * DPR) / DPR;
-  ledge = Math.round(s * 0.24);
-  by = Math.round((H - 40 - safe - ledge) * DPR) / DPR; zt = by - ROWS * s;
-  const pw = Math.round(s * 0.42), pad = pw + 4;
-  sx0 = bx - pad; sw0 = bw + pad * 2; sy0 = zt - Math.round(s * 0.9); sh0 = by + ledge - sy0 + 1;
+  ledge = 0;
+  const bar = menu.querySelector('.mm-bar'), barTop = bar ? bar.getBoundingClientRect().top - menu.getBoundingClientRect().top : H - 120 - safe;
+  by = Math.round((barTop - 14) * DPR) / DPR;
+  const lion = menu.querySelector('.mm-lion'); lionB = lion ? lion.getBoundingClientRect().bottom - menu.getBoundingClientRect().top : 0; zt = by - ROWS * s;
+  const pad = 18;
+  sx0 = bx - pad; sw0 = bw + pad * 2; sy0 = zt - Math.round(s * 0.9); sh0 = by + pad - sy0;
   stCv.width = Math.round(sw0 * DPR); stCv.height = Math.round(sh0 * DPR);
   stCv.style.left = sx0 + 'px'; stCv.style.top = sy0 + 'px'; stCv.style.width = sw0 + 'px'; stCv.style.height = sh0 + 'px';
   fxCv.width = Math.round(W * DPR); fxCv.height = Math.round(H * DPR); fxCv.style.width = W + 'px'; fxCv.style.height = H + 'px';
@@ -97,7 +101,7 @@ function kur() {
 }
 function measureUI() {
   const r = menu.getBoundingClientRect();
-  ui = [...menu.querySelectorAll('h1, .menu-hero, #play, .menu-links, .menu-best, .tag, .menu-snd')].map((e) => e.getBoundingClientRect())
+  ui = [...menu.querySelectorAll('.mm-title, .mm-stat, .mm-gear, .mm-coin, .mm-plate, .mm-play')].map((e) => e.getBoundingClientRect())
     .filter((q) => q.width > 0 && q.height > 0).map((q) => [q.left - r.left - 8, q.top - r.top - 8, q.right - r.left + 8, q.bottom - r.top + 8]);
   uiT = 0;
 }
@@ -132,35 +136,16 @@ function hucre(ctx, q, gx, gy) {
 function hucreler(ctx, f) {
   for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let x = 0; x < COLS; x++) if (grid[y][x]) hucre(ctx, grid[y][x], x, y);
 }
-function cerceve(x) {
-  // izgara tahtası: hafif zemin + ince çizgiler (yalnızca yığın bölgesinde)
-  const g = x.createLinearGradient(0, zt, 0, by);
-  g.addColorStop(0, 'rgba(255,248,228,0)'); g.addColorStop(1, 'rgba(255,244,218,0.26)');
-  x.fillStyle = g; x.fillRect(bx, zt, bw, ROWS * s);
-  x.lineWidth = 1;
-  for (let i = 1; i < COLS; i++) { const X = Math.round((bx + i * s) * DPR) / DPR; x.strokeStyle = 'rgba(70,40,25,0.16)'; x.beginPath(); x.moveTo(X, zt); x.lineTo(X, by); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.3)'; x.beginPath(); x.moveTo(X + 1, zt); x.lineTo(X + 1, by); x.stroke(); }
-  for (let j = 1; j < ROWS; j++) { const Y = Math.round((zt + j * s) * DPR) / DPR; x.strokeStyle = 'rgba(70,40,25,0.16)'; x.beginPath(); x.moveTo(bx, Y); x.lineTo(bx + bw, Y); x.stroke(); x.strokeStyle = 'rgba(255,255,255,0.28)'; x.beginPath(); x.moveTo(bx, Y + 1); x.lineTo(bx + bw, Y + 1); x.stroke(); }
-  // ince mermer sütun kenarları
-  const pw = Math.round(s * 0.42), ph = ROWS * s + Math.round(s * 0.55), top = by - ph;
-  for (const px of [bx - pw, bx + bw]) {
-    const mg = x.createLinearGradient(px, 0, px + pw, 0);
-    mg.addColorStop(0, '#BDB4A0'); mg.addColorStop(0.45, '#F6F1E4'); mg.addColorStop(1, '#B3AA96');
-    x.fillStyle = mg; x.fillRect(px, top, pw, ph);
-    x.strokeStyle = 'rgba(120,110,95,0.55)'; x.lineWidth = 1;
-    for (const f of [0.34, 0.66]) { x.beginPath(); x.moveTo(px + pw * f, top + s * 0.3); x.lineTo(px + pw * f, by - s * 0.2); x.stroke(); }
-    x.fillStyle = '#E4DDCB'; x.fillRect(px - 2, top, pw + 4, Math.round(s * 0.22)); x.fillRect(px - 2, by - Math.round(s * 0.16), pw + 4, Math.round(s * 0.16));
-    x.strokeStyle = '#2E2A33'; x.lineWidth = 1.6; x.strokeRect(px, top, pw, ph);
-    x.strokeRect(px - 2, top, pw + 4, Math.round(s * 0.22));
-  }
-  // mermer kaide + altın çizgi
-  const kg = x.createLinearGradient(0, by, 0, by + ledge);
-  kg.addColorStop(0, '#E8E4DA'); kg.addColorStop(1, '#9E978A');
-  x.fillStyle = kg; x.fillRect(bx - pw - 3, by, bw + pw * 2 + 6, ledge);
-  x.fillStyle = '#C9A227'; x.fillRect(bx - pw - 3, by, bw + pw * 2 + 6, 1.5);
+function golge(x, f) {
+  // çerçeve yok: yalnız taşlara yumuşak, zemine düşen gölge (gölge ofseti dönüşümden etkilenmez: DPR ile çarpılır)
+  const O = 5000;
+  x.save(); x.shadowColor = 'rgba(40,20,8,0.5)'; x.shadowBlur = 10 * DPR; x.shadowOffsetX = O * DPR; x.shadowOffsetY = Math.max(3, s * 0.12) * DPR; x.fillStyle = '#000';
+  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let gx = 0; gx < COLS; gx++) if (grid[y][gx]) x.fillRect(bx + gx * s - O, zt + y * s, s, s);
+  x.restore();
 }
 function statikCiz() {
   stc.clearRect(sx0, sy0, sw0, sh0);
-  cerceve(stc); hucreler(stc, filtre);
+  golge(stc, filtre); hucreler(stc, filtre);
   kirli = false;
 }
 
@@ -175,12 +160,12 @@ function uret() {
   const { w, h } = sizeOf(p.t, p.r);
   const nrot = p.t === 'kanun' ? 0 : [0, 1, 1, 1, 2, 2][(Math.random() * 6) | 0];
   const xs = clamp(p.x + Math.round(rnd(-3, 3)), 0, COLS - w);
-  const hm = Math.max(w, h) * s, cy0 = -hm / 2 - 8, cyT = zt + (p.y + h / 2) * s, total = cyT - cy0;
+  const hm = Math.max(w, h) * s, cy0 = lionB + hm / 2, cyT = zt + (p.y + h / 2) * s, total = cyT - cy0;
   const cyEnd = zt - 6 - hm / 2, fEnd = clamp((cyEnd - cy0) / total, 0.3, 0.95);
   const S = Math.round(s * DPR); for (let k = 0; k < 4; k++) getSprite(p.t, k, altin, S);
   if (MERMER) getMarbleSprite(p.t, p.r, S);
   fly = { t: p.t, g: altin, r: p.r, x: p.x, y: p.y, w, h, nrot, r0: (p.r - nrot) & 3, rotK: 0, rotT: -1, cx0: bx + (xs + w / 2) * s, cxT: bx + (p.x + w / 2) * s,
-    cy0, cyT, total, u: 0, fEnd, hm, alpha: 1, ph: Math.random() * 6, v: Math.max(240, H / 2.7), cx: 0, cy: cy0 };
+    cy0, cyT, total, u: 0, fEnd, hm, alpha: 0, fin: 0, ph: Math.random() * 6, v: Math.max(240, H / 2.7), cx: 0, cy: cy0 };
 }
 function adim(dt) {
   const f = fly; f.u += f.v * dt;
@@ -190,7 +175,8 @@ function adim(dt) {
   if (f.rotT >= 0) { f.rotT += dt; if (f.rotT >= SURE_ROT) { f.rotK++; f.rotT = -1; } }
   const ge = ease(clamp((fr - 0.1 * f.fEnd) / (0.72 * f.fEnd), 0, 1));
   f.cx = f.cx0 + (f.cxT - f.cx0) * ge; f.cy = f.cy0 + f.u;
-  const hedef = uiKesisir(f.cx, f.cy, f.hm / 2) ? 0.35 : 1;
+  f.fin = clamp(f.u / (s * 1.6), 0, 1);   // aslanın hemen altında görünmezden belirir
+  const hedef = (uiKesisir(f.cx, f.cy, f.hm / 2) ? 0.35 : 1) * f.fin;
   f.alpha += (hedef - f.alpha) * Math.min(1, dt * 9);
 }
 function indi(f) {
@@ -338,23 +324,3 @@ function basla() {
 addEventListener('resize', () => { clearTimeout(kur.t); kur.t = setTimeout(() => { if (kur()) { statikCiz(); } }, 150); });
 basla();
 
-// Tapınağın çatısı menü düğmelerinin (Oyna, Günlük Dava, bağlantılar) altında kalsın:
-// uzun telefonlarda resmi gerektiği kadar aşağı kaydırır (yalnız dikey telefon düzeninde, ui-mix).
-const TEPE = 0.338;            // resimde alınlık tepesinin yüksekliğe oranı (acilis-tapinak.webp)
-const IW = 1193, IH = 2576;
-function tapinakHizala() {
-  const m = document.getElementById('menu');
-  if (!m || m.hidden || !document.documentElement.classList.contains('ui-mix')) return;
-  const r = m.getBoundingClientRect(); const W = r.width, H = r.height;
-  if (!W || !H || W / H >= 0.56) { m.style.backgroundPosition = ''; return; }   // geniş ekranda poster düzeni
-  const els = ['.menu-links', '#dailyBtn', 'button.big'].map((q) => m.querySelector(q)).filter(Boolean);
-  if (!els.length) return;
-  const alt = Math.max(...els.map((el) => el.getBoundingClientRect().bottom)) - r.top;
-  const k = Math.max(W / IW, H / IH), ih = IH * k, vh = innerHeight / 100;
-  const ust = H - ih + 16 * vh;                  // CSS: center bottom -16vh
-  const fazla = Math.max(0, Math.ceil(alt + 12 - (ust + TEPE * ih)));
-  m.style.backgroundPosition = fazla ? `center bottom calc(-16vh - ${fazla}px)` : '';
-}
-addEventListener('resize', () => setTimeout(tapinakHizala, 160));
-addEventListener('lexstack:lang', () => setTimeout(tapinakHizala, 60));
-setTimeout(tapinakHizala, 50); setTimeout(tapinakHizala, 600);

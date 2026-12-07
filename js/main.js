@@ -466,13 +466,14 @@ $('shareBtn').addEventListener('click', async () => {
   if (r === 'copied') shareToast(t('daily.copied'));
   else if (r === 'fail') shareToast(t('daily.copyFail'));
 });
-// Menüdeki Günlük Dava düğmesi: bugünün numarası + oynandıysa en iyi puan
+// Menü: Günlük Dava madalyonu (bugünün gün numarası, oynanmadıysa nabız atan kırmızı nokta) + tamamlanan dosya sayısı
 function dailyMenu() {
-  const key = gunluk.dayKey(), i = gunluk.info(key), d = $('dailyDone');
-  $('dailyLbl').textContent = t('daily.btn', { n: gunluk.caseNo(key) });
-  d.hidden = !i.played;
-  if (i.played) d.textContent = '✓ ' + gunluk.fmtNum(i.best, getLang());
+  const key = gunluk.dayKey(), i = gunluk.info(key);
+  $('dailyDay').textContent = key % 100;
+  $('dailyDot').hidden = i.played;
   $('dailyBtn').classList.toggle('done', i.played);
+  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }));
+  $('menuCases').textContent = gunluk.fmtNum(gunluk.completed(), getLang());
 }
 
 function gameOver() {
@@ -577,7 +578,7 @@ function layout() {
 let layoutTm = 0;
 function layoutSoon() { clearTimeout(layoutTm); layoutTm = setTimeout(layout, 60); }
 
-$('play').addEventListener('click', start);
+$('play').addEventListener('click', () => { haptic.lock(); start(); });
 $('again').addEventListener('click', () => { if (daily) startDaily(); else start(); });
 $('dailyBtn').addEventListener('click', startDaily);
 // Ana menüye dönüş
@@ -590,6 +591,7 @@ function toMenu() {
   board.reset(); setLevelColors(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();
   $('menuBest').textContent = best;
+  $('mmSettings').hidden = true;
   $('menu').hidden = false;
 }
 $('overMenu').addEventListener('click', toMenu);
@@ -613,15 +615,27 @@ document.querySelectorAll('[data-snd]').forEach((b) => b.addEventListener('click
 }));
 showSnd();
 // Titreşim düğmesi (duraklatma kartı); yalnız titreşim desteklenen cihazlarda görünür
-const vibBtn = $('vibBtn');
+const vibBtn = $('vibBtn'), menuVibBtn = $('menuVibBtn');
 function showVib() {
   const on = haptic.isOn();
+  for (const b of [vibBtn, menuVibBtn]) {
+    b.classList.toggle('off', !on);
+    b.setAttribute('aria-pressed', String(on));
+    b.textContent = t(on ? 'vib.on' : 'vib.off');
+  }
   vibBtn.hidden = !vibSupported();
-  vibBtn.classList.toggle('off', !on);
-  vibBtn.setAttribute('aria-pressed', String(on));
-  vibBtn.textContent = t(on ? 'vib.on' : 'vib.off');
+  $('menuVibRow').hidden = !vibSupported();
 }
-vibBtn.addEventListener('click', () => { haptic.setOn(!haptic.isOn()); showVib(); });
+for (const b of [vibBtn, menuVibBtn]) b.addEventListener('click', () => { haptic.setOn(!haptic.isOn()); showVib(); });
+// Menü ayar paneli (dişli): dil, müzik, efekt, titreşim, gizlilik
+{
+  const gear = $('mmGear'), pan = $('mmSettings');
+  const setOpen = (v) => { pan.hidden = !v; gear.setAttribute('aria-expanded', String(v)); if (v) $('mmSetX').focus({ preventScroll: true }); };
+  gear.addEventListener('click', () => setOpen(pan.hidden));
+  $('mmSetX').addEventListener('click', () => { setOpen(false); gear.focus({ preventScroll: true }); });
+  document.addEventListener('pointerdown', (e) => { if (!pan.hidden && !e.target.closest('#mmSettings, #mmGear')) setOpen(false); }, true);
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !pan.hidden && !document.querySelector('.lang-pop:not([hidden])')) setOpen(false); });
+}
 showVib();
 // Dil düğmeleri (açılış ekranı + duraklatma kartı) ve canlı yenileme
 initLangSw();
