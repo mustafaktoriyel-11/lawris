@@ -50,13 +50,15 @@
 })();
 
 /* Günün saati: ana menü resminin ışığı cihazın yerel saatine uyar (html.saat-sabah|gun|aksam|gece).
-   06:00-10:00 sabah, 10:00-16:30 gün, 16:30-19:30 akşam (resmin kendi gün batımı), 19:30-06:00 gece. Test: ?saat=sabah|gun|aksam|gece.
+   06:00-10:00 sabah, 10:00-16:30 gün, 16:30-19:30 akşam (resmin kendi gün batımı), 19:30-06:00 gece; kışın (html.kis) 07-10 / 10-16 / 16-18 / 18-07. Test: ?saat=sabah|gun|aksam|gece.
    window.__lsSaat() yeniden değerlendirir, "sabah|gun|aksam|gece" döner. */
 (function(){
   var L=['sabah','gun','aksam','gece'];
   function bul(){
     try{var q=/[?&]saat=(sabah|gun|aksam|gece)/.exec(location.search);if(q)return q[1];}catch(e){}
     var d=new Date(),t=d.getHours()*60+d.getMinutes();
+    var w=false;try{w=document.documentElement.classList.contains('kis');}catch(e){}
+    if(w)return t>=420&&t<600?'sabah':t>=600&&t<960?'gun':t>=960&&t<1080?'aksam':'gece';   // kış: 07-10 sabah, 10-16 gün, 16-18 akşam, 18-07 gece
     return t>=360&&t<600?'sabah':t>=600&&t<990?'gun':t>=990&&t<1170?'aksam':'gece';
   }
   window.__lsSaat=function(){

@@ -8,7 +8,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 
 Source instruments: Folk Harp, Concert Harp, Bowed and Plucked Psaltery,
 Baroque Soprano and Alto Recorder, Frame Drum, Darbuka, Finger Cymbals,
-Tambourine, Claps, Small Shaker.
+Tambourine, Claps, Small Shaker, English Harpsichord (lute stop; hc_*.mp3).
 
 sfx_*.mp3 (game sound effects): Woodblock, Claves, Cajon, Timpani, Bass Drum,
 Frame Drum, Slapstick, Finger Cymbals, Nepalese Hand Bells, Triangle, Mark Tree

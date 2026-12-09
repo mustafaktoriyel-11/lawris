@@ -13,7 +13,7 @@ const TAU = Math.PI * 2;
 
 let W = 0, H = 0, DPR = 1, ix = 0, iw = 0, motes = [], flock = null, nextBird = 0, raf = 0, last = 0, acc = 0, T = 0, hazir = false;
 let glowA = null, glowB = null, dotS = null, glowC = null, glowD = null, flakeS = [], flakes = [], kisMi = false;
-let saat = 'aksam', geceA = 0, geceH = 0, stars = [], moonS = null, starS = null, doorS = null, fireG = null, fireS = null, fires = [{ u: 0.205, v: 0.718, c: 1, t: 0, nt: 0 }, { u: 0.795, v: 0.718, c: 1, t: 1, nt: 0.1 }];
+let saat = 'aksam', geceA = 0, geceH = 0, stars = [], moonS = null, starS = null, doorS = null, fireG = null, smokeS = null, bra = null;
 
 // Sprite'lar bir kez üretilir (karede gradyan oluşturulmaz)
 function radial(size, stops) {
@@ -44,14 +44,9 @@ moonS = (() => { const e = document.createElement('canvas'); e.width = e.height 
   x.fillStyle = 'rgba(160,180,220,0.22)'; for (const [dx, dy, r] of [[-6, -4, 5], [5, 6, 4], [4, -8, 3]]) { x.beginPath(); x.arc(128 + dx, 128 + dy, r, 0, TAU); x.fill(); }
   return e; })();
 starS = radial(32, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(225,235,255,0.7)'], [1, 'rgba(200,220,255,0)']]);
-// Ateş: sıcak ışık halesi + küçük mangal (kâse + alev) sprite'ı
+// Ateş: sıcak ışık halesi + duman sprite'ı (alevler her karede bezier ile çizilir)
 fireG = radial(128, [[0, 'rgba(255,196,110,0.75)'], [0.25, 'rgba(255,150,70,0.34)'], [0.6, 'rgba(255,120,50,0.09)'], [1, 'rgba(255,110,40,0)']]);
-fireS = (() => { const e = document.createElement('canvas'); e.width = 40; e.height = 56; const x = e.getContext('2d');
-  x.fillStyle = '#3a2a22'; x.beginPath(); x.moveTo(8, 38); x.lineTo(32, 38); x.lineTo(27, 50); x.lineTo(13, 50); x.closePath(); x.fill();
-  x.fillStyle = '#8a6a3c'; x.fillRect(7, 36, 26, 3);
-  const g = x.createRadialGradient(20, 30, 1, 20, 28, 15); g.addColorStop(0, 'rgba(255,248,200,1)'); g.addColorStop(0.35, 'rgba(255,190,80,0.95)'); g.addColorStop(1, 'rgba(255,100,30,0)');
-  x.fillStyle = g; x.beginPath(); x.moveTo(20, 4); x.quadraticCurveTo(32, 22, 30, 34); x.lineTo(10, 34); x.quadraticCurveTo(8, 22, 20, 4); x.fill();
-  return e; })();
+smokeS = radial(64, [[0, 'rgba(34,26,30,0.55)'], [0.5, 'rgba(34,26,30,0.22)'], [1, 'rgba(34,26,30,0)']]);
 doorS = radial(128, [[0, 'rgba(255,190,100,0.5)'], [0.4, 'rgba(255,160,80,0.16)'], [1, 'rgba(255,150,70,0)']]);
 const FR = [1.3, 2.0, 3.4], FV = [13, 20, 30], FA = [[0.5, 0.75], [0.6, 0.85], [0.6, 0.9]];   // yarıçap px, düşme px/sn, alfa aralığı
 const yeniFlake = (y) => { const k = Math.random() < 0.5 ? 0 : Math.random() < 0.65 ? 1 : 2, q = H / 915;
@@ -120,23 +115,139 @@ function gokyuzu() {
     c.globalAlpha = geceA * s.a * (0.35 + 0.65 * tw) * (pb ? 0.7 : 1); c.drawImage(starS, PX(s.u) - R, PY(s.v) - R, 2 * R, 2 * R);
   }
   c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
-  ates(lastDt);
 }
+
+// ---- Boyalı mangallarda canlı ateş ----
+// Kaynak-piksel (1438x2576) ölçüleri: cx = kâse merkezi, y0 = ağız çizgisinin tepesi (alev bunun ARKASINDAN yükselir),
+// kok = alevlerin taban çizgisi, hw = ağız yarı genişliği, sag = ağız uçlarının kenar sarkması
+const MANGAL = {
+  yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
+  kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
+};
+const gur = (t, f, p) => Math.sin(t * f + p) * 0.6 + Math.sin(t * f * 2.31 + p * 1.7 + 1.3) * 0.4;   // ~-1..1 yumuşak gürültü
+function mangalKur() {
+  bra = [0, 1].map((i) => ({
+    i, k: 0.9, ks: 0.9, sp: 0, ayr: rnd(0.4, 1.2), dum: rnd(0.2, 0.8), parc: [], dumanlar: [], ayrik: [],
+    dil: [[-0.42, 0.8, 0.3], [-0.02, 1, 0.34], [0.4, 0.72, 0.28], [-0.74, 0.3, 0.17], [-0.24, 0.42, 0.16], [0.2, 0.38, 0.17], [0.7, 0.3, 0.16]].map(([ox, hh, w], j) => ({
+      ox, hh, w, f1: rnd(2.4, 4.4), f2: rnd(3.5, 6.5), f3: rnd(1.6, 3.4), p: [rnd(0, TAU), rnd(0, TAU), rnd(0, TAU)], j, big: j < 3, as: rnd(-0.35, 0.35), wv: rnd(0.25, 0.5),
+    })),
+  }));
+}
+mangalKur();
+
+function damla(x, y, w, h, lean) {   // kopan alev dili: yuvarlak alt, sivri uç
+  c.beginPath(); c.moveTo(x - w, y);
+  c.bezierCurveTo(x - w * 1.1, y - h * 0.35, x + lean * 0.3 - w * 0.4, y - h * 0.7, x + lean, y - h);
+  c.bezierCurveTo(x + lean * 0.4 + w * 0.5, y - h * 0.65, x + w * 1.1, y - h * 0.35, x + w, y);
+  c.bezierCurveTo(x + w * 0.7, y + h * 0.18, x - w * 0.7, y + h * 0.18, x - w, y); c.closePath();
+}
+function alev(x, y, w, h, lean, wv, ph, as) {   // dalgalı (S-kıvrımlı) kenarlı, asimetrik uçlu dil: örneklenmiş profil + yumuşak eğriler
+  const N = 7, L = [], R = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, e = t * t, cx = x + lean * e + Math.sin(t * 5.2 + ph) * wv * w * t * (1.1 - t * 0.4);
+    const hwid = w * Math.pow(Math.max(0, 1 - t), 0.85) * (1 + 0.22 * Math.sin(t * 7 + ph * 1.3)) * (1 + Math.sin(t * 3 + 1) * 0.1) * (t < 0.14 ? 0.85 + t * 1.07 : 1);
+    L.push(cx - hwid * (1 - as * 0.3), y - h * t); R.push(cx + hwid * (1 + as * 0.3), y - h * t);
+  }
+  c.beginPath(); c.moveTo(L[0], L[1]);
+  for (let i = 1; i < N; i++) c.quadraticCurveTo(L[i * 2], L[i * 2 + 1], (L[i * 2] + L[i * 2 + 2]) / 2, (L[i * 2 + 1] + L[i * 2 + 3]) / 2);
+  c.lineTo(L[N * 2], L[N * 2 + 1]);   // uç
+  for (let i = N - 1; i >= 1; i--) c.quadraticCurveTo(R[i * 2], R[i * 2 + 1], (R[i * 2] + R[i * 2 - 2]) / 2, (R[i * 2 + 1] + R[i * 2 - 1]) / 2);
+  c.lineTo(R[0], R[1]); c.closePath();
+}
+const ALEV_RENK = ['#c8301a', '#f2711c', '#ffc13a', '#fff1b8'];
 
 function ates(dt) {
   if (geceA < 0.01) return;
-  const q = iw / 460;
-  for (const f of fires) {
-    if (!azHareket) { f.nt -= dt; if (f.nt <= 0) { f.t = rnd(0.62, 1.12); f.nt = rnd(0.1, 0.3); } f.c += (f.t - f.c) * Math.min(1, dt * 12); } else f.c = 0.85;
-    const x = PX(f.u), y = PY(f.v), R = iw * 0.2, k = f.c;
+  const P = MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024), hw = P.hw * S;
+  const wind = azHareket ? 0 : Math.sin(T * 0.37) * 0.5 + Math.sin(T * 0.13 + 2) * 0.5;
+  for (const b of bra) {
+    const X = PX(P.cx[b.i] / 1438), Y0 = P.y0 / 2576 * H, YK = P.kok / 2576 * H, sag = P.sag * S;
+    if (X < -iw * 0.3 || X > W + iw * 0.3) continue;
+    // alev boyları (gürültüyle) ve genel parlaklık k
+    let ksum = 0;
+    for (const d of b.dil) {
+      if (azHareket) { d.hn = 1; d.wn = 1; d.ln = 0; } else {
+        d.hn = 0.8 + 0.3 * gur(T, d.f1, d.p[0]) + 0.1 * gur(T, d.f2 * 1.4, d.p[1]); d.wn = 0.92 + 0.14 * gur(T, d.f2, d.p[1]); d.ln = gur(T, d.f3, d.p[2]) * 0.34 + wind * 0.12 + d.ox * 0.28;
+      }
+      if (d.big) ksum += d.hn * d.hh;
+    }
+    const kh = azHareket ? 0.9 : Math.max(0.55, Math.min(1.3, ksum / 2.5 * 1.1));
+    b.k += (kh - b.k) * Math.min(1, dt * 14); b.ks += (b.k - b.ks) * Math.min(1, dt * 4);
+    const k = azHareket ? 0.85 : b.k, ka = azHareket ? 0.85 : 0.55 + 0.6 * b.ks * 0.7 + 0.35 * (b.k - b.ks);
+    const fh = P.h * S, tepeY = YK - fh * 0.9;
+    // -- ışık: bölgeye sıcak, çok yumuşak halo + duvar / heykel / basamak aydınlanması + kâse kenar ışığı
     c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = geceA * (0.55 + 0.4 * k) * (kisMi ? 0.8 : boyaliGece() ? 0.55 : 0.7); c.drawImage(fireG, x - R, y - R * 0.9, 2 * R, 2 * R * 0.9);
-    c.globalAlpha = geceA * 0.5; { const r2 = iw * 0.07; c.drawImage(fireG, x - r2, y - r2 - 14 * q, 2 * r2, 2 * r2); }
+    c.globalAlpha = ga * ka * 0.62 * (kisMi ? 0.9 : 0.95); { const R = iw * 0.24; c.drawImage(fireG, X - R, tepeY + fh * 0.3 - R, 2 * R, 2 * R); }
+    c.globalAlpha = ga * ka * 0.55; { const R = iw * 0.13; c.drawImage(fireG, X - R * 1.7, YK + 150 * S - R * 0.8, 3.4 * R, 1.6 * R); }   // duvar taşları / yaslanmış basamaklar
+    c.globalAlpha = ga * ka * 0.5; { const R = iw * 0.08; c.drawImage(fireG, X - R, YK + 40 * S - R, 2 * R, 2 * R); }                       // kâse gövdesi
+    {   // ince sıcak kenar ışığı
+      c.globalAlpha = ga * (0.2 + 0.35 * ka * 0.7); c.strokeStyle = '#ff9a3c'; c.lineWidth = Math.max(1.2, lw * 1.2);
+      c.beginPath(); c.moveTo(X - hw, Y0 + sag); c.quadraticCurveTo(X, Y0 - sag, X + hw, Y0 + sag); c.stroke();
+    }
     c.globalCompositeOperation = 'source-over';
-    const w = 20 * q * (0.92 + 0.12 * k), h = 28 * q * (0.85 + 0.3 * k);
-    c.globalAlpha = geceA; c.drawImage(fireS, x - w, y - h * 1.78 + 14 * q, 2 * w, 2 * h);
+    // -- duman: çok soluk, koyu yarı saydam öbekler
+    if (!azHareket) {
+      b.dum -= dt; if (b.dum <= 0 && b.dumanlar.length < 5) { b.dum = rnd(0.9, 1.6); b.dumanlar.push({ x: X + rnd(-0.2, 0.2) * hw, y: tepeY, t: 0, m: rnd(3.2, 4.8), ph: rnd(0, TAU), r: rnd(0.55, 0.8) }); }
+      for (let i = b.dumanlar.length - 1; i >= 0; i--) {
+        const d = b.dumanlar[i]; d.t += dt; if (d.t > d.m) { b.dumanlar.splice(i, 1); continue; }
+        const p = d.t / d.m; d.y -= 20 * S * dt * (1 + p); d.x += (Math.sin(T * 0.7 + d.ph) * 9 + wind * 8) * S * dt;
+        const R = (22 + 46 * p) * S * d.r * 1.5; c.globalAlpha = ga * 0.34 * Math.min(1, p * 6) * (1 - p) * (1 - p); c.drawImage(smokeS, d.x - R, d.y - R, 2 * R, 2 * R);
+      }
+    }
+    // -- alevler: ağız çizgisinin arkasından (kırpma) yükselir
+    c.save();
+    c.beginPath(); c.moveTo(X - hw * 2, Y0 - 500 * S); c.lineTo(X + hw * 2, Y0 - 500 * S); c.lineTo(X + hw * 2, Y0 + sag); c.lineTo(X + hw, Y0 + sag);
+    c.quadraticCurveTo(X, Y0 - sag, X - hw, Y0 + sag); c.lineTo(X - hw * 2, Y0 + sag); c.closePath(); c.clip();
+    c.globalAlpha = ga; c.lineJoin = 'round';
+    const gy = YK - fh * 1.15;   // taban->uç gradyanları (karede bir kez)
+    let g1 = c.createLinearGradient(0, YK, 0, gy); g1.addColorStop(0, 'rgba(214,52,22,0.9)'); g1.addColorStop(0.45, 'rgba(236,98,26,0.6)'); g1.addColorStop(1, 'rgba(255,150,40,0)');
+    let g2 = c.createLinearGradient(0, YK, 0, gy); g2.addColorStop(0, 'rgba(255,150,36,0.95)'); g2.addColorStop(0.5, 'rgba(255,190,70,0.7)'); g2.addColorStop(0.9, 'rgba(255,210,100,0)');
+    let g3 = c.createLinearGradient(0, YK, 0, YK - fh * 0.8); g3.addColorStop(0, 'rgba(255,246,196,1)'); g3.addColorStop(0.5, 'rgba(255,226,130,0.7)'); g3.addColorStop(1, 'rgba(255,200,90,0)');
+    let go = c.createLinearGradient(0, YK, 0, gy); go.addColorStop(0, 'rgba(70,16,8,0.5)'); go.addColorStop(0.6, 'rgba(110,26,10,0.22)'); go.addColorStop(1, 'rgba(110,26,10,0)');
+    const sira = [3, 6, 4, 5, 0, 2, 1];   // küçük dipteki diller + dış büyükler önce, ortadaki en önde
+    for (const j of sira) {
+      const d = b.dil[j], x = X + d.ox * hw, w = d.w * hw * d.wn, h = fh * d.hh * d.hn * (0.9 + 0.16 * (k - 0.9)), ln = d.ln * h, ph = d.p[1] + T * 0.9, wv = d.wv * (0.7 + 0.5 * d.wn);
+      d.tx = x + ln; d.ty = YK - h;
+      // dış katman: tüylü (3 ölçek üst üste), yarı saydam; ince, kısmi koyu-kırmızı çizgi
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = g1;
+      c.globalAlpha = ga * 0.38; alev(x, YK, w * 1.35, h * 1.1, ln * 1.1, wv, ph, d.as); c.fill();
+      c.globalAlpha = ga * 0.55; alev(x, YK, w * 1.15, h * 1.04, ln * 1.04, wv, ph, d.as); c.fill();
+      c.globalAlpha = ga * 0.95; alev(x, YK, w, h, ln, wv, ph, d.as); c.fill();
+      c.globalAlpha = ga * 0.8; c.strokeStyle = go; c.lineWidth = lw * 0.75; c.stroke();
+      c.fillStyle = g2; c.globalAlpha = ga; alev(x, YK, w * 0.68, h * 0.8, ln * 0.85, wv * 1.2, ph + 0.8, d.as); c.fill();
+      c.globalCompositeOperation = 'lighter'; c.fillStyle = g3;
+      c.globalAlpha = ga * 0.9; alev(x, YK, w * 0.36, h * 0.52, ln * 0.65, wv * 1.4, ph + 1.6, d.as); c.fill();
+      c.globalAlpha = ga * (d.big ? 0.6 : 0.3); alev(x, YK, w * 0.16, h * 0.28, ln * 0.5, 0, ph, 0); c.fill();
+    }
+    c.globalCompositeOperation = 'source-over';
+    // kopan dil: ara sıra bir uç yukarı sıçrayıp sönerek uçar
+    if (!azHareket) {
+      b.ayr -= dt; if (b.ayr <= 0 && b.ayrik.length < 3) { b.ayr = rnd(0.7, 1.8); const d = b.dil[(Math.random() * 3) | 0]; b.ayrik.push({ x: d.tx, y: d.ty + 6 * S, w: d.w * hw * 0.55, h: fh * rnd(0.2, 0.3), t: 0, m: rnd(0.45, 0.8), lean: rnd(-0.3, 0.3) }); }
+      for (let i = b.ayrik.length - 1; i >= 0; i--) {
+        const d = b.ayrik[i]; d.t += dt; if (d.t > d.m) { b.ayrik.splice(i, 1); continue; }
+        const p = d.t / d.m; d.y -= (95 - 40 * p) * S * dt; d.x += (d.lean * 30 + wind * 14) * S * dt;
+        const sc = 1 - 0.5 * p, al = (1 - p) * (1 - p * 0.3);
+        c.globalAlpha = ga * al; damla(d.x, d.y, d.w * sc, d.h * sc * (1 + p * 0.4), d.lean * d.h); c.fillStyle = p < 0.4 ? ALEV_RENK[1] : ALEV_RENK[0]; c.fill();
+        damla(d.x, d.y, d.w * sc * 0.45, d.h * sc * 0.6, d.lean * d.h * 0.5); c.fillStyle = ALEV_RENK[2]; c.globalAlpha = ga * al * (1 - p); c.fill();
+      }
+    }
+    c.restore();
+    // -- kıvılcım / köz: parlak, yükselirken soğur
+    if (!azHareket) {
+      b.sp -= dt; if (b.sp <= 0 && b.parc.length < 8) { b.sp = rnd(0.25, 0.65); b.parc.push({ x: X + rnd(-0.4, 0.4) * hw, y: YK - fh * rnd(0.2, 0.6), vy: rnd(45, 100) * S, vx: rnd(-6, 8) * S, t: 0, m: rnd(1.1, 2.4), ph: rnd(0, TAU), sw: rnd(8, 20) * S, r: rnd(0.55, 1.05) }); }
+      c.globalCompositeOperation = 'lighter';
+      for (let i = b.parc.length - 1; i >= 0; i--) {
+        const d = b.parc[i]; d.t += dt; if (d.t > d.m) { b.parc.splice(i, 1); continue; }
+        const p = d.t / d.m; d.y -= d.vy * dt * (1 - 0.35 * p); d.x += (d.vx + Math.cos(T * 3.2 + d.ph) * d.sw) * dt;
+        const r = d.r * Math.max(0.8, S * 2.1) * (1 - 0.45 * p);
+        c.globalAlpha = ga * (p < 0.12 ? p / 0.12 : 1) * (1 - p * p); c.fillStyle = p < 0.3 ? '#fff0b0' : p < 0.62 ? '#ffb23a' : '#e2501c';
+        c.beginPath(); c.arc(d.x, d.y, r, 0, TAU); c.fill();
+        c.globalAlpha *= 0.25; c.beginPath(); c.arc(d.x, d.y, r * 2.2, 0, TAU); c.fill();
+      }
+    }
   }
-  c.globalAlpha = 1; c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 }
 
 function ciz(dt) {
@@ -152,7 +263,7 @@ function ciz(dt) {
   c.globalAlpha = a1 * 0.5 * gm; { const R = iw * 0.62; c.drawImage(glowA, PX(0.02) - R, PY(0.5) - R, 2 * R, 2 * R); }
   c.globalAlpha = a2 * 0.32 * gm; { const R = iw * 0.5; c.drawImage(glowB, PX(0.5) - R, PY(0.44) - R, 2 * R, 2 * R); }
   gokyuzu();
-  if (azHareket) { c.globalAlpha = 1; for (const m of motes) { c.globalAlpha = 0.25 * (m.ff ? Math.max(gd, geceA * 0.6) : gd); const R = m.r * 4; c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; return; }
+  if (azHareket) { c.globalAlpha = 1; for (const m of motes) { c.globalAlpha = 0.25 * (m.ff ? Math.max(gd, geceA * 0.6) : gd); const R = m.r * 4; c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R); } ates(0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; return; }
   // Işık zerreleri
   for (const m of motes) {
     const ff = m.ff ? Math.max(gd, geceA * (boyaliGece() ? 0.45 : 0.7)) : gd; if (ff < 0.02) continue;
@@ -166,6 +277,7 @@ function ciz(dt) {
     if (m.v > 0.55 && m.v < 0.72 && hk < 1) c.globalAlpha *= hk * hk;
     c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R);
   }
+  ates(dt);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   // Kuşlar
   if (!flock && geceH) nextBird = Math.max(nextBird, 3);
@@ -191,6 +303,7 @@ function ciz_kis(dt, br, br2, gm) {
   c.globalAlpha = a2 * 0.2 * gm; { const R = iw * 0.5; c.drawImage(glowD, PX(0.5) - R, PY(0.44) - R, 2 * R, 2 * R); }
   gokyuzu();
   c.globalCompositeOperation = 'source-over';
+  const eritS = iw / 1438, eritR = 210 * eritS, eritY = (MANGAL.kis.kok - 110) / 2576 * H, eritX = MANGAL.kis.cx.map((u) => PX(u / 1438));
   const wind = Math.sin(T * 0.11) * 5 + Math.sin(T * 0.037 + 1) * 4 + 3;   // yavaş değişen hafif rüzgar (px/sn)
   for (const f of flakes) {
     if (!azHareket) {
@@ -198,9 +311,11 @@ function ciz_kis(dt, br, br2, gm) {
       f.y += f.vy * dt; f.x += (wind * par + Math.cos(T * f.sf + f.ph) * f.sa * f.sf) * dt;
       if (f.y > H + 8) { Object.assign(f, yeniFlake(-8)); } else if (f.x > W + 12) f.x = -10; else if (f.x < -12) f.x = W + 10;
     }
-    const R = f.r * 2, fade = f.y < 30 ? Math.max(0, (f.y + 8) / 38) : 1;
+    const R = f.r * 2; let fade = f.y < 30 ? Math.max(0, (f.y + 8) / 38) : 1;
+    if (geceA > 0.01 && bra) for (const bx of eritX) { const d = Math.hypot(f.x - bx, (f.y - eritY) * 0.8), m = d / (eritR); if (m < 1) fade *= 1 - (1 - m) * (1 - m) * 0.9 * geceA; }   // ateşe yakın kar erir
     c.globalAlpha = f.a * fade; c.drawImage(flakeS[f.k], f.x - R, f.y - R, 2 * R, 2 * R);
   }
+  ates(dt);
   c.globalAlpha = 1;
 }
 

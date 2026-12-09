@@ -421,11 +421,11 @@ export function getSprite(type, rot, golden, s) {
   cache.set(key, cv);
   return cv;
 }
-export function clearSpriteCache() { cache.clear(); mcache.clear(); }
+export function clearSpriteCache() { cache.clear(); mcache.clear(); acache.clear(); }
 
 // ---------- Mermer kabartma (kilitli parçalar) ----------
 export const MERMER = typeof location === 'undefined' || !/[?&]mermer=0/.test(location.search);
-const MRAMP = [[0x8E, 0x85, 0x74], [0xCF, 0xC6, 0xB3], [0xEE, 0xE8, 0xDA]];
+const MRAMP = [[0x84, 0x86, 0x84], [0xC4, 0xC8, 0xC6], [0xE6, 0xE9, 0xE8]];   // serin, hafif soguk mermer: aktif (sicak bronz) parcadan ayrisir
 function mramp(t, o, i) {
   t = t < 0 ? 0 : t > 1 ? 1 : t;
   const k = t < 0.5 ? 0 : 1, f = t < 0.5 ? t * 2 : (t - 0.5) * 2, A = MRAMP[k], B = MRAMP[k + 1];
@@ -488,8 +488,8 @@ function buildMarble(src, seed, s) {
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
     if (c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) { const k = Math.min(0.35, (c0 - 0.45) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }   // oluklarda çok ince altın
     const d = dist[i];
-    if (d <= t) { const k = 1; r = 0x7A * k; g = 0x72 * k; b = 0x63 * k; }
-    else if (d <= t + 1.2) { r = r * 0.55 + 0xFA * 0.45; g = g * 0.55 + 0xF7 * 0.45; b = b * 0.55 + 0xEE * 0.45; }
+    if (d <= t) { const k = 1; r = 0x70 * k; g = 0x74 * k; b = 0x72 * k; }
+    else if (d <= t + 1.2) { r = r * 0.55 + 0xF6 * 0.45; g = g * 0.55 + 0xF8 * 0.45; b = b * 0.55 + 0xF6 * 0.45; }
     else if (d <= t + 2.4) { r *= 0.96; g *= 0.96; b *= 0.96; }
     a[o] = r; a[o + 1] = g; a[o + 2] = b;
   }
@@ -511,7 +511,7 @@ export function getPlainMarble(s, k) {
   let cv = mcache.get(key);
   if (cv) return cv;
   cv = mk(s, s); const c = cv.getContext('2d'), t = Math.max(1, s * 0.055);
-  const g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, '#EFE9DB'); g.addColorStop(1, '#DAD2BF');
+  const g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, '#E9ECEA'); g.addColorStop(1, '#D0D4D1');
   c.fillStyle = g; c.fillRect(0, 0, s, s);
   veins(cv, 91 + (k & 3) * 13, s);
   c.fillStyle = 'rgba(255,252,244,0.55)'; c.fillRect(t, t, s - 2 * t, t * 0.9); c.fillRect(t, t, t * 0.9, s - 2 * t);
@@ -521,3 +521,24 @@ export function getPlainMarble(s, k) {
 }
 
 export const COLORS = C;
+
+// ---------- Aktif (dusen) parca: sicak bronz ton + net bronz dis hat ----------
+const acache = new Map();
+const TINT = { kanun: 'rgba(196,112,34,0.42)', terazi: 'rgba(190,118,44,0.58)' };
+export function activeSprite(type, rot, golden, s) {
+  const key = type + '|' + (rot & 3) + '|' + (golden ? 1 : 0) + '|' + s;
+  let o = acache.get(key); if (o) return o;
+  const base = getSprite(type, rot, golden, s), w = base.width, h = base.height;
+  const t = TINT[type], body = mk(w, h), bc = body.getContext('2d');
+  bc.drawImage(base, 0, 0);
+  if (t && !golden) { bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = t; bc.fillRect(0, 0, w, h); bc.globalCompositeOperation = 'source-over'; }
+  const ow = Math.max(2, Math.round(s * 0.06)), pad = ow + 2, ring = mk(w + 2 * pad, h + 2 * pad), rc = ring.getContext('2d');
+  const N = 16, dil = (r, col) => {
+    const tmp = mk(w + 2 * pad, h + 2 * pad), tc = tmp.getContext('2d');
+    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; tc.drawImage(base, pad + Math.cos(a) * r, pad + Math.sin(a) * r); }
+    tc.globalCompositeOperation = 'source-in'; tc.fillStyle = col; tc.fillRect(0, 0, tmp.width, tmp.height); return tmp;
+  };
+  rc.drawImage(dil(ow, 'rgba(70,38,6,0.9)'), 0, 0);                    // koyu bronz dis kenar
+  rc.drawImage(dil(Math.max(1, ow * 0.62), golden ? '#FFF2B0' : '#F0B445'), 0, 0);   // parlak bronz/altin serit
+  o = { body, ring, pad }; acache.set(key, o); return o;
+}

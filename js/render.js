@@ -1,7 +1,7 @@
 // Lex Stack - çizim
 import { COLS, ROWS } from './board.js';
 import { THEME as TH, levelFade } from './theme.js';
-import { getSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C } from './pieces.js';
+import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C } from './pieces.js';
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
@@ -319,9 +319,11 @@ export class Renderer {
       c.save(); c.translate(this.bx + vx * s, this.by + vy * s);
       if (Math.abs(ang) > 1e-4) c.rotate(ang);
       const dx = -mx * s, dy = -my * s;
-      c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = s * 0.2; c.shadowOffsetY = s * 0.06; c.drawImage(sp, dx, dy); c.restore();   // etrafa koyu gölge
+      const as = activeSprite(p.type, p.rot, p.golden, s), pls = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+      c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = s * 0.2; c.shadowOffsetY = s * 0.06; c.drawImage(as.ring, dx - as.pad, dy - as.pad); c.restore();   // bronz dis hat + koyu gölge
+      c.save(); c.shadowColor = 'rgba(255,196,80,' + (0.35 + 0.3 * pls).toFixed(2) + ')'; c.shadowBlur = s * 0.16; c.drawImage(as.ring, dx - as.pad, dy - as.pad); c.restore();   // soluk nabiz parlamasi
       if (p.golden) goldFx(c, sp, dx, dy, cs, s, performance.now() / 1000, 0.35);
-      else c.drawImage(sp, dx, dy);
+      else c.drawImage(as.body, dx, dy);
       c.restore();
     }
     this.drawTrail(c, s, nowT);

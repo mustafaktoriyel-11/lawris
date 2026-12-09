@@ -4,7 +4,7 @@
   "description": "Hukuk temalı düşen blok bulmaca oyunu / A legal-themed falling-block puzzle game",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "portrait",
   "background_color": "#190A0E",
   "theme_color": "#190A0E",
