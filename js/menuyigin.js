@@ -2,7 +2,7 @@
 // plazadaki yığına oturur; dolan satır altın ışıkla silinir. Yığın önbellekte (statik tuval), düşen parça
 // ayrı bir tuvalde kirli-dikdörtgenle çizilir; hareket yokken hiç çizim yapılmaz.
 import './menucanli.js';
-import { TYPES, cellsOf, sizeOf, hasCell, getSprite, getMarbleSprite } from './pieces.js';
+import { TYPES, cellsOf, sizeOf, hasCell, getSprite, activeSprite, getMarbleSprite } from './pieces.js';
 // Menü bir vitrin: parçalar renkli kalır (mermer dönüşümü yalnız oyunda)
 const MERMER = false;
 
@@ -121,7 +121,7 @@ function kesik(ctx, X, Y, d) {
 }
 function hucre(ctx, q, gx, gy) {
   const S = Math.round(s * DPR), X = bx + gx * s, Y = zt + gy * s;
-  const spr = MERMER ? getMarbleSprite(q.t, q.r, S) : getSprite(q.t, q.r, q.g, S);
+  const spr = MERMER ? getMarbleSprite(q.t, q.r, S) : activeSprite(q.t, q.r, q.g, S).body;
   ctx.drawImage(spr, q.cx * S, q.cy * S, S, S, X, Y, s, s);
   if (!MERMER) return;
   for (let d = 0; d < 4; d++) {
@@ -132,7 +132,21 @@ function hucre(ctx, q, gx, gy) {
     kesik(ctx, X, Y, d);
   }
 }
+function halkalar(ctx, f) {
+  // aktif-parça bronz dış hattı: parça başına bir kez, yalnız hâlâ var olan hücrelerin (pad kadar genişletilmiş) bölgesine kırpılır
+  if (MERMER) return;
+  const ids = new Map();
+  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let x = 0; x < COLS; x++) { const q = grid[y][x]; if (q) { let e = ids.get(q.id); if (!e) ids.set(q.id, e = { q, x: x - q.cx, y: y - q.cy, cs: [] }); e.cs.push([x, y]); } }
+  const S = Math.round(s * DPR);
+  for (const e of ids.values()) {
+    const a = activeSprite(e.q.t, e.q.r, e.q.g, S), pd = a.pad / DPR;
+    ctx.save(); ctx.beginPath();
+    for (const [x, y] of e.cs) ctx.rect(bx + x * s - pd, zt + y * s - pd, s + 2 * pd, s + 2 * pd);
+    ctx.clip(); ctx.drawImage(a.ring, bx + e.x * s - pd, zt + e.y * s - pd, a.ring.width / DPR, a.ring.height / DPR); ctx.restore();
+  }
+}
 function hucreler(ctx, f) {
+  halkalar(ctx, f);
   for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let x = 0; x < COLS; x++) if (grid[y][x]) hucre(ctx, grid[y][x], x, y);
 }
 function golge(x, f) {
@@ -161,7 +175,7 @@ function uret() {
   const xs = clamp(p.x + Math.round(rnd(-3, 3)), 0, COLS - w);
   const hm = Math.max(w, h) * s, cy0 = lionB + hm / 2, cyT = zt + (p.y + h / 2) * s, total = cyT - cy0;
   const cyEnd = zt - 6 - hm / 2, fEnd = clamp((cyEnd - cy0) / total, 0.3, 0.95);
-  const S = Math.round(s * DPR); for (let k = 0; k < 4; k++) getSprite(p.t, k, altin, S);
+  const S = Math.round(s * DPR); for (let k = 0; k < 4; k++) { getSprite(p.t, k, altin, S); activeSprite(p.t, k, altin, S); }
   if (MERMER) getMarbleSprite(p.t, p.r, S);
   fly = { t: p.t, g: altin, r: p.r, x: p.x, y: p.y, w, h, nrot, r0: (p.r - nrot) & 3, rotK: 0, rotT: -1, cx0: bx + (xs + w / 2) * s, cxT: bx + (p.x + w / 2) * s,
     cy0, cyT, total, u: 0, fEnd, hm, alpha: 0, fin: 0, ph: Math.random() * 6, v: Math.max(240, H / 2.7), cx: 0, cy: cy0 };
@@ -196,7 +210,7 @@ function basla_fade() { fade = { t: 0 }; stCv.style.opacity = 0; }
 
 // ---------- Çizim ----------
 function parcaCiz(f, now) {
-  const S = Math.round(s * DPR), kr = (f.r0 + f.rotK) & 3, spr = getSprite(f.t, kr, f.g, S), sw = spr.width / DPR, sh = spr.height / DPR;
+  const S = Math.round(s * DPR), kr = (f.r0 + f.rotK) & 3, act = activeSprite(f.t, kr, f.g, S), spr = act.body, sw = spr.width / DPR, sh = spr.height / DPR, pd = act.pad / DPR;
   const ang = f.rotT >= 0 ? ease(f.rotT / SURE_ROT) * Math.PI / 2 : 0;
   c.save(); c.translate(f.cx, f.cy);
   if (f.g) { // altın hale
@@ -207,6 +221,7 @@ function parcaCiz(f, now) {
   }
   c.globalAlpha = f.alpha;
   if (ang) c.rotate(ang);
+  c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = s * 0.2 * DPR; c.shadowOffsetY = s * 0.06 * DPR; c.drawImage(act.ring, -sw / 2 - pd, -sh / 2 - pd, act.ring.width / DPR, act.ring.height / DPR); c.restore();
   c.drawImage(spr, -sw / 2, -sh / 2, sw, sh);
   if (f.g) { // parıltı bandı hücrelerin üzerinden süzülür
     c.beginPath(); for (const [qx, qy] of cellsOf(f.t, kr)) c.rect(-sw / 2 + qx * s, -sh / 2 + qy * s, s, s);
@@ -316,7 +331,7 @@ function basla() {
   const S = Math.round(s * DPR), isit = []; for (const t of TYPES) for (let k = 0; k < 4; k++) isit.push([t, k, false]);
   isit.push(['sutun', 0, true], ['sutun', 1, true], ['kanun', 0, true]);
   if (MERMER) for (const t of TYPES) for (let k = 0; k < 4; k++) isit.push([t, k, 'm']);
-  const adimIsit = () => { const q = isit.shift(); if (q) { if (q[2] === 'm') getMarbleSprite(q[0], q[1], S); else getSprite(q[0], q[1], q[2], S); setTimeout(adimIsit, 16); } };
+  const adimIsit = () => { const q = isit.shift(); if (q) { if (q[2] === 'm') getMarbleSprite(q[0], q[1], S); else { getSprite(q[0], q[1], q[2], S); activeSprite(q[0], q[1], q[2], S); } setTimeout(adimIsit, 16); } };
   setTimeout(adimIsit, 200);
   requestAnimationFrame(kare);
 }
