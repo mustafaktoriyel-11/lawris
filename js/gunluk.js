@@ -2,7 +2,7 @@
 const KEY = 'lexstack.gunluk';
 export const EPOCH = Date.UTC(2026, 10, 24);   // 24 Kasım 2026 = Dava #1
 export const DURATION_MS = 120000;
-export const SHARE_URL = 'https://mustafaktoriyel-11.github.io/lexstack/';
+export const SHARE_URL = 'https://lexstack.lexodak.com/';
 const DAY = 86400000;
 
 // mulberry32: küçük, hızlı, tohumlu PRNG (yalnız günlük modda kullanılır)

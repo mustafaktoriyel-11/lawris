@@ -2,7 +2,7 @@
 
 *Türkçe (varsayılan) · [English version below](#english)*
 
-**▶ Oyna: https://mustafaktoriyel-11.github.io/lexstack/**
+**▶ Oyna: https://lexstack.lexodak.com/**
 
 Lex Stack, hukuk temalı, düşen bloklu bir bulmaca oyunudur. Tahta 9 sütun x 18 satırdır ve parçalar 3-6 hücreli evrensel hukuk sembolleridir: Sütun, Tokmak, Kanun, Terazi, Paragraf, Kılıç ve Kalem (Kalem iki kat, Kılıç üç torbada bir gelir). Düz HTML, CSS ve JavaScript (Canvas 2D) ile yazılmıştır; paket veya ağ bağımlılığı yoktur.
 
@@ -43,7 +43,7 @@ Oyun dört dilde gelir: Türkçe, İngilizce, İspanyolca ve Brezilya Portekizce
 
 ## English
 
-**Play: https://mustafaktoriyel-11.github.io/lexstack/**
+**Play: https://lexstack.lexodak.com/**
 
 Lex Stack is a legal-themed falling-block puzzle. The board is 9 columns x 18 rows and the pieces are 3-6 cell legal symbols: Column, Gavel, Law book, Scales, Section (§), Sword and Pen (the Pen appears twice per bag, the Sword every third bag). It is plain HTML, CSS and JavaScript (Canvas 2D) with no packages or network dependencies.
 
