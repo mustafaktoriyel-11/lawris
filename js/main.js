@@ -227,7 +227,7 @@ function lockPiece(hard) {
     score += pts; rows += n;
     flash(t('flash.verdict'));
     if (n >= 2) aslanHukum(n);
-    sfx.lineClear(n, level); haptic.lines(n);
+    sfx.lineClear(n, level, ltype); haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
     if (nl > level) {

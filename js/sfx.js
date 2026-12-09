@@ -10,6 +10,7 @@ const lastAt = {};
 function play(name, life, fn, { gap = 0, vol = 1, prio = false } = {}) {
   if (!music.sfxReady()) return;
   const A = music.core(); if (!A) return;
+  if (!smpLoading && !smpCtx) loadSamples(A.ctx);
   const now = performance.now();
   if (gap && now - (lastAt[name] || 0) < gap) return;
   if (live >= (prio ? MAX_LIVE + 4 : MAX_LIVE)) return;
@@ -22,6 +23,70 @@ function play(name, life, fn, { gap = 0, vol = 1, prio = false } = {}) {
   } catch (_) { /* yoksay */ }
 }
 const jit = (a) => 1 + (Math.random() * 2 - 1) * a;
+
+// ---- Gerçek örnekler (VCSL, CC0): tembel yüklenir; yüklenene dek eski sentez sesler çalar ----
+const SM = {};                 // ad -> { b: AudioBuffer, off: ilk ses saniyesi }
+const SNAMES = ['wood1', 'wood2', 'wood3', 'tick', 'clav1', 'clav2', 'cajon1', 'cajon2', 'cajon3', 'timp', 'timpL', 'bd', 'seal',
+  'slap1', 'slap2', 'rustle', 'tb_D4', 'tb_A4', 'tb_D5', 'gl_G5', 'gl_C6', 'fcym', 'hbell', 'tri', 'chimes', 'gong'];
+let smpLoading = false, smpCtx = null, svoices = 0;
+const SMAX = 16;               // aynı anda en çok örnek sesi (CPU + bellek)
+const have = (...ns) => ns.every((n) => SM[n]);
+const decodeBuf = (c, ab) => new Promise((res, rej) => {
+  try { const p = c.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); }
+});
+// MP3 kodlayıcı gecikmesine karşı gerçek ilk sesi bul (music.js ile aynı yaklaşım)
+function onsetOf(buf) {
+  const d = buf.getChannelData(0), n = Math.min(d.length, Math.floor(buf.sampleRate * 0.12));
+  let mx = 0; for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > mx) mx = v; }
+  const thr = Math.max(0.004, mx * 0.04);
+  let k = 0; while (k < n && Math.abs(d[k]) < thr) k++;
+  return k >= n ? 0 : Math.max(0, k / buf.sampleRate - 0.0015);
+}
+function loadSamples(c) {
+  if (smpLoading || !c || typeof fetch !== 'function') return;
+  smpLoading = true; smpCtx = c;
+  const queue = SNAMES.filter((n) => !SM[n]);
+  const worker = async () => {
+    while (queue.length) {
+      const n = queue.shift();
+      try {
+        const r = await fetch(new URL('../audio/sfx_' + n + '.mp3', import.meta.url).href);
+        if (!r.ok) throw new Error('http ' + r.status);
+        const buf = await decodeBuf(c, await r.arrayBuffer());
+        SM[n] = { b: buf, off: onsetOf(buf) };
+      } catch (_) { /* bu örnek yok: o ses sentez yedeğine düşer */ }
+    }
+  };
+  Promise.all([worker(), worker(), worker()]).then(() => { smpLoading = false; }, () => { smpLoading = false; });
+}
+// Örnek çal: v seviye, rate perde oranı, lp/hp süzgeç Hz, pan -1..1. Yüklü değilse false döner.
+function sp(A, o, name, t, { v = 1, rate = 1, pan = 0, lp = 0, hp = 0 } = {}) {
+  const S = SM[name]; if (!S || svoices >= SMAX || v < 0.004) return false;
+  try {
+    const c = A.ctx, src = c.createBufferSource(); src.buffer = S.b; src.playbackRate.value = rate;
+    const g = c.createGain(); g.gain.value = v;
+    const nodes = [src, g]; let cur = src;
+    if (hp) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; cur.connect(f); cur = f; nodes.push(f); }
+    if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; cur.connect(f); cur = f; nodes.push(f); }
+    cur.connect(g); cur = g;
+    if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); cur.connect(p); cur = p; nodes.push(p); }
+    cur.connect(o);
+    svoices++;
+    src.onended = () => { svoices = Math.max(0, svoices - 1); nodes.forEach((x) => { try { x.disconnect(); } catch (_) { /* yoksay */ } }); };
+    src.start(t, S.off);
+    return true;
+  } catch (_) { return false; }
+}
+const rrN = {};
+const rrPick = (k, arr) => arr[(rrN[k] = ((rrN[k] ?? -1) + 1) % arr.length)];
+// Perdeli çan notası: MIDI notasına en yakın örneği (tubular çan / glokenspiel) uygun hızla çal
+const BELLS = [[62, 'tb_D4'], [69, 'tb_A4'], [74, 'tb_D5'], [79, 'gl_G5'], [84, 'gl_C6']];
+function bellNote(A, o, t, midi, v, pan = 0) {
+  let best = null, bd = 99;
+  for (const [m, n] of BELLS) { if (!SM[n]) continue; if (midi <= 77 && n.startsWith('gl')) continue; const d = Math.abs(midi - m); if (d < bd) { bd = d; best = [m, n]; } }
+  if (!best) return false;
+  return sp(A, o, best[1], t, { v, rate: Math.pow(2, (midi - best[0]) / 12) * jit(0.002), pan });
+}
 
 // Testere yığını (pirinç havası): detune'lu testereler -> alçak geçiren (süpürmeli) -> zarf
 function brass(A, o, t, midi, dur, v, bright = 1) {
@@ -158,19 +223,110 @@ function tail(A, o, t, midi, v, pan = 0) {
   bell(A, o, t + 0.11, midi, v * 0.32, 0.5, pan * 0.6); bell(A, o, t + 0.22, midi, v * 0.16, 0.45, -pan * 0.6);
 }
 
+// Satır silme, gerçek örneklerle: (a) ortak ödül katmanı (Re tonunda çan/glokenspiel, satır sayısıyla zenginleşir; 4'te gong)
+// + (b) tamamlayan parçanın imza vurgusu. Yüklü değilse false (sentez yedeği).
+function clearSamples(A, o, t, n, r, type) {
+  if (!have('tb_D5', 'gl_G5', 'timp')) return false;
+  const nn = Math.max(1, Math.min(4, n | 0));
+  const S = 0.058;
+  // imza vurgusu (en başta, vuruşla birlikte)
+  signature(A, o, t, type, nn);
+  // ortak ödül motifi: her seferinde aynı ilk çift nota (Re5 + La5), sonra sayıya göre yükselen arpej
+  const notes = [[12, 0.62, -0.1], [19, 0.46, 0.15]];
+  if (nn >= 2) notes.push([16, 0.4, -0.2], [24, 0.4, 0.25]);
+  if (nn >= 3) notes.push([7, 0.4, -0.3], [28, 0.34, 0.3], [31, 0.3, 0.1]);
+  if (nn >= 4) notes.push([0, 0.5, 0], [26, 0.34, -0.3], [36, 0.26, 0.3]);
+  notes.forEach(([x, v, pn], i) => bellNote(A, o, t + 0.02 + i * S, r + x, v, pn));
+  if (nn >= 3) {      // akor çiçeği: tüm notalar bir arada, uzun sönüm
+    const tb = t + 0.02 + notes.length * S * 0.7;
+    [0, 7, 12, 16, 19].forEach((x, i) => bellNote(A, o, tb, r + x, 0.22, (i - 2) * 0.25));
+  }
+  if (nn >= 2) sp(A, o, 'timp', t, { v: 0.35 + 0.1 * nn, rate: Math.pow(2, (r - 62) / 12) * jit(0.02), lp: 1500 });
+  if (nn >= 4) {      // 4 satır: gong
+    sp(A, o, 'gong', t + 0.04, { v: 0.62, rate: 1 });
+    sp(A, o, 'fcym', t + 0.3, { v: 0.2, rate: 1, pan: -0.3 });
+  }
+  if (nn >= 3) sparkle(A, o, t + 0.1, 0.5, 4200, 0.1);
+  return true;
+}
+// Parçaya göre gerçek örnek yerleşmesi: [sert katman havuzu, sert hız, sert seviye, gövde havuzu, gövde hız, gövde seviye, alçak geçiren Hz]
+const LOCKS = {
+  default:  [['wood1', 'wood2', 'wood3'], 1.0, 0.55, ['cajon1', 'cajon2'], 1.0, 0.5, 5200],
+  sutun:    [['clav1', 'clav2'], 0.85, 0.6, ['cajon1', 'cajon2'], 0.85, 0.55, 4200],     // mermer: sert, kuru
+  tokmak:   [['wood1', 'wood2'], 0.85, 0.65, ['cajon1', 'cajon2'], 0.95, 0.45, 4800],    // ahşap
+  kanun:    [['wood3', 'clav1'], 0.7, 0.45, ['cajon3'], 0.75, 0.7, 3400],                // kalın taş tablet: ağır
+  terazi:   [['clav1', 'clav2'], 1.12, 0.5, ['cajon1', 'cajon2'], 1.15, 0.38, 5600],
+  paragraf: [['wood3', 'wood2'], 1.05, 0.38, ['seal'], 1.0, 0.62, 4200],                 // mühür: boğuk
+  kilic:    [['clav2', 'clav1'], 1.3, 0.55, ['cajon1', 'cajon2'], 1.2, 0.34, 6500],
+  kalem:    [['wood3', 'wood1'], 1.3, 0.42, ['cajon2', 'cajon1'], 1.35, 0.26, 6000],     // hafif
+};
+// Örneklerle yerleşme; yüklü değilse false (sentez yedeği çalışır). heavy: sert düşürme için ağır katman
+function lockSamples(A, o, t, type, heavy) {
+  const L = LOCKS[type] || LOCKS.default;
+  if (!have('cajon1', 'wood1')) return false;
+  const k = jit(0.04), hv = heavy ? 1.25 : 1;
+  const hard = rrPick('lk' + type, L[0]), body = rrPick('lb' + type, L[3]);
+  if (!SM[hard] || !SM[body]) return false;
+  sp(A, o, hard, t, { v: L[2] * hv, rate: L[1] * k, lp: L[6] });
+  sp(A, o, body, t + 0.002, { v: L[5] * hv, rate: L[4] * jit(0.04), lp: L[6] * 0.7 });
+  return true;
+}
+// Her olay için hafif "mühür" imzaları: tamamlayan parçanın türüne göre kısa vurgu (satır silmede üstte)
+function signature(A, o, t, type, n) {
+  const gain = 1 + Math.min(3, n - 1) * 0.07;
+  switch (type) {
+    case 'tokmak':   // ahşap tokmak vuruşu: "Hüküm!"
+      sp(A, o, rrPick('sg', ['slap1', 'slap2']), t, { v: 0.95 * gain, rate: jit(0.03) });
+      sp(A, o, 'wood1', t, { v: 0.35, rate: 0.8 * jit(0.03), lp: 4500 });
+      sp(A, o, 'cajon1', t, { v: 0.4, rate: 0.9, lp: 2500 });
+      return true;
+    case 'terazi':   // ince metal kefe çınlaması
+      sp(A, o, 'fcym', t, { v: 0.55 * gain, rate: jit(0.02), pan: 0.2 });
+      sp(A, o, 'hbell', t + 0.015, { v: 0.32 * gain, rate: 1.3 * jit(0.02), pan: -0.2 });
+      return true;
+    case 'kilic':    // parlak metalik "şing"
+      sp(A, o, 'tri', t, { v: 0.5 * gain, rate: 1.25 * jit(0.02) });
+      sp(A, o, 'chimes', t, { v: 0.3 * gain, rate: 1.0 });
+      shing(A, o, t, 0.22 * gain);
+      return true;
+    case 'kalem':    // yumuşak kâğıt hışırtısı
+      sp(A, o, 'rustle', t, { v: 0.8, rate: jit(0.05) });
+      sp(A, o, 'rustle', t + 0.07, { v: 0.5, rate: 1.15 * jit(0.05), pan: 0.2 });
+      sp(A, o, 'tick', t + 0.1, { v: 0.2, rate: 1.4 });
+      return true;
+    case 'sutun':    // ağır taş gümbürtüsü
+      sp(A, o, 'timpL', t, { v: 0.85 * gain, rate: 1.0 * jit(0.03), lp: 1500 });
+      sp(A, o, 'bd', t, { v: 0.4, rate: 1.0, lp: 1200 });
+      return true;
+    case 'kanun':    // LEX tableti: daha da ağır
+      sp(A, o, 'timpL', t, { v: 0.9 * gain, rate: 0.9 * jit(0.03), lp: 1300 });
+      sp(A, o, 'bd', t, { v: 0.7, rate: 0.9, lp: 1000 });
+      sp(A, o, 'cajon3', t, { v: 0.3, rate: 0.7, lp: 1800 });
+      return true;
+    case 'paragraf': // balmumu mühür damgası: boğuk tok vuruş
+      sp(A, o, 'seal', t, { v: 0.95 * gain, rate: 0.95 * jit(0.03) });
+      sp(A, o, 'cajon2', t, { v: 0.45, rate: 0.8, lp: 1800 });
+      sp(A, o, 'tick', t + 0.004, { v: 0.2, rate: 0.9 });
+      return true;
+    default: return false;
+  }
+}
+
 export const sfx = {
   // Arayüz tıkı: yumuşak ahşap/kâğıt, biraz gövdeli
   ui() {
-    play('ui', 0.12, (A, o, t) => {
+    play('ui', 0.2, (A, o, t) => {
       const k = jit(0.05);
+      if (have('wood3') && sp(A, o, 'wood3', t, { v: 0.45, rate: 1.15 * k, lp: 5000 })) return;
       A.tone(o, t, 'sine', 980 * k, 520 * k, 0.002, 0.04, 0.34);
       A.tone(o, t, 'sine', 240 * k, 150, 0.003, 0.07, 0.3);
       A.noiseTo(o, t, 'bandpass', 2200 * k, 1500, 2, 0.001, 0.02, 0.32);
     }, { gap: 25 });
   },
   move() {
-    play('move', 0.05, (A, o, t) => {
+    play('move', 0.12, (A, o, t) => {
       const k = jit(0.05);
+      if (have('tick') && sp(A, o, 'tick', t, { v: 0.2, rate: 1.5 * k, lp: 3800 })) return;
       A.noiseTo(o, t, 'bandpass', 2000 * k, 1700, 3, 0.001, 0.016, 0.16);
       A.tone(o, t, 'sine', 900 * k, 700, 0.001, 0.018, 0.07);
     }, { gap: 35 });
@@ -184,37 +340,47 @@ export const sfx = {
   },
   // Dönüş: kısa hışırtı (1.2-3 kHz süpürme) + ~1.5 kHz perdeli tık
   rotate() {
-    play('rotate', 0.1, (A, o, t) => {
+    play('rotate', 0.2, (A, o, t) => {
       const k = jit(0.07);
-      A.noiseTo(o, t, 'bandpass', 1200 * k, 3000 * k, 1.6, 0.004, 0.045, 0.85);   // swish
-      A.tone(o, t + 0.022, 'sine', 1500 * k, 1250 * k, 0.001, 0.035, 0.5);         // perdeli tık
-      A.tone(o, t + 0.022, 'triangle', 750 * k, 640 * k, 0.001, 0.03, 0.18);
-      A.noiseTo(o, t + 0.022, 'bandpass', 3000, 2600, 1.2, 0.0006, 0.01, 0.38);    // tık geçicisi
+      if (have('tick') && sp(A, o, 'tick', t, { v: 0.3, rate: 1.1 * k, lp: 4500 })) {   // minik ahşap tık + çok hafif hışırtı
+        A.noiseTo(o, t, 'bandpass', 1400 * k, 2600 * k, 1.2, 0.004, 0.035, 0.12);
+        return;
+      }
+      A.noiseTo(o, t, 'bandpass', 1200 * k, 2600 * k, 1.4, 0.004, 0.04, 0.5);     // hışırtı
+      A.tone(o, t + 0.02, 'triangle', 640 * k, 520 * k, 0.002, 0.035, 0.3);       // sıcak ahşap tık (bip değil)
+      A.noiseTo(o, t + 0.02, 'bandpass', 2400, 2000, 1.2, 0.0006, 0.01, 0.3);
     }, { gap: 45 });
   },
   hold() {
-    play('hold', 0.3, (A, o, t) => {
+    play('hold', 0.4, (A, o, t) => {
+      if (have('rustle') && sp(A, o, 'rustle', t, { v: 0.5, rate: 1.1 * jit(0.04), pan: 0.15 })) return;
       A.noiseTo(o, t, 'bandpass', 3600, 1200, 0.8, 0.04, 0.24, 0.42);               // kâğıt kayması
       A.noiseTo(o, t + 0.02, 'highpass', 5200, 2600, 0.6, 0.05, 0.2, 0.12);
       A.tone(o, t + 0.17, 'sine', 600, 420, 0.003, 0.05, 0.1);
     }, { gap: 60 });
   },
   // Her parça yerleşmesi: tok
-  lock(type) { play('lock', 0.3, (A, o, t) => thud(A, o, t, type, false), { gap: 20, prio: true }); },
+  lock(type) { play('lock', 0.5, (A, o, t) => { if (!lockSamples(A, o, t, type, false)) thud(A, o, t, type, false); }, { gap: 20, prio: true }); },
   // Hızlı düşürme: hızlı hışırtı, ardından ağır gümbürtü (mesafe n hücre)
   hardDrop(type, n = 8) {
     const d = Math.max(0.1, Math.min(0.17, 0.07 + n * 0.006));
-    play('hard', 0.5, (A, o, t) => {
-      A.noiseTo(o, t, 'bandpass', 2800, 300, 1.2, 0.01, d, 0.8);             // aşağı süpürmeli whoosh
-      A.tone(o, t, 'sine', 1400, 250, 0.008, d, 0.14);
-      thud(A, o, t + d * 0.92, type, true);
+    play('hard', 1.3, (A, o, t) => {
+      const smp = have('timp', 'bd', 'cajon1', 'wood1');
+      A.noiseTo(o, t, 'bandpass', 2800, 300, 1.2, 0.01, d, smp ? 0.28 : 0.8);            // aşağı süpürmeli whoosh (örnekte hafif)
+      if (!smp) A.tone(o, t, 'sine', 1400, 250, 0.008, d, 0.14);
+      const tt = t + d * 0.92, heavy = type === 'kanun' || type === 'sutun';
+      if (!smp) { thud(A, o, tt, type, true); return; }
+      lockSamples(A, o, tt, type, true);
+      sp(A, o, heavy && SM.timpL ? 'timpL' : 'timp', tt, { v: heavy ? 0.85 : 0.7, rate: jit(0.04), lp: 1600 });   // timpani
+      sp(A, o, 'bd', tt, { v: heavy ? 0.6 : 0.4, rate: jit(0.04), lp: 1400 });
     }, { prio: true });
   },
   // Satır silme: sayıya göre kademeli (1: ışıltılı çınlama, 2: daha yüksek+ikinci ses, 3: arp+akor çiçeği, 4+: fanfar); seviye ile hafifçe yükselir
-  lineClear(n, lvl = 0) {
+  lineClear(n, lvl = 0, type = '') {
     const sh = Math.max(0, Math.min(3, lvl)), r = 62 + sh;     // Re + mahkeme başına yarım perde
     const br = 1 + sh * 0.12;
-    play('clear', 1.8, (A, o, t) => {
+    play('clear', 3.4, (A, o, t) => {
+      if (clearSamples(A, o, t, n, r, type)) return;
       if (n === 1) {
         thump(A, o, t, 0.28);
         shing(A, o, t, 0.55);

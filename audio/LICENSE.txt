@@ -10,6 +10,10 @@ Source instruments: Folk Harp, Concert Harp, Bowed and Plucked Psaltery,
 Baroque Soprano and Alto Recorder, Frame Drum, Darbuka, Finger Cymbals,
 Tambourine, Claps, Small Shaker.
 
+sfx_*.mp3 (game sound effects): Woodblock, Claves, Cajon, Timpani, Bass Drum,
+Frame Drum, Slapstick, Finger Cymbals, Nepalese Hand Bells, Triangle, Mark Tree
+(wind chimes), Cabasa, Tubular Bells, Glockenspiel, Gong (same VCSL, CC0).
+
 Modifications: single notes/hits selected, silence trimmed, shortened with a
 fade-out, high-pass filtered (45 Hz), loudness-normalized, converted to mono
 32 kHz MP3 (64 kbps). No attribution is required under CC0; credit is given

@@ -1,6 +1,7 @@
 // Lex Stack - ana menü "attract mode": oyunun gerçek parçaları gökten süzülür, dönüp hedef sütuna yönelir,
 // plazadaki yığına oturur; dolan satır altın ışıkla silinir. Yığın önbellekte (statik tuval), düşen parça
 // ayrı bir tuvalde kirli-dikdörtgenle çizilir; hareket yokken hiç çizim yapılmaz.
+import './menucanli.js';
 import { TYPES, cellsOf, sizeOf, hasCell, getSprite, getMarbleSprite } from './pieces.js';
 // Menü bir vitrin: parçalar renkli kalır (mermer dönüşümü yalnız oyunda)
 const MERMER = false;
@@ -10,7 +11,7 @@ const mk = (cls) => { const e = document.createElement('canvas'); e.className = 
 const stCv = mk('menu-yigin-st'), fxCv = mk('menu-yigin-fx');
 const stc = stCv.getContext('2d'), c = fxCv.getContext('2d');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COLS = 9, ROWS = 5, SURE_ROT = 0.12;
+const COLS = 9, ROWS = 4, SURE_ROT = 0.12;
 
 let W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 0, lionB = 0;
 let grid = [], kirli = true, filtre = null, fly = null, clr = null, fade = null, bekle = 0.4, son = 0, gizliydi = false;
@@ -76,16 +77,14 @@ function kur() {
   W = r.width; H = r.height;
   if (!W || !H) return false;
   DPR = Math.min(2, devicePixelRatio || 1);
-  // görsel yüksekliğe sığar (genişlik/yükseklik = 0.558); yığın görselin ortasında, düğme çubuğunun üstündeki plazada durur
-  const iw = Math.min(W, H * 0.558);
-  const s0 = clamp(Math.min(iw / 12.5, H * 0.042), 20, 64);
-  s = Math.round(s0 * DPR) / DPR;
-  const probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)';
-  menu.appendChild(probe); const safe = parseFloat(getComputedStyle(probe).paddingBottom) || 0; probe.remove();
-  bw = COLS * s; bx = Math.round(((W - bw) / 2) * DPR) / DPR;
+  // görsel yüksekliğe sığar ve ortalanır (style.css .mm-img); zemin = tribünün üst yüzeyi, yan sınır = iki heykel kaide arası
+  const IW = 1438, IH = 2576, ik = H / IH, iw = H * IW / IH, ix0 = (W - iw) / 2;
+  const FLOOR = 1893, PL = 250, PR = 1187, TOPMAX = 1535;   // görsel pikseli: yüzey ön kenarı, kaide iç kenarları (+pay), kapı altı sınırı
+  const sFit = Math.min((PR - PL) * ik / COLS, (FLOOR - TOPMAX) * ik / ROWS);
+  s = Math.max(10, Math.floor(sFit * DPR) / DPR);
+  bw = COLS * s; bx = Math.round((ix0 + ((PL + PR) / 2) * ik - bw / 2) * DPR) / DPR;
   ledge = 0;
-  const bar = menu.querySelector('.mm-bar'), barTop = bar ? bar.getBoundingClientRect().top - menu.getBoundingClientRect().top : H - 120 - safe;
-  by = Math.round((barTop - 14) * DPR) / DPR;
+  by = Math.round(FLOOR * ik * DPR) / DPR;
   const lion = menu.querySelector('.mm-lion'); lionB = lion ? lion.getBoundingClientRect().bottom - menu.getBoundingClientRect().top : 0; zt = by - ROWS * s;
   const pad = 18;
   sx0 = bx - pad; sw0 = bw + pad * 2; sy0 = zt - Math.round(s * 0.9); sh0 = by + pad - sy0;

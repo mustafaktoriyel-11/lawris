@@ -731,3 +731,4 @@ html .pop.kedi-corner.rm { animation-name: popHintFade !important; }
   html.ui-mix.rails #pad button.rot { width: 94px; height: 94px; }
   html.ui-mix.rails #pad button.hld { width: 60px; height: 60px; }
 }
+.mm-canli { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
