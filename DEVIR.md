@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (9 Aralık 2026)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v50**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v51**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -22,7 +22,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Tam ekran:** Android sürükleyici mod (`android-ayar/java/MainActivity.java`), PWA `display: fullscreen`. **Gerçek cihazda henüz denenmedi.**
 - **Deneme modu:** ayarlar panelinde "v1.0.0"ye (veya duraklatma kartı başlığına) 3 sn içinde 7 dokunuş. ⚑ "zorlandım" işareti (tahtanın sağ altı), "Rapor" düğmesi paylaşım menüsünü açar (`js/deneme.js`, son 20 oyun). Veri yalnız cihazda.
 
-- **Telif (v50):** LICENSE (tüm hakları saklıdır, TR+EN; VCSL örnekleri CC0 istisnası), ayarlar panelinde © 2026 Mustafa Gökdemir, README sonunda not. Kullanıcıya önerildi: Play öncesi depoyu gizli yapıp siteyi Cloudflare Pages'e taşımak.
+- **Telif (v50):** LICENSE (tüm hakları saklıdır, TR+EN; VCSL örnekleri CC0 istisnası), ayarlar panelinde © 2026 Mustafa Gökdemir, README sonunda not. İletişim e-postası (geçici): lexodak@gmail.com (privacy.html, privacy-en.html, LICENSE). Kullanıcıya önerildi: Play öncesi depoyu gizli yapıp siteyi Cloudflare Pages'e taşımak.
 
 ## Sıradaki işler
 1. **Kullanıcı bugün Deneme modu raporu gönderecek** → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar).
