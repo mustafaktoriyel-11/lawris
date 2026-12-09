@@ -59,8 +59,8 @@ export function aslanSeviye(head, body) {
 export function aslanSoyle(text, ms = 3000) {
   enqueue({ kind: 'seviye', who: 'aslan', text, cls: 'aslan-side', ms });
 }
-export function kediSoyle(text, ms = 2200) {
-  enqueue({ kind: 'kedi', who: 'kedi', text, cls: 'kedi-corner', ms: Math.min(ms, 2200) });
+export function kediSoyle(text, ms = 4200) {
+  enqueue({ kind: 'kedi', who: 'kedi', text, cls: 'kedi-corner', ms: Math.min(ms, 5000) });
 }
 export function kediMenu() {
   const b = $('menuBubble');

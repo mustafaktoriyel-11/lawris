@@ -3,6 +3,7 @@ import { COLS, ROWS } from './board.js';
 import { THEME as TH, levelFade } from './theme.js';
 import { getSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C } from './pieces.js';
 import { makeBackdrop } from './roma.js';
+import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
 
 const TOP = 1.7;     // alınlık yüksekliği (hücre)
@@ -16,6 +17,7 @@ const SWEEP_MS = 900, SHIM_MS = 700, BAND_FEATHER = 1.5;
 // Oynanabilirlik katmanı: renkli sürüm alt satırlarda karartılır (yığın bölgesi); parçaların etrafında yumuşak koyu hale + gölge
 const VEIL = ['rgb(8,22,52)', 'rgb(4,28,38)', 'rgb(52,16,8)', 'rgb(4,8,34)'], VEIL_A = 0.4, VEIL_FROM = 0.3;
 const HALO_A = 0.5, HALO_FLASH = 0.35;
+const SCENE_A0 = 0.6, SCENE_A1 = 0.72;   // boyalı sahnenin oyun sırasındaki gücü: mekânda ilerledikçe (0..8 satır) netleşir; altında zemin (aşama) rengi görünür
 const flashEnv = (f, now) => {
   const tt = now - f.t0, k = tt / f.dur; if (k < 0 || k >= 1) return 0;
   return f.amp * (f.shim ? (k < 0.45 ? 1 : 1 - smooth((k - 0.45) / 0.55)) : Math.min(smooth(tt / 100), 1 - smooth((tt - 330) / Math.max(1, f.dur - 330))));
@@ -57,6 +59,7 @@ export class Renderer {
     this.vz = { id: -1, lx: 0, ly: 0, la: 0, lf: 0, ly0: 0, X: { v0: 0, t0: 0, dur: 1 }, Y: { v0: 0, t0: 0, dur: 1 }, A: { v0: 0, t0: 0, dur: 1 } };
     this.pend = 0; this.trl = null; this.shk = 0;
     this.s = 20; this.dpr = 1; this.calm = 0; this.calmT = 0;
+    sahne.want(0);
     this.prog = {}; this.progT = {}; this.flashes = []; this.lastT = 0;   // Roma'yı yeniden inşa: seviye başına gösterilen/hedef ilerleme (0..8 satır)
   }
 
@@ -89,8 +92,13 @@ export class Renderer {
   // Bir seviyenin arka planı: sönük sürüm + aşağıdan yukarı açılan / ışık süpürmesiyle açılan renkli sürüm
   paintLevel(c, lv, alpha, now) {
     const s = this.s, bw = COLS * s, bh = ROWS * s;
-    const mut = this.bdrop[lv] || (this.bdrop[lv] = makeBackdrop(lv, bw, bh, false));
-    c.globalAlpha = alpha; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1;
+    // Boyalı sahne (img/sahne): hazırsa kullanılır, yüklenirken yalnız zemin rengi; görsel yüklenemezse eski çizim (yedek)
+    const ss = sahne.status(lv), sv = ss === 'ok' ? sahne.variants(lv, bw, bh) : null;
+    if (ss === 'load') return;
+    let mut, str = 1;
+    if (sv) { mut = sv.mut; str = SCENE_A0 + (SCENE_A1 - SCENE_A0) * Math.min(1, (this.prog[lv] || 0) / 8); }
+    else mut = this.bdrop[lv] || (this.bdrop[lv] = makeBackdrop(lv, bw, bh, false));
+    c.globalAlpha = alpha * str; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1;
     // Kullanıcı kararı: arka plan adım adım açılmaz; yalnız satır silinince anlık parlama (p = 0)
     const p = 0, fl = this.flashes.filter((f) => f.lv === lv);
     if (p <= 0.002 && !fl.length) return;
@@ -100,7 +108,7 @@ export class Renderer {
     if (!ent) ent = this.comp[lv] = { cv: Object.assign(document.createElement('canvas'), { width: bw, height: bh }), key: '' };
     const streaks = [];
     if (fl.length || ent.key !== key) {
-      const col = this.bdrop[lv + 'c'] || (this.bdrop[lv + 'c'] = makeBackdrop(lv, bw, bh, true));
+      const col = sv ? sv.col : (this.bdrop[lv + 'c'] || (this.bdrop[lv + 'c'] = makeBackdrop(lv, bw, bh, true)));
       const m = this.mctx; m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; m.clearRect(0, 0, bw, bh);
       if (p > 0.002) {   // kalıcı bölge: alt p kadarı, yumuşak üst kenar
         const yTop = bh * (1 - p), fh = FEATHER * s, g = m.createLinearGradient(0, yTop - fh / 2, 0, yTop + fh / 2);
@@ -234,6 +242,7 @@ export class Renderer {
         this.prog[k] = Math.abs(d) < 0.004 ? this.progT[k] : (this.prog[k] || 0) + d * (1 - Math.exp(-dt / 260));
       }
       for (let i = this.flashes.length - 1; i >= 0; i--) if (nowT - this.flashes[i].t0 >= this.flashes[i].dur) this.flashes.splice(i, 1);
+      if (this._wl !== f.b) { this._wl = f.b; sahne.want(f.b, [f.a]); }
       c.save(); c.beginPath(); c.rect(this.bx, this.by, bw, bh); c.clip();
       if (f.e < 1 && f.a !== f.b) this.paintLevel(c, f.a, 1 - f.e, nowT);
       this.paintLevel(c, f.b, f.a !== f.b ? f.e : 1, nowT);
@@ -308,20 +317,32 @@ export class Renderer {
     this._gc = this._gc || {};
     if (this._gc[type]) return this._gc[type];
     let col = '243,235,211';
-    try {
-      const sp = getSprite(type, 0, false, 32), k = document.createElement('canvas'); k.width = k.height = 1;
-      const x = k.getContext('2d'); x.drawImage(sp, 0, 0, 1, 1);
-      const d = x.getImageData(0, 0, 1, 1).data;
-      if (d[3] > 20) col = d[0] + ',' + d[1] + ',' + d[2];
+    try {   // en doygun (ve opak) pikseli al: ortalama gri-donuk çıkıyordu
+      const sp = getSprite(type, 0, false, 32), N = 12, k = document.createElement('canvas'); k.width = k.height = N;
+      const x = k.getContext('2d'); x.drawImage(sp, 0, 0, N, N);
+      const d = x.getImageData(0, 0, N, N).data, hist = new Map(); let best = 0, bc = null;
+      for (let i = 0; i < d.length; i += 4) {   // en sık görülen (kaba kovalı) orta tonlu renk: parçanın gövde rengi
+        if (d[i + 3] < 200) continue;
+        const mx = Math.max(d[i], d[i + 1], d[i + 2]), mn = Math.min(d[i], d[i + 1], d[i + 2]);
+        if (mx < 50 || (mn > 215 && mx - mn < 30)) continue;
+        const key = (d[i] >> 5) * 64 + (d[i + 1] >> 5) * 8 + (d[i + 2] >> 5), e = hist.get(key) || { n: 0, r: 0, g: 0, b: 0 };
+        e.n++; e.r += d[i]; e.g += d[i + 1]; e.b += d[i + 2]; hist.set(key, e);
+        if (e.n > best) { best = e.n; bc = [Math.round(e.r / e.n), Math.round(e.g / e.n), Math.round(e.b / e.n)]; }
+      }
+      if (bc) col = bc.map((v) => Math.min(255, Math.round(v + (255 - v) * 0.12))).join(',');
     } catch (_) { /* varsayılan açık renk */ }
     return (this._gc[type] = col);
   }
   drawGhost(c, p, gy, s) {
     const cells = cellsOf(p.type, p.rot), has = new Set(cells.map((q) => q[0] + ',' + q[1]));
-    const ox = this.bx + p.x * s, oy = this.by + gy * s;
+    const ox = this.bx + p.x * s, oy = this.by + gy * s, rgb = this.ghostColor(p.type);
+    const lt = rgb.split(',').map((v) => Math.round(+v + (255 - v) * 0.55)).join(',');   // parça renginin açık tonu: dış hat
     c.save();
-    c.fillStyle = 'rgba(' + this.ghostColor(p.type) + ',0.22)';
+    // iç dolgu: parça renginde belirgin yarı saydam dolgu + üstte ince açık parıltı (gerçek parçadan farkı: mat, içi boş, kesikli hat)
+    c.fillStyle = 'rgba(' + rgb + ',0.42)';
     for (const [cx, cy] of cells) c.fillRect(ox + cx * s, oy + cy * s, s, s);
+    c.fillStyle = 'rgba(255,255,255,0.10)';
+    for (const [cx, cy] of cells) c.fillRect(ox + cx * s + s * 0.12, oy + cy * s + s * 0.12, s * 0.76, s * 0.76);
     c.beginPath();
     for (const [cx, cy] of cells) {
       const x0 = ox + cx * s, y0 = oy + cy * s, x1 = x0 + s, y1 = y0 + s;
@@ -331,9 +352,19 @@ export class Renderer {
       if (!has.has((cx + 1) + ',' + cy)) { c.moveTo(x1, y0); c.lineTo(x1, y1); }
     }
     c.lineCap = 'round';
-    c.strokeStyle = 'rgba(0,0,0,0.35)'; c.lineWidth = 3.5; c.stroke();   // koyu alt çizgi: açık zeminde de seçilir
-    c.strokeStyle = 'rgba(243,235,211,0.92)'; c.lineWidth = 1.5; c.stroke();
+    c.strokeStyle = 'rgba(0,0,0,0.5)'; c.lineWidth = Math.max(4, s * 0.1); c.stroke();   // koyu alt çizgi: açık zeminde de seçilir
+    c.strokeStyle = 'rgba(' + lt + ',1)'; c.lineWidth = Math.max(2.4, s * 0.06); c.stroke();
     c.restore();
+  }
+  // Boş Talik kutusunda soluk ⇄ simgesi
+  drawHoldIcon(c, w, h) {
+    const u = Math.min(w, h), cx = w / 2, cy = h / 2, a = u * 0.3, hd = u * 0.12;
+    c.save();
+    c.strokeStyle = 'rgba(240,217,138,0.42)'; c.lineWidth = Math.max(1.5, u * 0.07); c.lineCap = 'round'; c.lineJoin = 'round';
+    c.beginPath();
+    c.moveTo(cx - a, cy - u * 0.1); c.lineTo(cx + a, cy - u * 0.1); c.moveTo(cx + a - hd, cy - u * 0.1 - hd); c.lineTo(cx + a, cy - u * 0.1); c.lineTo(cx + a - hd, cy - u * 0.1 + hd);
+    c.moveTo(cx + a, cy + u * 0.1); c.lineTo(cx - a, cy + u * 0.1); c.moveTo(cx - a + hd, cy + u * 0.1 - hd); c.lineTo(cx - a, cy + u * 0.1); c.lineTo(cx - a + hd, cy + u * 0.1 + hd);
+    c.stroke(); c.restore();
   }
   drawBursts(c, list) {
     const now = performance.now(), geo = { bx: this.bx, by: this.by, cols: COLS, rows: ROWS, s: this.s };
@@ -427,10 +458,10 @@ export class Renderer {
     c.fillStyle = C.goldD; c.fillRect(this.bx, this.by - 0.05 * s, COLS * s, 0.05 * s);
   }
 
-  drawPreview(cv, piece) {
+  drawPreview(cv, piece, emptyIcon) {
     const c = cv.getContext('2d');
     c.clearRect(0, 0, cv.width, cv.height);
-    if (!piece) return;
+    if (!piece) { if (emptyIcon) this.drawHoldIcon(c, cv.width, cv.height); return; }
     const sz = sizeOf(piece.type, 0);
     const s = Math.max(2, Math.floor(Math.min(cv.width / sz.w, cv.height / sz.h, cv.width / 3.4) * (piece.golden ? 0.8 : 0.94)));
     const img = getSprite(piece.type, 0, piece.golden, s);

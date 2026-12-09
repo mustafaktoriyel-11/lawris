@@ -97,8 +97,9 @@ function refill() {
 const hasGoldenView = () => queue.some((p) => p.golden) || (held && held.golden);
 function drawQueue() {
   prevCvs.forEach((cv, i) => renderer.drawPreview(cv, queue[i]));
-  renderer.drawPreview(holdCv, held);
+  renderer.drawPreview(holdCv, held, true);
   $('holdBox').classList.toggle('used', holdUsed);
+  $('holdBox').classList.toggle('empty', !held);
 }
 // parçayı tepeye yerleştirir; sığmazsa oyun biter
 function place(p) {
@@ -142,7 +143,7 @@ function stagePop() {
   if (sp && sp.animate && !REDUCED_MOTION) sp.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.75)', color: '#E6C45A', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-out' });
 }
 function toast(text, gold) {
-  if (state === 'play' && gold) { kediSoyle(text, 2200); return; }
+  if (state === 'play' && gold) { kediSoyle(text, 4200); return; }
   const el = $('toast');
   el.textContent = text;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
@@ -536,7 +537,9 @@ let lastKey = '';
 // Dikey ekranda yan raylar: Talik + puan solda, Sıradaki + düğmeler sağda.
 // Kural: tahta tam genişlikteyken hücre boyutu (cF) ile raylar için yer ayrılınca (cR) karşılaştırılır;
 // genişlik artıyorsa (tahta yükseklikle sınırlı) ya da hücre en çok %10 küçülüyorsa raylar kullanılır.
-const RAIL_MIN = 92, RAIL_GAP = 8, BOARD_CW = COLS + 2, BOARD_CH = ROWS + 2.2;
+const RAIL_GAP = 8, BOARD_CW = COLS + 2, BOARD_CH = ROWS + 2.2;
+// raylar telefonda >= 92 px; tablette (>= 600 px) ekran genişliğiyle büyür ki üst bilgiler ve düğmeler tablette de okunaklı olsun
+const railMin = () => (window.innerWidth >= 600 ? Math.min(190, Math.round(window.innerWidth * 0.15)) : 92);
 function railsWanted(w) {
   const root = document.documentElement;
   if (!root.classList.contains('ui-mix')) return false;
@@ -546,8 +549,8 @@ function railsWanted(w) {
   root.classList.add('rails'); const rw = w.clientWidth, rh = w.clientHeight;
   if (!had) root.classList.remove('rails');
   const cF = Math.min(fw / BOARD_CW, fh / BOARD_CH);
-  const cR = Math.min((rw - 2 * (RAIL_MIN + RAIL_GAP)) / BOARD_CW, rh / BOARD_CH);
-  return cR >= cF * 0.9;
+  const cR = Math.min((rw - 2 * (railMin() + RAIL_GAP)) / BOARD_CW, rh / BOARD_CH);
+  return cR >= cF * (window.innerWidth >= 600 ? 0.78 : 0.9);
 }
 function layout() {
   const w = $('stage');
@@ -557,7 +560,7 @@ function layout() {
   const cw = w.clientWidth, ch = w.clientHeight;
   if (!cw || !ch) return;
   const d = window.devicePixelRatio || 1;
-  renderer.resize(rails ? cw - 2 * (RAIL_MIN + RAIL_GAP) : cw, ch);
+  renderer.resize(rails ? cw - 2 * (railMin() + RAIL_GAP) : cw, ch);
   const rs = document.documentElement.style;
   rs.setProperty('--cell', renderer.cellCss + 'px');
   rs.setProperty('--stw', canvas.getBoundingClientRect().width + 'px');
