@@ -83,3 +83,7 @@ Android uygulaması Capacitor ile paketlenir; derleme GitHub Actions'ta yapılı
 - **Play Store (AAB):** bir kez yükleme anahtarı üretin: `keytool -genkeypair -v -keystore lexstack-upload.jks -alias lexstack -keyalg RSA -keysize 2048 -validity 10000`. Ardından Settings › Secrets and variables › Actions bölümüne şu 4 gizli değeri ekleyin: `LS_UPLOAD_KEYSTORE_B64` (`base64 -w0 lexstack-upload.jks` çıktısı), `LS_UPLOAD_STORE_PASSWORD`, `LS_UPLOAD_KEY_ALIAS`, `LS_UPLOAD_KEY_PASSWORD`. Her derlemede imzalı `lex-stack.aab` iş akışı çıktısında (Artifacts › `lex-stack-aab-play`) saklanır; Play Console'a bu dosyayı yükleyin. Gizli değerler yoksa AAB geçici anahtarla imzalanır (`lex-stack-aab-deneme`) ve Play'e yüklenemez.
 - **Sürüm:** `versionName` kök dizindeki `VERSION` dosyasından, `versionCode` iş akışı çalışma numarasından gelir.
 - Gerekli depo ayarı: Settings › Actions › General › Workflow permissions › **Read and write permissions**.
+
+## Telif / Copyright
+
+© 2026 Mustafa Gökdemir. Tüm hakları saklıdır; bu depo açık kaynak değildir. All rights reserved; this repository is not open source. Bkz. / See [LICENSE](LICENSE).
