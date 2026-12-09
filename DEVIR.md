@@ -1,0 +1,32 @@
+# Lex Stack — Devir notu (9 Aralık 2026)
+
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). Son commit: `00be7b7`, web önbellek sürümü **v43**.
+
+## Çalışma düzeni
+- Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
+- Push için kullanıcının açık onayı gerekir ("gönder"). Commit mesajına `[apk]` eklenirse GitHub Actions APK/AAB derler.
+- **Sürüm kuralı (önemli):** `index.html` içindeki tüm `?v=N` (style.css, 00-android.js, main.js) ve importmap'teki her `./js/*.js?v=N` ile `sw.js` içindeki `CACHE = 'lexstack-vN'` hep birlikte artırılır. Yeni JS modülü → importmap'e ve `sw.js` CORE listesine eklenir; yeni görsel/ses → CORE/AUDIO listesine. (Eski sayfa + yeni dosya karışması bu yüzden yaşanmıştı.)
+- Test: `python3 -m http.server`, Playwright + `/usr/bin/google-chrome`; rehberi atlamak için `localStorage['lexstack.rehber']='1'`. Geliştirici kancaları: `window.__lexstack` (setLevel/setRows…), `window.__menuCanli.birds(n)`, adres parametreleri `?saat=sabah|gun|aksam|gece`, `?mevsim=kis|yaz`, `?gun=YYYYMMDD` (Günlük Dava).
+
+## Şu anki durum (hepsi yayında)
+- **Sahneler:** 8 Roma mekânı elle boyanmış görsel (`img/sahne/1-forum … 8-pantheon.webp`, küçük resimler `t1–t8`), `js/sahne.js` + `js/render.js`. Aşamalar I/II/III = sabah / öğle / akşamüstü renk tonu (önceden hesaplanır, 1,8 sn geçiş). Satır silmede tam renk. Görsel yüklenmezse eski kod çizimi (`roma.js`) devreye girer.
+- **Ana menü:** Gemini görseli + tribunal kürsüsü, solda Iustitia, sağda kullanıcının yüzüyle magistrat heykeli; bloklar kürsüye düşer (`js/menuyigin.js`, parçalar oyundaki bronz çerçeveli görünümde). Aslan başlığın altında (biraz küçültüldü), sikke düğmeler, tarihli Günlük Dava düğmesi, defne/mühür skor kutuları, dişli ayarlar paneli.
+  - Mevsim: 1 Ara–Şubat sonu karlı görsel (`html.kis`), kar yağışı, kuş yok.
+  - Saat: yaz 06–10 sabah, 10–16:30 gün, 16:30–19:30 akşam, sonrası gece; kış 07–10 / 10–16 / 16–18 / 18–07. Gece elle boyanmış görsel (`menu-tapinak-gece.webp`, `menu-tapinak-kis-gece.webp`): lacivert gök, dolunay, duvar üstünde tunç mangallar, kodla canlı alev/kıvılcım/ışık, yıldız, ateş böceği (`js/menucanli.js`). Gündüz mangal yok ("akşam getirilip yakıldı" yaklaşımı onaylandı).
+  - Gemini yeni görsel üretince heykel yüzü ve Iustitia'nın terazisi sık bozuluyor → eski görselden PIL ile yumuşak maske kompoziti yapılıyor (yüz elipsi yaklaşık (1232,1548,1312,1648), terazi (180,1540,300,1710), 1438×2576 kaynakta).
+- **Sesler:** gerçek CC0 VCSL kayıtları (`audio/sfx_*`, `hc_*` klavsen). Parçaya özgü yerleşme, ağır dibe çakma, satır silme = ortak ödül + parça imzası (tokmak vuruşu vb.), mekânla zenginleşme, taş salon yankısı, stereo konum, tokmaklı oyun sonu. Menü müziği yeniden düzenlendi (dinamik yay, klavsen, tokmak motifi, geniş stereo, daha yüksek seviye). Fanfar (trompet/tuba, VSCO-2 CE CC0) kullanıcı isteğiyle **bekletiliyor**.
+- **Günlük Dava:** günün mekânı tarihe göre döner (`gunluk.sceneOf`), mekân adı HUD/sonuç kartı/paylaşımda.
+- **Oynanış/arayüz:** belirgin iniş gölgesi (kullanıcı şimdiki hâliyle kalsın dedi; altın köşe alternatifi reddedildi), düşen parça bronz çerçeve + sıcak LEX/terazi, mermer biraz serin. Tablette büyük arayüz. İpucu balonu tahtanın üstünde. Titreşim (ayarlardan kapatılabilir). `lawris.*` → `lexstack.*` anahtar göçü yapıldı.
+- **Tam ekran:** Android sürükleyici mod (`android-ayar/java/MainActivity.java`), PWA `display: fullscreen`. **Gerçek cihazda henüz denenmedi.**
+- **Deneme modu:** ayarlar panelinde "v1.0.0"ye (veya duraklatma kartı başlığına) 3 sn içinde 7 dokunuş. ⚑ "zorlandım" işareti (tahtanın sağ altı), "Rapor" düğmesi paylaşım menüsünü açar (`js/deneme.js`, son 20 oyun). Veri yalnız cihazda.
+
+## Sıradaki işler
+1. **Kullanıcı bugün Deneme modu raporu gönderecek** → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar).
+2. Telefonda/tablette tam ekran, menü müziği ve seslerin kontrolü.
+3. Satır silme animasyonu (parça imzasıyla uyumlu, ör. tokmakla bitince sarsıntı) — sesler oturduktan sonra planlanmıştı.
+4. Parça renklerini Roma tonlarına yaklaştırma (isteğe bağlı, aynı renk ailesinde).
+5. Yeni mekânlar (güncellemelerle): Basilica Ulpia, Comitium, Satürn Tapınağı, Concordia, Atrium Libertatis, Kolezyum/Circus Maximus.
+6. Bekleyenler: fanfar gerçek kayıtla; Play Games sıralaması (Play Console açılınca); depo adını GitHub ayarlarından `lexstack` yapmak (kullanıcı yapacak; paylaşım adresi zaten `github.io/lexstack/`); tablette skor/mekân yazıları biraz küçük; ipucu balonu üst satırları kısa süre örtüyor.
+
+## Gemini görsel tarifi (yeni sahneler için)
+Ortak tarif: menü görseli referans, "hand-painted digital illustration with clean ink outlines, warm soft lighting… Vertical 9:16, sky upper third, main building centered, wide empty stone-paved plaza lower third, no people, no text, no inscriptions, no UI, no frame". Aynı sohbette devam; tarz kayarsa menü görselini yeniden ekle.
