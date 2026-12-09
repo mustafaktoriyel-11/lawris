@@ -34,6 +34,8 @@ export function setOverride(v) { override = v ? validKey(v) : 0; return dayKey()
 export const dayKey = () => override || keyOf(Date.now());
 export const caseNo = (key = dayKey()) => Math.round((utcOf(key) - EPOCH) / DAY) + 1;
 export const seedOf = (key = dayKey()) => key >>> 0;
+// Günün sahnesi (0..7: Forum…Pantheon): dava numarasına göre dönüşümlü, ardışık günler farklı
+export const sceneOf = (key = dayKey()) => (((caseNo(key) - 1) % 8) + 8) % 8;
 export const prevKey = (key) => keyOf(utcOf(key) - DAY);
 
 function read() {

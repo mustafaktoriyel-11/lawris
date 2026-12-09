@@ -17,7 +17,9 @@ const SWEEP_MS = 900, SHIM_MS = 700, BAND_FEATHER = 1.5;
 // Oynanabilirlik katmanı: renkli sürüm alt satırlarda karartılır (yığın bölgesi); parçaların etrafında yumuşak koyu hale + gölge
 const VEIL = ['rgb(8,22,52)', 'rgb(4,28,38)', 'rgb(52,16,8)', 'rgb(4,8,34)'], VEIL_A = 0.4, VEIL_FROM = 0.3;
 const HALO_A = 0.5, HALO_FLASH = 0.35;
-const SCENE_A0 = 0.6, SCENE_A1 = 0.72;   // boyalı sahnenin oyun sırasındaki gücü: mekânda ilerledikçe (0..8 satır) netleşir; altında zemin (aşama) rengi görünür
+const TOD_MS = 1800;
+const TOD_BASE = [[78, 96, 124], [46, 40, 34], [64, 40, 22]];   // sahnenin altındaki zemin: aşama başına nötr/ışığa uygun (mavi tema rengi sahneyi boyamasın)   // gün ışığı aşama geçişi çapraz solma süresi
+const SCENE_A0 = 0.78, SCENE_A1 = 0.88;   // boyalı sahnenin oyun sırasındaki gücü: mekânda ilerledikçe (0..8 satır) netleşir; altında zemin (aşama) rengi görünür
 const flashEnv = (f, now) => {
   const tt = now - f.t0, k = tt / f.dur; if (k < 0 || k >= 1) return 0;
   return f.amp * (f.shim ? (k < 0.45 ? 1 : 1 - smooth((k - 0.45) / 0.55)) : Math.min(smooth(tt / 100), 1 - smooth((tt - 330) / Math.max(1, f.dur - 330))));
@@ -81,7 +83,7 @@ export class Renderer {
     if (REDUCED.matches) return;
     this.flashes.push({ lv: levelFade().b, y0: 0, y1: ROWS - 1, fe: 0, dur: SHIM_MS, t0: performance.now(), amp: 0.8, shim: true });
   }
-  resetReveal() { this.prog = {}; this.progT = {}; this.flashes.length = 0; }
+  resetReveal() { this.tod = {}; this.todC = null; this.prog = {}; this.progT = {}; this.flashes.length = 0; }
 
   _canvases(bw, bh) {
     if (!this.mask || this.mask.width !== bw || this.mask.height !== bh) {
@@ -93,11 +95,34 @@ export class Renderer {
   paintLevel(c, lv, alpha, now) {
     const s = this.s, bw = COLS * s, bh = ROWS * s;
     // Boyalı sahne (img/sahne): hazırsa kullanılır, yüklenirken yalnız zemin rengi; görsel yüklenemezse eski çizim (yedek)
-    const ss = sahne.status(lv), sv = ss === 'ok' ? sahne.variants(lv, bw, bh) : null;
+    const ss = sahne.status(lv);
     if (ss === 'load') return;
+    // gün ışığı aşaması (I sabah / II öğle / III ikindi): mekândaki ilerlemeden; değişince eski ve yeni dereceler çapraz solar
+    const pr = this.progT[lv] || 0, stg = pr < 3 ? 0 : pr < 6 ? 1 : 2;
+    const td = this.tod || (this.tod = {});
+    let T = td[lv];
+    if (!T) T = td[lv] = { cur: stg, from: stg, t0: -1e9 };
+    else if (T.cur !== stg) { T.from = T.cur; T.cur = stg; T.t0 = REDUCED.matches ? -1e9 : now; }
+    const tk = Math.min(1, Math.max(0, (now - T.t0) / TOD_MS)), fading = tk < 1 && T.from !== T.cur;
+    let sv = ss === 'ok' ? sahne.variants(lv, bw, bh, T.cur, fading ? [T.from] : null) : null;
+    if (sv && fading) {
+      const ov = sahne.variants(lv, bw, bh, T.from, [T.cur]), e = smooth(tk);
+      if (ov) {
+        const sc = this.todC || (this.todC = {});
+        if (!sc.m || sc.m.width !== bw || sc.m.height !== bh) { const mk = () => Object.assign(document.createElement('canvas'), { width: bw, height: bh }); sc.m = mk(); sc.c = mk(); }
+        const mix = (dst, a, b) => { const x = dst.getContext('2d'); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(a, 0, 0); x.globalAlpha = e; x.drawImage(b, 0, 0); x.globalAlpha = 1; };
+        mix(sc.m, ov.mut, sv.mut); mix(sc.c, ov.col, sv.col);
+        sv = { mut: sc.m, col: sc.c };
+      }
+    }
+    if (!fading && this.todC) this.todC = null;
     let mut, str = 1;
     if (sv) { mut = sv.mut; str = SCENE_A0 + (SCENE_A1 - SCENE_A0) * Math.min(1, (this.prog[lv] || 0) / 8); }
     else mut = this.bdrop[lv] || (this.bdrop[lv] = makeBackdrop(lv, bw, bh, false));
+    if (sv) {   // tema (mavi) zemini yerine aşamaya uygun nötr zemin
+      const e = fading ? smooth(tk) : 1, A = TOD_BASE[T.from], B = TOD_BASE[T.cur];
+      c.globalAlpha = alpha; c.fillStyle = 'rgb(' + [0, 1, 2].map((i) => Math.round(A[i] + (B[i] - A[i]) * e)).join(',') + ')'; c.fillRect(this.bx, this.by, bw, bh);
+    }
     c.globalAlpha = alpha * str; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1;
     // Kullanıcı kararı: arka plan adım adım açılmaz; yalnız satır silinince anlık parlama (p = 0)
     const p = 0, fl = this.flashes.filter((f) => f.lv === lv);

@@ -122,7 +122,7 @@ const TRIM = 0.08;                 // gergin müzikte genel seviye payı
 const R = {};        // katman rampaları: ad -> {v0, v1, t0, t1}
 let muted = false, running = false, paused = false;
 let sfxMuted = false, hidden = false, mode = 'game';   // mode: 'menu' | 'game'
-let duckG = null, holdG = null, sfxIn = null, sfxMaster = null, menuTm = null;
+let wetIn = null, duckG = null, holdG = null, sfxIn = null, sfxMaster = null, menuTm = null;
 const LS_SFX = 'lexstack.sfx';
 const MUSIC_GAIN = 0.12;   // müzik veriyolu
 const SFX_GAIN = 0.5;      // efekt veriyolu (müzikten belirgin yüksek; hepsi aynı sınırlayıcıdan geçer)
@@ -181,14 +181,30 @@ function buildSfxBus(lim) {
   sh.curve = c; sh.oversample = '2x';
   sfxMaster = ctx.createGain(); sfxMaster.gain.value = sfxMuted ? 0 : SFX_GAIN;
   sfxIn.connect(sh); sh.connect(sfxMaster); sfxMaster.connect(lim);
-  // üretilmiş dürtü yanıtı: ~0.4 sn sönen gürültü (tek kanal, hafif karanlık)
-  const len = Math.floor(ctx.sampleRate * 0.4), ir = ctx.createBuffer(1, len, ctx.sampleRate), d = ir.getChannelData(0);
-  let lpv = 0;
-  for (let i = 0; i < len; i++) { lpv += ((Math.random() * 2 - 1) - lpv) * 0.35; d[i] = lpv * Math.pow(1 - i / len, 2.6); }
-  const cv = ctx.createConvolver(); cv.buffer = ir;
-  const rs = ctx.createGain(); rs.gain.value = 0.2;
-  const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 3800;
-  sfxIn.connect(rs); rs.connect(cv); cv.connect(rlp); rlp.connect(sfxMaster);
+  // Ortak taş salon yankısı (tek ConvolverNode, dürtü yanıtı bir kez üretilir): efektler sfx.js'te kendi "wet" gönderimini
+  // bu girişe bağlar (wetIn); hareket/dönüş ~0, çan/gong yüksek. Çıkış doğrudan efekt ana kanalına (limiter öncesi) gider.
+  try {
+    const sr = ctx.sampleRate, len = Math.floor(sr * 1.5), pre = Math.floor(sr * 0.014), ir = ctx.createBuffer(2, len, sr);
+    const tapsL = [0.011, 0.023, 0.037, 0.052], tapsR = [0.017, 0.029, 0.044, 0.061];   // erken yansımalar
+    for (let ch = 0; ch < 2; ch++) {
+      const d = ir.getChannelData(ch); let lpv = 0;
+      for (let i = pre; i < len; i++) {
+        const x = (i - pre) / (len - pre), k = 0.55 - 0.4 * Math.min(1, x * 1.6);   // zamanla kararan (daha yumuşak) süzgeç
+        lpv += ((Math.random() * 2 - 1) - lpv) * k;
+        d[i] = lpv * Math.exp(-5.2 * x) * (1 - Math.exp(-x * 90));
+      }
+      for (const tp of (ch ? tapsR : tapsL)) { const i = Math.floor(sr * tp); if (i < len) d[i] += (Math.random() < 0.5 ? -1 : 1) * 0.5; }
+    }
+    // enerji normalizasyonu: her frekansta ~birim kazanç (convolver.normalize kapalı), wet payı gönderim kazancı kadar olur
+    let en = 0; for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) en += d[i] * d[i]; }
+    const nk = 1 / Math.sqrt(en / 2 || 1);
+    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] *= nk; }
+    const cv = ctx.createConvolver(); cv.normalize = false; cv.buffer = ir;
+    wetIn = ctx.createGain(); wetIn.gain.value = 1;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220;      // wet'te alçak çamur olmasın
+    const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 5200;
+    wetIn.connect(hp); hp.connect(cv); cv.connect(rlp); rlp.connect(sfxMaster);
+  } catch (_) { wetIn = null; }
 }
 
 // Oturum: her müzik başlangıcı (menü / oyun) kendi solma düğümlerini alır; eskisi ~1 sn'de söner (çapraz solma)
@@ -889,7 +905,7 @@ export const music = {
   },
   // efekt kitaplığı (sfx.js) için ortak ses çekirdeği
   core() {
-    return ctx && sfxIn ? { ctx, out: sfxIn, noise: noiseBuffer, tone: sfxTone, noiseTo: sfxNoise, hz } : null;
+    return ctx && sfxIn ? { ctx, out: sfxIn, wet: wetIn, noise: noiseBuffer, tone: sfxTone, noiseTo: sfxNoise, hz } : null;
   },
   sfxReady,
   // Bekleyen seviye; bir sonraki ölçü başında çapraz solmayla uygulanır (start öncesi/duraklatılmışken de güvenli)

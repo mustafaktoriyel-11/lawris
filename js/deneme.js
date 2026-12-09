@@ -1,0 +1,296 @@
+// Lex Stack - gizli "Deneme modu": oyun/zorluk ve performans kaydı + paylaşılabilir metin raporu.
+// Veri yalnız cihazda (localStorage) tutulur; ağ çağrısı yoktur. Rapor yalnız kullanıcı "Rapor"a basınca paylaşılır.
+import { DICT, t } from './i18n.js';
+
+const VERSION = '1.0.0';   // VERSION dosyasıyla aynı tutulur
+const KEY_ON = 'lexstack.deneme', KEY_LOG = 'lexstack.deneme.log';
+const MAX_GAMES = 20, SAMPLE_MS = 2000, HI_ROWS = 12, ROMAN = ['I', 'II', 'III'];
+const $ = (id) => document.getElementById(id);
+
+let on = false, cfg = null, cur = null, log = [];
+let pt = 0, spawnPt = 0, keep = false, lastRaf = 0, wasPlaying = false, sampAcc = 0;
+let hist = null, perf = null;
+
+const ls = {
+  get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (_) { /* yoksay */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (_) { /* yoksay */ } },
+};
+
+// ---- tahta ölçüleri ----
+function boardStats() {
+  const g = cfg.board.grid, R = g.length, C = g[0].length;
+  let top = R, holes = 0;
+  for (let x = 0; x < C; x++) {
+    let seen = false;
+    for (let y = 0; y < R; y++) {
+      if (g[y][x]) { seen = true; if (y < top) top = y; } else if (seen) holes++;
+    }
+  }
+  return { height: top === R ? 0 : R - top, holes };
+}
+const snap = () => { const s = cfg.snap(), b = boardStats(); return { ...s, height: b.height, holes: b.holes }; };
+
+// ---- kayıt ----
+function newGame(partial) {
+  const s = snap();
+  hist = new Uint32Array(201); perf = { n: 0, sum: 0, long: 0, worst: 0, heap0: 0, heapMax: 0 };
+  pt = 0; spawnPt = 0; keep = false; sampAcc = 0; wasPlaying = false;
+  cur = {
+    t0: Date.now(), m: s.daily ? 'g' : 'n', pa: partial ? 1 : 0,
+    cl: [0, 0, 0, 0], pc: 0, go: 0, gu: 0, hl: 0, hd: 0, sd: 0, dec: [], hmax: 0, hi: 0, hs: 0, hsum: 0, hn: 0, hmx: 0,
+    ch: [[0, s.place, s.stage, Math.round(s.speed)]], mk: [], p0: s.place * 3 + s.stage,
+  };
+  syncFlag();
+}
+function sample() {
+  const b = boardStats();
+  cur.hs++; cur.hsum += b.holes; if (b.holes > cur.hmx) cur.hmx = b.holes;
+  if (b.height > cur.hmax) cur.hmax = b.height;
+  if (b.height >= HI_ROWS) cur.hi += SAMPLE_MS;
+  const m = performance && performance.memory;
+  if (m) { perf.heapMax = Math.max(perf.heapMax, m.usedJSHeapSize); if (!perf.heap0) perf.heap0 = m.usedJSHeapSize; }
+}
+const pctl = (a, p) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y); return s[Math.min(s.length - 1, Math.floor(s.length * p))]; };
+function histP(p) {   // histogramdan p. yüzdelik (ms)
+  let acc = 0, goal = perf.n * p;
+  for (let i = 0; i < hist.length; i++) { acc += hist[i]; if (acc >= goal) return i; }
+  return hist.length - 1;
+}
+function finish(cause) {
+  if (!cur) return;
+  const s = snap(), c = cur; cur = null;
+  const dec = c.dec;
+  const g = {
+    t0: c.t0, d: Math.round(pt / 1000), m: c.m, pa: c.pa || undefined, sc: s.score, pl: s.place, st: s.stage, r: s.rows, cl: c.cl, pc: c.pc,
+    go: c.go, gu: c.gu, hl: c.hl, hd: c.hd, sd: c.sd,
+    dv: dec.length ? Math.round(dec.reduce((a, b) => a + b, 0) / dec.length) : 0, d9: Math.round(pctl(dec, 0.9)),
+    hm: c.hmax, hi: Math.round(c.hi / 1000), hh: c.hs ? +(c.hsum / c.hs).toFixed(1) : 0, hx: c.hmx,
+    ch: c.ch, mk: c.mk, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
+  };
+  if (perf.n > 30) {
+    g.pf = { fps: Math.round(1000 / (perf.sum / perf.n)), p5: Math.round(1000 / Math.max(1, histP(0.95))), lg: perf.long, w: Math.round(perf.worst), hp: perf.heapMax ? Math.round(perf.heapMax / 1048576) : 0 };
+  }
+  if (g.d < 3 && g.pc < 2) return;   // anlamsız (hemen çıkılan) oyun
+  log.push(g); if (log.length > MAX_GAMES) log = log.slice(-MAX_GAMES);
+  ls.set(KEY_LOG, JSON.stringify(log));
+}
+
+// ---- main.js kancaları (açık değilken hepsi hemen döner) ----
+export const deneme = {
+  isOn: () => on,
+  init(c) {
+    cfg = c;
+    on = ls.get(KEY_ON) === '1';
+    try { log = JSON.parse(ls.get(KEY_LOG) || '[]'); if (!Array.isArray(log)) log = []; } catch (_) { log = []; }
+    setupUi();
+    if (on) enableUi();
+  },
+  start() { if (on) newGame(false); },
+  spawn(p) {
+    if (!on || !cur) return;
+    if (keep) { keep = false; return; }   // talik: karar süresi kesilmez
+    spawnPt = pt; cur.pc++;
+    if (p && p.golden && !p._dn) { p._dn = 1; cur.go++; }
+  },
+  hold(old, copy) { if (!on || !cur) return; cur.hl++; keep = true; if (old && old._dn && copy) copy._dn = 1; },
+  soft() { if (on && cur) cur.sd++; },
+  lock(hard, gold, n) {
+    if (!on || !cur) return;
+    cur.dec.push(Math.min(60000, Math.round(pt - spawnPt)));
+    if (cur.dec.length > 400) cur.dec.splice(0, 1);
+    if (hard) cur.hd++;
+    if (gold) cur.gu++;
+    if (n >= 1 && n <= 4) cur.cl[n - 1]++; else if (n > 4) cur.cl[3]++;
+    const s = snap(), i = s.place * 3 + s.stage;
+    if (i !== cur.p0) { cur.p0 = i; cur.ch.push([Math.round(pt / 1000), s.place, s.stage, Math.round(s.speed)]); }
+  },
+  end(cause) {
+    if (!on || !cur) return;
+    const s = cfg.snap();
+    finish(cause === 'over' ? (s.daily && s.timeUp ? 'süre' : 'tepe') : 'çıkış');
+    syncFlag();
+  },
+  frame(t, playing) {
+    if (!on || !cur) { lastRaf = t; return; }
+    const dt = t - lastRaf; lastRaf = t;
+    if (!playing) { wasPlaying = false; return; }
+    if (!wasPlaying) { wasPlaying = true; return; }   // duraklatmadan dönüşteki ilk kare sayılmaz
+    if (dt > 1000) return;
+    pt += Math.min(100, dt);
+    perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
+    hist[Math.min(200, Math.round(dt))]++;
+    sampAcc += dt;
+    if (sampAcc >= SAMPLE_MS) { sampAcc -= SAMPLE_MS; sample(); }
+  },
+};
+
+// ---- açma/kapama (7 dokunuş) ----
+let tapT = [];
+function tap7(el) {
+  el.addEventListener('click', () => {
+    const now = performance.now();
+    tapT = tapT.filter((x) => now - x < 3000); tapT.push(now);
+    if (tapT.length >= 7) { tapT = []; toggle(); }
+  });
+}
+function toast(text) {
+  const el = $('shareToast'); if (!el) return;
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast.tm); toast.tm = setTimeout(() => el.classList.remove('show'), 1800);
+}
+function toggle() {
+  on = !on;
+  ls.set(KEY_ON, on ? '1' : '0');
+  if (on) {
+    enableUi();
+    const s = cfg.snap();
+    if (s.state === 'play' || s.state === 'pause') newGame(true);
+  } else { cur = null; disableUi(); }
+  toast(t(on ? 'deneme.on' : 'deneme.off'));
+}
+
+// ---- arayüz ----
+let flagBtn = null;
+function setupUi() {
+  const ver = $('mmVer'); if (ver) { ver.textContent = 'v' + VERSION; tap7(ver); }
+  const h = document.querySelector('#pause h2'); if (h) tap7(h);
+}
+function syncFlag() { if (flagBtn) flagBtn.hidden = !(on && cur); }
+function mkBtn(cls, key, fn) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = cls + ' deneme-ui'; b.dataset.i18n = key; b.textContent = t(key);
+  b.addEventListener('click', fn); return b;
+}
+function enableUi() {
+  document.documentElement.classList.add('deneme-on');
+  const stage = $('stage');
+  if (stage && !flagBtn) {
+    flagBtn = document.createElement('button');
+    flagBtn.type = 'button'; flagBtn.id = 'denemeFlag'; flagBtn.textContent = '⚑';
+    flagBtn.setAttribute('aria-label', t('deneme.flag'));
+    flagBtn.addEventListener('pointerdown', (e) => e.preventDefault());   // odak / kaydırma almasın
+    flagBtn.addEventListener('click', (e) => { e.stopPropagation(); mark(); });
+    stage.appendChild(flagBtn);
+  }
+  for (const id of ['pause', 'over']) {
+    const box = $(id); if (!box || box.querySelector('.deneme-ui')) continue;
+    const wrap = document.createElement('div'); wrap.className = 'deneme-ui deneme-row';
+    wrap.appendChild(mkBtn('alt', 'deneme.report', () => report()));
+    wrap.appendChild(mkBtn('alt', 'deneme.clear', function () { clearLog(this); }));
+    box.insertBefore(wrap, id === 'pause' ? $('vibBtn') : $('overMenu'));
+  }
+  syncFlag();
+}
+function disableUi() {
+  document.documentElement.classList.remove('deneme-on');
+  document.querySelectorAll('.deneme-row').forEach((e) => e.remove());
+  if (flagBtn) { flagBtn.remove(); flagBtn = null; }
+}
+function mark() {
+  if (!on || !cur) return;
+  const s = snap();
+  cur.mk.push([Math.round(pt / 1000), s.place, s.stage, Math.round(s.speed), s.height, s.holes, s.score]);
+  if (cur.mk.length > 30) cur.mk.shift();
+  flagBtn.classList.remove('hit'); void flagBtn.offsetWidth; flagBtn.classList.add('hit');
+}
+function clearLog(btn) {
+  if (!btn.dataset.ok) {
+    btn.dataset.ok = '1'; btn.textContent = t('deneme.confirm');
+    setTimeout(() => { delete btn.dataset.ok; btn.textContent = t('deneme.clear'); }, 3500);
+    return;
+  }
+  delete btn.dataset.ok; btn.textContent = t('deneme.clear');
+  log = []; ls.del(KEY_LOG);
+  toast(t('deneme.cleared'));
+}
+
+// ---- rapor ----
+const TR = DICT.tr;
+const placeName = (pl) => (pl >= 8 ? TR['court.end.short'] + ' ' + (pl - 7) : TR['court.' + pl + '.short']);
+const pStage = (pl, st) => placeName(pl) + ' ' + ROMAN[st];
+const mmss = (s) => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+const median = (a) => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+function deviceInfo() {
+  const n = navigator, cap = window.Capacitor, native = !!(cap && (cap.isNativePlatform ? cap.isNativePlatform() : cap.platform && cap.platform !== 'web'));
+  let ua = n.userAgent || '';
+  const m = /Android [\d.]+;?[^)]*/.exec(ua); const m2 = /\(([^)]+)\)/.exec(ua); ua = m ? m[0] : m2 ? m2[1] : ua;
+  return `${native ? 'Capacitor/yerel' : 'web'} · ${ua.slice(0, 70)} · DPR ${window.devicePixelRatio || 1} · ${innerWidth}x${innerHeight} · ${n.hardwareConcurrency || '?'} çekirdek · ${n.deviceMemory ? n.deviceMemory + ' GB' : 'bellek ?'}`;
+}
+function imgInfo() {
+  try {
+    const r = performance.getEntriesByType('resource').filter((e) => /\/img\/.*\.(webp|png|jpg)/.test(e.name));
+    if (!r.length) return '';
+    const tot = r.reduce((a, e) => a + e.duration, 0), mx = r.reduce((a, e) => (e.duration > a.duration ? e : a), r[0]);
+    return `Görseller: ${r.length} dosya, toplam yükleme ${Math.round(tot)} ms, en yavaş ${Math.round(mx.duration)} ms (${mx.name.split('/').pop().split('?')[0]})`;
+  } catch (_) { return ''; }
+}
+function gameLine(g, i) {
+  const d = new Date(g.t0), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const rpm = g.d > 0 ? (g.r / (g.d / 60)).toFixed(1) : '0';
+  let s = `#${i} ${d.getDate()}.${d.getMonth() + 1} ${hh} ${g.m === 'g' ? 'GÜNLÜK' : 'normal'}${g.pa ? '(kısmi)' : ''} ${mmss(g.d)} ${g.sc}p ${pStage(g.ov.pl, g.ov.st)} ${g.r}sat ${rpm}/dk`;
+  s += ` | temizleme 1/2/3/4=${g.cl.join('/')} parça ${g.pc} altın ${g.go}/${g.gu} talik ${g.hl} sert/yumuşak ${g.hd}/${g.sd}`;
+  s += ` | karar ort ${(g.dv / 1000).toFixed(1)}s p90 ${(g.d9 / 1000).toFixed(1)}s | yığın maks ${g.hm}/18 >=12: ${g.hi}s boşluk ort ${g.hh} maks ${g.hx}`;
+  s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
+  if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
+  if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}`;
+  if (g.mk && g.mk.length) s += ` | ⚑ ` + g.mk.map((k) => `${mmss(k[0])} ${pStage(k[1], k[2])} ${k[3]}ms yığın ${k[4]} boşluk ${k[5]} ${k[6]}p`).join('; ');
+  return s;
+}
+export function buildReport() {
+  const games = [...log];
+  const L = [];
+  const dt = new Date();
+  L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
+  L.push('Cihaz: ' + deviceInfo());
+  const img = imgInfo(); if (img) L.push(img);
+  if (cur) L.push('(devam eden oyun rapora dahil değil)');
+  if (!games.length) { L.push('Kayıtlı oyun yok.'); return L.join('\n'); }
+  const full = games.slice(-6), old = games.slice(0, -6);
+  L.push('', `Oyunlar (son ${full.length}, ayrıntılı):`);
+  full.forEach((g, i) => L.push(gameLine(g, old.length + i + 1)));
+  if (old.length) {
+    L.push('', `Eski ${old.length} oyun (özet):`);
+    old.forEach((g, i) => L.push(`#${i + 1} ${g.m === 'g' ? 'G' : 'N'} ${mmss(g.d)} ${g.sc}p ${pStage(g.ov.pl, g.ov.st)} ${g.r}sat ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk}${g.mk && g.mk.length ? ' ⚑' + g.mk.length : ''}`));
+  }
+  // toplu
+  const idx = games.map((g) => g.ov.pl * 3 + g.ov.st), avgI = idx.reduce((a, b) => a + b, 0) / idx.length;
+  const av = Math.floor(avgI / 3), avSt = Math.round(avgI - av * 3);
+  L.push('', 'Toplu:');
+  L.push(`${games.length} oyun · ort. ulaşılan yer ${pStage(av, Math.min(2, avSt))} (${(avgI / 3 + 1).toFixed(1)}. mekân) · ortanca süre ${mmss(Math.round(median(games.map((g) => g.d))))} · ort. puan ${Math.round(games.reduce((a, g) => a + g.sc, 0) / games.length)} · ort. satır/dk ${(games.reduce((a, g) => a + (g.d ? g.r / (g.d / 60) : 0), 0) / games.length).toFixed(1)}`);
+  const cnt = {}; games.forEach((g) => { const k = pStage(g.ov.pl, g.ov.st); cnt[k] = (cnt[k] || 0) + 1; });
+  L.push('Ölümler: ' + Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', '));
+  const sp = games.map((g) => g.ov.sp);
+  L.push(`Ölüm hızı ortanca ${Math.round(median(sp))} ms/satır · ölümde ort. yığın ${(games.reduce((a, g) => a + g.ov.sk, 0) / games.length).toFixed(1)}/18 · ort. karar ${(games.reduce((a, g) => a + g.dv, 0) / games.length / 1000).toFixed(1)} s`);
+  const mks = games.reduce((a, g) => a + (g.mk ? g.mk.length : 0), 0);
+  if (mks) { const mc = {}; games.forEach((g) => (g.mk || []).forEach((k) => { const q = pStage(k[1], k[2]); mc[q] = (mc[q] || 0) + 1; })); L.push(`⚑ Zorlandım: ${mks} işaret · ` + Object.entries(mc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')); }
+  const pf = games.filter((g) => g.pf);
+  if (pf.length) L.push(`Performans: ort. ${Math.round(pf.reduce((a, g) => a + g.pf.fps, 0) / pf.length)} fps · en düşük p5 ${Math.min(...pf.map((g) => g.pf.p5))} fps · uzun kare toplam ${pf.reduce((a, g) => a + g.pf.lg, 0)} · en kötü ${Math.max(...pf.map((g) => g.pf.w))} ms`);
+  let s = L.join('\n');
+  // 6000 karakteri aşarsa ayrıntılı satırlar kısalır
+  if (s.length > 6000) {
+    const keepN = Math.max(1, full.length - Math.ceil((s.length - 6000) / 450));
+    return buildShort(L, full, keepN);
+  }
+  return s;
+}
+function buildShort(L, full, keepN) {
+  const i0 = L.findIndex((x) => x.startsWith('Oyunlar'));
+  const drop = full.length - keepN;
+  const out = L.slice();
+  out.splice(i0 + 1, drop);
+  let s = out.join('\n');
+  return s.length > 6200 ? s.slice(0, 6150) + '\n…(kısaltıldı)' : s;
+}
+async function report() {
+  const text = buildReport();
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text); toast(t('deneme.copied')); }
+  catch (_) {
+    const ta = document.createElement('textarea'); ta.value = text; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) { /* yoksay */ }
+    ta.remove(); toast(t(ok ? 'deneme.copied' : 'deneme.copyFail'));
+  }
+}

@@ -38,21 +38,54 @@ function cover(c, img, w, h) {
   c.imageSmoothingEnabled = true; c.imageSmoothingQuality = 'high';
   c.drawImage(img, (w - iw) / 2, (h - ih) * 0.4, iw, ih);
 }
-// { col: tam renkli, mut: oyun sırasındaki okunaklı sürüm } ya da hazır değilse null
-export function variants(lv, w, h) {
-  lv = mod(lv);
+// Gün ışığı: aşama başına bir kez pişirilen renk derecesi (0 sabah, 1 öğle = görselin kendi rengi, 2 ikindi). Kare başına filtre yok.
+function grade(c, w, h, stage) {
+  const fill = (op, style, a) => { c.globalCompositeOperation = op; c.globalAlpha = a; c.fillStyle = style; c.fillRect(0, 0, w, h); };
+  c.save();
+  if (stage === 0) {   // sabah: ferah, soluk soğuk ışık; biraz düşük kontrast, camgöbeği/lavanta gölge kaldırma
+    fill('saturation', 'rgb(128,128,128)', 0.2);
+    fill('source-over', 'rgb(150,168,196)', 0.1);   // kontrastı hafif düşür
+    fill('soft-light', 'rgb(150,200,255)', 0.55);
+    const g = c.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(200,205,255,0.26)'); g.addColorStop(0.6, 'rgba(170,225,245,0.18)'); g.addColorStop(1, 'rgba(120,190,215,0.2)');
+    fill('screen', g, 1);
+    fill('screen', 'rgb(255,255,255)', 0.1);
+  } else if (stage === 2) {   // ikindi: altın/kehribar, biraz daha kontrast; gökte şeftali, taşta krem
+    c.globalCompositeOperation = 'soft-light'; c.globalAlpha = 0.25; c.drawImage(c.canvas, 0, 0);
+    fill('soft-light', 'rgb(255,162,60)', 0.58);
+    fill('multiply', 'rgb(255,236,214)', 0.2);
+    const g = c.createLinearGradient(0, h * 0.5, 0, 0); g.addColorStop(0, 'rgba(255,196,130,0.08)'); g.addColorStop(1, 'rgba(255,170,120,0.26)');
+    fill('screen', g, 1);   // gökte şeftali
+    const g1 = c.createLinearGradient(w, h * 0.35, w * 0.1, h * 0.55); g1.addColorStop(0, 'rgba(255,175,70,0.7)'); g1.addColorStop(1, 'rgba(255,150,50,0)');
+    fill('soft-light', g1, 1);
+    const g2 = c.createLinearGradient(0, h * 0.25, 0, h * 0.65); g2.addColorStop(0, 'rgba(255,190,100,0)'); g2.addColorStop(0.5, 'rgba(255,180,90,0.2)'); g2.addColorStop(1, 'rgba(255,180,90,0)');
+    fill('screen', g2, 1);
+  }
+  c.restore();
+}
+// { col: tam renkli, mut: oyun sırasındaki okunaklı sürüm } (aşamaya göre derecelenmiş) ya da hazır değilse null
+// keep: bu çağrıda ayrıca bellekte tutulacak aşamalar (örn. solmakta olan eski aşama); yalnız şimdiki + sıradaki dereceler saklanır
+export function variants(lv, w, h, stage, keep) {
+  lv = mod(lv); stage = stage === 0 || stage === 2 ? stage : 1;
   const e = load(lv);
   if (e.s !== 'ok') return null;
   const key = w + 'x' + h;
   let v = cache[lv];
-  if (v && v.key === key) return v;
-  const col = mk(w, h); cover(col.getContext('2d'), e.img, col.width, col.height);
+  if (!v || v.key !== key) {
+    const base = mk(w, h); cover(base.getContext('2d'), e.img, base.width, base.height);
+    v = cache[lv] = { key, base, g: {} };
+  }
+  const keepSet = new Set([stage, Math.min(2, stage + 1), ...(keep || [])]);
+  for (const k in v.g) if (!keepSet.has(+k)) delete v.g[k];
+  let r = v.g[stage];
+  if (r) return r;
+  let col = v.base;
+  if (stage !== 1) { col = mk(w, h); const cx = col.getContext('2d'); cx.drawImage(v.base, 0, 0); grade(cx, col.width, col.height, stage); }
   const mut = mk(w, h), c = mut.getContext('2d');
   c.drawImage(col, 0, 0);
   // yığının oturduğu alt bölgede hafif koyulaşma + üstte çok hafif: parçalar ve ızgara her zeminde okunur
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, 'rgba(6,12,34,0.10)'); g.addColorStop(0.45, 'rgba(6,12,34,0.04)'); g.addColorStop(0.72, 'rgba(6,12,34,0.22)'); g.addColorStop(1, 'rgba(6,12,34,0.38)');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
-  return (cache[lv] = { key, col, mut });
+  return (v.g[stage] = { col, mut });
 }
 export function dropCache() { for (const k in cache) delete cache[k]; }

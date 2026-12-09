@@ -593,6 +593,28 @@ html.ui-mix.rails #app #hud #holdBox { grid-row: 4 / 8; align-self: end; }
 .mm-far { position: absolute; inset: -6%; background: url("img/menu-tapinak.webp") center / cover no-repeat; filter: blur(18px) brightness(.82) saturate(1.05); }
 .mm-img { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1438 / 2576; transform: translateX(-50%); background: url("img/menu-tapinak.webp") 0 0 / 100% 100% no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
+html.kis .mm-far, html.kis .mm-img { background-image: url("img/menu-tapinak-kis.webp"); }
+/* Günün saati: yalnız resim katmanları (.mm-far/.mm-img) boyanır; arayüz, taşlar ve tuval etkilenmez. filter + iki renk katmanı 2 sn'de geçiş yapar. */
+.mm-far, .mm-img { transition: filter 2s ease; }
+.mm-far { filter: blur(18px) brightness(.82) saturate(1.05) hue-rotate(0deg); }
+.mm-img { filter: brightness(1) saturate(1) hue-rotate(0deg); }
+.mm-img::before, .mm-img::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-color: transparent; transition: background-color 2s ease; }
+.mm-img::before { mix-blend-mode: soft-light; }
+.mm-img::after { mix-blend-mode: multiply; }
+html.saat-sabah .mm-img { filter: brightness(1.1) saturate(.88) hue-rotate(-4deg); }
+html.saat-sabah .mm-far { filter: blur(18px) brightness(.9) saturate(.9) hue-rotate(-4deg); }
+html.saat-sabah .mm-img::before { background-color: rgba(150,205,255,.5); }
+html.saat-sabah .mm-img::after { background-color: rgba(238,246,255,1); }
+html.saat-gun .mm-img { filter: brightness(1.14) saturate(.9) hue-rotate(-8deg); }
+html.saat-gun .mm-far { filter: blur(18px) brightness(.95) saturate(.92) hue-rotate(-8deg); }
+html.saat-gun .mm-img::before { background-color: rgba(110,190,255,.6); }
+html.saat-gun .mm-img::after { background-color: rgba(255,250,240,1); }
+html.saat-gece .mm-img { filter: brightness(1) saturate(.8) hue-rotate(2deg); }
+html.saat-gece .mm-far { filter: blur(18px) brightness(.66) saturate(.7) hue-rotate(8deg); }
+html.saat-gece .mm-img::before { background-color: rgba(90,135,225,.6); }
+html.saat-gece .mm-img::after { background-color: rgba(186,206,246,1); }
+html.saat-gece.kis .mm-img::after { background-color: rgba(192,210,248,1); }
+@media (prefers-reduced-motion: reduce) { .mm-far, .mm-img, .mm-img::before, .mm-img::after { transition: none; } }
 @media (max-aspect-ratio: 558/1000) { .mm-far { display: none; } .mm-img { -webkit-mask-image: none; mask-image: none; } }
 #menu > .menu-yigin { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
 #menu > .menu-yigin-st { transition: opacity .55s ease; }
@@ -732,3 +754,12 @@ html .pop.kedi-corner.rm { animation-name: popHintFade !important; }
   html.ui-mix.rails #pad button.hld { width: 60px; height: 60px; }
 }
 .mm-canli { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+
+/* Deneme modu (gizli): yalnız html.deneme-on iken görünür */
+.mm-ver { margin: 0; padding: 6px 0 2px; text-align: center; font-size: .62em; letter-spacing: .08em; opacity: .35; }
+#denemeFlag { position: absolute; z-index: 6; left: calc(var(--bx, 0px) + var(--bw, 100%) - 36px); top: calc(var(--by, 0px) + var(--bh, 100%) - 36px); width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(240,196,106,.45); background: rgba(10,8,30,.35); color: #f0c46a; font: 15px/28px Georgia, serif; opacity: .55; touch-action: manipulation; }
+#denemeFlag[hidden] { display: none; }
+#denemeFlag.hit { animation: denemeHit .45s ease-out; }
+@keyframes denemeHit { 0% { opacity: 1; transform: scale(1.5); background: rgba(240,196,106,.8); } 100% { opacity: .55; transform: scale(1); } }
+.deneme-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.deneme-row button { font-size: .8rem; padding: 6px 12px; }

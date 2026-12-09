@@ -33,3 +33,36 @@
     });
   }catch(e){}
 })();
+
+/* Mevsimlik ana menü: 1 Aralık - Şubat sonu (yerel tarih) kış görseli. <html class="kis"> ilk boyamadan önce konur; CSS arka planı seçer.
+   Test: ?mevsim=kis / ?mevsim=yaz. window.__lsMevsim() menüye dönüşte yeniden değerlendirir, kış mı döner. */
+(function(){
+  function kis(){
+    try{var q=/[?&]mevsim=(kis|yaz)/.exec(location.search);if(q)return q[1]==='kis';}catch(e){}
+    var m=new Date().getMonth();return m===11||m===0||m===1;
+  }
+  window.__lsMevsim=function(){
+    var k=kis();
+    try{document.documentElement.classList.toggle('kis',k);}catch(e){}
+    return k;
+  };
+  window.__lsMevsim();
+})();
+
+/* Günün saati: ana menü resminin ışığı cihazın yerel saatine uyar (html.saat-sabah|gun|aksam|gece).
+   06:00-10:00 sabah, 10:00-16:30 gün, 16:30-19:30 akşam (resmin kendi gün batımı), 19:30-06:00 gece. Test: ?saat=sabah|gun|aksam|gece.
+   window.__lsSaat() yeniden değerlendirir, "sabah|gun|aksam|gece" döner. */
+(function(){
+  var L=['sabah','gun','aksam','gece'];
+  function bul(){
+    try{var q=/[?&]saat=(sabah|gun|aksam|gece)/.exec(location.search);if(q)return q[1];}catch(e){}
+    var d=new Date(),t=d.getHours()*60+d.getMinutes();
+    return t>=360&&t<600?'sabah':t>=600&&t<990?'gun':t>=990&&t<1170?'aksam':'gece';
+  }
+  window.__lsSaat=function(){
+    var k=bul(),cl=document.documentElement.classList;
+    try{for(var i=0;i<L.length;i++)cl.toggle('saat-'+L[i],L[i]===k);}catch(e){}
+    return k;
+  };
+  window.__lsSaat();
+})();

@@ -14,6 +14,7 @@ import { t, onLang, getLang, fmtDate, courtLabel, isDefaultName, roman } from '.
 import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, maskotReset } from './maskot.js';
 import * as gunluk from './gunluk.js';
 import './menuyigin.js';
+import { deneme } from './deneme.js';
 
 const DEBUG_LV = (() => { try { const v = +new URLSearchParams(location.search).get('seviye'); return v >= 1 && v <= 60 ? v | 0 : 0; } catch (_) { return 0; } })();
 // 8 Roma mekânı (court.N.short/full/fact) + sonsuz mod (seviye >= 8: sahneler yeniden döner, hız artmaya devam eder).
@@ -59,7 +60,8 @@ const burst = (o) => {
 };
 // Roma'yı yeniden inşa: görsel seviye (seviye atlama parıltısı sürerken eski seviyede kalır) ve seviye içi ilerleme
 let visLevel = 0, levelTimer = 0;
-const syncProg = (instant) => renderer.setProgress(visLevel % PLACES, Math.min(8, Math.max(0, rows - visLevel * 8)), instant);
+const sc = (l) => (daily ? daily.scene : l);   // görsel sahne: Günlük Davada günün mekânı sabit, normalde seviye
+const syncProg = (instant) => renderer.setProgress(sc(visLevel) % PLACES, Math.min(8, Math.max(0, rows - visLevel * 8)), instant);
 function resetReveal() { clearTimeout(levelTimer); levelTimer = 0; renderer.resetReveal(); visLevel = level; syncProg(true); }
 const announced = new WeakSet();
 let slowMs = 0, acc = 0, last = 0;
@@ -111,6 +113,7 @@ function place(p) {
   piece.y = 0;
   acc = 0; lockMs = 0; resets = 0; lowestY = 0;
   drawQueue();
+  deneme.spawn(piece);
   if (board.collides(piece)) gameOver();
 }
 function spawn() {
@@ -170,7 +173,7 @@ function hud() {
   $('menuBest').textContent = best;
   { // mekân adı + küçük aşama rakamı (sonsuzda: İmparatorluk + tur sayısı)
     const el = $('level'), end = level >= PLACES;
-    const nm = end ? t('court.end.short') : t('court.' + level + '.short'), nu = end ? roman(level - PLACES + 1) : roman(stageOf(rows) + 1);   // placeLabel() ile aynı biçim
+    const dn = !!daily, nm = dn ? t('court.' + daily.scene + '.short') : end ? t('court.end.short') : t('court.' + level + '.short'), nu = end && !dn ? roman(level - PLACES + 1) : roman(stageOf(rows) + 1);   // placeLabel() ile aynı biçim
     if (el.dataset.k !== nm + '|' + nu) {
       el.dataset.k = nm + '|' + nu; el.textContent = nm + ' ';
       const sp = document.createElement('span'); sp.className = 'stg'; sp.textContent = nu;
@@ -213,12 +216,13 @@ function updateTension() {
   music.setTension(Math.max(0, Math.min(1, (height - 0.45 * ROWS) / (0.4 * ROWS))));
 }
 
+const pcx = () => piece.x + sizeOf(piece.type, piece.rot).w / 2;   // ses konumu: parçanın yatay merkezi (hücre)
 function lockPiece(hard) {
   const wasGold = piece.golden, ltype = piece.type;
   board.lock({ ...piece, golden: false });   // etkisini gösterince söner
   if (wasGold) { flashInfo = { id: piece.id, t0: performance.now() }; applyGolden(piece); }
   const full = board.fullRows();
-  if (!full.length) { if (!hard) sfx.lock(ltype); haptic[hard ? 'drop' : 'lock'](); }   // satır silinmiyorsa tok yerleşme sesi (hard: whoosh+thud ayrıca çalındı)
+  if (!full.length) { if (!hard) sfx.lock(ltype, pcx(), level); haptic[hard ? 'drop' : 'lock'](); }   // satır silinmiyorsa tok yerleşme sesi (hard: whoosh+thud ayrıca çalındı)
   if (full.length) {
     burst({ rows: full });
     board.removeRows(full);
@@ -227,17 +231,18 @@ function lockPiece(hard) {
     score += pts; rows += n;
     flash(t('flash.verdict'));
     if (n >= 2) aslanHukum(n);
-    sfx.lineClear(n, level, ltype); haptic.lines(n);
+    sfx.lineClear(n, level, ltype, pcx()); haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
     if (nl > level) {
-      level = nl; music.setLevel(level); placeToast(level); sfx.levelUp(level, 0.45);
+      level = nl; music.setLevel(level); if (!daily) placeToast(level); sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
-      const old = visLevel; renderer.setProgress(old % PLACES, 8); renderer.shimmer();
+      const old = visLevel; renderer.setProgress(sc(old) % PLACES, 8); renderer.shimmer();
       clearTimeout(levelTimer);
-      levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
+      levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
     } else { syncProg(); if (stageUp) stagePop(); }
   }
+  deneme.lock(hard, wasGold, full.length);
   piece = null;
   updateTension();
   spawn();
@@ -262,7 +267,7 @@ const act = {
   right() { if (state === 'play' && !board.collides(piece, piece.x + 1, piece.y)) { piece.x++; moved(); sfx.move(); renderer.kick(1); } },
   down() {
     if (state !== 'play') return;
-    if (!grounded()) { piece.y++; fell(); score += 1; acc = 0; hud(); renderer.kick(2); }
+    if (!grounded()) { piece.y++; fell(); score += 1; acc = 0; deneme.soft(); hud(); renderer.kick(2); }
   },
   rotate() {
     if (state !== 'play') return;
@@ -288,7 +293,7 @@ const act = {
     while (!board.collides(piece, piece.x, piece.y + 1)) { piece.y++; n++; }
     if (n > 0) renderer.hardDropFx(piece, y0, piece.y);
     score += n * 2;
-    sfx.hardDrop(piece.type, n);
+    sfx.hardDrop(piece.type, n, pcx(), level);
     lockPiece(true);
   },
   hold() {
@@ -298,7 +303,7 @@ const act = {
     let nx;
     if (held) nx = held;
     else { refill(); nx = queue.shift(); refill(); }
-    held = cur; holdUsed = true;
+    held = cur; holdUsed = true; deneme.hold(piece, cur);
     sfx.hold();
     place(nx);
   },
@@ -311,7 +316,7 @@ const act = {
 function start() { startGame(null); }
 function startDaily() {
   const key = gunluk.dayKey();
-  startGame({ key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), done: false });
+  startGame({ key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), scene: gunluk.sceneOf(key), done: false });
 }
 function startGame(d) {
   sonKayit = null;
@@ -329,14 +334,15 @@ function startGame(d) {
   score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0;
   if (level) rows = level * PLACE_ROWS;
   prevStage = stageIdx(rows);
-  setLevelColors(level, true); resetReveal();
+  setLevelColors(sc(level), true); resetReveal();
   queue = []; held = null; holdUsed = false; piece = null;
   for (const id of ['menu', 'over', 'pause', 'rehber']) $(id).hidden = true;
   state = 'play';
+  deneme.start();
   spawn();
   hud();
   last = performance.now();
-  if (d) aslanSoyle(t('daily.lion'), 3200);
+  if (d) aslanSoyle(t('daily.lion', { place: t('court.' + d.scene + '.full') }), 3600);
 }
 
 // ---- Şeref kürsüsü ----
@@ -416,7 +422,7 @@ $('kursuTemizle').addEventListener('click', () => {
 $('kayit').addEventListener('submit', kayitEt);
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('kursu').hidden) kursuKapat(); });
 
-const placeLabel = (lv, st) => (lv >= PLACES ? t('court.end.short') + ' ' + roman(lv - PLACES + 1) : t('court.' + lv + '.short') + ' ' + roman(st + 1));
+const placeLabel = (lv, st) => (daily ? t('court.' + daily.scene + '.short') + ' ' + roman(st + 1) : lv >= PLACES ? t('court.end.short') + ' ' + roman(lv - PLACES + 1) : t('court.' + lv + '.short') + ' ' + roman(st + 1));
 // Günlük Dava: deneme sonucu bir kez kaydedilir (seri, en iyi, ilk deneme)
 function dailyFinish() {
   if (!daily || daily.done) return;
@@ -432,6 +438,7 @@ function dailyOverRender() {
   $('finalBest').previousElementSibling.textContent = t('daily.over.best');
   $('final').textContent = daily.score;
   $('finalBest').textContent = r.best;
+  $('dailyPlace').textContent = t('daily.over.place', { place: t('court.' + daily.scene + '.full') });
   const fi = $('dailyFirst');
   fi.hidden = r.first === daily.score;
   fi.textContent = t('daily.over.first', { n: f(r.first) });
@@ -450,7 +457,7 @@ function dailyOverReset() {
 }
 function dailyShareText() {
   const r = daily.res, f = (n) => gunluk.fmtNum(n, getLang());
-  const lines = [t('daily.share.title', { n: daily.no }), t('daily.share.line', { score: f(daily.score), place: placeLabel(daily.lv, daily.st) })];
+  const lines = [t('daily.share.title', { n: daily.no, place: t('court.' + daily.scene + '.full') }), t('daily.share.line', { score: f(daily.score), place: placeLabel(daily.lv, daily.st) })];
   if (r.streak >= 2) lines.push(t('daily.share.streak', { n: r.streak }));
   lines.push(gunluk.SHARE_URL);
   return lines.join('\n');
@@ -473,15 +480,16 @@ function dailyMenu() {
   $('dailyDay').textContent = key % 100;
   $('dailyDot').hidden = i.played;
   $('dailyBtn').classList.toggle('done', i.played);
-  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }));
+  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }) + ' · ' + t('court.' + gunluk.sceneOf(key) + '.full'));
   $('menuCases').textContent = gunluk.fmtNum(gunluk.completed(), getLang());
 }
 
 function gameOver() {
   if (state === 'over') return;
   state = 'over';
+  deneme.end('over');
   music.fadeOut(1.0); music.setTension(0);
-  sfx.gameOver();
+  sfx.gameOver(level);
   music.startMenu(2800);   // sting bitince menü müziği (Tekrar oyna başlatırsa iptal olur)
   if (!daily && score > best) {
     best = score;
@@ -501,6 +509,7 @@ function gameOver() {
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
   tickColors(dt);
+  deneme.frame(t, state === 'play' && !!piece);
   if (state === 'play' && piece) {
     playMs += dt;
     if (daily) {   // Günlük Dava: 2 dakikalık geri sayım; son 10 sn vurgulu
@@ -586,6 +595,7 @@ $('again').addEventListener('click', () => { if (daily) startDaily(); else start
 $('dailyBtn').addEventListener('click', startDaily);
 // Ana menüye dönüş
 function toMenu() {
+  deneme.end('quit');
   if (daily && !daily.done && state === 'pause') dailyFinish();   // yarıda bırakılan deneme de sayılır
   state = 'menu'; piece = null;
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
@@ -679,6 +689,7 @@ if (typeof ResizeObserver === 'function') new ResizeObserver(layoutSoon).observe
 // Üst çubuk düğmeleri odakta kalmasın (Boşluk tuşu düşürme olarak çalışsın)
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#hud button, #hud [data-act]'); if (b && b.blur) b.blur(); });
 
+deneme.init({ board, snap: () => ({ state, daily: !!daily, timeUp: !!daily && playMs >= gunluk.DURATION_MS, place: level, stage: stageOf(rows), speed: gravityMs(), score, rows }) });
 initInput(act, canvas, () => renderer.cellCss);
 initRehber({ onStart: start });
 $('best').textContent = best;
