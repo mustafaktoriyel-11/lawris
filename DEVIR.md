@@ -28,5 +28,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 5. Yeni mekânlar (güncellemelerle): Basilica Ulpia, Comitium, Satürn Tapınağı, Concordia, Atrium Libertatis, Kolezyum/Circus Maximus.
 6. Bekleyenler: fanfar gerçek kayıtla; Play Games sıralaması (Play Console açılınca); depo adını GitHub ayarlarından `lexstack` yapmak (kullanıcı yapacak; paylaşım adresi zaten `github.io/lexstack/`); tablette skor/mekân yazıları biraz küçük; ipucu balonu üst satırları kısa süre örtüyor.
 
+## Reklam fikri (yalnız not — oyun olgunlaşmadan YAPILMAYACAK)
+Kullanıcı oyunu kesen reklam istemiyor. Konuşulan seçenekler (karar verilmedi):
+- AdMob sabit banner (Capacitor eklentisi, ör. `@capacitor-community/admob`). Ya yalnız menü + oyun sonu ekranında, ya da oyun sırasında altta. Altta olursa tahta ~50–60 dp küçülür, kazara tıklama kuralı yüzünden tahta/kontrollerle arasında boşluk gerekir.
+- İsteğe bağlı ödüllü reklam ("Reklam izle, bir kez devam et") — banner'dan çok daha kazançlı, oyunu kesmez.
+- Geçiş (tam ekran) reklamı yok.
+- Gerekenler: AdMob hesabı (Play Console sonrası), AB/İngiltere için UMP izin penceresi, Play Console'da "Reklam içerir", veri güvenliği formunda reklam kimliği beyanı, sitede `app-ads.txt`.
+
 ## Gemini görsel tarifi (yeni sahneler için)
 Ortak tarif: menü görseli referans, "hand-painted digital illustration with clean ink outlines, warm soft lighting… Vertical 9:16, sky upper third, main building centered, wide empty stone-paved plaza lower third, no people, no text, no inscriptions, no UI, no frame". Aynı sohbette devam; tarz kayarsa menü görselini yeniden ekle.
