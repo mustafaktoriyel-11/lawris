@@ -585,7 +585,7 @@ html.ui-mix.rails #app #hud #holdBox { grid-row: 4 / 8; align-self: end; }
    Ölçek: görsel her zaman yüksekliğe sığar (--k = ekran px / görsel px); geniş ekranda yanlar bulanık kopya.
    ===================================================================== */
 #menu.mm { position: fixed; inset: 0; z-index: 20; display: block; padding: 0; gap: 0; overflow: hidden; text-align: left; background: #173a58;
-  --H: 100vh; --k: calc(var(--H) / 2576); --u: min(100vw, calc(var(--H) * .558)); --cb: clamp(56px, calc(var(--u) * .165), 132px); --gb: clamp(40px, calc(var(--u) * .1), 78px); --sh: clamp(46px, calc(var(--u) * .12), 96px); --ls: clamp(84px, calc(var(--u) * .25), 200px);
+  --H: 100vh; --k: calc(var(--H) / 2576); --u: min(100vw, calc(var(--H) * .558)); --cb: clamp(56px, calc(var(--u) * .165), 132px); --gb: clamp(40px, calc(var(--u) * .1), 78px); --sh: clamp(46px, calc(var(--u) * .12), 96px); --ls: clamp(72px, calc(var(--u) * .21), 168px);
   --gold: #e6bf5a; --cream: #fff3d6; font-family: Georgia, 'Times New Roman', serif; color: var(--cream); }
 @supports (height: 100dvh) { #menu.mm { --H: 100dvh; } }
 #menu.mm[hidden], .mm-set[hidden], .mm-dot[hidden], .mm-row[hidden] { display: none; }
@@ -593,7 +593,7 @@ html.ui-mix.rails #app #hud #holdBox { grid-row: 4 / 8; align-self: end; }
 .mm-far { position: absolute; inset: -6%; background: url("img/menu-tapinak.webp") center / cover no-repeat; filter: blur(18px) brightness(.82) saturate(1.05); }
 .mm-img { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1438 / 2576; transform: translateX(-50%); background: url("img/menu-tapinak.webp") 0 0 / 100% 100% no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-html.kis .mm-far, html.kis .mm-img { background-image: url("img/menu-tapinak-kis.webp"); }
+html.kis .mm-far:not(.mm-nfar), html.kis .mm-img:not(.mm-nimg) { background-image: url("img/menu-tapinak-kis.webp"); }
 /* Günün saati: yalnız resim katmanları (.mm-far/.mm-img) boyanır; arayüz, taşlar ve tuval etkilenmez. filter + iki renk katmanı 2 sn'de geçiş yapar. */
 .mm-far, .mm-img { transition: filter 2s ease; }
 .mm-far { filter: blur(18px) brightness(.82) saturate(1.05) hue-rotate(0deg); }
@@ -614,6 +614,15 @@ html.saat-gece .mm-far { filter: blur(18px) brightness(.66) saturate(.7) hue-rot
 html.saat-gece .mm-img::before { background-color: rgba(90,135,225,.6); }
 html.saat-gece .mm-img::after { background-color: rgba(186,206,246,1); }
 html.saat-gece.kis .mm-img::after { background-color: rgba(192,210,248,1); }
+/* Elle boyanmış gece görselleri: html.saat-gece'de normal görselin üstüne 2 sn'de belirir (filtre/renk katmanı yok).
+   Mevsim x gece haritası: --gece-img. Kış gece resmi gelince: html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); } ve aşağıdaki ":not(.kis)" kaldırılır (+ menucanli.js boyaliGece()). */
+html { --gece-img: url("img/menu-tapinak-gece.webp"); }
+html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); }
+.mm-nfar, .mm-nimg { background-image: var(--gece-img); opacity: 0; transition: opacity 2s ease; filter: none; }
+.mm-nfar { filter: blur(18px) brightness(.85); }
+.mm-nimg::before, .mm-nimg::after { content: none; }
+html.saat-gece .mm-nfar, html.saat-gece .mm-nimg { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .mm-nfar, .mm-nimg { transition: none; } }
 @media (prefers-reduced-motion: reduce) { .mm-far, .mm-img, .mm-img::before, .mm-img::after { transition: none; } }
 @media (max-aspect-ratio: 558/1000) { .mm-far { display: none; } .mm-img { -webkit-mask-image: none; mask-image: none; } }
 #menu > .menu-yigin { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
@@ -639,7 +648,7 @@ button.mm-stat:active { transform: scale(.97); }
 .mm-lb { font-size: clamp(11px, calc(var(--u) * .028), 22px); line-height: 1.1; letter-spacing: .05em; color: #f7e6b8; text-shadow: 0 1px 2px rgba(0,0,0,.9); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mm-stat b { font-size: clamp(18px, calc(var(--u) * .047), 38px); line-height: 1.1; font-weight: 700; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.8); font-variant-numeric: tabular-nums; }
 
-.mm-bar { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(max(14px, var(--u) * .034) + env(safe-area-inset-bottom)); width: min(100%, var(--u)); box-sizing: border-box; padding: 0 max(8px, calc(var(--u) * .02));
+.mm-bar { position: absolute; z-index: 3; left: 50%; transform: translateX(-50%); bottom: calc(max(30px, var(--u) * .07) + env(safe-area-inset-bottom)); width: min(100%, var(--u)); box-sizing: border-box; padding: 0 max(8px, calc(var(--u) * .02));
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: start; gap: 6px; }
 .mm-side { display: flex; flex-direction: column; align-items: center; min-width: 0; }
 .mm-plate { display: block; max-width: 100%; box-sizing: border-box; margin-top: .5em; padding: .3em .6em; border-radius: .5em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;

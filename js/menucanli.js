@@ -60,6 +60,10 @@ const yeniFlake = (y) => { const k = Math.random() < 0.5 ? 0 : Math.random() < 0
 // Resim koordinatı (0..1) -> ekran
 const PX = (u) => ix + u * iw, PY = (v) => v * H;
 
+// Elle boyanmış gece görseli var mı? (yaz gecesi: evet; kış gecesi resmi gelince burası true olur)
+const boyaliGece = () => true;   // yaz ve kış gecesi elle boyanmış görsel
+const AY = { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+
 function kur() {
   const r = menu.getBoundingClientRect();
   if (!r.width || !r.height) return false;
@@ -78,10 +82,14 @@ function kur() {
     const n = azHareket ? 10 : Math.max(35, Math.min(60, Math.round(45 * W * H / (412 * 915))));
     flakes = Array.from({ length: n }, () => yeniFlake(rnd(0, H)));
   }
-  const ns = azHareket ? 34 : (W < 700 ? 40 : 60); stars = [];
+  const ns = boyaliGece() ? (azHareket ? 12 : (W < 700 ? 16 : 24)) : azHareket ? 34 : (W < 700 ? 40 : 60); stars = [];
   while (stars.length < ns) {
     const u = rnd(lo, hi), v = Math.pow(Math.random(), 1.3) * 0.26 + 0.015;
-    if (u < 0.5 && v > 0.17) continue;   // soldaki bulut bölgesi
+    if (boyaliGece()) {   // boyalı gece: yalnız üst gökyüzü, ay diskinden (+ pay) uzak
+      if (v > 0.19) continue;
+      const dx = (u - AY.u) * iw, dy = (v - AY.v) * H;
+      if (Math.hypot(dx, dy) < AY.r * iw * 2.1) continue;
+    } else if (u < 0.5 && v > 0.17) continue;   // soldaki bulut bölgesi
     stars.push({ u, v, r: rnd(1.2, 2.6) * (Math.random() < 0.12 ? 1.6 : 1), a: rnd(0.45, 1), ph: rnd(0, TAU), sp: rnd(0.5, 1.5) });
   }
   hazir = true; return true;
@@ -105,12 +113,13 @@ function gokyuzu() {
   // ay + seyrek, hafif parlayan yıldızlar + kapı ışığı (geceA: 0..1 geçiş)
   if (geceA < 0.01) return;
   const q = Math.max(0.8, Math.min(1.5, iw / 460));
-  c.globalAlpha = geceA * (azHareket ? 0.8 : 0.72 + 0.12 * Math.sin(T * TAU / 9)); { const R = iw * 0.2; c.drawImage(moonS, PX(0.8) - R, PY(0.158) - R, 2 * R, 2 * R); }
+  if (!boyaliGece()) { c.globalAlpha = geceA * (azHareket ? 0.8 : 0.72 + 0.12 * Math.sin(T * TAU / 9)); const R = iw * 0.2; c.drawImage(moonS, PX(0.8) - R, PY(0.158) - R, 2 * R, 2 * R); }
+  const pb = boyaliGece();
   for (const s of stars) {
     const tw = azHareket ? 0.8 : 0.55 + 0.45 * Math.sin(T * s.sp + s.ph), R = s.r * 2.6 * q;
-    c.globalAlpha = geceA * s.a * (0.35 + 0.65 * tw); c.drawImage(starS, PX(s.u) - R, PY(s.v) - R, 2 * R, 2 * R);
+    c.globalAlpha = geceA * s.a * (0.35 + 0.65 * tw) * (pb ? 0.7 : 1); c.drawImage(starS, PX(s.u) - R, PY(s.v) - R, 2 * R, 2 * R);
   }
-  c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)); { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
+  c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
   ates(lastDt);
 }
 
@@ -121,7 +130,7 @@ function ates(dt) {
     if (!azHareket) { f.nt -= dt; if (f.nt <= 0) { f.t = rnd(0.62, 1.12); f.nt = rnd(0.1, 0.3); } f.c += (f.t - f.c) * Math.min(1, dt * 12); } else f.c = 0.85;
     const x = PX(f.u), y = PY(f.v), R = iw * 0.2, k = f.c;
     c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = geceA * (0.55 + 0.4 * k) * (kisMi ? 0.8 : 0.7); c.drawImage(fireG, x - R, y - R * 0.9, 2 * R, 2 * R * 0.9);
+    c.globalAlpha = geceA * (0.55 + 0.4 * k) * (kisMi ? 0.8 : boyaliGece() ? 0.55 : 0.7); c.drawImage(fireG, x - R, y - R * 0.9, 2 * R, 2 * R * 0.9);
     c.globalAlpha = geceA * 0.5; { const r2 = iw * 0.07; c.drawImage(fireG, x - r2, y - r2 - 14 * q, 2 * r2, 2 * r2); }
     c.globalCompositeOperation = 'source-over';
     const w = 20 * q * (0.92 + 0.12 * k), h = 28 * q * (0.85 + 0.3 * k);
@@ -146,7 +155,7 @@ function ciz(dt) {
   if (azHareket) { c.globalAlpha = 1; for (const m of motes) { c.globalAlpha = 0.25 * (m.ff ? Math.max(gd, geceA * 0.6) : gd); const R = m.r * 4; c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R); } c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; return; }
   // Işık zerreleri
   for (const m of motes) {
-    const ff = m.ff ? Math.max(gd, geceA * 0.7) : gd; if (ff < 0.02) continue;
+    const ff = m.ff ? Math.max(gd, geceA * (boyaliGece() ? 0.45 : 0.7)) : gd; if (ff < 0.02) continue;
     m.u += (m.vx + Math.sin(T * 0.23 + m.dx) * 0.0025) * dt; m.v += (m.vy + Math.cos(T * 0.19 + m.dy) * 0.0018) * dt;
     if (m.v < 0.26) { m.v = 0.76; m.u = rnd(0, 1); } else if (m.v > 0.78) m.v = 0.3;
     if (m.u < -0.05) m.u = 1.05; else if (m.u > 1.05) m.u = -0.05;
