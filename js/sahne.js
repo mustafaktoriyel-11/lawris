@@ -6,7 +6,7 @@ export const SCENE_COUNT = FILES.length;
 // Ek sahneler: normal oyunun 8'li döngüsüne girmez, yalnız açıkça istenince (id >= 100). gece: gece görseli varsa dosya adı
 // 100 = Satürn Tapınağı (Liberati'nin mekânı); gece saatlerinde (html saat-gece, __lsSaat) gece sürümü kullanılır
 export const SATURN = 100;
-const EXTRA = { [SATURN]: { file: '10-saturn', gece: null, thumb: 't10' } };
+const EXTRA = { [SATURN]: { file: '10-saturn', gece: '10-saturn-gece', thumb: 't10' } };
 const geceMi = () => { try { return (window.__lsSaat ? window.__lsSaat() : '') === 'gece'; } catch (_) { return false; } };
 const extraFile = (x) => (x.gece && geceMi() ? x.gece : x.file);
 export const isNight = (lv) => { const x = EXTRA[lv]; return !!(x && x.gece && geceMi()); };
