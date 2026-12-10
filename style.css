@@ -772,3 +772,66 @@ html .pop.kedi-corner.rm { animation-name: popHintFade !important; }
 @keyframes denemeHit { 0% { opacity: 1; transform: scale(1.5); background: rgba(240,196,106,.8); } 100% { opacity: .55; transform: scale(1); } }
 .deneme-row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 .deneme-row button { font-size: .8rem; padding: 6px 12px; }
+
+/* ===== Liberti: mağdur kartı, zincir, sonuç bloğu, albüm ===== */
+#mag, #album { z-index: 30; }
+html[class*="ui-"] #mag, html[class*="ui-"] #album { inset: 0; margin: auto; width: min(90%, 352px); height: fit-content; max-height: calc(100% - 16px); padding: 18px 18px 8px; gap: 8px; overflow-y: auto; }
+@media (min-width: 700px) { html.ui-mix #mag, html.ui-mix #album { position: fixed; width: min(92vw, 24rem); max-height: calc(100dvh - 24px); } }
+.mag-body { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; }
+.mag-alt, .album-nav { display: flex; justify-content: center; align-items: center; gap: 4px; width: 100%; }
+#mag .alt { padding: 8px 12px; min-height: 38px; }
+.lb-ust { font-size: .72rem !important; font-variant: small-caps; letter-spacing: .16em; color: var(--g2, #C9A227); opacity: .9; }
+html.ui-mix .overlay h2.lb-ad, .lb-ad { font-size: 1.35rem; font-weight: 400; margin: 2px 0 0; letter-spacing: .06em; font-variant: small-caps; color: var(--g1, #f0d98a); }
+h3.lb-ad { font-size: 1.15rem; }
+.lb-hikaye { font-size: .86rem !important; line-height: 1.42; text-align: left; opacity: .92; hyphens: auto; }
+.lb-sonra { font-size: .84rem !important; line-height: 1.4; font-style: italic; color: var(--g1, #f0d98a); opacity: .95; }
+.lb-borc { font-size: .9rem !important; color: var(--g1, #f0d98a); font-variant-numeric: tabular-nums; }
+.lb-not { font-size: .74rem !important; opacity: .7; letter-spacing: .02em; }
+.lb-ozgur { font-size: 1rem !important; color: #ffe08a; text-shadow: 0 0 12px rgba(255,214,110,.55); }
+.lb-comp { font-size: .86rem; color: var(--g1, #f0d98a); }
+.lb-bar { width: 100%; max-width: 260px; height: 7px; border-radius: 999px; background: rgba(8,2,3,.55); border: 1px solid rgba(201,162,39,.45); overflow: hidden; }
+.lb-bar i { display: block; height: 100%; background: linear-gradient(90deg, #a07c14, #f0d98a); border-radius: inherit; }
+/* Portre + kodla çizilen zincir */
+.lb-portre { position: relative; margin: 0; flex: none; border-radius: 6px; overflow: hidden; background: #cdb894; box-shadow: 0 0 0 1px #7a5a0c, 0 0 0 3px rgba(201,162,39,.35), 0 6px 16px rgba(0,0,0,.45); }
+.lb-portre img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lb-portre:not(.ozgur) img { filter: saturate(.72) brightness(.9); }
+.lb-portre.buyuk { width: min(46vw, 170px); aspect-ratio: 1; }
+.lb-portre.kucuk { width: 78px; aspect-ratio: 1; }
+.lb-portre.kare { width: 100%; aspect-ratio: 1; border-radius: 4px; box-shadow: 0 0 0 1px #7a5a0c; }
+.lb-portre .zincir { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 1.5px 1px rgba(0,0,0,.55)); }
+.lb-portre .zincir g { transform-box: view-box; transition: transform .9s cubic-bezier(.45,0,.6,1), opacity .9s ease-in; }
+.lb-portre .zl { transform-origin: -6px 60px; }
+.lb-portre .zr { transform-origin: 106px 60px; }
+.lb-portre .zk { transform-origin: 50px 78px; }
+.lb-portre.kirik img { filter: none; transition: filter 1.2s ease; }
+.lb-portre.kirik .zl { transform: rotate(62deg); opacity: 0; }
+.lb-portre.kirik .zr { transform: rotate(-62deg); opacity: 0; }
+.lb-portre.kirik .zk { transform: translateY(40px) rotate(25deg); opacity: 0; }
+.lb-portre.kirik { animation: lbOzgur 1.4s ease-out .3s; }
+@keyframes lbOzgur { 0% { box-shadow: 0 0 0 1px #7a5a0c, 0 0 0 3px rgba(201,162,39,.35); } 40% { box-shadow: 0 0 0 1px #f0d98a, 0 0 22px 6px rgba(255,214,110,.75); } 100% { box-shadow: 0 0 0 1px #7a5a0c, 0 0 0 3px rgba(201,162,39,.35); } }
+@media (prefers-reduced-motion: reduce) { .lb-portre .zincir g { transition: opacity .3s; } .lb-portre.kirik .zl, .lb-portre.kirik .zr, .lb-portre.kirik .zk { transform: none; } .lb-portre.kirik { animation: none; } }
+/* Sonuç kartı */
+.lib-end { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 4px; border-top: 1px solid rgba(201,162,39,.28); border-bottom: 1px solid rgba(201,162,39,.28); }
+.lib-end[hidden] { display: none; }
+.lb-sonuc { display: flex; align-items: center; gap: 12px; width: 100%; }
+.lb-sag { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; min-width: 0; flex: 1; font-size: .84rem; }
+.lb-sag .lb-bar { max-width: none; }
+html[class*="ui-"] #over .lb-sag b.lb-ad2 { font-size: .98rem; font-variant: small-caps; letter-spacing: .06em; }
+#over.daily #dailyPlace { display: none; }
+/* HUD: tazminat yeşil-altın */
+.box.lib-free #best, .box .lib-free #best { color: #ffe08a; }
+.sub.lib-free { opacity: .95 !important; color: #ffe08a; }
+/* Albüm */
+.album-sub { font-size: .8rem !important; opacity: .8; letter-spacing: .06em; }
+.album-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; width: 100%; overflow-y: auto; min-height: 0; padding: 2px; }
+.album-grid[hidden], .album-detay[hidden] { display: none; }
+.lb-hucre { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 0; background: none; border: 0; color: inherit; font: inherit; cursor: pointer; min-width: 0; }
+.lb-hucre:disabled { cursor: default; }
+.lb-isim { font-size: .58rem; letter-spacing: .02em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .9; }
+.lb-hucre.zincir .lb-isim { color: var(--g1, #f0d98a); }
+.lb-sil { width: 100%; aspect-ratio: 1; border-radius: 4px; background: rgba(8,2,3,.45); box-shadow: inset 0 0 0 1px rgba(201,162,39,.25); display: grid; place-items: center; }
+.lb-sil svg { width: 62%; fill: rgba(201,162,39,.22); }
+.lb-no { font-size: .58rem; opacity: .45; }
+.lb-hucre:focus-visible { outline: 2px solid var(--g2, #C9A227); outline-offset: 2px; border-radius: 4px; }
+.album-detay { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; overflow-y: auto; min-height: 0; }
+#mag #magBasla { letter-spacing: .14em; text-indent: .14em; padding: 0 22px; white-space: nowrap; }

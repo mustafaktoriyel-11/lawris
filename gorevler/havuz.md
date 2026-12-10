@@ -1,6 +1,6 @@
 # Günlük kurtarma — mağdur havuzu (taslak, tr)
 
-Durum: **taslak, 10 Aralık 2026. Kullanıcı eleyecek.** Haftalık bölümlerden ayrı. Bölüm 1'deki adlar
+Durum: **kesinleşti, 10 Aralık 2026: 30 kişi bu sırayla.** Oyundaki veri: `js/liberti-veri.js` (metin değişirse orada da güncelle). Haftalık bölümlerden ayrı. Bölüm 1'deki adlar
 (Marcus, Lucius, Prima, Felix, Tertia, Demetrios, Rapax) ileride kullanılmak üzere ayrıldı.
 
 ## Kurallar (karar)

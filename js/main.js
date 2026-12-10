@@ -13,6 +13,8 @@ import { initLangSw } from './langsw.js';
 import { t, onLang, getLang, fmtDate, courtLabel, isDefaultName, roman } from './i18n.js';
 import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, maskotReset } from './maskot.js';
 import * as gunluk from './gunluk.js';
+import * as lib from './liberti.js';
+import { magKart, sonucBlok, albumAc, albumYenile, initAlbum, onYukle } from './album.js';
 import './menuyigin.js';
 import { deneme } from './deneme.js';
 
@@ -72,7 +74,7 @@ best = skor.enIyi();
 let bag = [], bagN = 0, sinceGold = 0;
 // Rastgelelik kaynağı: normal modda Math.random, Günlük Davada günün tohumuyla mulberry32 (torba sırası + altın kararları)
 let rng = Math.random;
-let daily = null;   // null = normal mod; Günlük Davada { key, no, seed, done }
+let daily = null;   // null = normal mod; Günlük Davada { key, no, seed, scene, done, mag (Liberti: günün kişisi ya da null) }
 function nextType() {
   if (!bag.length) {
     bag = TYPES.filter((t) => t !== 'kilic');
@@ -169,7 +171,23 @@ function fitLevel() {
 window.addEventListener('resize', () => { if ($('level')) fitLevel(); });
 function hud() {
   $('score').textContent = score;
-  $('best').textContent = daily ? gunluk.info(daily.key).best : best;
+  { // Günlük Davada (Liberti): en iyi yerine kalan borç, zincir kırılınca tazminat
+    const lb = $('best').previousElementSibling;
+    if (daily && daily.mag) {
+      const c = lib.canli(daily.mag, score);
+      lb.textContent = t(c.freed ? 'lib.hudComp' : 'lib.hudDebt');
+      $('best').textContent = gunluk.fmtNum(c.freed ? c.comp : c.kalan, getLang());
+      $('best').parentElement.classList.toggle('lib-free', c.freed);
+      if (c.freed && !daily.mag.freedToday && !daily.liveFree && state === 'play') {   // oyun sırasında borç bitti
+        daily.liveFree = true;
+        aslanSoyle(t('lib.liveFree'), 3200); sfx.levelUp(0, 0.2); haptic.quake && haptic.quake(2);
+      }
+    } else {
+      lb.textContent = t('hud.best');
+      $('best').textContent = daily ? gunluk.info(daily.key).best : best;
+      $('best').parentElement.classList.remove('lib-free');
+    }
+  }
   $('menuBest').textContent = best;
   { // mekân adı + küçük aşama rakamı (sonsuzda: İmparatorluk + tur sayısı)
     const el = $('level'), end = level >= PLACES;
@@ -316,9 +334,19 @@ const act = {
 };
 
 function start() { startGame(null); }
-function startDaily() {
-  const key = gunluk.dayKey();
-  startGame({ key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), scene: gunluk.sceneOf(key), done: false });
+// Günlük Dava verisi: Liberti sırasında günün kişisinin mekânı oynanır (hepsi kurtarıldıysa eski dönüşüm)
+function dailyData() {
+  const key = gunluk.dayKey(), b = lib.bugun(key);
+  return { key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), scene: b ? lib.kisi(b.idx).mekan : gunluk.sceneOf(key), done: false, mag: b };
+}
+function startDaily() { startGame(dailyData()); }
+// Menüden: önce mağdur kartı (portre, hikâye, kalan borç), sonra duruşma
+function openDaily() {
+  const d = dailyData();
+  if (!d.mag) { startDaily(); return; }
+  magKart(d.mag, d.no, t('court.' + d.scene + '.full'));
+  $('mag').hidden = false;
+  $('magBasla').focus({ preventScroll: true });
 }
 function startGame(d) {
   sonKayit = null;
@@ -338,13 +366,14 @@ function startGame(d) {
   prevStage = stageIdx(rows);
   setLevelColors(sc(level), true); resetReveal();
   queue = []; held = null; holdUsed = false; piece = null;
-  for (const id of ['menu', 'over', 'pause', 'rehber']) $(id).hidden = true;
+  for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album']) $(id).hidden = true;
   state = 'play';
   deneme.start();
   spawn();
   hud();
   last = performance.now();
-  if (d) aslanSoyle(t('daily.lion', { place: t('court.' + d.scene + '.full') }), 3600);
+  if (d && d.mag) { const nm = lib.kisi(d.mag.idx).ad; aslanSoyle(d.mag.freedToday ? t('lib.lionFree', { name: nm }) : t('lib.lion', { name: nm, n: gunluk.fmtNum(d.mag.kalan, getLang()) }), 4000); }
+  else if (d) aslanSoyle(t('daily.lion', { place: t('court.' + d.scene + '.full') }), 3600);
 }
 
 // ---- Şeref kürsüsü ----
@@ -430,6 +459,7 @@ function dailyFinish() {
   if (!daily || daily.done) return;
   daily.done = true;
   daily.res = gunluk.record(score, daily.key);
+  if (daily.mag) daily.lib = lib.uygula(score, daily.key);
   daily.score = score; daily.lv = level; daily.st = stageOf(rows);
   dailyMenu();
 }
@@ -446,6 +476,7 @@ function dailyOverRender() {
   fi.textContent = t('daily.over.first', { n: f(r.first) });
   $('dailyStreak').textContent = t('daily.streak', { n: r.streak }) + (r.bestStreak > r.streak ? ' · ' + t('daily.streakBest', { n: r.bestStreak }) : '');
   $('dailyEnd').hidden = false;
+  if (daily.mag) sonucBlok(daily.lib); else $('libEnd').hidden = true;
   $('over').querySelector('.sure-son').hidden = true;
   $('again').textContent = t('daily.again');
 }
@@ -454,12 +485,14 @@ function dailyOverReset() {
   $('over').querySelector('h2').textContent = t('over.title');
   $('finalBest').previousElementSibling.textContent = t('over.best');
   $('dailyEnd').hidden = true;
+  $('libEnd').hidden = true;
   $('over').querySelector('.sure-son').hidden = false;
   $('again').textContent = t('over.again');
 }
 function dailyShareText() {
   const r = daily.res, f = (n) => gunluk.fmtNum(n, getLang());
   const lines = [t('daily.share.title', { n: daily.no, place: t('court.' + daily.scene + '.full') }), t('daily.share.line', { score: f(daily.score), place: placeLabel(daily.lv, daily.st) })];
+  if (daily.lib) { const nm = lib.kisi(daily.lib.idx).ad; lines.push(daily.lib.freedToday ? t('lib.shareFree', { name: nm, n: f(daily.lib.comp) }) : t('lib.share', { name: nm, n: f(daily.lib.kalan) })); }
   if (r.streak >= 2) lines.push(t('daily.share.streak', { n: r.streak }));
   lines.push(gunluk.SHARE_URL);
   return lines.join('\n');
@@ -482,10 +515,14 @@ function dailyMenu() {
   $('dailyDay').textContent = key % 100;
   $('dailyDot').hidden = i.played;
   $('dailyBtn').classList.toggle('done', i.played);
-  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }) + ' · ' + t('court.' + gunluk.sceneOf(key) + '.full'));
-  $('menuCases').textContent = gunluk.fmtNum(gunluk.completed(), getLang());
+  const b = lib.bugun(key);
+  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }) + ' · ' + (b ? lib.metin(b.idx, getLang()).unvan + ' · ' + t('court.' + lib.kisi(b.idx).mekan + '.full') : t('court.' + gunluk.sceneOf(key) + '.full')));
+  $('menuCases').textContent = lib.kurtarilan() + '/' + lib.SAYI;
+  onYukle(key);
 }
 
+// Kurtuluş günü kedi teselli etmez, kutlar
+function kediLib() { if (daily && daily.lib && daily.lib.freedToday) $('overBubble').textContent = t('lib.kedi'); }
 function gameOver() {
   if (state === 'over') return;
   state = 'over';
@@ -504,7 +541,7 @@ function gameOver() {
   if (daily) { dailyFinish(); dailyOverRender(); } else dailyOverReset();
   $('over').hidden = false;
   maskotReset();
-  kediOver();
+  kediOver(); kediLib();
   hud();
 }
 
@@ -594,7 +631,12 @@ function layoutSoon() { clearTimeout(layoutTm); layoutTm = setTimeout(layout, 60
 
 $('play').addEventListener('click', () => { haptic.lock(); start(); });
 $('again').addEventListener('click', () => { if (daily) startDaily(); else start(); });
-$('dailyBtn').addEventListener('click', startDaily);
+$('dailyBtn').addEventListener('click', openDaily);
+$('magBasla').addEventListener('click', () => { haptic.lock(); startDaily(); });
+$('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyBtn').focus({ preventScroll: true }); });
+$('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
+$('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
+initAlbum();
 // Ana menüye dönüş
 function toMenu() {
   deneme.end('quit');
@@ -602,7 +644,7 @@ function toMenu() {
   state = 'menu'; piece = null;
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
   dailyMenu();
-  for (const id of ['over', 'pause', 'kursu', 'rehber']) { const el = $(id); if (el) el.hidden = true; }
+  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album']) { const el = $(id); if (el) el.hidden = true; }
   board.reset(); setLevelColors(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();
   $('menuBest').textContent = best;
@@ -658,9 +700,11 @@ onLang(() => {
   showSnd(); showVib(); hud(); dailyMenu();
   if (!$('over').hidden && daily && daily.res) dailyOverRender();
   if (!$('kursu').hidden) kursuCiz();
+  albumYenile();
+  if (!$('mag').hidden) { const d = dailyData(); if (d.mag) magKart(d.mag, d.no, t('court.' + d.scene + '.full')); }
   const r = $('kayitSonuc');
   if (!r.hidden && r.dataset.sira) r.textContent = t('kayit.saved', { n: r.dataset.sira });
-  kediMenu(); if (!$('over').hidden) kediOver(true);
+  kediMenu(); if (!$('over').hidden) { kediOver(true); kediLib(); }
 });
 // Müziği mümkün olan en erken anda başlat:
 //  - Önce sayfa açılır açılmaz denenir (yüklü uygulama / Android sarmalayıcı / sık ziyaret edilen sitede tarayıcı izin verir).
@@ -700,7 +744,7 @@ kediMenu();
 dailyMenu();
 layout();
 requestAnimationFrame((t) => { last = t; frame(t); });
-window.__lexstack = { startDaily, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
+window.__lexstack = { startDaily, openDaily, liberti: lib, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
 
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez
