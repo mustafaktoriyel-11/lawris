@@ -25,8 +25,8 @@ Menü görselini referans olarak ekle. **Her 5'li grup için yeni sohbet** (ayn�
 Kişi satırı kuralı: yüz biçimi, burun/kaş/göz gibi ayırt edici hatlar, ten ve saç, kendine özgü ifade, bakış yönü,
 baskın kıyafet rengi ve eşya. İfade ortak tarifte yok; herkes hikâyesine göre ayrı.
 
-**Çizim durumu (10 Ara):** 01–10 tamam (`img/liberti/`; 03, 05, 08, 10 yeni tarifle yeniden çizildi).
-11–30 çizilmedi. Kırpma: `portre.py` ölçüleri (koordinatör betiği, depoda değil).
+**Çizim durumu (10 Ara):** 01–30 tamam (`img/liberti/`; 01, 03, 05, 08, 09, 10 yeni tarifle yeniden çizildi). Eleme sonrası numara değişirse dosyalar yeniden adlandırılır.
+Kırpma ve ton eşitleme: `araclar/portre.py` (ölçüler betiğin başında).
 
 Çıktı: 512×512 webp, ~40 KB, `img/liberti/NN.webp`. Önbelleğe toplu alınmaz, sırası gelince indirilir.
 
@@ -38,7 +38,7 @@ baskın kıyafet rengi ve eşya. İfade ortak tarifte yok; herkes hikâyesine g�
 - **Mekân:** 0 Forum · **Gün:** 2
 - **Hikâye:** Sabinus otuz yıldır Forum'un köşesinde tıraş eder. Ev sahibi dükkânın kirasını bir gecede ikiye katladı. Kirayı ödemek için aldığı borç faiziyle büyüdü, usturasını bile rehin verdi.
 - **Sonra:** Taburesine geri döndü. Zincirden yeni kurtulanları bedava tıraş ediyor.
-- **Portre:** middle-aged barber, short grey beard, leather apron, a razor tucked into his belt, kind tired eyes.
+- **Portre:** barber in his fifties, narrow bony face, long hooked nose, neatly trimmed short grey beard, combed-back grey hair, kind tired eyes with deep crow's feet, gentle closed-mouth smile, faded sky-blue tunic with a white linen towel over his shoulder, a small crescent-shaped Roman bronze razor (novacula) in his hand.
 
 ### 2. Çelenkçi Glycera
 - **Mekân:** 5 Capitolium · **Gün:** 2
@@ -88,7 +88,7 @@ baskın kıyafet rengi ve eşya. İfade ortak tarifte yok; herkes hikâyesine g�
 - **Mekân:** 2 Rostra · **Gün:** 3
 - **Hikâye:** Ampelisca'nın topluluğu yeni bir oyun için kostüm ve maske yaptırdı. Oyunu finanse edecek zengin hami son gün vazgeçti. Kostümcüye imzayı Ampelisca atmıştı.
 - **Sonra:** Oyun sonunda sahnelendi. Seyirciler, haminin rolünü oynayan maskeye çok güldü.
-- **Portre:** lively woman in her thirties, expressive face, holding a comic theatre mask, colourful shawl.
+- **Portre:** lively mime actress in her thirties, long expressive face, wide mouth caught mid-laugh, prominent arched nose, thick eyebrows raised theatrically, short tousled black curls, kohl around her eyes, striped saffron-and-teal shawl, holding a comic theatre mask beside her face. Mischievous sideways glance.
 
 ### 10. Zeytinyağcı Lucretia
 - **Mekân:** 0 Forum · **Gün:** 3
