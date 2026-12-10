@@ -81,6 +81,20 @@ export function magKart(b, caseNo, sceneName) {
   }
 }
 
+// ---- Azat anı (oyun durur): zincir kırılır, kutlama, devam ya da bitir ----
+export function azatKart(idx, comp) {
+  const box = $('azatBody'), m = lib.metin(idx, getLang()), k = lib.kisi(idx);
+  box.textContent = '';
+  const fig = portre(idx, 'zincir', 'buyuk');
+  box.appendChild(fig);
+  box.appendChild(el('h2', 'lb-ozgur lb-baslik', t('lib.justFreed', { name: k.ad })));
+  box.appendChild(el('p', 'lb-ad', m.unvan));
+  box.appendChild(el('p', 'lb-sonra', m.sonra));
+  box.appendChild(el('p', 'lb-comp', comp > 0 ? t('lib.azatComp', { n: f(comp) }) : ''));
+  box.appendChild(el('p', 'lb-not', t('lib.azatDevam', { name: k.ad })));
+  setTimeout(() => kir(fig), 500);
+}
+
 // ---- Sonuç kartı bloğu ----
 // r: lib.uygula() sonucu
 export function sonucBlok(r) {

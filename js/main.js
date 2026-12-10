@@ -14,7 +14,7 @@ import { t, onLang, getLang, fmtDate, courtLabel, isDefaultName, roman } from '.
 import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, maskotReset } from './maskot.js';
 import * as gunluk from './gunluk.js';
 import * as lib from './liberti.js';
-import { magKart, sonucBlok, albumAc, albumYenile, initAlbum, onYukle } from './album.js';
+import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle } from './album.js';
 import './menuyigin.js';
 import { deneme } from './deneme.js';
 
@@ -173,16 +173,13 @@ function hud() {
   { // Liberati: büyük sayı kalan borç (geriye akar), zincir kırılınca tazminat (ileri akar); altta oyunun puanı
     const lb = $('best').previousElementSibling, sl = $('score').previousElementSibling;
     if (daily && daily.mag) {
-      const c = lib.canli(daily.mag, score);
+      const c = lib.canli(daily.mag, score - (daily.ofs || 0));
       sl.textContent = t(c.freed ? 'lib.hudComp' : 'lib.hudDebt');
       $('score').textContent = gunluk.fmtNum(c.freed ? c.comp : c.kalan, getLang());
       $('score').parentElement.classList.toggle('lib-free', c.freed);
       lb.textContent = t('lib.hudScore');
       $('best').textContent = gunluk.fmtNum(score, getLang());
-      if (c.freed && !daily.mag.freedToday && !daily.liveFree && state === 'play') {   // oyun sırasında borç bitti
-        daily.liveFree = true;
-        aslanSoyle(t('lib.liveFree'), 3200); sfx.levelUp(0, 0.2); haptic.quake && haptic.quake(2);
-      }
+      if (c.freed && !daily.mag.freedToday && state === 'play') azatAni();   // oyun sırasında borç bitti: oyun durur, azat
     } else {
       sl.textContent = t('hud.score'); lb.textContent = t('hud.best');
       $('score').textContent = score;
@@ -368,7 +365,7 @@ function startGame(d) {
   prevStage = stageIdx(rows);
   setLevelColors(sc(level), true); resetReveal();
   queue = []; held = null; holdUsed = false; piece = null;
-  for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album']) $(id).hidden = true;
+  for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album', 'azat']) $(id).hidden = true;
   state = 'play';
   deneme.start();
   spawn();
@@ -461,7 +458,7 @@ function dailyFinish() {
   if (!daily || daily.done) return;
   daily.done = true;
   daily.res = gunluk.record(score, daily.key);
-  if (daily.mag) daily.lib = lib.uygula(score, daily.key);
+  if (daily.mag) daily.lib = lib.uygula(score - (daily.ofs || 0), daily.key, { devam: !!daily.ofs });
   daily.score = score; daily.lv = level; daily.st = stageOf(rows);
   dailyMenu();
 }
@@ -523,6 +520,23 @@ function dailyMenu() {
   onYukle(key);
 }
 
+// Azat anı: borç oyun sırasında kapandı. Kayıt hemen yazılır (uygulama kapansa da kişi özgür), oyun durur,
+// kutlama kartı açılır; oyuncu devam ederse bu oyunun bundan sonraki puanı tazminat olur.
+function azatAni() {
+  state = 'azat';
+  const r = lib.uygula(score, daily.key);
+  daily.ofs = score;
+  daily.mag = lib.bugun(daily.key);   // artık freedToday: HUD tazminatı gösterir
+  music.pause();
+  sfx.levelUp(0, 0.15); haptic.quake && haptic.quake(3);
+  maskotReset();
+  azatKart(r.idx, r.comp);
+  $('azat').hidden = false;
+  $('azatDevam').focus({ preventScroll: true });
+  dailyMenu(); hud();
+}
+$('azatDevam').addEventListener('click', () => { $('azat').hidden = true; state = 'play'; last = performance.now(); music.resume(); hud(); });
+$('azatBitir').addEventListener('click', () => { $('azat').hidden = true; state = 'play'; gameOver(); });
 // Kurtuluş günü kedi teselli etmez, kutlar
 function kediLib() { if (daily && daily.lib && daily.lib.freedToday) $('overBubble').textContent = t('lib.kedi'); }
 function gameOver() {
@@ -646,7 +660,7 @@ function toMenu() {
   state = 'menu'; piece = null;
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
   dailyMenu();
-  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album']) { const el = $(id); if (el) el.hidden = true; }
+  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat']) { const el = $(id); if (el) el.hidden = true; }
   board.reset(); setLevelColors(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();
   $('menuBest').textContent = best;

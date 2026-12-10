@@ -52,7 +52,8 @@ export function canli(b, score) {
 }
 
 // Bir deneme bittiğinde. Dönüş: { idx, gain, kalan, comp, justFreed, freedToday, gunler, denemeler }
-export function uygula(score, key) {
+// opt.devam: azat anından sonra aynı oyunun kalan puanı (deneme sayılmaz)
+export function uygula(score, key, opt = {}) {
   score = Math.max(0, Math.floor(score) || 0);
   const o = read();
   const yeniGun = o.dayKey !== key;
@@ -61,7 +62,7 @@ export function uygula(score, key) {
   o.dayBest = Math.max(o.dayBest, score);
   if (o.freedKey === key && o.i > 0) {   // bugün zaten kurtarıldı: iyileştirme tazminata eklenir
     const f = o.freed[o.i - 1] || (o.freed[o.i - 1] = { key, comp: 0, gunler: 1, denemeler: 0 });
-    f.comp = (f.comp || 0) + gain; f.denemeler = (f.denemeler || 0) + 1;
+    f.comp = (f.comp || 0) + gain; if (!opt.devam) f.denemeler = (f.denemeler || 0) + 1;
     write(o);
     return { idx: o.i - 1, gain, kalan: 0, comp: f.comp, justFreed: false, freedToday: true, gunler: f.gunler, denemeler: f.denemeler };
   }

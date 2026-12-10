@@ -837,3 +837,11 @@ html[class*="ui-"] #over .lb-sag b.lb-ad2 { font-size: .98rem; font-variant: sma
 #mag #magBasla { letter-spacing: .14em; text-indent: .14em; padding: 0 22px; white-space: nowrap; }
 .box.lib-free #score { color: #ffe08a; text-shadow: 0 0 10px rgba(255,214,110,.45); }
 html.ui-mix .box #score { font-variant-numeric: tabular-nums; }
+#azat { z-index: 31; }
+html[class*="ui-"] #azat { inset: 0; margin: auto; width: min(90%, 352px); height: fit-content; max-height: calc(100% - 16px); padding: 20px 18px 8px; gap: 8px; overflow-y: auto; }
+@media (min-width: 700px) { html.ui-mix #azat { position: fixed; width: min(92vw, 24rem); max-height: calc(100dvh - 24px); } }
+html.ui-mix .overlay h2.lb-baslik { font-size: 1.3rem; font-variant: normal; letter-spacing: .02em; line-height: 1.25; color: #ffe08a; }
+#azat .lb-ad { font-size: 1rem !important; }
+#azat .lb-comp:empty { display: none; }
+#azat #azatDevam { letter-spacing: .16em; text-indent: .16em; padding: 0 28px; white-space: nowrap; }
+#azat #azatBitir { padding: 8px 12px; min-height: 38px; }
