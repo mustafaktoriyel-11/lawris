@@ -34,6 +34,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 ## Sıradaki işler
 1. **Kullanıcı bugün Deneme modu raporu gönderecek** → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar).
+1b. **Haftalık bölümler / günlük kurtarma (10 Ara, konuşma aşamasında):** her hafta bir hikâye, 6 gün mağdur kurtarma (skor borçtan geriye akar), Pazar duruşma, Liberti albümü, Android'de yerel bildirim. Tasarım `GOREVLER.md`, ilk bölüm metni `gorevler/bolum-01.md`. Kod yok, kullanıcı revize edecek.
 2. Telefonda/tablette tam ekran, menü müziği ve seslerin kontrolü.
 5. Yeni mekânlar (güncellemelerle): Basilica Ulpia, Comitium, Satürn Tapınağı, Concordia, Atrium Libertatis, Kolezyum/Circus Maximus.
 6. Bekleyenler: fanfar gerçek kayıtla; Play Games sıralaması (Play Console açılınca); depo adını `lexstack` yapmak artık isteğe bağlı (paylaşım adresi lexstack.lexodak.com, "lawris" görünmüyor); tablette skor/mekân yazıları biraz küçük; ipucu balonu üst satırları kısa süre örtüyor.
