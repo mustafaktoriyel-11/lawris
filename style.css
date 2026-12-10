@@ -980,3 +980,43 @@ html.ui-mix #hud button {
   box-shadow: inset 0 2px 0 rgba(255,226,165,.38), inset 0 -3px 6px rgba(0,0,0,.45), 0 0 0 3px rgba(5,3,1,.6), 0 3px 8px rgba(0,0,0,.5);
 }
 html.ui-mix #hud button:active { transform: translateY(1px) scale(.97); box-shadow: inset 0 3px 7px rgba(0,0,0,.55), 0 0 0 2px rgba(10,6,2,.5); }
+
+/* ---- v62: Günlük Dava / Liberati sonuç kartı sadeleştirme ---- */
+#over.kedisiz .menu-hero { display: none; }
+/* seri ve Paylaş tek satır */
+#dailyEnd:not([hidden]) { display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 14px; }
+#dailyEnd .d-first { flex-basis: 100%; margin: 0; }
+#dailyEnd .d-first[hidden] { display: none; }
+#dailyEnd .d-streak { margin: 0; }
+#dailyEnd .share { height: 36px; }
+/* v62: telefonda duraklatma kartında titreşim de simge anahtar (yazılı düğme gizlenir) */
+@media (max-width: 699px) { html.ui-mix:not(.rails) #pause #vibBtn { display: none; } }
+.mm-tg.off .slash, .ps-snd.off .slash { display: block; }
+/* v62: telefonda HUD'dan müzik/efekt çıkınca açılan yerde Sıradaki 2. ve 3. parça yan yana, daha büyük yuvalarda */
+@media (max-width: 699px) {
+  html.ui-mix:not(.rails) #app #hud .nx { flex-direction: row; gap: 3px; }
+  html.ui-mix:not(.rails) #app #hud #next2, html.ui-mix:not(.rails) #app #hud #next3 { width: 24px; height: 24px; opacity: 1; }
+}
+@media (max-width: 400px) {
+  html.ui-mix:not(.rails) #app #hud #next2, html.ui-mix:not(.rails) #app #hud #next3 { width: 21px; height: 21px; }
+}
+
+/* ---- v62: menü üst kutuları ve yazı levhaları oyundaki bronz dile ----
+   Skor kutuları ve ayar dişlisi bronz levha/sikke; sikke altındaki mavi levhalar bronz plaket. */
+.mm-stat {
+  background: linear-gradient(180deg, rgba(255,226,165,.10), rgba(255,226,165,0) 45%), linear-gradient(180deg, #4d3720 0%, #3a2815 55%, #2a1c0d 100%);
+  border: 1px solid #d3a852; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 0 0 3px rgba(15,9,3,.5), inset 0 0 0 4px rgba(224,184,96,.42), 0 0 0 2px rgba(5,3,1,.5), 0 4px 12px rgba(0,0,0,.5);
+}
+.mm-gear {
+  color: #f1d98c; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: radial-gradient(circle at 50% 28%, #7a5a33 0%, #523a1f 48%, #2f1f0f 100%);
+  border: 1px solid #d3a852;
+  box-shadow: inset 0 2px 0 rgba(255,226,165,.38), inset 0 -3px 6px rgba(0,0,0,.45), 0 0 0 2px rgba(5,3,1,.55), 0 3px 8px rgba(0,0,0,.5);
+}
+.mm-plate {
+  color: #f6e3b0;
+  background: linear-gradient(180deg, rgba(255,226,165,.12), rgba(255,226,165,0) 50%), linear-gradient(180deg, #4d3720, #2a1c0d);
+  border: 1px solid #d3a852;
+  box-shadow: inset 0 0 0 2px rgba(15,9,3,.45), 0 0 0 1px rgba(5,3,1,.5), 0 2px 5px rgba(0,0,0,.5);
+}

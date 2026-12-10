@@ -20,6 +20,7 @@ const tr = {
   'menu.settings': 'Ayarlar',
   'set.music': 'Müzik',
   'set.sfx': 'Ses efektleri',
+  'set.vib': 'Titreşim',
   // --- Günlük Dava ---
   'daily.btn': 'Günlük Dava #{n}',
   'daily.lion': 'Bugünün davası herkes için aynı: {place}. Saatin işliyor: iki dakika!',
@@ -190,6 +191,7 @@ const en = {
   'menu.settings': 'Settings',
   'set.music': 'Music',
   'set.sfx': 'Sound effects',
+  'set.vib': 'Vibration',
   // --- Daily Case ---
   'daily.btn': 'Daily Case #{n}',
   'daily.lion': 'Today\'s case is the same for everyone: {place}. The clock is ticking: two minutes!',
@@ -360,6 +362,7 @@ const es = {
   'menu.settings': 'Ajustes',
   'set.music': 'Música',
   'set.sfx': 'Efectos de sonido',
+  'set.vib': 'Vibración',
   // --- Caso del día ---
   'daily.btn': 'Caso del día #{n}',
   'daily.lion': '¡El caso de hoy es igual para todos: {place}! El reloj corre: ¡dos minutos!',
@@ -499,6 +502,7 @@ const pt = {
   'menu.settings': 'Configurações',
   'set.music': 'Música',
   'set.sfx': 'Efeitos sonoros',
+  'set.vib': 'Vibração',
   // --- Caso do dia ---
   'daily.btn': 'Caso do dia #{n}',
   'daily.lion': 'O caso de hoje é igual para todos: {place}. O relógio corre: dois minutos!',

@@ -482,7 +482,7 @@ function dailyOverRender() {
   $('again').textContent = t('daily.again');
 }
 function dailyOverReset() {
-  $('over').classList.remove('daily');
+  $('over').classList.remove('daily', 'kedisiz');
   $('over').querySelector('h2').textContent = t('over.title');
   $('finalBest').previousElementSibling.textContent = t('over.best');
   $('dailyEnd').hidden = true;
@@ -541,7 +541,12 @@ function azatAni() {
 $('azatDevam').addEventListener('click', () => { $('azat').hidden = true; atrium(false); state = 'play'; last = performance.now(); music.resume(); hud(); });
 $('azatBitir').addEventListener('click', () => { $('azat').hidden = true; atrium(false); state = 'play'; gameOver(); });
 // Kurtuluş günü kedi teselli etmez, kutlar
-function kediLib() { if (daily && daily.lib && daily.lib.freedToday) $('overBubble').textContent = t('lib.kedi'); }
+function kediLib() {
+  // Liberati'de kedi yalnız kurtuluş gününde çıkar (kutlar); diğer günlerde sonuç kartı sade kalır
+  const lb = !!(daily && daily.mag), kutla = lb && daily.lib && daily.lib.freedToday;
+  $('over').classList.toggle('kedisiz', lb && !kutla);
+  if (kutla) $('overBubble').textContent = t('lib.kedi');
+}
 function gameOver() {
   if (state === 'over') return;
   state = 'over';
@@ -692,18 +697,19 @@ document.querySelectorAll('[data-snd]').forEach((b) => b.addEventListener('click
 }));
 showSnd();
 // Titreşim düğmesi (duraklatma kartı); yalnız titreşim desteklenen cihazlarda görünür
-const vibBtn = $('vibBtn'), menuVibBtn = $('menuVibBtn');
+const vibBtn = $('vibBtn'), menuVibBtn = $('menuVibBtn'), psVibBtn = $('psVibBtn');
+// Titreşim: duraklatma kartında yazılı düğme (tablet), menüde ve telefonun duraklatma kartında müzik/efektle aynı tip simge anahtarı
 function showVib() {
-  const on = haptic.isOn();
-  for (const b of [vibBtn, menuVibBtn]) {
+  const on = haptic.isOn(), lbl = t(on ? 'vib.on' : 'vib.off');
+  for (const b of [vibBtn, menuVibBtn, psVibBtn]) {
     b.classList.toggle('off', !on);
     b.setAttribute('aria-pressed', String(on));
-    b.textContent = t(on ? 'vib.on' : 'vib.off');
+    if (b === vibBtn) b.textContent = lbl; else b.setAttribute('aria-label', lbl);
   }
-  vibBtn.hidden = !vibSupported();
+  vibBtn.hidden = psVibBtn.hidden = !vibSupported();
   $('menuVibRow').hidden = !vibSupported();
 }
-for (const b of [vibBtn, menuVibBtn]) b.addEventListener('click', () => { haptic.setOn(!haptic.isOn()); showVib(); });
+for (const b of [vibBtn, menuVibBtn, psVibBtn]) b.addEventListener('click', () => { haptic.setOn(!haptic.isOn()); showVib(); });
 // Menü ayar paneli (dişli): dil, müzik, efekt, titreşim, gizlilik
 {
   const gear = $('mmGear'), pan = $('mmSettings');
