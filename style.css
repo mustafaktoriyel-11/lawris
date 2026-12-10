@@ -628,11 +628,14 @@ html.saat-gece .mm-nfar, html.saat-gece .mm-nimg { opacity: 1; }
 #menu > .menu-yigin { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
 #menu > .menu-yigin-st { transition: opacity .55s ease; }
 
-#menu .mm-title { position: absolute; z-index: 2; margin: 0; left: 50%; top: calc(64 * var(--k)); transform: translate(-50%, -50%); white-space: nowrap;
-  font: 800 max(12px, calc(63 * var(--k))) / 1 Georgia, 'Times New Roman', serif; letter-spacing: .05em; text-indent: .05em; color: #5b1422;
-  text-shadow: 0 1px 0 rgba(255,244,214,.85), 0 -1px 0 rgba(120,70,30,.25); }
+/* başlık: göğe, aslanla tapınak arasına altın kabartma harflerle (görseldeki parşömen şerit v66'da silindi: araclar/menu-serit-sil.py) */
+#menu .mm-title { position: absolute; z-index: 2; margin: 0; left: 50%; top: calc(530 * var(--k)); transform: translate(-50%, -50%); white-space: nowrap;
+  font: 700 max(22px, calc(118 * var(--k))) / 1.1 Georgia, 'Noto Serif', 'Times New Roman', serif; letter-spacing: .09em; text-indent: .09em;
+  color: #e6bf5a; background: linear-gradient(180deg, #fff4c4 0%, #f1d27e 38%, #c99234 52%, #e8c164 70%, #fbe7a6 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: max(.6px, calc(2.2 * var(--k))) rgba(74,42,14,.55);
+  filter: drop-shadow(0 max(1px, calc(4 * var(--k))) 0 rgba(70,40,12,.85)) drop-shadow(0 calc(10 * var(--k)) calc(22 * var(--k)) rgba(0,0,0,.45)); }
 
-.mm-gear { position: absolute; z-index: 5; top: max(4px, calc(64 * var(--k) - var(--gb) / 2));   /* başlıkla aynı hizada; tam ekranda çentik payı eklenip istatistiklere binmesin */ right: max(10px, calc((100% - var(--u)) / 2 + 12px)); width: var(--gb); height: var(--gb); padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
+.mm-gear { position: absolute; z-index: 5; top: max(4px, calc(64 * var(--k) - var(--gb) / 2));   /* üst satırda (eski başlık hizası); tam ekranda çentik payı eklenip istatistiklere binmesin */ right: max(10px, calc((100% - var(--u)) / 2 + 12px)); width: var(--gb); height: var(--gb); padding: 0; display: grid; place-items: center; border-radius: 50%; cursor: pointer;
   color: var(--gold); background: linear-gradient(180deg, rgba(48,30,38,.82), rgba(20,12,22,.85)); border: 1px solid rgba(230,191,90,.75); box-shadow: 0 3px 8px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,236,170,.25); }
 .mm-gear svg { width: 54%; height: 54%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; }
 .mm-gear:active { transform: scale(.94); }
