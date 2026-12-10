@@ -6,22 +6,26 @@ const THEMES = {
   b: { name: 'b', bg: '#190A0E', grid: '#2A1419', panel: '#2A1419', f: '#E8E4DA', fD: '#A9A397', band: '#C9A227', kanun: { main: '#4A72C4', dark: '#26407A' } },
 };
 export const THEME = THEMES[q] || THEMES.b;
+// Varsayılan temada dış zemin: gök/zemin geçişi + vinyet + doku (style.css html.zemin); tahta tuvali saydam bırakılır
+export const ZEMIN = THEME.name === 'b';
+if (ZEMIN) document.documentElement.classList.add('zemin');
 document.documentElement.style.setProperty('--bg', THEME.bg);
 document.documentElement.style.setProperty('--panel', THEME.panel);
 
 // Mahkeme seviyesine göre zemin renkleri (yalnızca varsayılan temada)
+// Dış zemin çerçeveden belirgin koyu ve az doygun tutulur (hiyerarşi: parçalar > sahne > çerçeve > zemin); sıra günün saatini izler
 const LEVEL_COLORS = [
-  { bg: '#2C5E92', grid: '#3A6EA4' }, // 0 Forum: şafak
-  { bg: '#1C6B7C', grid: '#277E90' }, // 1 Bazilika: kuşluk
-  { bg: '#15608E', grid: '#2174A5' }, // 2 Rostra: öğle (serülen)
-  { bg: '#5A4A18', grid: '#6C5A22' }, // 3 Tabularium: öğleden sonra (zeytin/koyu hardal)
-  { bg: '#8A3C27', grid: '#9D4B33' }, // 4 Senato (Curia): gün batımı
-  { bg: '#603C14', grid: '#734A1D' }, // 5 Kapitol: altın saat (koyu kehribar)
-  { bg: '#3C2C78', grid: '#4B3A8C' }, // 6 Palatin: alacakaranlık (mor-mavi)
-  { bg: '#1E2659', grid: '#2B346E' }, // 7 Pantheon: gece
+  { bg: '#1B2C42', grid: '#28405A' }, // 0 Forum: şafak (koyu çelik mavisi)
+  { bg: '#15343B', grid: '#204A53' }, // 1 Bazilika: kuşluk (koyu deniz yeşili)
+  { bg: '#142F45', grid: '#1F445F' }, // 2 Rostra: öğle (koyu serülen)
+  { bg: '#2E2A19', grid: '#423C25' }, // 3 Tabularium: öğleden sonra (koyu zeytin)
+  { bg: '#3D2219', grid: '#553226' }, // 4 Senato (Curia): gün batımı (koyu kiremit)
+  { bg: '#36271A', grid: '#4C3826' }, // 5 Kapitol: altın saat (koyu kehribar)
+  { bg: '#25213F', grid: '#352F58' }, // 6 Palatin: alacakaranlık (koyu mor)
+  { bg: '#12162E', grid: '#1D2445' }, // 7 Pantheon: gece
 ];
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
-const EXTRA_COLORS = { 100: { bg: '#4E3A22', grid: '#60482C' } };
+const EXTRA_COLORS = { 100: { bg: '#2C2118', grid: '#3E2F22' } };
 // Sonsuz modda (seviye >= 8) sahneler ve renkler yeniden döner
 const sceneOf = (lv) => (EXTRA_COLORS[lv] ? lv : ((lv % LEVEL_COLORS.length) + LEVEL_COLORS.length) % LEVEL_COLORS.length);
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));

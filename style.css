@@ -849,3 +849,96 @@ html.ui-mix .overlay h2.lb-baslik { font-size: 1.3rem; font-variant: normal; let
 .lib-bg { position: fixed; inset: 0; z-index: 29; background: #2a1d12 url(img/sahne/9-atrium.webp) center 40% / cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; pointer-events: none; }
 .lib-bg.acik { opacity: 1; visibility: visible; transition: opacity .6s ease; }
 html.ui-mix #azat.overlay, html.ui-mix #album.overlay { box-shadow: 0 0 0 100vmax rgba(8,2,3,.18), 0 10px 30px rgba(0,0,0,.6); }
+
+/* Dış zemin (varsayılan tema): koyu, az doygun --bg; üstte gök ışığı, altta koyulaşma, kenarlarda vinyet, ince doku */
+html.zemin body {
+  background:
+    radial-gradient(130% 75% at 50% 40%, transparent 55%, rgba(0,0,0,.5) 100%),
+    linear-gradient(180deg, rgba(255,236,200,.10) 0%, rgba(255,236,200,0) 38%, rgba(0,0,0,0) 60%, rgba(0,0,0,.38) 100%),
+    var(--noise), var(--bg, #1B2340);
+  background-blend-mode: normal, normal, multiply, normal;
+}
+
+/* ---- Açılır pencereler (v60): tek kart stili + üç düğme kademesi ----
+   Kart: üstten ışık alan bordo levha, dış ince altın kenar + koyu boşluk + iç ince altın hat, köşelerde altın köşebent, belirgin gölge.
+   Düğmeler: .big = ana eylem (dolu, kabartmalı altın), .mini = ikincil (içi boş altın hap), .alt = geri/kapat (yalnız yazı). */
+html.ui-mix .overlay:not(#menu) {
+  --kb: linear-gradient(var(--g2), var(--g2));
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(255,214,150,.16), transparent 65%),
+    var(--noise),
+    linear-gradient(172deg, #62202a 0%, #45141a 45%, #2a0b0f 100%);
+  background-blend-mode: normal, normal, normal, normal, normal, normal, normal, normal, normal, multiply, normal;
+  border: 1px solid var(--g2); border-radius: 8px;
+  box-shadow: 0 0 0 100vmax rgba(8,2,3,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(22,5,7,.6), inset 0 0 0 5px rgba(201,162,39,.55), inset 0 1px 0 6px rgba(255,220,160,.05);
+}
+html.ui-mix #azat.overlay, html.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(8,2,3,.18), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(22,5,7,.6), inset 0 0 0 5px rgba(201,162,39,.55);
+}
+/* başlığın altında ince altın ayraç */
+html.ui-mix .overlay:not(#menu) h2::after { content: ''; display: block; width: 46%; height: 1px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, var(--g2), transparent); }
+
+/* ana eylem: dolu, kabartmalı altın (menüdeki sikke düğmelerin ailesi) */
+html.ui-mix .overlay:not(#menu) button.big {
+  animation: none; font-weight: 700; color: #3a0f12; text-shadow: 0 1px 0 rgba(255,244,210,.55);
+  background: linear-gradient(180deg, #f8e7aa 0%, #e6c260 42%, #c4952a 70%, #a77a17 100%);
+  border: 1px solid #6e5108; border-radius: 999px;
+  box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(25,6,8,.55), 0 0 0 4px rgba(201,162,39,.35), 0 5px 12px rgba(0,0,0,.5);
+}
+html.ui-mix .overlay:not(#menu) button.big:active { transform: translateY(1px); box-shadow: inset 0 1px 0 rgba(255,251,230,.6), inset 0 2px 4px rgba(90,60,5,.4), 0 0 0 3px rgba(25,6,8,.55), 0 0 0 4px rgba(201,162,39,.35), 0 2px 6px rgba(0,0,0,.5); }
+html.ui-mix .overlay:not(#menu) button.big:focus-visible { outline: 2px solid #fff3d6; outline-offset: 4px; }
+html.ui-mix .overlay:not(#menu) button.big:focus:not(:focus-visible) { outline: none; }
+
+/* ikincil: içi boş altın hap (Paylaş, Kaydet, albümde Kapat) */
+html.ui-mix .overlay:not(#menu):not(#rehber) button.mini {
+  color: var(--g1); background: rgba(240,196,106,.07); border: 1px solid var(--g2); border-radius: 999px; padding: 0 22px;
+  box-shadow: inset 0 0 12px rgba(240,196,106,.12);
+}
+html.ui-mix .overlay:not(#menu):not(#rehber) button.mini:active { background: rgba(240,196,106,.18); }
+
+/* geri/kapat: yalnız yazı (zaten .alt), biraz daha sakin */
+html.ui-mix .overlay:not(#menu) .alt { opacity: .8; }
+
+/* menü ayarlar paneli de aynı levha */
+html.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(255,214,150,.14), transparent 65%), linear-gradient(172deg, #62202a 0%, #45141a 45%, #2a0b0f 100%);
+  border: 1px solid #c9a227;
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(22,5,7,.6), inset 0 0 0 5px rgba(201,162,39,.5);
+}
+
+/* ---- Oyun düğmeleri (v60): bronz sikke + tek SVG simge seti ----
+   Hareket/talik/düşür koyu bronz sikke; döndür parlak altın sikke (ana düğme). Simgeler <i> içinde 1em, boyut eski font-size kurallarından gelir. */
+#pad .pi { width: 1.1em; height: 1.1em; display: block; fill: none; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+html.ui-mix #pad button {
+  color: #f1d98c; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: radial-gradient(circle at 50% 28%, #7a5a33 0%, #523a1f 48%, #2f1f0f 100%);
+  border: 1px solid #b38c40;
+  box-shadow: inset 0 2px 0 rgba(255,226,165,.38), inset 0 -4px 7px rgba(0,0,0,.45), 0 0 0 2px rgba(10,6,2,.55), 0 5px 12px rgba(0,0,0,.5);
+  transition: transform .06s, box-shadow .06s;
+}
+html.ui-mix #pad button::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid rgba(232,192,104,.32); pointer-events: none; }
+html.ui-mix #pad button i { color: inherit; filter: drop-shadow(0 1px 0 rgba(0,0,0,.55)); }
+html.ui-mix #pad button.rot {
+  color: #3a1a08; border: 1px solid #6e5108;
+  background: radial-gradient(circle at 50% 28%, #fdf0bf 0%, #e8c25e 45%, #b3861d 80%, #8a6412 100%);
+  box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(10,6,2,.55), 0 0 18px rgba(240,196,106,.28), 0 6px 14px rgba(0,0,0,.55);
+}
+html.ui-mix #pad button.rot::before { border-color: rgba(110,81,8,.45); }
+html.ui-mix #pad button.rot i { filter: drop-shadow(0 1px 0 rgba(255,244,200,.6)); }
+html.ui-mix #pad button:active { transform: translateY(1px) scale(.97); background: radial-gradient(circle at 50% 30%, #6a4d2a 0%, #45301a 50%, #26190c 100%); box-shadow: inset 0 3px 8px rgba(0,0,0,.55), 0 0 0 2px rgba(10,6,2,.55), 0 2px 5px rgba(0,0,0,.5); }
+html.ui-mix #pad button.rot:active { background: radial-gradient(circle at 50% 30%, #f0dc9a 0%, #d4ac45 50%, #9a7216 100%); box-shadow: inset 0 3px 8px rgba(90,58,4,.55), 0 0 0 2px rgba(10,6,2,.55), 0 2px 6px rgba(0,0,0,.5); }
+
+/* Telefonda HUD'da yalnız duraklat kalır; müzik/efekt duraklatma kartında (tablet ve geniş düzende HUD'da kalır) */
+.ps-row { display: none; gap: 14px; justify-content: center; }
+@media (max-width: 699px) {
+  html.ui-mix:not(.rails) #hud .snd { display: none; }
+  html.ui-mix:not(.rails) .ps-row { display: flex; }
+}
+.ps-snd { width: 48px; height: 48px; border-radius: 50%; color: var(--g1, #f0d98a); background: rgba(240,196,106,.07); border: 1px solid var(--g2, #C9A227); box-shadow: inset 0 0 12px rgba(240,196,106,.12); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
+.ps-snd svg { width: 22px; height: 22px; }

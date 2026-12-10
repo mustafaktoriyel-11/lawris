@@ -1,6 +1,6 @@
 // Lex Stack - çizim
 import { COLS, ROWS } from './board.js';
-import { THEME as TH, levelFade } from './theme.js';
+import { THEME as TH, levelFade, ZEMIN } from './theme.js';
 import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C } from './pieces.js';
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
@@ -10,6 +10,12 @@ const TOP = 1.7;     // alınlık yüksekliği (hücre)
 const BOTTOM = 0.5;  // kaide
 const COLW = 1;      // sütun genişliği (hücre)
 const DEBRIS_MS = 680;
+// iki onaltılık rengi karıştır (k: 0 → a, 1 → b)
+function mix(a, b, k) {
+  const p = (h) => { if (h[0] === 'r') return h.match(/\d+/g).slice(0, 3).map(Number); h = h.replace('#', ''); if (h.length === 3) h = h.replace(/./g, '$&$&'); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); };
+  const x = p(a), y = p(b);
+  return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * k)).join(',') + ')';
+}
 const REDUCED = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const SWEEP_CYCLE = 1.8, SWEEP_DUR = 1.3, FLASH_MS = 400;
 const PERSIST = 0.55;       // renkli sürümün kalıcı opaklığı (açığa çıkan bölgede)
@@ -263,7 +269,7 @@ export class Renderer {
 
   draw(g) {
     const c = this.ctx, s = this.s, W = this.cv.width, H = this.cv.height;
-    c.fillStyle = TH.bg; c.fillRect(0, 0, W, H);
+    if (ZEMIN) c.clearRect(0, 0, W, H); else { c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); }
     const nowT = performance.now(), sx = g.bursts && g.bursts.length ? shakeX(g.bursts, nowT, s) : 0;
     let sy = 0; if (this.shk) { const u = (nowT - this.shk) / this.shkD; if (u >= 1 || REDUCED.matches) this.shk = 0; else sy = Math.sin(u * Math.PI * 3) * (1 - u) * 0.09 * s * this.shkA; }
     c.save(); if (sx || sy) c.translate(sx, sy);
@@ -284,6 +290,7 @@ export class Renderer {
       // yığının etrafında yumuşak koyu hale (satır silme ışığında biraz güçlenir) + sıkı gölge: siluetler her zeminde okunur
       let fe = 0; for (const fl of this.flashes) fe = Math.max(fe, flashEnv(fl, nowT));
       const sh = this._shadowLayers(g.board, s);
+      this.drawFrameShade(c, s);
       if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
     }
     // ızgara
@@ -504,38 +511,173 @@ export class Renderer {
     c.restore();
   }
 
+  // Çerçeve (alınlık + iki sütun + basamaklı kaide): taş hacmi gradyan, gölge ve ışık kenarıyla verilir.
+  // Kod çizimi pahalı olduğu için boyuta/temaya göre bir kez ayrı tuvale çizilir, her karede kopyalanır.
   drawFrame(c, s, W, H) {
+    // kademe geçişi (yaldız g, metal m) ~1,5 sn'de yumuşakça ilerler
+    const ft = this.ftier || (this.ftier = { g: 0, m: 0, tg: 0, tm: 0, t0: 0 }), now = performance.now();
+    if (ft.g !== ft.tg || ft.m !== ft.tm) {
+      const dt = ft.last ? Math.min(100, now - ft.last) : 16, st = dt / 1500;
+      const step = (v, to) => (Math.abs(to - v) <= st ? to : v + Math.sign(to - v) * st);
+      ft.g = step(ft.g, ft.tg); ft.m = step(ft.m, ft.tm);
+    }
+    ft.last = now;
+    const key = [s, W, H, TH.f, TH.fD, TH.bg, TH.band, ft.g.toFixed(3), ft.m.toFixed(3)].join('|');
+    if (!this._frm || this._frmK !== key) {
+      const cv = this._frm || (this._frm = document.createElement('canvas'));
+      cv.width = W; cv.height = H; this._frmK = key;
+      const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
+      this._paintFrame(g, s, W, H, ft.g, ft.m);
+    }
+    c.drawImage(this._frm, 0, 0);
+    if (ft.glint) this._frameGlint(c, s, W, H, now);
+  }
+
+  // Çerçeve kademesi seviyeye göre: 0–3 mermer, 4–7 yaldızlı mermer, 8+ (8 mekân bitti, sonsuz bölüm) bronz-altın
+  setFrameTier(level, instant) {
+    const ft = this.ftier || (this.ftier = { g: 0, m: 0, tg: 0, tm: 0, t0: 0 });
+    const tier = level >= 8 ? 2 : level >= 4 ? 1 : 0;
+    const tg = tier ? 1 : 0, tm = tier === 2 ? 1 : 0, up = tier > (ft.tier || 0);
+    ft.tier = tier; ft.tg = tg; ft.tm = tm;
+    if (instant || REDUCED.matches) { ft.g = tg; ft.m = tm; ft.glint = 0; return; }
+    if (up) ft.glint = performance.now();
+  }
+
+  // kademe atlarken sütunlardan bir kez süzülen ışık
+  _frameGlint(c, s, W, H, now) {
+    const ft = this.ftier, u = (now - ft.glint) / 1600;
+    if (u >= 1) { ft.glint = 0; return; }
+    const colH = H - this.by - BOTTOM * s, y = this.by - s + u * (colH + 2 * s), a = Math.sin(u * Math.PI);
+    c.save(); c.beginPath();
+    for (const cx of [0, W - COLW * s]) c.rect(cx, this.by, COLW * s, colH);
+    c.clip(); c.globalCompositeOperation = 'lighter';
+    const gr = c.createLinearGradient(0, y - 1.2 * s, 0, y + 1.2 * s);
+    gr.addColorStop(0, 'rgba(255,214,120,0)'); gr.addColorStop(0.5, 'rgba(255,226,150,' + (0.55 * a).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,214,120,0)');
+    c.fillStyle = gr; c.fillRect(0, y - 1.2 * s, W, 2.4 * s);
+    c.restore();
+  }
+
+  _paintFrame(c, s, W, H, g = 0, m = 0) {
     const colH = H - this.by - BOTTOM * s;
-    // alınlık
-    c.fillStyle = TH.f;
-    c.beginPath(); c.moveTo(0, 1.25 * s); c.lineTo(W / 2, 0.05 * s); c.lineTo(W, 1.25 * s); c.closePath(); c.fill();
+    // taş tonları: tema rengi biraz sıcak mermere çekilir; ışık beyaza, gölge sıcak kahveye karışır.
+    // m: mermer → bronz (mat, parlak altın parçalardan ayrı dursun), g: başlık/kaide halkalarına yaldız
+    const base = mix(mix(TH.f, '#DCCBA8', 0.3), '#9C7742', m);
+    const L0 = mix('#FFFBF0', '#FFE3A0', m), D0 = mix('#3B2C1C', '#23150A', m);
+    const lt = (k) => mix(base, L0, k), dk = (k) => mix(base, D0, k);
+    const gl = (k) => mix(lt(k), '#F2CF72', 0.75 * g), gk = (k) => mix(dk(k), '#8A6414', 0.75 * g), gb = mix(base, '#D4AC45', 0.75 * g);
+    const vgrad = (y0, y1, stops) => { const gr = c.createLinearGradient(0, y0, 0, y1); for (const [o, col] of stops) gr.addColorStop(o, col); return gr; };
+    const hgrad = (x0, x1, stops) => { const gr = c.createLinearGradient(x0, 0, x1, 0); for (const [o, col] of stops) gr.addColorStop(o, col); return gr; };
+    const line = (x0, y0, x1, y1, col, w) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); };
+    const px = Math.max(1, s * 0.03);
+
+    // ---- alınlık ----
+    const apex = 0.05 * s, eave = 1.25 * s;
+    c.fillStyle = vgrad(apex, eave, [[0, lt(0.35)], [1, dk(0.08)]]);
+    c.beginPath(); c.moveTo(0, eave); c.lineTo(W / 2, apex); c.lineTo(W, eave); c.closePath(); c.fill();
+    // üst eğik korniş: ışık kenarı + altında gölge
+    line(0, eave - px, W / 2, apex + px * 0.5, lt(0.7), px * 1.4);
+    // timpanon (iç üçgen) + kornişin üzerine düşen iç gölge
+    const ti = { l: 0.9 * s, r: W - 0.9 * s, y: 1.15 * s, t: 0.38 * s };
     c.fillStyle = TH.bg;
-    c.beginPath(); c.moveTo(0.9 * s, 1.15 * s); c.lineTo(W / 2, 0.38 * s); c.lineTo(W - 0.9 * s, 1.15 * s); c.closePath(); c.fill();
-    c.fillStyle = TH.fD; c.fillRect(0, 1.25 * s, W, 0.45 * s);
-    c.fillStyle = TH.f; c.fillRect(0, 1.25 * s, W, 0.14 * s);
-    if (TH.band) { c.fillStyle = TH.band; c.fillRect(0, 1.62 * s, W, 0.06 * s); }
-    c.fillStyle = C.gold; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    { // alınlık yazısı: üçgene sığacak şekilde boyutlanır
-      const txt = 'L E X   S T A C K'; let fs = Math.round(s * 0.56);
-      c.font = 'bold ' + fs + 'px Georgia, serif';
-      const maxW = W * 0.46; const w = c.measureText(txt).width;
-      if (w > maxW) { fs = Math.floor(fs * maxW / w); c.font = 'bold ' + fs + 'px Georgia, serif'; }
-      c.fillText(txt, W / 2, 1.08 * s);
+    c.beginPath(); c.moveTo(ti.l, ti.y); c.lineTo(W / 2, ti.t); c.lineTo(ti.r, ti.y); c.closePath(); c.fill();
+    c.save(); c.beginPath(); c.moveTo(ti.l, ti.y); c.lineTo(W / 2, ti.t); c.lineTo(ti.r, ti.y); c.closePath(); c.clip();
+    c.fillStyle = vgrad(ti.t, ti.y, [[0, 'rgba(0,0,0,0.45)'], [0.45, 'rgba(0,0,0,0.12)'], [1, 'rgba(0,0,0,0)']]); c.fillRect(ti.l, ti.t, ti.r - ti.l, ti.y - ti.t);
+    c.lineJoin = 'round';
+    c.strokeStyle = 'rgba(30,18,8,0.55)'; c.lineWidth = s * 0.12;
+    c.beginPath(); c.moveTo(ti.l, ti.y); c.lineTo(W / 2, ti.t); c.lineTo(ti.r, ti.y); c.stroke();
+    c.restore();
+    // timpanon kenar pervazı (ince açık hat)
+    c.strokeStyle = lt(0.5); c.lineWidth = px;
+    c.beginPath(); c.moveTo(ti.l - px, ti.y + px); c.lineTo(W / 2, ti.t - px * 1.2); c.lineTo(ti.r + px, ti.y + px); c.stroke();
+
+    // ---- saçaklık (korniş + dişler + frizi + arşitrav) ----
+    const eY = eave, eH = 0.45 * s;
+    c.fillStyle = vgrad(eY, eY + 0.14 * s, [[0, lt(0.55)], [1, base]]); c.fillRect(0, eY, W, 0.14 * s);          // korniş
+    c.fillStyle = 'rgba(40,25,10,0.35)'; c.fillRect(0, eY + 0.14 * s, W, px * 1.5);                              // korniş altı gölge
+    { // diş sırası
+      const dy = eY + 0.14 * s + px * 1.5, dh = 0.1 * s, dw = 0.11 * s, gap = 0.08 * s;
+      c.fillStyle = dk(0.25); c.fillRect(0, dy, W, dh);
+      c.fillStyle = vgrad(dy, dy + dh, [[0, lt(0.3)], [1, dk(0.05)]]);
+      for (let x = gap / 2; x < W; x += dw + gap) c.fillRect(x, dy, dw, dh);
     }
-    // sütunlar
+    const fy = eY + 0.27 * s, fh = eH - 0.27 * s;   // arşitrav
+    c.fillStyle = vgrad(fy, fy + fh, [[0, base], [0.5, lt(0.15)], [1, dk(0.18)]]); c.fillRect(0, fy, W, fh);
+    line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
+    if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
+    c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
+
+    // alınlık yazısı: timpanonun içine, alt kenardan ve eğik kenarlardan pay bırakarak sığdırılır; oyma etkisi
+    {
+      const txt = 'L E X   S T A C K', yb = ti.y - 0.13 * s, halfBase = W / 2 - ti.l, mg = 0.12 * s;
+      let fs = Math.round(s * 0.56);
+      for (; fs > 6; fs--) {
+        c.font = 'bold ' + fs + 'px Georgia, serif';
+        const capTop = yb - fs * 0.7;   // büyük harf yüksekliği ≈ 0,7 em
+        const hw = (capTop - ti.t) / (ti.y - ti.t) * halfBase - mg;   // o yükseklikte üçgenin yarı genişliği
+        if (c.measureText(txt).width / 2 <= hw) break;
+      }
+      c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+      c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillText(txt, W / 2 - px, yb - px);
+      c.fillStyle = C.gold; c.fillText(txt, W / 2, yb);
+      c.save(); c.globalAlpha = 0.45; c.fillStyle = '#FFF1BE'; c.beginPath(); c.rect(0, yb - fs * 0.75, W, fs * 0.25); c.clip(); c.fillText(txt, W / 2, yb); c.restore();
+    }
+
+    // ---- sütunlar ----
     for (const cx of [0, W - COLW * s]) {
-      c.fillStyle = TH.f; c.fillRect(cx + 0.15 * s, this.by, 0.7 * s, colH);
-      c.strokeStyle = TH.fD; c.lineWidth = Math.max(1, s * 0.05);
-      for (const f of [0.35, 0.5, 0.65]) { c.beginPath(); c.moveTo(cx + f * s, this.by + 0.3 * s); c.lineTo(cx + f * s, this.by + colH - 0.1 * s); c.stroke(); }
-      c.fillStyle = TH.f; c.fillRect(cx + 0.03 * s, this.by, 0.94 * s, 0.25 * s);
-      c.fillStyle = TH.fD; c.fillRect(cx + 0.03 * s, this.by + 0.22 * s, 0.94 * s, 0.05 * s);
-      c.fillStyle = TH.f; c.fillRect(cx + 0.05 * s, this.by + colH - 0.2 * s, 0.9 * s, 0.2 * s);
-      if (TH.band) { c.fillStyle = TH.band; c.fillRect(cx + 0.03 * s, this.by + 0.25 * s, 0.94 * s, 0.07 * s); c.fillRect(cx + 0.05 * s, this.by + colH - 0.27 * s, 0.9 * s, 0.07 * s); }
+      const L = cx + 0.15 * s, R = cx + 0.85 * s, top = this.by, bot = this.by + colH;
+      const capH = 0.32 * s, baseH = 0.3 * s, sy0 = top + capH, sy1 = bot - baseH;
+      // gövde: soldan ışık alan silindir
+      c.fillStyle = hgrad(L, R, [[0, dk(0.35)], [0.22, lt(0.35)], [0.42, lt(0.15)], [0.75, dk(0.12)], [1, dk(0.45)]]);
+      c.fillRect(L, sy0, R - L, sy1 - sy0);
+      // oluklar: her oluğun solunda gölge, sağında ışık; kenarlara doğru daralır
+      const n = 5;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
+        const fw = Math.max(1, s * 0.055 * edge);
+        c.fillStyle = 'rgba(45,30,15,' + (0.32 * edge + 0.1).toFixed(3) + ')'; c.fillRect(x - fw / 2, sy0 + 0.06 * s, fw * 0.6, sy1 - sy0 - 0.12 * s);
+        c.fillStyle = 'rgba(255,250,235,' + (0.35 * edge).toFixed(3) + ')'; c.fillRect(x + fw * 0.1, sy0 + 0.06 * s, Math.max(1, fw * 0.4), sy1 - sy0 - 0.12 * s);
+        if (g > 0) { c.fillStyle = 'rgba(226,186,84,' + (0.55 * g * edge).toFixed(3) + ')'; c.fillRect(x - fw * 0.2, sy0 + 0.06 * s, Math.max(1, fw * 0.3), sy1 - sy0 - 0.12 * s); }
+      }
+      // olukların yuvarlak uçları için hafif gölge bandı
+      c.fillStyle = vgrad(sy0, sy0 + 0.25 * s, [[0, 'rgba(30,18,8,0.35)'], [1, 'rgba(30,18,8,0)']]); c.fillRect(L, sy0, R - L, 0.25 * s);
+      // başlık: boyun halkası + yuvarlak ekinus + abakus levhası
+      const ax = cx + 0.03 * s, aw = 0.94 * s;
+      c.fillStyle = hgrad(L, R, [[0, gk(0.3)], [0.25, gl(0.4)], [1, gk(0.35)]]); c.fillRect(L - 0.02 * s, sy0 - 0.06 * s, R - L + 0.04 * s, 0.06 * s);   // halka
+      c.fillStyle = hgrad(ax + 0.05 * s, ax + aw - 0.05 * s, [[0, gk(0.25)], [0.3, gl(0.45)], [1, gk(0.35)]]);
+      c.beginPath(); c.moveTo(L - 0.02 * s, sy0 - 0.06 * s); c.quadraticCurveTo(ax + 0.02 * s, top + 0.2 * s, ax + 0.06 * s, top + 0.13 * s);
+      c.lineTo(ax + aw - 0.06 * s, top + 0.13 * s); c.quadraticCurveTo(ax + aw - 0.02 * s, top + 0.2 * s, R + 0.02 * s, sy0 - 0.06 * s); c.closePath(); c.fill();
+      c.fillStyle = vgrad(top, top + 0.13 * s, [[0, gl(0.55)], [1, gk(0.1)]]); c.fillRect(ax, top, aw, 0.13 * s);   // abakus
+      c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(ax, top + 0.13 * s, aw, px);
+      if (TH.band) { c.fillStyle = TH.band; c.fillRect(ax, top + 0.13 * s - px * 1.5, aw, px * 1.5); }
+      // kaide: iki yuvarlak halka (torus) + plint
+      const torus = (y, h, x0, x1) => { c.fillStyle = vgrad(y, y + h, [[0, gl(0.5)], [0.45, gb], [1, gk(0.35)]]); c.fillRect(x0, y, x1 - x0, h); c.fillStyle = hgrad(x0, x1, [[0, 'rgba(30,18,8,0.35)'], [0.25, 'rgba(255,255,255,0.12)'], [0.75, 'rgba(0,0,0,0)'], [1, 'rgba(30,18,8,0.4)']]); c.fillRect(x0, y, x1 - x0, h); };
+      torus(sy1, 0.08 * s, L - 0.03 * s, R + 0.03 * s);
+      c.fillStyle = gk(0.3); c.fillRect(L, sy1 + 0.08 * s, R - L, 0.03 * s);   // skotia
+      torus(sy1 + 0.11 * s, 0.1 * s, L - 0.07 * s, R + 0.07 * s);
+      c.fillStyle = vgrad(bot - 0.09 * s, bot, [[0, gl(0.3)], [1, gk(0.2)]]); c.fillRect(cx + 0.05 * s, bot - 0.09 * s, 0.9 * s, 0.09 * s);   // plint
+      if (TH.band) { c.fillStyle = TH.band; c.fillRect(cx + 0.05 * s, bot - 0.09 * s, 0.9 * s, px * 1.5); }
     }
-    // kaide
-    c.fillStyle = TH.fD; c.fillRect(0, this.by + colH, W, BOTTOM * s);
-    c.fillStyle = TH.f; c.fillRect(0, this.by + colH, W, 0.14 * s);
+
+    // ---- basamaklı kaide (stilobat) ----
+    const ky = this.by + colH, kh = BOTTOM * s;
+    c.fillStyle = vgrad(ky, ky + kh * 0.45, [[0, lt(0.5)], [0.25, base], [1, dk(0.2)]]); c.fillRect(0, ky, W, kh * 0.45);
+    c.fillStyle = 'rgba(30,18,8,0.45)'; c.fillRect(0, ky + kh * 0.45, W, px);
+    c.fillStyle = vgrad(ky + kh * 0.45, ky + kh, [[0, lt(0.25)], [0.2, dk(0.05)], [1, dk(0.4)]]); c.fillRect(0, ky + kh * 0.45 + px, W, kh * 0.55 - px);
+    // taş derzleri
+    c.strokeStyle = 'rgba(40,25,10,0.25)'; c.lineWidth = px;
+    for (let x = s * 1.5, i = 0; x < W; x += s * 1.8, i++) { line(x, ky + 0.05 * s, x, ky + kh * 0.45, 'rgba(40,25,10,0.22)', px); line(x + s * 0.9, ky + kh * 0.45 + px, x + s * 0.9, ky + kh, 'rgba(40,25,10,0.22)', px); }
     c.fillStyle = C.goldD; c.fillRect(this.bx, this.by - 0.05 * s, COLS * s, 0.05 * s);
+  }
+
+  // sütunların ve saçaklığın tahtaya düşen yumuşak gölgesi (arka plandan sonra, ızgaradan önce)
+  drawFrameShade(c, s) {
+    const bw = COLS * s, bh = ROWS * s, d = 0.45 * s;
+    let gr = c.createLinearGradient(this.bx, 0, this.bx + d, 0); gr.addColorStop(0, 'rgba(20,12,4,0.38)'); gr.addColorStop(1, 'rgba(20,12,4,0)');
+    c.fillStyle = gr; c.fillRect(this.bx, this.by, d, bh);
+    gr = c.createLinearGradient(this.bx + bw, 0, this.bx + bw - d * 0.6, 0); gr.addColorStop(0, 'rgba(20,12,4,0.28)'); gr.addColorStop(1, 'rgba(20,12,4,0)');
+    c.fillStyle = gr; c.fillRect(this.bx + bw - d * 0.6, this.by, d * 0.6, bh);
+    gr = c.createLinearGradient(0, this.by, 0, this.by + d); gr.addColorStop(0, 'rgba(20,12,4,0.4)'); gr.addColorStop(1, 'rgba(20,12,4,0)');
+    c.fillStyle = gr; c.fillRect(this.bx, this.by, bw, d);
   }
 
   drawPreview(cv, piece, emptyIcon) {
