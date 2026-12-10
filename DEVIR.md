@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (9 Aralık 2026)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v54**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v55**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -28,6 +28,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Parça renkleri (10 Ara, v54):** Roma tonları (B paleti): tokmak koyu ceviz, terazi eskimiş gümüş, sütun travertene kayan mermer, kanun sıcak travertin, § serpantin yeşili, kılıç caeruleum mavisi, kalem Tyros moru (`js/pieces.js` PAL). Altın parçalar (GOLDEN) değişmedi. Düşerken terazi/kanun üstüne bronz ton biniyor; fark en çok sıradaki/tut kutusunda görünür.
 
 - **Satır silme animasyonu (10 Ara, v54):** satırı tamamlayan parçanın görsel imzası oynar (`fx.js` SIG: tokmak altın yaylar + yatay sarsıntı, kılıç çapraz bıçak izi, kalem imza, § yükselen işaret, kanun mühür süpürmesi, terazi iki yandan dengelenen kefe çizgisi, sütun ortadan kenarlara yükselen revak ışıkları). Silinen taşlar 4 parçaya ayrılıp savrulur (`render.drawDebris`, 680 ms; kılıçta ikiye kesilir, tokmakta güçlü, kalemde hafif). 3+ satırda dikey sarsıntı (tokmakta 2+). Oyun akışı beklemez; azaltılmış hareket ayarında kırıntı/sarsıntı yok.
+  - Sarsıntı sesi ve titreşim (v55): `sfx.quake` (timpani + bas davul + sentez gümbürtü, iki geri tepme, kırıntı tıkırtıları) ve `haptic.quake` (sarsıntı ritminde 3 sönümlenen darbe); yalnız sarsıntılı silmelerde (3+ satır, tokmakta 2+). Kanunda fark az (kendi imzası zaten aynı kayıtlar). Titreşim gerçek cihazda denenmedi.
 
 - **Ayar dişlisi (v52):** başlıkla aynı hizada (`top: max(4px, 64*k - gb/2)`), safe-area eklenmiyor; tam ekranda çentik payı yüzünden istatistik kutusuna biniyordu.
 
