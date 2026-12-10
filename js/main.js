@@ -520,6 +520,7 @@ function dailyMenu() {
   const b = lib.bugun(key);
   $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }) + ' · ' + (b ? lib.metin(b.idx, getLang()).unvan + ' · ' + t('court.' + lib.MEKAN + '.full') : t('court.' + gunluk.sceneOf(key) + '.full')));
   $('menuCases').textContent = lib.kurtarilan() + '/' + lib.SAYI;
+  $('menuDen').textContent = gunluk.fmtNum(den.bakiye(), getLang());
   onYukle(key);
 }
 
@@ -661,6 +662,10 @@ $('magBasla').addEventListener('click', () => { haptic.lock(); startDaily(); });
 $('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyBtn').focus({ preventScroll: true }); });
 $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
+$('mmDenIc').innerHTML = den.SIKKE;
+$('mmDen').addEventListener('click', (e) => albumAc(e.currentTarget));
+// Denarius'la 'bugün bir dava daha' alındı: mağdur kartını sıradaki kişiyle yeniden aç
+window.addEventListener('lex-ekstra', () => { dailyMenu(); openDaily(); });
 initAlbum();
 // Ana menüye dönüş
 function toMenu() {

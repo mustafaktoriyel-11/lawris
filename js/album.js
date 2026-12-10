@@ -3,6 +3,8 @@ import * as lib from './liberti.js';
 import { t, getLang, fmtDate } from './i18n.js';
 import { fmtNum } from './gunluk.js';
 import * as den from './denarius.js';
+import { sfx } from './sfx.js';
+import { haptic } from './haptic.js';
 
 const $ = (id) => document.getElementById(id);
 const f = (n) => fmtNum(n, getLang());
@@ -75,6 +77,7 @@ export function magKart(b, caseNo, sceneName) {
   if (b.freedToday) {
     box.appendChild(el('p', 'lb-ozgur', t('lib.freed') + ' ' + t('lib.comp', { n: f(b.comp) })));
     box.appendChild(el('p', 'lb-not', t('lib.freedToday', { name: k.ad })));
+    ekstraDugme(box);
   } else {
     box.appendChild(el('p', 'lb-borc', t('lib.left', { n: f(b.kalan) })));
     box.appendChild(cubuk(1 - b.kalan / b.borc));
@@ -121,6 +124,7 @@ export function sonucBlok(r) {
   box.appendChild(ust);
   if (r.freedToday) box.appendChild(el('p', 'lb-sonra', m.sonra));
   if (r.justFreed) box.appendChild(el('p', 'lb-not', lib.kurtarilan() >= lib.SAYI ? t('lib.allFree') : t('lib.tomorrow')));
+  if (r.freedToday) ekstraDugme(box);
   box.hidden = false;
   if (r.justFreed) setTimeout(() => kir(fig), 450);
 }
@@ -128,10 +132,38 @@ export function sonucBlok(r) {
 // ---- Albüm ----
 let acan = null;
 // Denarius sikkesi (küçük satır içi simge)
-const SIKKE = '<svg class="dn-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#cfd3d6" stroke="#5d6166" stroke-width="1.2"/><circle cx="10" cy="10" r="6.4" fill="none" stroke="#8a8f95" stroke-width=".9" stroke-dasharray="1.3 1.1"/><path d="M7 6.2h3.1c2.4 0 3.9 1.5 3.9 3.8s-1.5 3.8-3.9 3.8H7zM8.9 7.9v4.2h1.1c1.3 0 2.1-.8 2.1-2.1s-.8-2.1-2.1-2.1z" fill="#5d6166"/></svg>';
+const SIKKE = den.SIKKE;
+// Menüdeki bakiye levhası (main.js dailyMenu da yazar)
+function menuBakiye(pop) {
+  const m = $('menuDen'); if (!m) return;
+  m.textContent = f(den.bakiye());
+  if (pop) { const b = $('mmDen'); b.classList.remove('dn-pop'); void b.offsetWidth; b.classList.add('dn-pop'); }
+}
+function odemeAni() { sfx.sikke(); haptic.sikke(); menuBakiye(true); }
+// 'Bugün bir dava daha': kurtarılan günde sıradaki kişinin duruşmasını denarius'la aç (main.js 'lex-ekstra' olayını dinler)
+function ekstraDugme(box) {
+  const key = window.__lexstack && window.__lexstack.gunluk ? window.__lexstack.gunluk.dayKey() : 0;
+  if (!key || !lib.ekstraOlur(key)) return;
+  const yeter = den.bakiye() >= den.EKSTRA;
+  const w = el('div', 'dn-ekstra');
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'mini dn-ekstra-btn';
+  btn.innerHTML = esc(t('den.ekstra')) + ' <span class="dn-fiyat">' + SIKKE + f(den.EKSTRA) + '</span>';
+  btn.disabled = !yeter;
+  btn.addEventListener('click', () => {
+    if (!den.harca(den.EKSTRA)) return;
+    if (!lib.ekstraAc(key)) { den.ekle(den.EKSTRA); return; }
+    odemeAni();
+    window.dispatchEvent(new CustomEvent('lex-ekstra'));
+  });
+  w.appendChild(btn);
+  w.appendChild(el('span', 'lb-not', '')).innerHTML = bakiyeHtml();
+  box.appendChild(w);
+}
 function bakiyeHtml() { return SIKKE + '<b>' + f(den.bakiye()) + '</b> ' + esc(t('den.ad')); }
 function subYaz() { $('albumSub').innerHTML = esc(t('lib.albumSub', { n: lib.kurtarilan(), m: lib.SAYI })) + ' <span class="dn-bak">' + bakiyeHtml() + '</span>'; }
 function izgara() {
+  menuBakiye();
   const a = lib.album(), g = $('albumGrid');
   subYaz();
   g.textContent = '';
@@ -160,33 +192,51 @@ function izgara() {
   $('albumGrid').hidden = false; $('albumDetay').hidden = true; $('albumGeri').hidden = true;
 }
 function detayGoster(d) { $('albumGrid').hidden = true; d.hidden = false; $('albumGeri').hidden = false; d.scrollTop = 0; }
-// Kapalı dosya: soluk portre + aç düğmesi
+// Kapalı dosya: soluk portre. Sırayla açılır; ilk kapalı dosyada iki adım: önce öde (sikke + portre netleşir), sonra "Dosyayı aç"
 function kilitDetay(e) {
   const d = $('albumDetay');
   d.textContent = '';
   const fig = portre(e.idx, 'zincir', 'buyuk'); fig.classList.add('soluk');
   d.appendChild(fig);
   d.appendChild(el('h3', 'lb-ad', t('den.dosya', { n: e.idx + 1 })));
+  const cur = lib.album().findIndex((x) => x.durum === 'zincir');
+  const ilk = den.ilkKapali(cur, lib.SAYI);
+  if (ilk !== e.idx) {
+    d.appendChild(el('p', 'lb-hikaye dn-aciklama', t('den.once', { n: ilk + 1 })));
+    const git = document.createElement('button');
+    git.type = 'button'; git.className = 'mini';
+    git.textContent = t('den.git', { n: ilk + 1 });
+    git.addEventListener('click', () => kilitDetay({ idx: ilk, durum: 'kilit' }));
+    d.appendChild(git);
+    detayGoster(d);
+    return;
+  }
   d.appendChild(el('p', 'lb-hikaye dn-aciklama', t('den.aciklama')));
   const yeter = den.bakiye() >= den.FIYAT;
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'big dn-ac';
-  btn.innerHTML = esc(t('den.ac')) + ' <span class="dn-fiyat">' + SIKKE + f(den.FIYAT) + '</span>';
+  btn.innerHTML = esc(t('den.ode')) + ' <span class="dn-fiyat">' + SIKKE + f(den.FIYAT) + '</span>';
   btn.disabled = !yeter;
+  const not = el('p', 'lb-not', yeter ? '' : t('den.az'));
   btn.addEventListener('click', () => {
     if (!den.ac(e.idx)) return;
-    detay({ ...e, durum: 'acik' }, true);
-  });
+    odemeAni(); subYaz();
+    fig.classList.add('netles'); fig.classList.remove('soluk');
+    btn.classList.add('dn-acildi');
+    btn.textContent = t('den.ac');
+    btn.onclick = () => detay({ ...e, durum: 'acik' });
+    not.textContent = '';
+    btn.focus({ preventScroll: true });
+  }, { once: true });
   d.appendChild(btn);
-  if (!yeter) d.appendChild(el('p', 'lb-not', t('den.az')));
+  d.appendChild(not);
   detayGoster(d);
   if (yeter) btn.focus({ preventScroll: true });
 }
-function detay(e, yeniAcildi = false) {
+function detay(e) {
   const d = $('albumDetay'), m = lib.metin(e.idx, getLang()), k = lib.kisi(e.idx);
   d.textContent = '';
   const fig = portre(e.idx, e.durum === 'acik' ? 'zincir' : e.durum, 'buyuk');
-  if (yeniAcildi) fig.classList.add('dn-yeni');
   d.appendChild(fig);
   d.appendChild(el('h3', 'lb-ad', m.unvan));
   d.appendChild(el('p', 'lb-hikaye', m.hikaye));
@@ -198,7 +248,6 @@ function detay(e, yeniAcildi = false) {
   } else if (e.durum === 'acik') {
     d.appendChild(el('p', 'lb-borc', t('lib.left', { n: f(lib.borcOf(e.idx)) })));
     d.appendChild(el('p', 'lb-not', t('den.sira', { n: e.idx + 1 })));
-    if (yeniAcildi) subYaz();
   } else {
     d.appendChild(el('p', 'lb-borc', t('lib.left', { n: f(e.kalan) })));
     d.appendChild(cubuk(1 - e.kalan / lib.borcOf(e.idx)));

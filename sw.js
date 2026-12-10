@@ -10,10 +10,12 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE).then(() => Promise.all(AUDIO.map((u) => c.add(u).catch(() => {}))))).catch(() => {}));
   self.skipWaiting();
 });
+// Portre dizisi sürümü (liberti.js portreUrl ?s=N ile aynı); eski dizinin önbellekteki yüzleri taşınmaz
+const PORTRE_S = '?s=2';
 // Sürüm değişince indirilmiş portreler eski önbellekle silinmesin
 function tasiPortreler(eski) {
   return caches.open(eski).then((o) => o.keys().then((reqs) => caches.open(CACHE).then((n) => Promise.all(reqs
-    .filter((r) => new URL(r.url).pathname.includes('/img/liberti/'))
+    .filter((r) => { const u = new URL(r.url); return u.pathname.includes('/img/liberti/') && u.search === PORTRE_S; })
     .map((r) => o.match(r).then((res) => res && n.put(r, res))))))).catch(() => {});
 }
 self.addEventListener('activate', (e) => {
@@ -25,7 +27,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
   // Liberti portreleri: önbellek-önce (CORE'a girmez; sırası gelince indirilir, sonra çevrimdışı da görünür)
   if (new URL(req.url).pathname.includes('/img/liberti/')) {
-    e.respondWith(caches.match(req, { ignoreSearch: true }).then((hit) => hit || fetch(req).then((res) => {
+    e.respondWith(caches.match(req).then((hit) => hit || fetch(req).then((res) => {
       if (res && res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }
       return res;
     })));

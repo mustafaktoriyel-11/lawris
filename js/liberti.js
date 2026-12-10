@@ -11,7 +11,8 @@ export const SAYI = KISILER.length;
 export const MEKAN = 100;
 export const kisi = (i) => KISILER[i];
 export const borcOf = (i) => KISILER[i].gun * ORTALAMA;
-export const portreUrl = (i) => 'img/liberti/' + String(i + 1).padStart(2, '0') + '.webp';
+// ?s=N: portre dizisinin sürümü (11 Ara v64'te sıra değişti, eski önbellekteki yüzler karışmasın). sw.js PORTRE_S ile aynı olmalı.
+export const portreUrl = (i) => 'img/liberti/' + String(i + 1).padStart(2, '0') + '.webp?s=2';
 export const yedekUrl = () => 'img/sahne/t10.webp';   // portre yüklenmezse mekânın küçük resmi
 // Dil: tr ya da en (es/pt en'e düşer)
 export const metin = (i, lang) => KISILER[i][lang === 'tr' ? 'tr' : 'en'];
@@ -27,6 +28,7 @@ function read() {
   o.dayBest = Math.max(0, Math.floor(+o.dayBest) || 0);        // o günün sayılmış en iyi skoru
   o.denemeler = Math.max(0, Math.floor(+o.denemeler) || 0);    // o kişi için toplam deneme
   o.freedKey = Math.floor(+o.freedKey) || 0;                   // en son kurtarılanın günü
+  o.ekstra = Math.floor(+o.ekstra) || 0;                       // denarius'la 'bugün bir dava daha' alınan gün
   if (!Array.isArray(o.freed)) o.freed = [];                   // [{ key, comp, gunler, denemeler }] kişi sırasıyla
   o.freed.length = Math.min(o.freed.length, o.i);
   return o;
@@ -36,7 +38,7 @@ function write(o) { try { localStorage.setItem(KEY, JSON.stringify(o)); } catch 
 // Günün kişisi: { idx, freedToday, borc, kalan, comp, gunler } ya da hepsi kurtarıldıysa null
 export function bugun(key) {
   const o = read();
-  if (o.freedKey === key && o.i > 0) {
+  if (o.freedKey === key && o.i > 0 && o.ekstra !== key) {
     const f = o.freed[o.i - 1] || {};
     return { idx: o.i - 1, freedToday: true, borc: borcOf(o.i - 1), kalan: 0, comp: f.comp || 0, gunler: f.gunler || 1, dayBest: o.dayKey === key ? o.dayBest : 0 };
   }
@@ -62,7 +64,7 @@ export function uygula(score, key, opt = {}) {
   if (yeniGun) { o.dayKey = key; o.dayBest = 0; }
   const gain = score;
   o.dayBest = Math.max(o.dayBest, score);
-  if (o.freedKey === key && o.i > 0) {   // bugün zaten kurtarıldı: iyileştirme tazminata eklenir
+  if (o.freedKey === key && o.i > 0 && o.ekstra !== key) {   // bugün zaten kurtarıldı: iyileştirme tazminata eklenir
     const f = o.freed[o.i - 1] || (o.freed[o.i - 1] = { key, comp: 0, gunler: 1, denemeler: 0 });
     f.comp = (f.comp || 0) + gain; if (!opt.devam) f.denemeler = (f.denemeler || 0) + 1;
     write(o);
@@ -76,7 +78,7 @@ export function uygula(score, key, opt = {}) {
   if (o.paid >= borc) {
     const rec = { key, comp: o.paid - borc, gunler: o.gunler, denemeler: o.denemeler };
     o.freed[idx] = rec;
-    o.i += 1; o.paid = 0; o.gunler = 0; o.denemeler = 0; o.freedKey = key;
+    o.i += 1; o.paid = 0; o.gunler = 0; o.denemeler = 0; o.freedKey = key; o.ekstra = 0;
     write(o);
     return { idx, gain, kalan: 0, comp: rec.comp, justFreed: true, freedToday: true, gunler: rec.gunler, denemeler: rec.denemeler };
   }
@@ -94,6 +96,16 @@ export function album() {
   });
 }
 export const kurtarilan = () => read().i;
+
+// Günde bir kişi kuralını denarius'la aş: bugün biri kurtarıldıysa sıradaki kişinin duruşması bugün açılır (sıra atlanmaz).
+export function ekstraOlur(key) { const o = read(); return o.freedKey === key && o.i > 0 && o.i < SAYI && o.ekstra !== key; }
+export function ekstraAc(key) {
+  const o = read();
+  if (!(o.freedKey === key && o.i > 0 && o.i < SAYI && o.ekstra !== key)) return false;
+  o.ekstra = key; o.dayKey = key; o.dayBest = 0; o.gunler = 1; o.paid = 0; o.denemeler = 0;
+  write(o);
+  return true;
+}
 
 // Test/geliştirici: ilerlemeyi sıfırla ya da belirli bir kişiye atla
 export function _sifirla() { try { localStorage.removeItem(KEY); } catch (_) { /* yoksay */ } }

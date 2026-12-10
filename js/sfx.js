@@ -387,6 +387,23 @@ function signature(A, o, t, type, n) {
 }
 
 export const sfx = {
+  // Denarius ödemesi: gümüş sikkeler birbirine çarpıp keseye düşer (inharmonik kısa metal tınılar + kese tokluğu)
+  sikke(n = 5) {
+    play('sikke', 1.4, (A, o, t) => {
+      let at = t;
+      for (let i = 0; i < n; i++) {
+        const k = jit(0.06), v = 0.34 * (1 - i * 0.09);
+        const f = 3150 * k * (1 + (i % 2) * 0.13);
+        A.tone(o, at, 'sine', f, f * 0.995, 0.0008, 0.16 + Math.random() * 0.08, v);
+        A.tone(o, at, 'sine', f * 1.51, f * 1.5, 0.0008, 0.09, v * 0.55);
+        A.tone(o, at, 'sine', f * 2.27, f * 2.26, 0.0006, 0.05, v * 0.3);
+        A.noiseTo(o, at, 'highpass', 5200, 9000, 0.7, 0.0005, 0.018, v * 0.35);
+        at += 0.045 + Math.random() * 0.05 + i * 0.01;
+      }
+      A.tone(o, at + 0.02, 'sine', 210, 140, 0.004, 0.12, 0.22);   // keseye oturma
+      A.noiseTo(o, at + 0.02, 'lowpass', 900, 500, 0.8, 0.004, 0.09, 0.18);
+    }, { gap: 200, wet: 0.16, prio: true });
+  },
   // Arayüz tıkı: yumuşak ahşap/kâğıt, biraz gövdeli
   ui() {
     play('ui', 0.2, (A, o, t) => {

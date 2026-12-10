@@ -7,6 +7,10 @@ export const LOCALES = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR' };
 export const HTML_LANG = { tr: 'tr', en: 'en', es: 'es', pt: 'pt-BR' };
 
 const tr = {
+  'den.ode': 'Öde',
+  'den.once': 'Dosyalar sırayla açılır. Önce Dosya {n} açılmalı.',
+  'den.git': 'Dosya {n}',
+  'den.ekstra': 'Bugün bir dava daha',
   'den.ad': 'denarius',
   'den.dosya': 'Dosya {n}',
   'den.aciklama': 'Bu dosyayı açarsan kişinin yüzünü ve hikâyesini görürsün. Kurtarma sırası değişmez.',
@@ -185,6 +189,10 @@ const tr = {
 };
 
 const en = {
+  'den.ode': 'Pay',
+  'den.once': 'Files open in order. File {n} must be opened first.',
+  'den.git': 'File {n}',
+  'den.ekstra': 'One more case today',
   'den.ad': 'denarii',
   'den.dosya': 'File {n}',
   'den.aciklama': 'Open this file to see their face and story. The rescue order stays the same.',
@@ -363,6 +371,10 @@ const en = {
 };
 
 const es = {
+  'den.ode': 'Pagar',
+  'den.once': 'Los expedientes se abren en orden. Primero hay que abrir el expediente {n}.',
+  'den.git': 'Expediente {n}',
+  'den.ekstra': 'Un caso más hoy',
   'den.ad': 'denarios',
   'den.dosya': 'Expediente {n}',
   'den.aciklama': 'Abre este expediente para ver su rostro y su historia. El orden de rescate no cambia.',
@@ -510,6 +522,10 @@ const es = {
 };
 
 const pt = {
+  'den.ode': 'Pagar',
+  'den.once': 'Os processos abrem em ordem. Primeiro é preciso abrir o processo {n}.',
+  'den.git': 'Processo {n}',
+  'den.ekstra': 'Mais um caso hoje',
   'den.ad': 'denários',
   'den.dosya': 'Processo {n}',
   'den.aciklama': 'Abra este processo para ver o rosto e a história. A ordem de resgate não muda.',

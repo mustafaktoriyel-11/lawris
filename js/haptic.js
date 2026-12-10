@@ -15,6 +15,8 @@ export const haptic = {
     if (on) buzz(12);
   },
   lock() { buzz(12); },
+  // Denarius ödemesi: sikke şıkırtısıyla aynı ritimde kısa tıkırtılar
+  sikke() { buzz([8, 45, 8, 50, 8, 60, 14]); },
   drop() { buzz(18); },
   lines(n) { buzz(Math.min(45, 20 + 7 * Math.max(1, n))); },
   // Sarsıntıyla senkron: ekrandaki 3 salınımın ritminde sönümlenen üç darbe (render.clearShake süresiyle aynı).

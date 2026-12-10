@@ -1039,3 +1039,23 @@ button.dn-ac:disabled { filter: grayscale(.7) brightness(.8); opacity: .65; curs
 .lb-hucre.kilit { cursor: pointer; }
 .lb-hucre.acik .lb-isim { opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .lb-portre.dn-yeni img { animation: none; } }
+/* Menü: denarius bakiyesi (sol üst, ayar dişlisinin karşısı; bronz levha + gümüş sikke) */
+.mm-den { position: absolute; z-index: 5; top: max(4px, calc(64 * var(--k) - var(--gb) / 2)); left: max(10px, calc((100% - var(--u)) / 2 + 12px));
+  height: var(--gb); display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 0; margin: 0; cursor: pointer; border-radius: 999px;
+  font: 700 calc(var(--gb) * .4) / 1 Georgia, 'Times New Roman', serif; color: #eef1f3; letter-spacing: .02em; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+  background: linear-gradient(180deg, rgba(255,226,165,.12), rgba(255,226,165,0) 50%), linear-gradient(180deg, #4d3720, #2a1c0d);
+  border: 1px solid #d3a852; box-shadow: inset 0 0 0 2px rgba(15,9,3,.45), 0 0 0 2px rgba(5,3,1,.5), 0 3px 8px rgba(0,0,0,.5); }
+.mm-den-ic { display: block; width: calc(var(--gb) + 4px); height: calc(var(--gb) + 4px); margin: -2px 0 -2px -3px; flex: none; }
+.mm-den-ic .dn-ic { width: 100%; height: 100%; margin: 0; vertical-align: top; filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+.mm-den b { min-width: 1ch; font-variant-numeric: tabular-nums; }
+.mm-den:active { transform: scale(.95); }
+.mm-den:focus-visible { outline: 2px solid #fff3d6; outline-offset: 3px; }
+.mm-den.dn-pop b { animation: dnPop .7s ease-out; }
+@keyframes dnPop { 35% { transform: scale(1.35); color: #fff; } }
+.lb-portre.netles img, .lb-portre.netles .zincir { transition: filter 1.2s ease, opacity 1.2s ease; }
+.lb-portre.netles { animation: dnNet 1.2s ease-out; }
+@keyframes dnNet { 40% { box-shadow: 0 0 0 1px #c9ced3, 0 0 0 3px rgba(225,230,235,.55), 0 0 22px rgba(230,235,240,.55); } }
+.dn-ekstra { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 2px; }
+button.dn-ekstra-btn { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
+button.dn-ekstra-btn:disabled { opacity: .55; filter: grayscale(.6); cursor: default; }
+@media (prefers-reduced-motion: reduce) { .lb-portre.netles, .lb-portre.netles img { animation: none; transition: none; } }
