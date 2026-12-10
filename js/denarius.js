@@ -67,5 +67,24 @@ export function ilkKapali(cur, sayi) {
 // İleride: ödüllü reklam / satın alma buradan ekler
 export function ekle(n) { const o = read(); o.bal += Math.max(0, Math.floor(n) || 0); write(o); return o.bal; }
 
+// ---- Test cüzdanı (Deneme modunda): açınca o anki denarius + Liberati kaydı yedeklenir ve 5000 denarius verilir;
+// kapatınca ikisi de birebir geri yüklenir (harcamalar, açılan dosyalar, kurtarılan kişiler geri alınır).
+const TEST_KEY = 'lexstack.testYedek', LIB_KEY = 'lexstack.liberti';
+export const TEST_BAKIYE = 5000;
+const lsGet = (k) => { try { return localStorage.getItem(k); } catch (_) { return null; } };
+const lsSet = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (_) { /* yoksay */ } };
+export const testAcik = () => lsGet(TEST_KEY) != null;
+export function testAc() {
+  if (testAcik()) return;
+  lsSet(TEST_KEY, JSON.stringify({ den: lsGet(KEY), lib: lsGet(LIB_KEY) }));
+  const o = read(); o.bal = TEST_BAKIYE; write(o);
+}
+export function testKapat() {
+  const y = lsGet(TEST_KEY); if (y == null) return;
+  let b = null; try { b = JSON.parse(y); } catch (_) { b = null; }
+  if (b) { lsSet(KEY, b.den); lsSet(LIB_KEY, b.lib); }
+  lsSet(TEST_KEY, null);
+}
+
 // Test/geliştirici
 export function _sifirla() { try { localStorage.removeItem(KEY); } catch (_) { /* yoksay */ } }

@@ -664,6 +664,16 @@ $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('mmDenIc').innerHTML = den.SIKKE;
 $('mmDen').addEventListener('click', (e) => albumAc(e.currentTarget));
+// Deneme modu test cüzdanı: aç = yedekle + 5000 denarius; kapat = denarius ve Liberati kaydı birebir geri gelir
+function dnTestSync() { const b = $('dnTestBtn'), on = den.testAcik(); b.textContent = t(on ? 'den.testKapat' : 'den.testAc', { n: gunluk.fmtNum(den.TEST_BAKIYE, getLang()) }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+$('dnTestBtn').addEventListener('click', () => {
+  if (den.testAcik()) den.testKapat(); else { den.testAc(); sfx.sikke(); }
+  dnTestSync(); dailyMenu(); albumYenile();
+});
+// Deneme modu kapanınca test cüzdanı da kapanır (gerçek kayıtlar geri gelir)
+new MutationObserver(() => { if (!document.documentElement.classList.contains('deneme-on') && den.testAcik()) { den.testKapat(); dnTestSync(); dailyMenu(); albumYenile(); } })
+  .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+dnTestSync();
 // Denarius'la 'bugün bir dava daha' alındı: mağdur kartını sıradaki kişiyle yeniden aç
 window.addEventListener('lex-ekstra', () => { dailyMenu(); openDaily(); });
 initAlbum();
@@ -729,6 +739,7 @@ showVib();
 // Dil düğmeleri (açılış ekranı + duraklatma kartı) ve canlı yenileme
 initLangSw();
 onLang(() => {
+  dnTestSync();
   showSnd(); showVib(); hud(); dailyMenu();
   if (!$('over').hidden && daily && daily.res) dailyOverRender();
   if (!$('kursu').hidden) kursuCiz();

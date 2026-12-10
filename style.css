@@ -765,6 +765,9 @@ html .pop.kedi-corner.rm { animation-name: popHintFade !important; }
 .mm-canli { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
 
 /* Deneme modu (gizli): yalnız html.deneme-on iken görünür */
+html:not(.deneme-on) .deneme-only { display: none !important; }
+#dnTestBtn { font-size: .78rem; padding: 5px 12px; white-space: nowrap; }
+#dnTestBtn.on { color: #2A0E14; background: linear-gradient(180deg, #f3dc8e, #c9a227); }
 .mm-ver { margin: 0; padding: 6px 0 2px; text-align: center; font-size: .62em; letter-spacing: .08em; opacity: .35; }
 #denemeFlag { position: absolute; z-index: 6; left: calc(var(--bx, 0px) + var(--bw, 100%) - 36px); top: calc(var(--by, 0px) + var(--bh, 100%) - 36px); width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid rgba(240,196,106,.45); background: rgba(10,8,30,.35); color: #f0c46a; font: 15px/28px Georgia, serif; opacity: .55; touch-action: manipulation; }
 #denemeFlag[hidden] { display: none; }

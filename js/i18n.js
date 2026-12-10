@@ -7,6 +7,9 @@ export const LOCALES = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR' };
 export const HTML_LANG = { tr: 'tr', en: 'en', es: 'es', pt: 'pt-BR' };
 
 const tr = {
+  'den.test': 'Test cüzdanı',
+  'den.testAc': '{n} denarius ver',
+  'den.testKapat': 'Bitir ve geri al',
   'den.ode': 'Öde',
   'den.once': 'Dosyalar sırayla açılır. Önce Dosya {n} açılmalı.',
   'den.git': 'Dosya {n}',
@@ -189,6 +192,9 @@ const tr = {
 };
 
 const en = {
+  'den.test': 'Test wallet',
+  'den.testAc': 'Give {n} denarii',
+  'den.testKapat': 'End and undo',
   'den.ode': 'Pay',
   'den.once': 'Files open in order. File {n} must be opened first.',
   'den.git': 'File {n}',
@@ -371,6 +377,9 @@ const en = {
 };
 
 const es = {
+  'den.test': 'Monedero de prueba',
+  'den.testAc': 'Dar {n} denarios',
+  'den.testKapat': 'Terminar y deshacer',
   'den.ode': 'Pagar',
   'den.once': 'Los expedientes se abren en orden. Primero hay que abrir el expediente {n}.',
   'den.git': 'Expediente {n}',
@@ -522,6 +531,9 @@ const es = {
 };
 
 const pt = {
+  'den.test': 'Carteira de teste',
+  'den.testAc': 'Dar {n} denários',
+  'den.testKapat': 'Encerrar e desfazer',
   'den.ode': 'Pagar',
   'den.once': 'Os processos abrem em ordem. Primeiro é preciso abrir o processo {n}.',
   'den.git': 'Processo {n}',
