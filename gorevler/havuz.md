@@ -15,11 +15,18 @@ Durum: **taslak, 10 Aralık 2026. Kullanıcı eleyecek.** Haftalık bölümlerde
 - Dönem: yaklaşık MS 2. yüzyıl Roma'sı (Pantheon Hadrianus yapısı). Borçlu, mahkeme kararıyla alacaklısına teslim edilmiş (*addictus*).
 
 ## Portre tarifi (Gemini, ortak)
-Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
+Menü görselini referans olarak ekle. **Her 5'li grup için yeni sohbet** (aynı sohbette Gemini yüzleri birbirine yaklaştırıyor).
 > Bust portrait of a person from ancient Rome, 2nd century AD. Hand-painted digital illustration with clean ink outlines,
-> warm soft lighting, same painting style as the reference image. Head and shoulders, three-quarter view, calm dignified
-> expression, simple warm travertine-colored background with soft vignette. Square 1:1. No text, no frame, no chains.
+> warm soft lighting, same painting style as the reference image. Head and shoulders, simple warm travertine-colored
+> background with soft vignette. Realistic individual face, not idealized; follow the described face shape, features
+> and expression exactly. Loose wide Roman clothing, not a modern t-shirt. Square 1:1. No text, no frame, no chains.
 > Person: [kişiye özel satır]
+
+Kişi satırı kuralı: yüz biçimi, burun/kaş/göz gibi ayırt edici hatlar, ten ve saç, kendine özgü ifade, bakış yönü,
+baskın kıyafet rengi ve eşya. İfade ortak tarifte yok; herkes hikâyesine göre ayrı.
+
+**Çizim durumu (10 Ara):** 01–10 tamam (`img/liberti/`; 03, 05, 08, 10 yeni tarifle yeniden çizildi).
+11–30 çizilmedi. Kırpma: `portre.py` ölçüleri (koordinatör betiği, depoda değil).
 
 Çıktı: 512×512 webp, ~40 KB, `img/liberti/NN.webp`. Önbelleğe toplu alınmaz, sırası gelince indirilir.
 
@@ -43,7 +50,7 @@ Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
 - **Mekân:** 2 Rostra · **Gün:** 2
 - **Hikâye:** Atticus su kemerinin çeşmesinden üst katlara su taşır. Katırı ölünce yenisini borçla aldı. Yeni katır ilk hafta topalladı, borç kaldı, iş gitti.
 - **Sonra:** Yeni katırının adını Fortuna koydu. Hiç topallamıyor.
-- **Portre:** wiry sunburnt young man, simple tunic, rope over his shoulder, clay water jar beside him.
+- **Portre:** wiry water-carrier around twenty, narrow long face, big ears, crooked broken nose, gap-toothed grin, sun-bleached messy light-brown hair, sunburnt skin, faded ochre-yellow tunic, rope coiled over his shoulder, clay water jar on his other shoulder. Looking up to the left, cheerful.
 
 ### 4. Balıkçı Titus
 - **Mekân:** 0 Forum · **Gün:** 2
@@ -55,7 +62,7 @@ Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
 - **Mekân:** 1 Bazilika Iulia · **Gün:** 2
 - **Hikâye:** Hispanyalı Quintus bir lejyon subayı için kırk çift asker sandaleti dikti. Birlik bir sabah Germania'ya gönderildi, ödeme hiç gelmedi. Deri tüccarı bekleyemedi.
 - **Sonra:** Dükkânının kapısında bir levha var: "Lejyona veresiye yok."
-- **Portre:** stocky Hispanic craftsman, curly black hair, leather apron, holding a hobnailed army sandal.
+- **Portre:** stocky Hispanic shoemaker in his late thirties, very broad square face, heavy straight eyebrows almost meeting, thick neck, short cropped black hair, full bushy black beard, small deep-set eyes, proud frown, dark blue-grey tunic, leather apron, holding up a hobnailed legionary sandal toward the viewer. Head turned to the right.
 
 ## 6–15 · Ilık (3'er gün)
 
@@ -75,7 +82,7 @@ Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
 - **Mekân:** 3 Tabularium · **Gün:** 3
 - **Hikâye:** İskenderiyeli Heraklides Tabularium'un kâtiplerine papirüs satar. Mısır'dan gelen yükü gemide ıslandı ve küflendi. Yükün borcunu verdiği tüccar, ıslak papirüsü kabul etmedi.
 - **Sonra:** Artık her yükü balmumu sürülmüş sandıklarda getiriyor. Kâtipler ona "Kuru Heraklides" diyor.
-- **Portre:** slim Egyptian Greek merchant, short dark curly hair, linen tunic, a roll of papyrus under his arm.
+- **Portre:** Egyptian Greek papyrus merchant in his late forties, gaunt long face, high cheekbones, prominent hooked nose, dark olive-brown skin, receding short greying hair, clean-shaven, heavy-lidded shrewd eyes, wry sideways smile, pale blue linen tunic, a thick roll of papyrus under his arm. Looking down at the papyrus.
 
 ### 9. Mim oyuncusu Ampelisca
 - **Mekân:** 2 Rostra · **Gün:** 3
@@ -87,37 +94,37 @@ Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
 - **Mekân:** 0 Forum · **Gün:** 3
 - **Hikâye:** Baeticalı Lucretia bir dostunun borcuna kefil oldu. Dostu bir gece ailesiyle birlikte kayboldu. Senette Lucretia'nın adı kaldı.
 - **Sonra:** Bir yıl sonra dostundan bir mektup ve borcun yarısı geldi. Lucretia mektubu yaktı, parayı sakladı.
-- **Portre:** proud Hispanic woman in her forties, gold earrings, dark hair in a bun, small amphora of olive oil.
+- **Portre:** wealthy Hispanic olive-oil trader in her late forties, broad face with a strong square jaw, wide mouth, strong Roman nose, dark hair with grey streaks in a tight braided crown, heavy gold earrings, deep red palla over her shoulders, small amphora of olive oil. Chin raised, looking down at the viewer, proud and unsmiling.
 
 ### 11. Eski gladyatör Dizas
 - **Mekân:** 6 Palatium · **Gün:** 3
 - **Hikâye:** Trakyalı Dizas arenada tahta kılıcını, yani özgürlüğünü kazandı. Birikimiyle bir meyhane açtı. Meyhane, müşterilerin ondan korkup uğramaması yüzünden battı.
 - **Sonra:** Şimdi çocuklara güreş öğretiyor. Kimse ondan korkmuyor.
-- **Portre:** muscular Thracian man, scarred eyebrow, shaved head, simple tunic, a wooden sword (rudis) held across his chest.
+- **Portre:** huge muscular Thracian ex-gladiator in his forties, shaved head, broad flat boxer's nose, thick neck, cauliflower ear, deep scar through his left eyebrow, surprisingly gentle shy smile, dark green tunic, a wooden sword (rudis) held across his chest. Facing the viewer straight on.
 
 ### 12. Yazı hocası Eutychus
 - **Mekân:** 3 Tabularium · **Gün:** 3
 - **Hikâye:** Eutychus revak altında çocuklara okuma yazma öğretir. Aileler aylarca ücret ödemedi, kendisi kirayı ödemek için borç aldı. Öğrencileri her sabah onu boş tahtanın başında bekledi.
 - **Sonra:** Okuldan mezun olan çocuklar artık yazıyı okuyabildiği için senet imzalarken dolandırılmıyor.
-- **Portre:** thin elderly teacher, bald with white fringe, wax tablet and stylus in hand, patient smile.
+- **Portre:** thin elderly teacher in his seventies, bald with a white fringe, very long narrow face, big ears, small round eyes, white stubble, patient amused smile, faded brown tunic with a grey cloak, wax tablet and stylus in hand. Head tilted, looking at the tablet.
 
 ### 13. Kervancı Malchus
 - **Mekân:** 6 Palatium · **Gün:** 3
 - **Hikâye:** Nabatî Malchus Petra'dan buhur ve tarçın getirir. Kervanı çölde soyuldu, yükün sahibi zararı ondan istedi. Malchus develerinin biri dışında her şeyini kaybetti.
 - **Sonra:** Kalan devesiyle yeniden yola çıktı. Bu kez yanında kiralık okçular var.
-- **Portre:** Nabataean caravan trader, keffiyeh-like headcloth, trimmed black beard, small bag of spices on a cord.
+- **Portre:** Nabataean caravan trader in his thirties, deep sun-darkened brown skin, lean hawk-like face, sharp hooked nose, trimmed pointed black beard, kohl-lined dark eyes, white-and-indigo headcloth wrapped around his head, saffron-orange robe, small bag of spices on a cord. Serious and watchful, looking off to the side.
 
 ### 14. Taş ustası Vitalis
 - **Mekân:** 7 Pantheon · **Gün:** 3
 - **Hikâye:** Vitalis Pantheon'un kubbesinde çalışan ustalardandı. İskele çöktü, bacağı kırıldı. Çalışamadığı aylarda borç aldı, faiz bacağından hızlı iyileşti.
 - **Sonra:** Topallıyor ama artık çırak yetiştiriyor. Her yeni iskeleyi kendisi kontrol ediyor.
-- **Portre:** stonemason in his forties, dusty hair, chisel and mallet, strong hands, slight limp implied by a walking stick.
+- **Portre:** heavy-set stonemason in his forties, round fleshy face, flattened broken nose, stone dust in his greying hair and eyebrows, three-day stubble, weary but stubborn look, dusty grey-brown tunic, chisel and mallet in hand, leaning on a walking stick. Head turned to the left.
 
 ### 15. Dokumacı Aelia
 - **Mekân:** 4 Curia · **Gün:** 3
 - **Hikâye:** Aelia'nın kocası Danube sınırında ölen bir lejyonerdi. Ödenmesi gereken birikimi aylarca gecikti. İki çocuğunu doyurmak için aldığı borç tezgâhını yuttu.
 - **Sonra:** Birikim sonunda geldi. Aelia lejyon dullarına tezgâhında iş veriyor.
-- **Portre:** young widow, dark palla over her head, determined face, a spindle and wool in her hands.
+- **Portre:** young widow in her mid-twenties, pale skin, oval face with a high forehead, light brown hair, thin lips pressed together, red-rimmed determined grey eyes, dark charcoal palla over her head, spindle and wool in her hands. Looking straight at the viewer, unsmiling.
 
 ## 16–25 · Sıcak (4'er gün)
 
@@ -125,61 +132,61 @@ Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
 - **Mekân:** 2 Rostra · **Gün:** 4
 - **Hikâye:** Kartacalı Himilco'nun tahıl gemisi fırtına yüzünden üç hafta gecikti. Geldiğinde fiyatlar düşmüştü. Gemiyi kiralamak için aldığı ödünç, tahılın değerini aştı.
 - **Sonra:** Şimdi gemileri ortaklaşa kiralıyor. Kartacalı tüccarlar ona "temkinli Himilco" diyor.
-- **Portre:** North African merchant, dark skin, short grey-flecked beard, fine striped tunic, a handful of wheat ears.
+- **Portre:** Carthaginian grain merchant in his fifties, dark brown skin, broad round face with full cheeks, short grey-flecked beard, large dark eyes, gold ring in one ear, fine white tunic with red-purple stripes, a handful of wheat ears. Cautious half-smile.
 
 ### 17. Cam ustası Zenon
 - **Mekân:** 0 Forum · **Gün:** 4
 - **Hikâye:** Sidonlu Zenon cam üfler. Bir senatörün düğünü için yüz kadeh sipariş aldı. Fırını son gece çatladı, kadehlerin yarısı bitmedi. Senatör ceza şartını işletti.
 - **Sonra:** Senatörün torunu yıllar sonra aynı dükkândan kadeh aldı. Zenon onlara ücret istemedi.
-- **Portre:** Phoenician glassblower, curly beard, flushed face from the furnace heat, holding a delicate blue glass cup.
+- **Portre:** Phoenician glassblower in his thirties, wide face, thick curly black beard, bushy eyebrows, flushed red cheeks and forehead from the furnace heat, singed sleeve, deep teal tunic, holding a delicate blue glass cup up to the light and admiring it.
 
 ### 18. Göz hekimi Hermogenes
 - **Mekân:** 7 Pantheon · **Gün:** 4
 - **Hikâye:** Hermogenes zengin bir tüccarın gözündeki perdeyi aldı. Tüccar zaten yarı kördü, ameliyat da kurtaramadı. Hekime dava açıp kazandı.
 - **Sonra:** Hermogenes yoksulların gözlerine bedava bakıyor. Hastalarından biri tüccarın kâhyası çıktı.
-- **Portre:** Greek physician in his sixties, neat white beard, himation, a small bronze eye-salve stamp in his hand.
+- **Portre:** Greek eye physician in his sixties, long oval face, neat pointed white beard, thin aquiline nose, high forehead, bright intelligent slightly squinting eyes, dark blue himation over a white tunic, small bronze eye-salve stamp in his hand. Thoughtful, looking at the viewer.
 
 ### 19. Ekmekçi Cypria
 - **Mekân:** 0 Forum · **Gün:** 4
 - **Hikâye:** Kıbrıslı Cypria'nın değirmenini döndüren eşek bir sabah kaçtı ve bir senatörün bahçesini yedi. Senatör zarar davası açtı. Bir eşeğin bir gecelik ziyafeti dört günlük borç oldu.
 - **Sonra:** Eşek geri bulundu. Cypria ona "Senatör" adını verdi.
-- **Portre:** round-faced cheerful baker woman, flour on her cheeks and apron, holding a round loaf with marked sections.
+- **Portre:** Cypriot baker woman in her forties, very round plump face, rosy cheeks, small upturned nose, double chin, frizzy auburn hair tied up in a scarf, flour on her cheeks and apron, big open laugh, holding a round loaf with marked sections.
 
 ### 20. Marangoz Saturninus
 - **Mekân:** 2 Rostra · **Gün:** 4
 - **Hikâye:** Saturninus Ostia limanında gemi tamir eder. Onardığı bir gemi ilk seferinde batınca sahibi suçu ona yükledi. Oysa gemi aşırı yüklenmişti ve bunu bilen tayfa susturulmuştu.
 - **Sonra:** Bir tayfa sonunda konuştu. Saturninus artık her tamirden önce yük kaydını istiyor.
-- **Portre:** broad-shouldered shipwright, curly brown hair, adze resting on his shoulder, wood shavings on his tunic.
+- **Portre:** broad-shouldered shipwright in his thirties, wide square jaw, sun-weathered tanned skin, sandy-blond curly hair and short beard, squinting light eyes with crow's feet, faded red tunic with wood shavings on it, adze resting on his shoulder. Confident grin.
 
 ### 21. Mozaikçi Felicitas
 - **Mekân:** 6 Palatium · **Gün:** 4
 - **Hikâye:** Felicitas sarayın bir salonu için deniz mozaiği yaptı. Saray kâhyası, sipariş ettiği renk taşlarının parasını ödemeden işi teslim aldı. Taş tüccarına borç Felicitas'ın üstüne kaldı.
 - **Sonra:** Mozaik bugün de salonda duruyor. Köşesine, küçük bir zincir kıran balık işlendi.
-- **Portre:** woman mosaicist in her thirties, hair tied with a cloth, coloured tesserae in her palm, small hammer.
+- **Portre:** woman mosaicist in her thirties, angular thin face, sharp cheekbones, straight dark eyebrows, short black hair tied back with a cloth, small scar on her chin, mustard-yellow work tunic, small hammer, coloured tesserae in her palm. Focused, looking down at the tesserae.
 
 ### 22. Flütçü Iucunda
 - **Mekân:** 5 Capitolium · **Gün:** 4
 - **Hikâye:** Iucunda kurban törenlerinde çifte flüt çalar. Tören dernekleri sözleşmesini yenilemedi, yerine bir yeğeni getirdiler. Kendi flütlerini yaptırmak için aldığı borç ödenmeden kaldı.
 - **Sonra:** Yeğen ilk törende yanlış ezgiyi çaldı. Iucunda ertesi hafta görevine döndü.
-- **Portre:** woman musician, ivy wreath, holding a Roman double pipe (tibiae), cheerful confident look.
+- **Portre:** woman musician in her twenties, freckled heart-shaped face, wide smile with dimples, wild curly red-brown hair with an ivy wreath, green-and-white tunic, holding a Roman double pipe (tibiae). Cheerful, head tilted.
 
 ### 23. Senet yazıcısı Faustus
 - **Mekân:** 3 Tabularium · **Gün:** 4
 - **Hikâye:** Faustus para karşılığı başkalarının senetlerini yazar. Bir gün yazdığı bir senette tek bir rakamı yanlış koydu, borçlu iflas etti. Kendi hatasını tazmin etmek için borca girdi.
 - **Sonra:** Her senedi artık iki kez okuyor ve borçluya yüksek sesle okutuyor.
-- **Portre:** nervous young scribe, ink-stained fingers, reed pen behind his ear, bundle of wax tablets.
+- **Portre:** nervous young scribe in his early twenties, pale skinny face, long thin nose, wispy first beard, worried raised eyebrows, ink-stained fingers, reed pen behind his ear, light grey tunic, bundle of wax tablets clutched to his chest. Glancing sideways anxiously.
 
 ### 24. Bekçi Crescens
 - **Mekân:** 4 Curia · **Gün:** 4
 - **Hikâye:** Crescens gece bekçisi ve itfaiyecidir. Bir yangında bir aileyi kurtardı ama evlerini kurtaramadı. Ev sahibi, söndürmede kırılan kapı ve duvarların bedelini ondan istedi.
 - **Sonra:** Kurtardığı ailenin oğlu da artık itfaiyeci.
-- **Portre:** night watchman, sturdy build, short beard, bucket and axe, a soot mark on his forehead.
+- **Portre:** night watchman (vigil) in his forties, stocky and barrel-chested, round bald head, thick neck, short black beard, chipped front tooth, soot mark on his forehead, dark brown tunic, bucket and axe. Steady and kind, looking at the viewer.
 
 ### 25. Aşçı Restituta
 - **Mekân:** 6 Palatium · **Gün:** 4
 - **Hikâye:** Restituta yıllarca saray mutfağında çalıştı, azat edilince kendi aşevini açtı. Bir ziyafet için yemek hazırladı. Ev sahibi, yemekte zehir olduğunu iddia edip ödemeyi reddetti. Oysa yalnızca çok fazla şarap içilmişti.
 - **Sonra:** Aşevinin menüsünde artık "Zehirsiz kuzu" diye bir yemek var.
-- **Portre:** older freedwoman cook, plump, laughing eyes, linen cap, wooden spoon in hand.
+- **Portre:** old freedwoman cook in her sixties, very plump, round wrinkled face, laughing squinting eyes, a missing tooth, flushed cheeks, white linen cap over grey hair, rust-orange tunic with a stained apron, wooden spoon in hand.
 
 ## 26–30 · Ağır (5'er gün)
 
@@ -187,31 +194,31 @@ Menü görselini referans olarak ekle. Aynı sohbette 5'erli gruplar.
 - **Mekân:** 4 Curia · **Gün:** 5
 - **Hikâye:** Gnaeus soylu bir ailenin oğlu. Babası iflas edince borcu kendi omzuna aldı. Kimse ona acımıyor: soylu çocuğu diye. Gnaeus yine de her alacaklıya tek tek ödemeye çalıştı.
 - **Sonra:** Senatoya hiç giremedi. Ama borcunu ödediği esnaf, düğününde en ön sırada oturdu.
-- **Portre:** young aristocrat around twenty, worn but fine toga, thin face, earnest eyes, signet ring missing from his finger.
+- **Portre:** young Roman aristocrat around twenty, pale thin face, straight fine nose, short neatly combed light-brown hair, clean-shaven, dark circles under earnest grey eyes, worn but fine white toga with a narrow purple stripe, a pale band on his finger where a signet ring used to be. Melancholic, looking down.
 
 ### 27. Hancı Pomponia
 - **Mekân:** 0 Forum · **Gün:** 5
 - **Hikâye:** Pomponia'nın hanında kalan bir yabancı, gece başka bir müşterinin kesesini çaldı. Roma hukukunda hancı, misafirlerinin eşyasından sorumludur. Kese kalın, Pomponia'nın kasası inceydi.
 - **Sonra:** Hırsız Ostia'da yakalandı. Pomponia hanının kapısına bekçi köpeği bağladı, adı Praetor.
-- **Portre:** sturdy innkeeper woman in her forties, keys on her belt, sharp eyes, wine jug in hand.
+- **Portre:** tall sturdy innkeeper woman in her forties, long face with a strong chin, hooked nose, sharp narrowed eyes, one raised eyebrow, black hair streaked with grey pulled back tight, dark wine-red tunic, ring of iron keys on her belt, wine jug in hand. Skeptical smirk.
 
 ### 28. Kitapçı Dorotheus
 - **Mekân:** 3 Tabularium · **Gün:** 5
 - **Hikâye:** Dorotheus yeni bir şiir kitabının haklarını yazarından pahalıya satın aldı. Daha kendi kopyaları satışa çıkmadan, başka bir dükkân korsan kopyaları yarı fiyata sattı. Yazara olan borcu kaldı.
 - **Sonra:** Yazar borcu yarıya indirdi ve bir sonraki kitabını yalnız Dorotheus'a verdi.
-- **Portre:** bookseller in his fifties, squinting tired eyes, scroll case under his arm, ink on his sleeve.
+- **Portre:** bookseller in his fifties, plump soft face, round cheeks, balding with long thin grey hair, squinting tired short-sighted eyes, ink on his sleeve, mustard-brown tunic, scroll case under his arm. Absent-minded smile.
 
 ### 29. Parfümcü Seleukos
 - **Mekân:** 6 Palatium · **Gün:** 5
 - **Hikâye:** Antakyalı Seleukos sarayın hanımlarına parfüm yapar. Değerli bir nardin yağı yükünü emanet ettiği kâhya, yükü satıp kayboldu. Tüccar parasını Seleukos'tan istedi.
 - **Sonra:** Saray hanımlarından biri kâhyanın izini buldu. Seleukos ona adını taşıyan bir parfüm yaptı.
-- **Portre:** elegant Syrian perfumer, oiled curly hair, small glass and alabaster bottles, faint smile.
+- **Portre:** elegant Syrian perfumer in his thirties, olive skin, slim oval face, oiled black ringlets, thin groomed moustache and goatee, kohl-lined eyes, gold earring, purple-and-gold embroidered tunic, small glass and alabaster bottles in his hands. Faint knowing smile.
 
 ### 30. Eski liktor Rufus
 - **Mekân:** 1 Bazilika Iulia · **Gün:** 5
 - **Hikâye:** Rufus yirmi yıl boyunca praetor'un önünde fasces taşıyan liktordu. Borçluları zincire kendi elleriyle götürdü. Emekli olunca kızının çeyizi için borç aldı ve bir gün kendisi o merdivenden zincirle indirildi.
 - **Sonra:** Rufus artık Bazilika'nın merdiveninde oturuyor. Zincire götürülen herkese adını sorup kurtarıcısını bulmasına yardım ediyor.
-- **Portre:** grizzled former lictor in his sixties, close-cropped white hair, stern but sad face, a bundle of rods (fasces) leaning beside him.
+- **Portre:** grizzled former lictor in his sixties, tall and gaunt, long hard face with deep lines, heavy brow, close-cropped white hair, white stubble, old scar on his cheek, stern but sad eyes, dull red cloak, a bundle of rods (fasces) leaning beside him. Looking straight at the viewer.
 
 ---
 
