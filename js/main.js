@@ -170,22 +170,24 @@ function fitLevel() {
 }
 window.addEventListener('resize', () => { if ($('level')) fitLevel(); });
 function hud() {
-  $('score').textContent = score;
-  { // Günlük Davada (Liberti): en iyi yerine kalan borç, zincir kırılınca tazminat
-    const lb = $('best').previousElementSibling;
+  { // Liberati: büyük sayı kalan borç (geriye akar), zincir kırılınca tazminat (ileri akar); altta oyunun puanı
+    const lb = $('best').previousElementSibling, sl = $('score').previousElementSibling;
     if (daily && daily.mag) {
       const c = lib.canli(daily.mag, score);
-      lb.textContent = t(c.freed ? 'lib.hudComp' : 'lib.hudDebt');
-      $('best').textContent = gunluk.fmtNum(c.freed ? c.comp : c.kalan, getLang());
-      $('best').parentElement.classList.toggle('lib-free', c.freed);
+      sl.textContent = t(c.freed ? 'lib.hudComp' : 'lib.hudDebt');
+      $('score').textContent = gunluk.fmtNum(c.freed ? c.comp : c.kalan, getLang());
+      $('score').parentElement.classList.toggle('lib-free', c.freed);
+      lb.textContent = t('lib.hudScore');
+      $('best').textContent = gunluk.fmtNum(score, getLang());
       if (c.freed && !daily.mag.freedToday && !daily.liveFree && state === 'play') {   // oyun sırasında borç bitti
         daily.liveFree = true;
         aslanSoyle(t('lib.liveFree'), 3200); sfx.levelUp(0, 0.2); haptic.quake && haptic.quake(2);
       }
     } else {
-      lb.textContent = t('hud.best');
+      sl.textContent = t('hud.score'); lb.textContent = t('hud.best');
+      $('score').textContent = score;
       $('best').textContent = daily ? gunluk.info(daily.key).best : best;
-      $('best').parentElement.classList.remove('lib-free');
+      $('score').parentElement.classList.remove('lib-free');
     }
   }
   $('menuBest').textContent = best;
@@ -354,7 +356,7 @@ function startGame(d) {
   daily = d;
   rng = d ? gunluk.mulberry32(d.seed) : Math.random;
   document.documentElement.classList.toggle('daily-mode', !!d);
-  playMs = 0; sureSn = -1; $('sure').textContent = d ? fmtSure(gunluk.DURATION_MS) : '00:00';
+  playMs = 0; sureSn = -1; $('sure').textContent = d && !d.mag ? fmtSure(gunluk.DURATION_MS) : '00:00';   // Liberati'de süre sınırı yok
   $('sure').classList.remove('tl');
   maskotReset();
   music.init();
@@ -551,7 +553,7 @@ function frame(t) {
   deneme.frame(t, state === 'play' && !!piece);
   if (state === 'play' && piece) {
     playMs += dt;
-    if (daily) {   // Günlük Dava: 2 dakikalık geri sayım; son 10 sn vurgulu
+    if (daily && !daily.mag) {   // Günlük Dava (Liberati bittikten sonra): 2 dakikalık geri sayım; son 10 sn vurgulu
       const D = gunluk.DURATION_MS;
       if (playMs > D) playMs = D;
       const sn = Math.ceil((D - playMs) / 1000);
@@ -735,7 +737,7 @@ if (typeof ResizeObserver === 'function') new ResizeObserver(layoutSoon).observe
 // Üst çubuk düğmeleri odakta kalmasın (Boşluk tuşu düşürme olarak çalışsın)
 document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('#hud button, #hud [data-act]'); if (b && b.blur) b.blur(); });
 
-deneme.init({ board, snap: () => ({ state, daily: !!daily, timeUp: !!daily && playMs >= gunluk.DURATION_MS, place: level, stage: stageOf(rows), speed: gravityMs(), score, rows }) });
+deneme.init({ board, snap: () => ({ state, daily: !!daily, timeUp: !!daily && !daily.mag && playMs >= gunluk.DURATION_MS, place: level, stage: stageOf(rows), speed: gravityMs(), score, rows }) });
 initInput(act, canvas, () => renderer.cellCss);
 initRehber({ onStart: start });
 $('best').textContent = best;

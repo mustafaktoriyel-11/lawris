@@ -1,6 +1,6 @@
 // Lex Stack - Günlük kurtarma (Liberti): kişisel sıra, borç, tazminat. Günlük Dava'nın üstüne biner (aynı tohum, aynı 2 dakika).
-// Kural: günde bir oyun sayılır; günün en iyi skoru borçtan düşer, sonraki denemeler yalnız en iyiyi aşan farkı düşer.
-// Borç kapandığı gün artan puan (ve o günkü sonraki iyileştirmeler) tazminat olur; ertesi gün sıradaki kişi gelir.
+// Kural (10 Ara gece): süre sınırı yok, her denemenin puanı borçtan düşer; yeterince oynayan bir kişiyi tek günde kurtarabilir.
+// Borç kapandığı gün artan puan ve o gün oynanan sonraki her oyun tazminat olur (çok oynayan ödüllenir); ertesi gün sıradaki kişi gelir.
 import { KISILER } from './liberti-veri.js';
 
 const KEY = 'lexstack.liberti';
@@ -45,7 +45,7 @@ export function bugun(key) {
 
 // Oyun sırasında canlı durum: bugünkü kayıtla birlikte bu denemenin skoru sayılsaydı
 export function canli(b, score) {
-  const gain = Math.max(0, score - b.dayBest);
+  const gain = Math.max(0, score);
   if (b.freedToday) return { kalan: 0, comp: b.comp + gain, freed: true };
   const kalan = b.kalan - gain;
   return kalan > 0 ? { kalan, comp: 0, freed: false } : { kalan: 0, comp: -kalan, freed: true };
@@ -57,7 +57,7 @@ export function uygula(score, key) {
   const o = read();
   const yeniGun = o.dayKey !== key;
   if (yeniGun) { o.dayKey = key; o.dayBest = 0; }
-  const gain = Math.max(0, score - o.dayBest);
+  const gain = score;
   o.dayBest = Math.max(o.dayBest, score);
   if (o.freedKey === key && o.i > 0) {   // bugün zaten kurtarıldı: iyileştirme tazminata eklenir
     const f = o.freed[o.i - 1] || (o.freed[o.i - 1] = { key, comp: 0, gunler: 1, denemeler: 0 });

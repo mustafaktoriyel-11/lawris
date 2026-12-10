@@ -835,3 +835,5 @@ html[class*="ui-"] #over .lb-sag b.lb-ad2 { font-size: .98rem; font-variant: sma
 .lb-hucre:focus-visible { outline: 2px solid var(--g2, #C9A227); outline-offset: 2px; border-radius: 4px; }
 .album-detay { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; overflow-y: auto; min-height: 0; }
 #mag #magBasla { letter-spacing: .14em; text-indent: .14em; padding: 0 22px; white-space: nowrap; }
+.box.lib-free #score { color: #ffe08a; text-shadow: 0 0 10px rgba(255,214,110,.45); }
+html.ui-mix .box #score { font-variant-numeric: tabular-nums; }

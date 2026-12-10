@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (10 Aralık 2026, akşam)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v56**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v57**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -32,7 +32,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 - **Ayar dişlisi (v52):** başlıkla aynı hizada (`top: max(4px, 64*k - gb/2)`), safe-area eklenmiyor; tam ekranda çentik payı yüzünden istatistik kutusuna biniyordu.
 
-- **Günlük kurtarma / Liberti (10 Ara gece, v56, henüz push edilmedi):** Günlük Dava'nın üstüne biner (ayrı mod yok, tohum ve 2 dakika aynı).
+- **Liberati (10 Ara gece, v57):** oyundaki adı "Liberati" (*liberatus*: kurtarılmış; *liberti* azatlı köle demek, bizimkiler *addictus*). Açıklama yazısı yok (kullanıcı kararı). Kod/dosya adları `liberti` olarak kaldı.
+  - **Kural değişti (v57):** Liberati günlerinde **süre sınırı yok** (süre ileri sayar); **her denemenin puanı borçtan düşer** (birikimli), yeterince oynayan bir kişiyi tek günde kurtarır. Kurtarılınca o gün oynanan her oyun tazminata eklenir (çok oynayan ödüllenir); günde en çok bir kişi, sıradaki ertesi gün. HUD'da büyük sayı doğrudan **kalan borç** (geriye akar), borç bitince **Tazminat** (ileri akar, altın); altta "Puan: n". 30 kişi bitince eski 2 dakikalık Günlük Dava geri gelir. Mağdur kartındaki "n. gün · ≈m günlük" satırı kaldırıldı. Rehber notu 4 dilde güncellendi.
+  - `ORTALAMA` (100000) artık 2 dakikalık değil, süresiz oyunlar için ayarlanmalı: borç = gun × ORTALAMA, "gun" sütunu yalnız zorluk katsayısı.
+- **Günlük kurtarma / Liberti (10 Ara gece, v56; v57'de değişti, yukarıya bkz.):** Günlük Dava'nın üstüne biner (ayrı mod yok, tohum ve 2 dakika aynı).
   - Dosyalar: `js/liberti-veri.js` (30 kişi, tr+en; es/pt en'e düşer), `js/liberti.js` (ilerleme `lexstack.liberti`, borç = gün × `ORTALAMA`), `js/album.js` (kodla zincir SVG'si, mağdur kartı, sonuç bloğu, albüm).
   - `ORTALAMA = 100000` **geçici** (kullanıcının söylediği 2 dakikalık tipik skor); Deneme raporu gelince `js/liberti.js` başından değiştirilir. Borçlar 200–500 bin sestertius.
   - Akış: menüde Günlük Dava → mağdur kartı (portre + zincir, hikâye, kalan borç çubuğu, gün n/≈m, mekân) → "Duruşmayı aç". Oyunda HUD'da "En iyi" yerine "Borç: kalan", borç bitince "Tazminat" (altın renk) + aslan "Zincir kırıldı!". Sonuç kartında portre, düşen miktar/kalan; kurtuluş günü zincir kırılıp düşer, tazminat + "Sonra" cümlesi, kedi kutlar. Yeniden dene doğrudan başlar (kart yok). Paylaşım metnine borç/özgür satırı eklendi.

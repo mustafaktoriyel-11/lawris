@@ -77,7 +77,7 @@ export function magKart(b, caseNo, sceneName) {
   } else {
     box.appendChild(el('p', 'lb-borc', t('lib.left', { n: f(b.kalan) })));
     box.appendChild(cubuk(1 - b.kalan / b.borc));
-    box.appendChild(el('p', 'lb-not', t('lib.day', { n: b.gunler, m: k.gun }) + ' · ' + sceneName));
+    box.appendChild(el('p', 'lb-not', sceneName));
   }
 }
 
