@@ -4,7 +4,7 @@ Durum: **taslak, 10 Aralık 2026.** Henüz kod yok. Kararlar konuşuldukça bu d
 Bölüm metinleri: `gorevler/bolum-NN.md`.
 
 ## Aşama 0 — Günlük kurtarma (karar, 10 Ara; ÖNCE BU)
-**Durum:** v56'da kodlandı (ayrıntı DEVIR.md). Kalan: borç ortalaması (Deneme raporu), es/pt çevirisi, Android bildirimi.
+**Durum:** v56–v59'da kodlandı, oyundaki adı **Liberati** (ayrıntı DEVIR.md). Aşağıdaki taslaktan farklar: süre sınırı yok, her oyunun puanı birikimli olarak borçtan düşer (günün en iyisi değil), borç oyun içinde kapanınca oyun durur ve azat kartı açılır, tek mekân Satürn Tapınağı. Kalan: borç ortalaması (Deneme raporu), es/pt çevirisi, Android bildirimi.
 Haftalık bölümler bir solo proje için ağır (her hafta 6 hikâye + portre + 4 dil). Önce hafif sürüm:
 - **Günlük Dava'nın yerine geçer** (ayrı mod yok): aynı tohum, 2 dakika, günlük skor. Üstüne mağdur kartı, kalan borç, zincir, tazminat.
 - **Kişisel sıra**, 30 kişilik sabit havuz (`gorevler/havuz.md`), herkes 1. kişiden başlar.
