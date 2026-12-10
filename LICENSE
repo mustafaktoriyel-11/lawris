@@ -15,7 +15,9 @@ prior written permission of the author.
 Exception: the instrument samples in the audio/ folder taken from the
 Versilian Community Sample Library are CC0 1.0 (public domain); see
 audio/LICENSE.txt. This exception covers only those original samples, not
-the game's arrangements or sound design.
+the game's arrangements or sound design. The Cinzel typeface in fonts/
+(Copyright 2020 The Cinzel Project Authors) is licensed under the SIL Open
+Font License 1.1; see fonts/Cinzel-OFL.txt.
 
 Contact for permissions: lexodak@gmail.com
 
@@ -28,4 +30,6 @@ aslan maskot, ikonlar, logo), ses tasarımı, müzik düzenlemeleri, metinler,
 olmadan kopyalanamaz, değiştirilemez, dağıtılamaz, yayımlanamaz, uygulama
 olarak paketlenemez, satılamaz ve işlenme eserlerde kullanılamaz.
 audio/ klasöründeki VCSL örnekleri CC0 1.0 lisanslıdır (audio/LICENSE.txt).
+fonts/ klasöründeki Cinzel yazı tipi SIL Open Font License 1.1 lisanslıdır
+(fonts/Cinzel-OFL.txt).
 İzin için: lexodak@gmail.com

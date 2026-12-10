@@ -1,3 +1,5 @@
+/* Cinzel (SIL OFL 1.1, fonts/Cinzel-OFL.txt): menü başlığı; Latin + Türkçe harflere indirilmiş */
+@font-face { font-family: 'Cinzel'; src: url('fonts/cinzel-bold.woff') format('woff'); font-weight: 700; font-style: normal; font-display: swap; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; background: var(--bg, #1B2340); color: #F3EBD3; font-family: Georgia, 'Times New Roman', serif; overscroll-behavior: none; }
 body { overflow: hidden; user-select: none; -webkit-user-select: none; }
@@ -630,7 +632,7 @@ html.saat-gece .mm-nfar, html.saat-gece .mm-nimg { opacity: 1; }
 
 /* başlık: göğe, aslanla tapınak arasına altın kabartma harflerle (görseldeki parşömen şerit v66'da silindi: araclar/menu-serit-sil.py) */
 #menu .mm-title { position: absolute; z-index: 2; margin: 0; left: 50%; top: calc(530 * var(--k)); transform: translate(-50%, -50%); white-space: nowrap;
-  font: 700 max(22px, calc(118 * var(--k))) / 1.1 Georgia, 'Noto Serif', 'Times New Roman', serif; letter-spacing: .09em; text-indent: .09em;
+  font: 700 max(22px, calc(118 * var(--k))) / 1.1 'Cinzel', Georgia, 'Noto Serif', 'Times New Roman', serif; letter-spacing: .06em; text-indent: .06em;
   color: #e6bf5a; background: linear-gradient(180deg, #fff4c4 0%, #f1d27e 38%, #c99234 52%, #e8c164 70%, #fbe7a6 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
   -webkit-text-stroke: max(.6px, calc(2.2 * var(--k))) rgba(74,42,14,.55);
   filter: drop-shadow(0 max(1px, calc(4 * var(--k))) 0 rgba(70,40,12,.85)) drop-shadow(0 calc(10 * var(--k)) calc(22 * var(--k)) rgba(0,0,0,.45)); }
