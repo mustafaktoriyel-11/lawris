@@ -18,14 +18,17 @@ const LEVEL_COLORS = [
   { bg: '#1B2C42', grid: '#28405A' }, // 0 Forum: şafak (koyu çelik mavisi)
   { bg: '#15343B', grid: '#204A53' }, // 1 Bazilika: kuşluk (koyu deniz yeşili)
   { bg: '#142F45', grid: '#1F445F' }, // 2 Rostra: öğle (koyu serülen)
-  { bg: '#2E2A19', grid: '#423C25' }, // 3 Tabularium: öğleden sonra (koyu zeytin)
-  { bg: '#3D2219', grid: '#553226' }, // 4 Senato (Curia): gün batımı (koyu kiremit)
-  { bg: '#36271A', grid: '#4C3826' }, // 5 Kapitol: altın saat (koyu kehribar)
+  { bg: '#212219', grid: '#33352A' }, // 3 Tabularium: öğleden sonra (gölgede zeytin; bronz levha üstünde seçilsin)
+  { bg: '#2B1817', grid: '#422622' }, // 4 Senato (Curia): gün batımı (gölgede kiremit)
+  { bg: '#241C17', grid: '#382C24' }, // 5 Kapitol: altın saat (akşam gölgesinde kehribar)
   { bg: '#25213F', grid: '#352F58' }, // 6 Palatin: alacakaranlık (koyu mor)
   { bg: '#12162E', grid: '#1D2445' }, // 7 Pantheon: gece
 ];
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
-const EXTRA_COLORS = { 100: { bg: '#2C2118', grid: '#3E2F22' } };
+// Satürn: gündüz sahnenin gök rengine uyan arduvaz mavisi, gece lacivert (gece görseliyle aynı saat)
+const EXTRA_COLORS = { 100: { bg: '#1C2430', grid: '#2A3444' } };
+const EXTRA_NIGHT = { 100: { bg: '#10152A', grid: '#1A2140' } };
+const isNight = () => { try { return !!window.__lsSaat && window.__lsSaat() === 'gece'; } catch (_) { return false; } };
 // Sonsuz modda (seviye >= 8) sahneler ve renkler yeniden döner
 const sceneOf = (lv) => (EXTRA_COLORS[lv] ? lv : ((lv % LEVEL_COLORS.length) + LEVEL_COLORS.length) % LEVEL_COLORS.length);
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
@@ -35,7 +38,7 @@ let from = null, to = null, t = 1, fromLv = 0, toLv = 0;
 export function levelFade() { return { a: fromLv, b: toLv, e: t * t * (3 - 2 * t) }; }
 export function setLevelColors(level, instant) {
   if (THEME.name !== 'b') return;
-  const target = EXTRA_COLORS[level] || LEVEL_COLORS[sceneOf(level)];
+  const target = (isNight() && EXTRA_NIGHT[level]) || EXTRA_COLORS[level] || LEVEL_COLORS[sceneOf(level)];
   fromLv = toLv; toLv = sceneOf(level); if (instant) fromLv = toLv;
   from = { bg: THEME.bg, grid: THEME.grid }; to = target; t = instant ? 1 : 0;
   if (instant) apply(target.bg, target.grid);

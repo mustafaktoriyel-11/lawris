@@ -918,11 +918,11 @@ html.ui-mix .mm-set {
 html.ui-mix #pad button {
   color: #f1d98c; -webkit-backdrop-filter: none; backdrop-filter: none;
   background: radial-gradient(circle at 50% 28%, #7a5a33 0%, #523a1f 48%, #2f1f0f 100%);
-  border: 1px solid #b38c40;
-  box-shadow: inset 0 2px 0 rgba(255,226,165,.38), inset 0 -4px 7px rgba(0,0,0,.45), 0 0 0 2px rgba(10,6,2,.55), 0 5px 12px rgba(0,0,0,.5);
+  border: 1px solid #d3a852;
+  box-shadow: inset 0 2px 0 rgba(255,226,165,.38), inset 0 -4px 7px rgba(0,0,0,.45), 0 0 0 3px rgba(5,3,1,.62), 0 5px 12px rgba(0,0,0,.55);
   transition: transform .06s, box-shadow .06s;
 }
-html.ui-mix #pad button::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid rgba(232,192,104,.32); pointer-events: none; }
+html.ui-mix #pad button::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; border: 1px solid rgba(236,198,110,.42); pointer-events: none; }
 html.ui-mix #pad button i { color: inherit; filter: drop-shadow(0 1px 0 rgba(0,0,0,.55)); }
 html.ui-mix #pad button.rot {
   color: #3a1a08; border: 1px solid #6e5108;
@@ -942,3 +942,41 @@ html.ui-mix #pad button.rot:active { background: radial-gradient(circle at 50% 3
 }
 .ps-snd { width: 48px; height: 48px; border-radius: 50%; color: var(--g1, #f0d98a); background: rgba(240,196,106,.07); border: 1px solid var(--g2, #C9A227); box-shadow: inset 0 0 12px rgba(240,196,106,.12); cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; }
 .ps-snd svg { width: 22px; height: 22px; }
+
+/* ---- Üst şerit / Talik / Sıradaki (v61): bronz levha + taşa oyulmuş yuvalar ----
+   Oyun düğmeleriyle aynı malzeme. Telefonda tüm şerit tek levha; geniş/rails düzende her kutu ayrı levha. */
+html.ui-mix {
+  --plate: linear-gradient(180deg, rgba(255,226,165,.10), rgba(255,226,165,0) 45%), linear-gradient(180deg, #4d3720 0%, #3a2815 55%, #2a1c0d 100%);
+  --plate-sh: inset 0 0 0 3px rgba(15,9,3,.55), inset 0 0 0 4px rgba(224,184,96,.5), 0 0 0 2px rgba(5,3,1,.6), 0 6px 16px rgba(0,0,0,.55);
+  --rim: #d3a852;
+}
+html.ui-mix:not(.rails) #hud { background: var(--plate); border: 1px solid var(--rim); box-shadow: var(--plate-sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html.ui-mix.rails #app #hud .box { background: var(--plate); border: 1px solid var(--rim); box-shadow: var(--plate-sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (min-aspect-ratio: 11/10) and (min-width: 700px) and (min-height: 480px) {
+  html.ui-mix #app #hud .box { background: var(--plate); border: 1px solid var(--rim); box-shadow: var(--plate-sh); -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+/* kutular arası oyma ayraç (yalnız tek levhada) */
+html.ui-mix:not(.rails) #hud .box { border-left-color: rgba(10,6,2,.55); box-shadow: inset 1px 0 0 rgba(255,220,150,.14); }
+html.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+/* etiketler oyma yazı, değerler altın */
+html.ui-mix #hud .lbl { color: #e9d197; opacity: .72; text-shadow: 0 -1px 0 rgba(0,0,0,.6), 0 1px 0 rgba(255,230,170,.12); }
+html.ui-mix #hud .box b { color: #f3dc92; text-shadow: 0 1px 0 rgba(0,0,0,.55); }
+html.ui-mix #hud .sub { color: #e9d197; }
+
+/* Talik ve Sıradaki: içe göçük taş yuva (kesik çizgi yok) */
+html.ui-mix #hold, html.ui-mix #next, html.ui-mix #next2, html.ui-mix #next3,
+html.ui-mix #holdBox.empty canvas {
+  border-radius: 7px; border: 1px solid rgba(179,140,64,.45);
+  background: radial-gradient(120% 120% at 50% 35%, #2b2018 0%, #1a120b 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,220,150,.10), 0 1px 0 rgba(255,220,150,.12);
+}
+html.ui-mix #next2, html.ui-mix #next3 { border-radius: 5px; }
+
+/* üst şeritteki düğmeler (duraklat, müzik, efekt): küçük bronz sikke */
+html.ui-mix #hud button {
+  color: #f1d98c; -webkit-backdrop-filter: none; backdrop-filter: none;
+  background: radial-gradient(circle at 50% 28%, #7a5a33 0%, #523a1f 48%, #2f1f0f 100%);
+  border: 1px solid #d3a852;
+  box-shadow: inset 0 2px 0 rgba(255,226,165,.38), inset 0 -3px 6px rgba(0,0,0,.45), 0 0 0 3px rgba(5,3,1,.6), 0 3px 8px rgba(0,0,0,.5);
+}
+html.ui-mix #hud button:active { transform: translateY(1px) scale(.97); box-shadow: inset 0 3px 7px rgba(0,0,0,.55), 0 0 0 2px rgba(10,6,2,.5); }

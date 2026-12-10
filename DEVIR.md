@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (10 Aralık 2026, gece)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v60**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v61**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -48,9 +48,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Dış zemin:** `LEVEL_COLORS` koyu ve az doygun (günün saati sırası korundu), `html.zemin body` gök/zemin geçişi + vinyet + `--noise`; tahta tuvali saydam (`ZEMIN`). Hiyerarşi: parçalar > sahne > çerçeve > zemin > HUD; altın yalnız altın parça, LEX yazısı, yaldız, önemli sayılar. Bulanık-sahne zemin denendi, çamurlu durduğu için atıldı.
   - **Açılır pencereler:** tek kart stili (üstten ışıklı bordo levha, dış altın kenar + koyu boşluk + iç altın hat, köşebentler, başlık altı ayraç; menü ayarlar paneli de). Düğme kademeleri: `.big` ana eylem = dolu kabartmalı altın, `.mini` ikincil = içi boş altın hap (Paylaş, Kaydet, albüm Kapat), `.alt` = yalnız yazı. Yapılmadı (öneri): Liberati sonuç kartını sadeleştirme (seri+paylaş tek satır, kedi yalnız kurtuluş günü), ayarlarda üç anahtarı aynı tipe çekme, klavye satırını yalnız masaüstünde gösterme.
   - **Oyun düğmeleri:** koyu bronz sikke (iç halka, üstten ışık, basınca göçer), döndür parlak altın sikke; simgeler tek SVG seti (`.pi`; yumuşak düşür tek ok, sert düşür çizgiye inen çift ok). Telefonda (<700 px, rails değil) HUD'da yalnız duraklat; müzik/efekt duraklatma kartında (`.ps-row`, `[data-snd]` ile otomatik bağlı). Tablette HUD'da kalır.
+  - **Üst şerit (v61):** bronz levha (`--plate`, telefonda tek levha + oyma ayraçlar; rails/geniş düzende her kutu ayrı levha), oyma etiketler, Talik/Sıradaki içe göçük taş yuvalar (kesik çizgi kaldırıldı), HUD düğmeleri küçük bronz sikke.
+  - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## Son oturum (11 Ara gece) — özet
-- v60: çerçeve, sütun kademeleri, koyu zemin, açılır pencereler, oyun düğmeleri; `[apk]` ile derlendi. Gerçek cihazda henüz bakılmadı.
+- v60: çerçeve, sütun kademeleri, koyu zemin, açılır pencereler, oyun düğmeleri. v61: bronz üst şerit, taş yuvalar, sıcak zeminler ve Satürn gündüz/gece zemini. İkisi de `[apk]` ile derlendi. Gerçek cihazda henüz bakılmadı.
 
 ## Önceki oturum (10 Ara gece) — özet
 - Liberati kodlandı ve dört adımda geliştirildi (v56 ilk sürüm → v57 süresiz + birikimli borç + azat anı → v58 Satürn/Atrium → v59 Satürn gecesi). v59 push edildi, `[apk]` ile APK derlendi (`android-test` sürümü, `lex-stack-test.apk`).
