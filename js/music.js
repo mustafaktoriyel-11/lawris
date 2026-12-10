@@ -122,6 +122,8 @@ const TRIM = 0.08;                 // gergin müzikte genel seviye payı
 const R = {};        // katman rampaları: ad -> {v0, v1, t0, t1}
 let muted = false, running = false, paused = false;
 let sfxMuted = false, hidden = false, mode = 'game';   // mode: 'menu' | 'game'
+let recBus = null;          // menü flütü yumuşatma zinciri (oturum başına)
+const REC_MENU_K = 0.85;    // menüde flüt seviyesi (~-1,4 dB)
 let wetIn = null, duckG = null, holdG = null, sfxIn = null, sfxMaster = null, menuTm = null;
 const LS_SFX = 'lexstack.sfx';
 const MUSIC_GAIN = 0.12;   // müzik veriyolu
@@ -271,6 +273,12 @@ function newSession(target, inDur) {
   const bl = ctx.createBiquadFilter(); bl.type = 'lowpass'; bl.frequency.value = 2200; bl.Q.value = 0.5;
   bassBus.connect(hp); hp.connect(pk); pk.connect(bl); bl.connect(fade);
   bassNodes = [hp, pk, bl];
+  // menü flütü: tizi törpüle (ana çıkıştaki +4 dB tiz rafını flütte geri al, 2,5-3 kHz "tırmalama" bölgesini hafif oy), alçak geçiren yok: nefes / çıtırtı korunur
+  recBus = ctx.createGain(); recBus.gain.value = 1;
+  const rpk = ctx.createBiquadFilter(); rpk.type = 'peaking'; rpk.frequency.value = 2800; rpk.Q.value = 0.8; rpk.gain.value = -4;
+  const rhs = ctx.createBiquadFilter(); rhs.type = 'highshelf'; rhs.frequency.value = 5000; rhs.gain.value = -3;
+  recBus.connect(rpk); rpk.connect(rhs); rhs.connect(fade);
+  bassNodes.push(rpk, rhs, recBus);
   setTimeout(() => {
     try { for (const n of [old.fade, old.dfade, old.bass, ...old.nodes]) if (n) n.disconnect(); } catch (_) { /* yoksay */ }
   }, (inDur + 0.5) * 1000);
@@ -463,6 +471,9 @@ const GROUPS = {
   psalb: [[72, 76, 80, 84, 88].map((m) => [m, 'psalb_' + nname(m)])],
   hc: [[[58, 'hc_As3'], [60, 'hc_C4'], [62, 'hc_D4'], [64, 'hc_E4'], [66, 'hc_Fs4'], [70, 'hc_As4'], [72, 'hc_C5'], [74, 'hc_D5'], [76, 'hc_E5']]],   // klavsen (lute stop): menü "saray" rengi
 };
+// menü: soprano örnekleri (88+) sert/tiz; menüde yalnız alto örnekleri kullanılır (en tiz notalar birkaç yarım ses yukarı çekilmiş alto)
+GROUPS.recSA = [GROUPS.recS[0].filter((e) => e[0] <= 86)];
+GROUPS.recLA = [GROUPS.recL[0].filter((e) => e[0] <= 86)];
 const CORE_NAMES = [].concat(
   GROUPS.harp[0].map((e) => e[1]), GROUPS.charp[0].map((e) => e[1]), GROUPS.recS[0].map((e) => e[1]),
   ['fdrum_doum1', 'fdrum_doum2', 'fdrum_tek1', 'fdrum_tek2', 'fdrum_tak1', 'dar_doum1', 'dar_doum2', 'dar_tek1', 'dar_tek2',
@@ -544,8 +555,9 @@ function vLyre(t, m, vel, dur, lowPrio) {
 function vLead(t, m, len, vel, sd) {
   if (useSamp) {
     const long = len >= 3, dur = Math.max(0.17, len * sd * 0.92), mm = fold(m, 68, 95);
-    const P = (long && pick('recL', mm)) || pick('recS', mm);
-    if (P && sPlay(P, t, vel * G.rec, long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, fade, mode === 'menu' ? 0.26 : 0)) return;
+    const menu = mode === 'menu';
+    const P = menu ? ((long && pick('recLA', mm)) || pick('recSA', mm)) : ((long && pick('recL', mm)) || pick('recS', mm));
+    if (P && sPlay(P, t, vel * G.rec * (menu ? REC_MENU_K : 1), long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, menu && recBus ? recBus : fade, menu ? 0.26 : 0)) return;
   }
   aulos(t, m, len * sd * 0.9, vel);
 }
