@@ -14,6 +14,7 @@ import { t, onLang, getLang, fmtDate, courtLabel, isDefaultName, roman } from '.
 import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, maskotReset } from './maskot.js';
 import * as gunluk from './gunluk.js';
 import * as lib from './liberti.js';
+import * as den from './denarius.js';
 import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle, atrium } from './album.js';
 import './menuyigin.js';
 import { deneme } from './deneme.js';
@@ -255,7 +256,7 @@ function lockPiece(hard) {
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
     if (nl > level) {
-      level = nl; music.setLevel(level); if (!daily) placeToast(level); sfx.levelUp(level, 0.45);
+      level = nl; music.setLevel(level); if (!daily) { placeToast(level); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
       const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
       clearTimeout(levelTimer);
@@ -770,7 +771,7 @@ kediMenu();
 dailyMenu();
 layout();
 requestAnimationFrame((t) => { last = t; frame(t); });
-window.__lexstack = { startDaily, openDaily, liberti: lib, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
+window.__lexstack = { startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
 
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez

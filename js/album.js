@@ -2,6 +2,7 @@
 import * as lib from './liberti.js';
 import { t, getLang, fmtDate } from './i18n.js';
 import { fmtNum } from './gunluk.js';
+import * as den from './denarius.js';
 
 const $ = (id) => document.getElementById(id);
 const f = (n) => fmtNum(n, getLang());
@@ -126,25 +127,31 @@ export function sonucBlok(r) {
 
 // ---- Albüm ----
 let acan = null;
+// Denarius sikkesi (küçük satır içi simge)
+const SIKKE = '<svg class="dn-ic" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9" fill="#cfd3d6" stroke="#5d6166" stroke-width="1.2"/><circle cx="10" cy="10" r="6.4" fill="none" stroke="#8a8f95" stroke-width=".9" stroke-dasharray="1.3 1.1"/><path d="M7 6.2h3.1c2.4 0 3.9 1.5 3.9 3.8s-1.5 3.8-3.9 3.8H7zM8.9 7.9v4.2h1.1c1.3 0 2.1-.8 2.1-2.1s-.8-2.1-2.1-2.1z" fill="#5d6166"/></svg>';
+function bakiyeHtml() { return SIKKE + '<b>' + f(den.bakiye()) + '</b> ' + esc(t('den.ad')); }
+function subYaz() { $('albumSub').innerHTML = esc(t('lib.albumSub', { n: lib.kurtarilan(), m: lib.SAYI })) + ' <span class="dn-bak">' + bakiyeHtml() + '</span>'; }
 function izgara() {
   const a = lib.album(), g = $('albumGrid');
-  $('albumSub').textContent = t('lib.albumSub', { n: lib.kurtarilan(), m: lib.SAYI });
+  subYaz();
   g.textContent = '';
   a.forEach((e) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'lb-hucre ' + e.durum;
+    b.type = 'button';
+    if (e.durum === 'kilit' && den.acikMi(e.idx)) e = { ...e, durum: 'acik' };
+    b.className = 'lb-hucre ' + e.durum;
     if (e.durum === 'kilit') {
-      b.disabled = true;
-      // Kapalı: portre soluk görünür (silüet yerine); yüklenmezse koyu kutu kalır
+      // Kapalı: portre soluk görünür; dokununca denarius ile açma
       const sil = el('span', 'lb-sil'); sil.setAttribute('aria-hidden', 'true');
       const img = new Image(); img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
       img.onerror = () => img.remove();
       img.src = lib.portreUrl(e.idx);
       sil.appendChild(img); b.appendChild(sil);
       b.appendChild(el('span', 'lb-no', String(e.idx + 1)));
-      b.setAttribute('aria-label', t('lib.locked'));
+      b.setAttribute('aria-label', t('lib.locked') + ' · ' + (e.idx + 1));
+      b.addEventListener('click', () => kilitDetay(e));
     } else {
-      b.appendChild(portre(e.idx, e.durum, 'kare'));
+      b.appendChild(portre(e.idx, e.durum === 'acik' ? 'zincir' : e.durum, 'kare'));
       b.appendChild(el('span', 'lb-isim', lib.kisi(e.idx).ad));
       b.addEventListener('click', () => detay(e));
     }
@@ -152,10 +159,35 @@ function izgara() {
   });
   $('albumGrid').hidden = false; $('albumDetay').hidden = true; $('albumGeri').hidden = true;
 }
-function detay(e) {
+function detayGoster(d) { $('albumGrid').hidden = true; d.hidden = false; $('albumGeri').hidden = false; d.scrollTop = 0; }
+// Kapalı dosya: soluk portre + aç düğmesi
+function kilitDetay(e) {
+  const d = $('albumDetay');
+  d.textContent = '';
+  const fig = portre(e.idx, 'zincir', 'buyuk'); fig.classList.add('soluk');
+  d.appendChild(fig);
+  d.appendChild(el('h3', 'lb-ad', t('den.dosya', { n: e.idx + 1 })));
+  d.appendChild(el('p', 'lb-hikaye dn-aciklama', t('den.aciklama')));
+  const yeter = den.bakiye() >= den.FIYAT;
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'big dn-ac';
+  btn.innerHTML = esc(t('den.ac')) + ' <span class="dn-fiyat">' + SIKKE + f(den.FIYAT) + '</span>';
+  btn.disabled = !yeter;
+  btn.addEventListener('click', () => {
+    if (!den.ac(e.idx)) return;
+    detay({ ...e, durum: 'acik' }, true);
+  });
+  d.appendChild(btn);
+  if (!yeter) d.appendChild(el('p', 'lb-not', t('den.az')));
+  detayGoster(d);
+  if (yeter) btn.focus({ preventScroll: true });
+}
+function detay(e, yeniAcildi = false) {
   const d = $('albumDetay'), m = lib.metin(e.idx, getLang()), k = lib.kisi(e.idx);
   d.textContent = '';
-  d.appendChild(portre(e.idx, e.durum, 'buyuk'));
+  const fig = portre(e.idx, e.durum === 'acik' ? 'zincir' : e.durum, 'buyuk');
+  if (yeniAcildi) fig.classList.add('dn-yeni');
+  d.appendChild(fig);
   d.appendChild(el('h3', 'lb-ad', m.unvan));
   d.appendChild(el('p', 'lb-hikaye', m.hikaye));
   const yer = t('court.' + lib.MEKAN + '.full');
@@ -163,13 +195,16 @@ function detay(e) {
     d.appendChild(el('p', 'lb-sonra', m.sonra));
     d.appendChild(el('p', 'lb-not', [e.key ? t('lib.when', { date: keyDate(e.key) }) : '', yer].filter(Boolean).join(' · ')));
     d.appendChild(el('p', 'lb-not', t('lib.stats', { d: e.gunler || k.gun, r: e.denemeler || e.gunler || k.gun }) + ' · ' + t('lib.comp', { n: f(e.comp || 0) })));
+  } else if (e.durum === 'acik') {
+    d.appendChild(el('p', 'lb-borc', t('lib.left', { n: f(lib.borcOf(e.idx)) })));
+    d.appendChild(el('p', 'lb-not', t('den.sira', { n: e.idx + 1 })));
+    if (yeniAcildi) subYaz();
   } else {
     d.appendChild(el('p', 'lb-borc', t('lib.left', { n: f(e.kalan) })));
     d.appendChild(cubuk(1 - e.kalan / lib.borcOf(e.idx)));
     d.appendChild(el('p', 'lb-not', yer));
   }
-  $('albumGrid').hidden = true; d.hidden = false; $('albumGeri').hidden = false;
-  d.scrollTop = 0;
+  detayGoster(d);
 }
 // Atrium Libertatis arka planı (azat anı ve albüm)
 export function atrium(on) { const b = $('libBg'); if (b) b.classList.toggle('acik', !!on); }

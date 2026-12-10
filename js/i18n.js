@@ -7,6 +7,13 @@ export const LOCALES = { tr: 'tr-TR', en: 'en-US', es: 'es-ES', pt: 'pt-BR' };
 export const HTML_LANG = { tr: 'tr', en: 'en', es: 'es', pt: 'pt-BR' };
 
 const tr = {
+  'den.ad': 'denarius',
+  'den.dosya': 'Dosya {n}',
+  'den.aciklama': 'Bu dosyayı açarsan kişinin yüzünü ve hikâyesini görürsün. Kurtarma sırası değişmez.',
+  'den.ac': 'Dosyayı aç',
+  'den.az': 'Yeterli denarius yok. Yeni mekânlara ilk kez ulaştıkça denarius kazanırsın.',
+  'den.sira': 'Sırası: {n}. dava',
+  'den.hediye': 'Yeni mekân! +{n} denarius kazandın.',
   'doc.title': 'Lex Stack',
   'meta.desc': 'Lex Stack: hukuk temalı düşen blok bulmaca oyunu.',
   'menu.bubble': 'Duruşma açılıyor! Kürsü seni bekliyor.',
@@ -178,6 +185,13 @@ const tr = {
 };
 
 const en = {
+  'den.ad': 'denarii',
+  'den.dosya': 'File {n}',
+  'den.aciklama': 'Open this file to see their face and story. The rescue order stays the same.',
+  'den.ac': 'Open file',
+  'den.az': 'Not enough denarii. You earn denarii the first time you reach each new place.',
+  'den.sira': 'Case no. {n} in line',
+  'den.hediye': 'New place! You earned {n} denarii.',
   'doc.title': 'Lex Stack',
   'meta.desc': 'Lex Stack: a legal-themed falling-block puzzle game.',
   'menu.bubble': 'Court is in session! The bench awaits.',
@@ -349,6 +363,13 @@ const en = {
 };
 
 const es = {
+  'den.ad': 'denarios',
+  'den.dosya': 'Expediente {n}',
+  'den.aciklama': 'Abre este expediente para ver su rostro y su historia. El orden de rescate no cambia.',
+  'den.ac': 'Abrir expediente',
+  'den.az': 'No tienes suficientes denarios. Ganas denarios la primera vez que llegas a cada lugar nuevo.',
+  'den.sira': 'Caso n.º {n} en la fila',
+  'den.hediye': '¡Lugar nuevo! Ganaste {n} denarios.',
   'doc.title': 'Lex Stack',
   'meta.desc': 'Lex Stack: un juego de puzle de bloques que caen, con temática legal.',
   'menu.bubble': '¡Se abre la audiencia! El estrado te espera.',
@@ -489,6 +510,13 @@ const es = {
 };
 
 const pt = {
+  'den.ad': 'denários',
+  'den.dosya': 'Processo {n}',
+  'den.aciklama': 'Abra este processo para ver o rosto e a história. A ordem de resgate não muda.',
+  'den.ac': 'Abrir processo',
+  'den.az': 'Denários insuficientes. Você ganha denários na primeira vez que chega a cada lugar novo.',
+  'den.sira': 'Caso nº {n} na fila',
+  'den.hediye': 'Lugar novo! Você ganhou {n} denários.',
   'doc.title': 'Lex Stack',
   'meta.desc': 'Lex Stack: um quebra-cabeça de blocos que caem, com tema jurídico.',
   'menu.bubble': 'A sessão começou! O estrado te espera.',
