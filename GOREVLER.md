@@ -3,6 +3,16 @@
 Durum: **taslak, 10 Aralık 2026.** Henüz kod yok. Kararlar konuşuldukça bu dosya güncellenir.
 Bölüm metinleri: `gorevler/bolum-NN.md`.
 
+## Aşama 0 — Günlük kurtarma (karar, 10 Ara; ÖNCE BU)
+Haftalık bölümler bir solo proje için ağır (her hafta 6 hikâye + portre + 4 dil). Önce hafif sürüm:
+- **Günlük Dava'nın yerine geçer** (ayrı mod yok): aynı tohum, 2 dakika, günlük skor. Üstüne mağdur kartı, kalan borç, zincir, tazminat.
+- **Kişisel sıra**, 30 kişilik sabit havuz (`gorevler/havuz.md`), herkes 1. kişiden başlar.
+- **Çok günlük:** günde bir oyun sayılır (günün en iyi skoru borçtan düşer); kişi başı 2–5 gün, havuz ≈ 3,5 ay.
+- Portreler (Gemini, 30 adet), basit Liberti albümü, sonra Android bildirimi.
+- Diller: önce tr + en.
+- Sıra: Deneme raporu + zorluk ayarı → günlük kurtarma → Play'e çıkış. Takvimi 10:00'a taşımak Play Games'e kadar bekleyebilir.
+- Aşağıdaki haftalık bölüm tasarımı **yol haritası** olarak kalır (veriler albüm/bildirimin tuttuğunu gösterirse "sezon" olarak).
+
 ## Fikir
 Günlük Dava (aynı tohum, iki dakika, skor yarışı) kalıyor. Yanına hikâyeli bir mod geliyor:
 her hafta bir **bölüm**. Kötü niyetli biri bir düzen kurmuş, insanlar borç yüzünden zincire vurulmuş.
