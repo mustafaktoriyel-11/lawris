@@ -17,4 +17,10 @@ export const haptic = {
   lock() { buzz(12); },
   drop() { buzz(18); },
   lines(n) { buzz(Math.min(45, 20 + 7 * Math.max(1, n))); },
+  // Sarsıntıyla senkron: ekrandaki 3 salınımın ritminde sönümlenen üç darbe (render.clearShake süresiyle aynı).
+  // Tokmakta ilk darbe daha uzun ("Hüküm!" vuruşu).
+  quake(n, tk) {
+    const D = (160 + 40 * n) / 3, a = tk ? 1.25 : 1;
+    buzz([Math.round(D * 0.7 * a), Math.round(D * 0.35), Math.round(D * 0.45), Math.round(D * 0.55), Math.round(D * 0.25)]);
+  },
 };

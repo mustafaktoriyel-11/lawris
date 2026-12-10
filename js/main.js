@@ -226,14 +226,14 @@ function lockPiece(hard) {
   if (full.length) {
     // satırı tamamlayan parçanın imzası + silinen taşların kırıntıları (oyun beklemez, yalnız görsel)
     burst({ rows: full, kind: ltype, clear: true, cells: full.map((y) => board.grid[y].slice()) });
-    if (renderer.clearShake(full.length, ltype)) sfx.quake(full.length, ltype, pcx());
+    const sars = renderer.clearShake(full.length, ltype); if (sars) sfx.quake(full.length, ltype, pcx());
     board.removeRows(full);
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
     score += pts; rows += n;
     flash(t('flash.verdict'));
     if (n >= 2) aslanHukum(n);
-    sfx.lineClear(n, level, ltype, pcx()); haptic.lines(n);
+    sfx.lineClear(n, level, ltype, pcx()); if (sars) haptic.quake(n, ltype === 'tokmak'); else haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
     if (nl > level) {
