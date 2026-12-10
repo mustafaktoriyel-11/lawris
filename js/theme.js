@@ -20,8 +20,10 @@ const LEVEL_COLORS = [
   { bg: '#3C2C78', grid: '#4B3A8C' }, // 6 Palatin: alacakaranlık (mor-mavi)
   { bg: '#1E2659', grid: '#2B346E' }, // 7 Pantheon: gece
 ];
+// Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
+const EXTRA_COLORS = { 100: { bg: '#4E3A22', grid: '#60482C' } };
 // Sonsuz modda (seviye >= 8) sahneler ve renkler yeniden döner
-const sceneOf = (lv) => ((lv % LEVEL_COLORS.length) + LEVEL_COLORS.length) % LEVEL_COLORS.length;
+const sceneOf = (lv) => (EXTRA_COLORS[lv] ? lv : ((lv % LEVEL_COLORS.length) + LEVEL_COLORS.length) % LEVEL_COLORS.length);
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
 let from = null, to = null, t = 1, fromLv = 0, toLv = 0;
@@ -29,7 +31,7 @@ let from = null, to = null, t = 1, fromLv = 0, toLv = 0;
 export function levelFade() { return { a: fromLv, b: toLv, e: t * t * (3 - 2 * t) }; }
 export function setLevelColors(level, instant) {
   if (THEME.name !== 'b') return;
-  const target = LEVEL_COLORS[sceneOf(level)];
+  const target = EXTRA_COLORS[level] || LEVEL_COLORS[sceneOf(level)];
   fromLv = toLv; toLv = sceneOf(level); if (instant) fromLv = toLv;
   from = { bg: THEME.bg, grid: THEME.grid }; to = target; t = instant ? 1 : 0;
   if (instant) apply(target.bg, target.grid);

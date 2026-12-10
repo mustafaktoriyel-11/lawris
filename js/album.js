@@ -152,7 +152,7 @@ function detay(e) {
   d.appendChild(portre(e.idx, e.durum, 'buyuk'));
   d.appendChild(el('h3', 'lb-ad', m.unvan));
   d.appendChild(el('p', 'lb-hikaye', m.hikaye));
-  const yer = t('court.' + k.mekan + '.full');
+  const yer = t('court.' + lib.MEKAN + '.full');
   if (e.durum === 'ozgur') {
     d.appendChild(el('p', 'lb-sonra', m.sonra));
     d.appendChild(el('p', 'lb-not', [e.key ? t('lib.when', { date: keyDate(e.key) }) : '', yer].filter(Boolean).join(' · ')));
@@ -165,14 +165,18 @@ function detay(e) {
   $('albumGrid').hidden = true; d.hidden = false; $('albumGeri').hidden = false;
   d.scrollTop = 0;
 }
+// Atrium Libertatis arka planı (azat anı ve albüm)
+export function atrium(on) { const b = $('libBg'); if (b) b.classList.toggle('acik', !!on); }
 export function albumAc(opener) {
   acan = opener || null;
+  atrium(true);
   izgara();
   $('album').hidden = false;
   $('albumKapat').focus({ preventScroll: true });
 }
 export function albumKapat() {
   $('album').hidden = true;
+  if ($('azat').hidden) atrium(false);
   if (acan && !acan.closest('[hidden]')) acan.focus({ preventScroll: true });
   acan = null;
 }

@@ -7,10 +7,12 @@ const KEY = 'lexstack.liberti';
 // Geçici günlük ortalama skor (Deneme raporu gelince buradan ayarlanır). Borç = gün × ORTALAMA.
 export const ORTALAMA = 100000;
 export const SAYI = KISILER.length;
+// Liberati'nin mekânı (şimdilik tek): Satürn Tapınağı = sahne.js SATURN. Kişilerin 'mekan' alanı ileride çok mekân için saklı.
+export const MEKAN = 100;
 export const kisi = (i) => KISILER[i];
 export const borcOf = (i) => KISILER[i].gun * ORTALAMA;
 export const portreUrl = (i) => 'img/liberti/' + String(i + 1).padStart(2, '0') + '.webp';
-export const yedekUrl = (i) => 'img/sahne/t' + (KISILER[i].mekan + 1) + '.webp';   // portre yüklenmezse mekânın küçük resmi
+export const yedekUrl = () => 'img/sahne/t10.webp';   // portre yüklenmezse mekânın küçük resmi
 // Dil: tr ya da en (es/pt en'e düşer)
 export const metin = (i, lang) => KISILER[i][lang === 'tr' ? 'tr' : 'en'];
 

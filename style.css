@@ -845,3 +845,7 @@ html.ui-mix .overlay h2.lb-baslik { font-size: 1.3rem; font-variant: normal; let
 #azat .lb-comp:empty { display: none; }
 #azat #azatDevam { letter-spacing: .16em; text-indent: .16em; padding: 0 28px; white-space: nowrap; }
 #azat #azatBitir { padding: 8px 12px; min-height: 38px; }
+/* Atrium Libertatis: azat anı ve albümün arka planı */
+.lib-bg { position: fixed; inset: 0; z-index: 29; background: #2a1d12 url(img/sahne/9-atrium.webp) center 40% / cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; pointer-events: none; }
+.lib-bg.acik { opacity: 1; visibility: visible; transition: opacity .6s ease; }
+html.ui-mix #azat.overlay, html.ui-mix #album.overlay { box-shadow: 0 0 0 100vmax rgba(8,2,3,.18), 0 10px 30px rgba(0,0,0,.6); }

@@ -14,7 +14,7 @@ import { t, onLang, getLang, fmtDate, courtLabel, isDefaultName, roman } from '.
 import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, maskotReset } from './maskot.js';
 import * as gunluk from './gunluk.js';
 import * as lib from './liberti.js';
-import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle } from './album.js';
+import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle, atrium } from './album.js';
 import './menuyigin.js';
 import { deneme } from './deneme.js';
 
@@ -63,7 +63,8 @@ const burst = (o) => {
 // Roma'yı yeniden inşa: görsel seviye (seviye atlama parıltısı sürerken eski seviyede kalır) ve seviye içi ilerleme
 let visLevel = 0, levelTimer = 0;
 const sc = (l) => (daily ? daily.scene : l);   // görsel sahne: Günlük Davada günün mekânı sabit, normalde seviye
-const syncProg = (instant) => renderer.setProgress(sc(visLevel) % PLACES, Math.min(8, Math.max(0, rows - visLevel * 8)), instant);
+const scK = (l) => { const s = sc(l); return s >= 100 ? s : s % PLACES; };   // ek sahneler (>= 100) döngüye girmez
+const syncProg = (instant) => renderer.setProgress(scK(visLevel), Math.min(8, Math.max(0, rows - visLevel * 8)), instant);
 function resetReveal() { clearTimeout(levelTimer); levelTimer = 0; renderer.resetReveal(); visLevel = level; syncProg(true); }
 const announced = new WeakSet();
 let slowMs = 0, acc = 0, last = 0;
@@ -256,7 +257,7 @@ function lockPiece(hard) {
     if (nl > level) {
       level = nl; music.setLevel(level); if (!daily) placeToast(level); sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
-      const old = visLevel; renderer.setProgress(sc(old) % PLACES, 8); renderer.shimmer();
+      const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
       clearTimeout(levelTimer);
       levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
     } else { syncProg(); if (stageUp) stagePop(); }
@@ -336,7 +337,7 @@ function start() { startGame(null); }
 // Günlük Dava verisi: Liberti sırasında günün kişisinin mekânı oynanır (hepsi kurtarıldıysa eski dönüşüm)
 function dailyData() {
   const key = gunluk.dayKey(), b = lib.bugun(key);
-  return { key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), scene: b ? lib.kisi(b.idx).mekan : gunluk.sceneOf(key), done: false, mag: b };
+  return { key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), scene: b ? lib.MEKAN : gunluk.sceneOf(key), done: false, mag: b };
 }
 function startDaily() { startGame(dailyData()); }
 // Menüden: önce mağdur kartı (portre, hikâye, kalan borç), sonra duruşma
@@ -366,6 +367,7 @@ function startGame(d) {
   setLevelColors(sc(level), true); resetReveal();
   queue = []; held = null; holdUsed = false; piece = null;
   for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album', 'azat']) $(id).hidden = true;
+  atrium(false);
   state = 'play';
   deneme.start();
   spawn();
@@ -515,7 +517,7 @@ function dailyMenu() {
   $('dailyDot').hidden = i.played;
   $('dailyBtn').classList.toggle('done', i.played);
   const b = lib.bugun(key);
-  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }) + ' · ' + (b ? lib.metin(b.idx, getLang()).unvan + ' · ' + t('court.' + lib.kisi(b.idx).mekan + '.full') : t('court.' + gunluk.sceneOf(key) + '.full')));
+  $('dailyBtn').setAttribute('aria-label', t('daily.btn', { n: gunluk.caseNo(key) }) + ' · ' + (b ? lib.metin(b.idx, getLang()).unvan + ' · ' + t('court.' + lib.MEKAN + '.full') : t('court.' + gunluk.sceneOf(key) + '.full')));
   $('menuCases').textContent = lib.kurtarilan() + '/' + lib.SAYI;
   onYukle(key);
 }
@@ -531,12 +533,13 @@ function azatAni() {
   sfx.levelUp(0, 0.15); haptic.quake && haptic.quake(3);
   maskotReset();
   azatKart(r.idx, r.comp);
+  atrium(true);
   $('azat').hidden = false;
   $('azatDevam').focus({ preventScroll: true });
   dailyMenu(); hud();
 }
-$('azatDevam').addEventListener('click', () => { $('azat').hidden = true; state = 'play'; last = performance.now(); music.resume(); hud(); });
-$('azatBitir').addEventListener('click', () => { $('azat').hidden = true; state = 'play'; gameOver(); });
+$('azatDevam').addEventListener('click', () => { $('azat').hidden = true; atrium(false); state = 'play'; last = performance.now(); music.resume(); hud(); });
+$('azatBitir').addEventListener('click', () => { $('azat').hidden = true; atrium(false); state = 'play'; gameOver(); });
 // Kurtuluş günü kedi teselli etmez, kutlar
 function kediLib() { if (daily && daily.lib && daily.lib.freedToday) $('overBubble').textContent = t('lib.kedi'); }
 function gameOver() {
@@ -661,6 +664,7 @@ function toMenu() {
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
   dailyMenu();
   for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat']) { const el = $(id); if (el) el.hidden = true; }
+  atrium(false);
   board.reset(); setLevelColors(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();
   $('menuBest').textContent = best;

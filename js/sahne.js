@@ -3,9 +3,16 @@
 // Oyun sırasında kare başına filtre yok: sönük sürüm tuvale bir kez pişirilir (altta hafif koyu geçiş); renkli sürüm ışık geçişinde kullanılır.
 const FILES = ['1-forum', '2-bazilika', '3-rostra', '4-tabularium', '5-curia', '6-capitolium', '7-palatium', '8-pantheon'];
 export const SCENE_COUNT = FILES.length;
-export const sceneUrl = (lv) => 'img/sahne/' + FILES[mod(lv)] + '.webp';
-export const thumbUrl = (lv) => 'img/sahne/t' + (mod(lv) + 1) + '.webp';
-function mod(lv) { return ((Math.floor(lv) % SCENE_COUNT) + SCENE_COUNT) % SCENE_COUNT; }
+// Ek sahneler: normal oyunun 8'li döngüsüne girmez, yalnız açıkça istenince (id >= 100). gece: gece görseli varsa dosya adı
+// 100 = Satürn Tapınağı (Liberati'nin mekânı); gece saatlerinde (html saat-gece, __lsSaat) gece sürümü kullanılır
+export const SATURN = 100;
+const EXTRA = { [SATURN]: { file: '10-saturn', gece: null, thumb: 't10' } };
+const geceMi = () => { try { return (window.__lsSaat ? window.__lsSaat() : '') === 'gece'; } catch (_) { return false; } };
+const extraFile = (x) => (x.gece && geceMi() ? x.gece : x.file);
+export const isNight = (lv) => { const x = EXTRA[lv]; return !!(x && x.gece && geceMi()); };
+export const sceneUrl = (lv) => 'img/sahne/' + (EXTRA[lv] ? extraFile(EXTRA[lv]) : FILES[mod(lv)]) + '.webp';
+export const thumbUrl = (lv) => 'img/sahne/' + (EXTRA[lv] ? EXTRA[lv].thumb : 't' + (mod(lv) + 1)) + '.webp';
+function mod(lv) { return EXTRA[lv] ? lv : ((Math.floor(lv) % SCENE_COUNT) + SCENE_COUNT) % SCENE_COUNT; }
 
 const st = {};   // lv -> { s: 'load' | 'ok' | 'err', img }
 const cache = {};   // lv -> { key, col, mut }
@@ -13,12 +20,14 @@ const cache = {};   // lv -> { key, col, mut }
 export function load(lv) {
   lv = mod(lv);
   let e = st[lv];
-  if (e) return e;
-  e = st[lv] = { s: 'load', img: new Image() };
+  const url = sceneUrl(lv);
+  if (e && e.url === url) return e;
+  if (e) delete cache[lv];   // saat değişti (gündüz <-> gece): yeni görsel
+  e = st[lv] = { s: 'load', img: new Image(), url };
   e.img.decoding = 'async';
   e.img.onload = () => { const done = () => { e.s = 'ok'; }; if (e.img.decode) e.img.decode().then(done, done); else done(); };
   e.img.onerror = () => { e.s = 'err'; };
-  e.img.src = sceneUrl(lv);
+  e.img.src = url;
   return e;
 }
 // 'load' | 'ok' | 'err'
@@ -26,8 +35,8 @@ export function status(lv) { return load(lv).s; }
 // Şimdiki ve sıradaki mekânı hazırla; diğerlerinin belleğini bırak
 export function want(lv, keep) {
   lv = mod(lv);
-  load(lv); load(lv + 1);
-  const keepSet = new Set([lv, mod(lv + 1), ...(keep || []).map(mod)]);
+  load(lv); if (!EXTRA[lv]) load(lv + 1);
+  const keepSet = new Set([lv, EXTRA[lv] ? lv : mod(lv + 1), ...(keep || []).map(mod)]);
   for (const k in cache) if (!keepSet.has(+k)) delete cache[k];
   for (const k in st) if (!keepSet.has(+k) && st[k].s === 'ok') delete st[k];
 }
@@ -66,6 +75,7 @@ function grade(c, w, h, stage) {
 // keep: bu çağrıda ayrıca bellekte tutulacak aşamalar (örn. solmakta olan eski aşama); yalnız şimdiki + sıradaki dereceler saklanır
 export function variants(lv, w, h, stage, keep) {
   lv = mod(lv); stage = stage === 0 || stage === 2 ? stage : 1;
+  if (isNight(lv)) stage = 1;   // gece görseli kendi ışığıyla: sabah/ikindi derecesi uygulanmaz
   const e = load(lv);
   if (e.s !== 'ok') return null;
   const key = w + 'x' + h;
