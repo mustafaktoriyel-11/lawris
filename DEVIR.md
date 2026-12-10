@@ -27,12 +27,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 - **Parça renkleri (10 Ara, v54):** Roma tonları (B paleti): tokmak koyu ceviz, terazi eskimiş gümüş, sütun travertene kayan mermer, kanun sıcak travertin, § serpantin yeşili, kılıç caeruleum mavisi, kalem Tyros moru (`js/pieces.js` PAL). Altın parçalar (GOLDEN) değişmedi. Düşerken terazi/kanun üstüne bronz ton biniyor; fark en çok sıradaki/tut kutusunda görünür.
 
+- **Satır silme animasyonu (10 Ara, v54):** satırı tamamlayan parçanın görsel imzası oynar (`fx.js` SIG: tokmak altın yaylar + yatay sarsıntı, kılıç çapraz bıçak izi, kalem imza, § yükselen işaret, kanun mühür süpürmesi, terazi iki yandan dengelenen kefe çizgisi, sütun ortadan kenarlara yükselen revak ışıkları). Silinen taşlar 4 parçaya ayrılıp savrulur (`render.drawDebris`, 680 ms; kılıçta ikiye kesilir, tokmakta güçlü, kalemde hafif). 3+ satırda dikey sarsıntı (tokmakta 2+). Oyun akışı beklemez; azaltılmış hareket ayarında kırıntı/sarsıntı yok.
+
 - **Ayar dişlisi (v52):** başlıkla aynı hizada (`top: max(4px, 64*k - gb/2)`), safe-area eklenmiyor; tam ekranda çentik payı yüzünden istatistik kutusuna biniyordu.
 
 ## Sıradaki işler
 1. **Kullanıcı bugün Deneme modu raporu gönderecek** → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar).
 2. Telefonda/tablette tam ekran, menü müziği ve seslerin kontrolü.
-3. Satır silme animasyonu (parça imzasıyla uyumlu, ör. tokmakla bitince sarsıntı) — sesler oturduktan sonra planlanmıştı.
 5. Yeni mekânlar (güncellemelerle): Basilica Ulpia, Comitium, Satürn Tapınağı, Concordia, Atrium Libertatis, Kolezyum/Circus Maximus.
 6. Bekleyenler: fanfar gerçek kayıtla; Play Games sıralaması (Play Console açılınca); depo adını `lexstack` yapmak artık isteğe bağlı (paylaşım adresi lexstack.lexodak.com, "lawris" görünmüyor); tablette skor/mekân yazıları biraz küçük; ipucu balonu üst satırları kısa süre örtüyor.
 

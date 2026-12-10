@@ -204,12 +204,51 @@ function sigKanun(c, b, g, age) {
   c.restore();
 }
 
-const SIG = { kanun: sigKanun, tokmak: sigTokmak, kilic: sigKilic, kalem: sigKalem, paragraf: sigParagraf, sutun: sigSutun };
+// Terazi: iki yandan ortaya ilerleyen, inip kalkarak dengelenen iki altın kefe çizgisi; ortada buluşunca parlama
+function sigTerazi(c, b, g, age) {
+  if (!b.rows.length) return;
+  const s = g.s, W = g.cols * s, cx = g.bx + W / 2, p = clamp01(age / 560), e = outQ(clamp01(age / 340)), fade = 1 - p * p;
+  const tilt = Math.sin(age / 70) * s * 0.22 * (1 - clamp01(age / 380));
+  c.save(); clipBoard(c, g); c.lineCap = 'round';
+  c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = s * 0.5;
+  for (const y of b.rows) {
+    const cy = g.by + (y + 0.5) * s, L = e * W / 2;
+    c.strokeStyle = `rgba(255,238,175,${(0.95 * fade).toFixed(3)})`; c.lineWidth = Math.max(1.5, s * 0.12);
+    c.beginPath(); c.moveTo(g.bx, cy - tilt); c.lineTo(g.bx + L, cy - tilt * (1 - L / (W / 2))); c.stroke();
+    c.beginPath(); c.moveTo(g.bx + W, cy + tilt); c.lineTo(g.bx + W - L, cy + tilt * (1 - L / (W / 2))); c.stroke();
+    if (age > 300) {   // denge anı: ortada kısa parlama
+      const k = clamp01((age - 300) / 260), r = s * (0.3 + 0.9 * k);
+      const gr = c.createRadialGradient(cx, cy, 0, cx, cy, r);
+      gr.addColorStop(0, `rgba(255,250,230,${(0.9 * (1 - k)).toFixed(3)})`); gr.addColorStop(1, 'rgba(255,214,110,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, r, 0, 6.2832); c.fill();
+    }
+  }
+  c.restore();
+}
+
+// Sütun (satır silme): silinen satırdan yukarı, ortadan kenarlara sırayla yükselen sütun ışıkları (revak)
+function sigSutunRow(c, b, g, age) {
+  if (!b.rows.length) return;
+  const s = g.s, top = Math.min(...b.rows), yb = g.by + (Math.max(...b.rows) + 1) * s, mid = (g.cols - 1) / 2;
+  c.save(); clipBoard(c, g);
+  for (let x = 0; x < g.cols; x++) {
+    const a = age - Math.abs(x - mid) * 28; if (a <= 0) continue;
+    const e = outQ(clamp01(a / 360)), al = a < 300 ? 1 : clamp01(1 - (a - 300) / 260);
+    if (al <= 0) continue;
+    const h = (yb - (g.by + top * s)) + e * s * 3, y0 = yb - h, xx = g.bx + x * s + s * 0.2, w = s * 0.6;
+    const gr = c.createLinearGradient(0, y0, 0, yb);
+    gr.addColorStop(0, 'rgba(255,240,200,0)'); gr.addColorStop(0.35, `rgba(255,248,226,${(0.55 * al).toFixed(3)})`); gr.addColorStop(1, `rgba(255,226,150,${(0.25 * al).toFixed(3)})`);
+    c.fillStyle = gr; c.fillRect(xx, y0, w, h);
+  }
+  c.restore();
+}
+
+const SIG = { kanun: sigKanun, tokmak: sigTokmak, kilic: sigKilic, kalem: sigKalem, paragraf: sigParagraf, sutun: sigSutun, terazi: sigTerazi };
 
 // Ortak ışık şeridi + (hareket azaltılmamışsa) parçaya özgü imza
 export function drawBurst(c, b, g, age) {
   const s = g.s, a = clamp01(age / STRIP_MS), k = 1 - a, col = b.gold ? '255,214,110' : '255,244,214';
-  const red = REDUCED.matches, sig = b.kind && SIG[b.kind];
+  const red = REDUCED.matches, sig = b.kind === 'sutun' && !b.cols ? sigSutunRow : b.kind && SIG[b.kind];
   c.save();
   if (b.rows) for (const y of b.rows) {
     const yy = g.by + y * s, gr = c.createLinearGradient(0, yy, 0, yy + s);

@@ -9,6 +9,7 @@ import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
 const TOP = 1.7;     // alınlık yüksekliği (hücre)
 const BOTTOM = 0.5;  // kaide
 const COLW = 1;      // sütun genişliği (hücre)
+const DEBRIS_MS = 680;
 const REDUCED = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const SWEEP_CYCLE = 1.8, SWEEP_DUR = 1.3, FLASH_MS = 400;
 const PERSIST = 0.55;       // renkli sürümün kalıcı opaklığı (açığa çıkan bölgede)
@@ -59,7 +60,7 @@ export class Renderer {
   constructor(canvas) {
     this.cv = canvas; this.ctx = canvas.getContext('2d');
     this.vz = { id: -1, lx: 0, ly: 0, la: 0, lf: 0, ly0: 0, X: { v0: 0, t0: 0, dur: 1 }, Y: { v0: 0, t0: 0, dur: 1 }, A: { v0: 0, t0: 0, dur: 1 } };
-    this.pend = 0; this.trl = null; this.shk = 0;
+    this.pend = 0; this.trl = null; this.shk = 0; this.shkA = 1; this.shkD = 120;
     this.s = 20; this.dpr = 1; this.calm = 0; this.calmT = 0;
     sahne.want(0);
     this.prog = {}; this.progT = {}; this.flashes = []; this.lastT = 0;   // Roma'yı yeniden inşa: seviye başına gösterilen/hedef ilerleme (0..8 satır)
@@ -235,7 +236,14 @@ export class Renderer {
       if (!e) t.push(e = [cx, cy, cy]); else { e[1] = Math.min(e[1], cy); e[2] = Math.max(e[2], cy); }
     }
     this.trl = { t0: performance.now(), x: p.x, y0, y1, cols: t };
-    this.shk = performance.now();
+    this.shk = performance.now(); this.shkA = 1; this.shkD = 120;
+  }
+  // Satır silme sarsıntısı: 3+ satırda dikey sarsıntı (tokmakta 2+ satırdan itibaren, daha güçlü); tokmağın yatay sarsıntısı fx.shakeX'te
+  clearShake(n, kind) {
+    if (REDUCED.matches) return;
+    const tk = kind === 'tokmak';
+    if (n < (tk ? 2 : 3)) return;
+    this.shk = performance.now(); this.shkA = (tk ? 1.6 : 1.1) * (1 + 0.3 * (n - 2)); this.shkD = 160 + 40 * n;
   }
   drawTrail(c, s, now) {
     const tr = this.trl; if (!tr) return;
@@ -256,7 +264,7 @@ export class Renderer {
     const c = this.ctx, s = this.s, W = this.cv.width, H = this.cv.height;
     c.fillStyle = TH.bg; c.fillRect(0, 0, W, H);
     const nowT = performance.now(), sx = g.bursts && g.bursts.length ? shakeX(g.bursts, nowT, s) : 0;
-    let sy = 0; if (this.shk) { const u = (nowT - this.shk) / 120; if (u >= 1 || REDUCED.matches) this.shk = 0; else sy = Math.sin(u * Math.PI * 3) * (1 - u) * 0.09 * s; }
+    let sy = 0; if (this.shk) { const u = (nowT - this.shk) / this.shkD; if (u >= 1 || REDUCED.matches) this.shk = 0; else sy = Math.sin(u * Math.PI * 3) * (1 - u) * 0.09 * s * this.shkA; }
     c.save(); if (sx || sy) c.translate(sx, sy);
     this.drawFrame(c, s, W, H);
     // Roma mekân arka planı (ızgaranın arkasında; seviye geçişinde çapraz solma; renkli sürüm ilerlemeye göre açılır)
@@ -398,8 +406,52 @@ export class Renderer {
     for (let i = list.length - 1; i >= 0; i--) {
       const b = list[i], age = now - b.t0;
       if (age >= BURST_MS) { list.splice(i, 1); continue; }
+      if (b.cells && !REDUCED.matches) this.drawDebris(c, b, age);
       drawBurst(c, b, geo, age);
     }
+  }
+
+  // Silinen satır taşları: her hücre 4 parçaya ayrılıp savrulur, döner, yerçekimiyle düşer ve söner.
+  // Kılıç: taşlar satır boyunca ikiye kesilir (üst yarı yukarı-sola, alt yarı aşağı-sağa kayar).
+  // Tokmak: vuruş merkezinden daha güçlü saçılma. Kalem: hafif, yavaş süzülen kırıntılar.
+  drawDebris(c, b, age) {
+    const T = DEBRIS_MS; if (age >= T) return;
+    const s = this.s, t = age / 1000, kind = b.kind, sh = this._shards || (this._shards = new WeakMap());
+    let list = sh.get(b);
+    if (!list) {
+      list = []; let seed = (b.t0 * 1000) | 0;
+      const R = () => { seed = (seed * 1664525 + 1013904223) | 0; return ((seed >>> 8) & 0xffff) / 0x10000; };
+      const pow = kind === 'tokmak' ? 1.5 : kind === 'kalem' ? 0.55 : 1;
+      b.rows.forEach((y, ri) => b.cells[ri].forEach((cell, x) => {
+        if (!cell) return;
+        const dx = (x + 0.5 - COLS / 2) / (COLS / 2);   // -1..1, tahta ortasına göre
+        const pcs = kind === 'kilic' ? [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+        for (const [u, v, w, h] of pcs) {
+          let vx, vy, vr;
+          if (kind === 'kilic') { const up = v === 0; vx = (up ? -1 : 1) * s * (2.2 + R() * 1.2); vy = (up ? -1.4 : 0.6) * s * (1 + R() * 0.5); vr = (up ? -1 : 1) * (0.6 + R() * 0.8); }
+          else { vx = s * pow * (dx * 3.2 + (u - 0.25) * 4 + (R() - 0.5) * 2.4); vy = -s * pow * (2.6 + R() * 3.2) * (v ? 0.75 : 1); vr = (R() - 0.5) * 9 * pow; }
+          list.push({ cell, x0: this.bx + (x + u) * s, y0: this.by + (y + v) * s, u, v, w, h, vx, vy, vr, d: R() * 0.06 });
+        }
+      }));
+      sh.set(b, list);
+    }
+    const grav = s * (kind === 'kalem' ? 14 : 30), fade = age < T * 0.45 ? 1 : 1 - (age - T * 0.45) / (T * 0.55);
+    c.save(); c.beginPath(); c.rect(this.bx, this.by, COLS * s, ROWS * s); c.clip();
+    c.globalAlpha = Math.max(0, fade);
+    for (const p of list) {
+      const tt = Math.max(0, t - p.d), px = p.x0 + p.vx * tt, py = p.y0 + p.vy * tt + 0.5 * grav * tt * tt;
+      const src = this.cellImg(p.cell), sw = p.w * s, shh = p.h * s, k = 1 - 0.25 * Math.min(1, tt * 2.5);
+      c.save(); c.translate(px + sw / 2, py + shh / 2); c.rotate(p.vr * tt); c.scale(k, k);
+      c.drawImage(src.img, src.sx + p.u * s, src.sy + p.v * s, sw, shh, -sw / 2, -shh / 2, sw, shh);
+      c.restore();
+    }
+    c.restore();
+  }
+  cellImg(cell) {
+    const s = this.s;
+    if (cell.type === 'plain') return { img: getPlainMarble(s, cell.id), sx: 0, sy: 0 };
+    const img = MERMER ? getMarbleSprite(cell.type, cell.rot, s) : getSprite(cell.type, cell.rot, cell.golden, s);
+    return { img, sx: cell.lx * s, sy: cell.ly * s };
   }
 
   drawCell(c, board, cell, q, r) {

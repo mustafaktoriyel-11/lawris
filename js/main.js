@@ -54,7 +54,7 @@ const bursts = [];
 const burst = (o) => {
   bursts.push({ ...o, t0: performance.now() }); if (bursts.length > 8) bursts.shift();
   // arka plan: temizlenen satırlarda altın ışık süpürmesi (kalem satırı silmez)
-  if (o.kind === 'kalem') return;
+  if (o.kind === 'kalem' && !o.clear) return;
   if (o.rows && o.rows.length) renderer.flashRows(Math.min(...o.rows), Math.max(...o.rows));
   else if (o.cols) renderer.flashRows(Math.max(0, o.from | 0), ROWS - 1);
 };
@@ -204,7 +204,7 @@ function applyGolden(p) {
     // Kanun hükmü: en alttaki 2 dolu satırı siler, +100 puan
     const rs = [];
     for (let y = ROWS - 1; y >= 0 && rs.length < 2; y--) if (board.grid[y].some(Boolean)) rs.push(y);
-    if (rs.length) { burst({ rows: rs, gold: true, kind: 'kanun' }); board.removeRows(rs); }
+    if (rs.length) { burst({ rows: rs, gold: true, kind: 'kanun', cells: rs.map((y) => board.grid[y].slice()) }); board.removeRows(rs); }
     score += 100;
     toast(t('toast.kanun'), true);
   }
@@ -224,7 +224,9 @@ function lockPiece(hard) {
   const full = board.fullRows();
   if (!full.length) { if (!hard) sfx.lock(ltype, pcx(), level); haptic[hard ? 'drop' : 'lock'](); }   // satır silinmiyorsa tok yerleşme sesi (hard: whoosh+thud ayrıca çalındı)
   if (full.length) {
-    burst({ rows: full });
+    // satırı tamamlayan parçanın imzası + silinen taşların kırıntıları (oyun beklemez, yalnız görsel)
+    burst({ rows: full, kind: ltype, clear: true, cells: full.map((y) => board.grid[y].slice()) });
+    renderer.clearShake(full.length, ltype);
     board.removeRows(full);
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
