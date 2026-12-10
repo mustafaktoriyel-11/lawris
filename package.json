@@ -4,10 +4,10 @@
   "private": true,
   "description": "Lex Stack Android kabuğu (Capacitor). Web dosyaları depo kökünde; derleme GitHub Actions'ta.",
   "dependencies": {
-    "@capacitor/android": "latest",
-    "@capacitor/cli": "latest",
-    "@capacitor/core": "latest",
-    "@capacitor/app": "latest",
-    "@capacitor/splash-screen": "latest"
+    "@capacitor/android": "^8",
+    "@capacitor/cli": "^8",
+    "@capacitor/core": "^8",
+    "@capacitor/app": "^8",
+    "@capacitor/splash-screen": "^8"
   }
 }
