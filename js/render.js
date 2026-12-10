@@ -240,10 +240,11 @@ export class Renderer {
   }
   // Satır silme sarsıntısı: 3+ satırda dikey sarsıntı (tokmakta 2+ satırdan itibaren, daha güçlü); tokmağın yatay sarsıntısı fx.shakeX'te
   clearShake(n, kind) {
-    if (REDUCED.matches) return;
     const tk = kind === 'tokmak';
-    if (n < (tk ? 2 : 3)) return;
+    if (n < (tk ? 2 : 3)) return false;
+    if (REDUCED.matches) return true;   // görüntü sarsılmaz, ses yine çalar
     this.shk = performance.now(); this.shkA = (tk ? 1.6 : 1.1) * (1 + 0.3 * (n - 2)); this.shkD = 160 + 40 * n;
+    return true;
   }
   drawTrail(c, s, now) {
     const tr = this.trl; if (!tr) return;

@@ -233,6 +233,24 @@ function shing(A, o, t, v) {
   A.tone(o, t, 'sine', 4300, 4300, 0.001, 0.12, v * 0.22);
   A.tone(o, t, 'sine', 5600, 5600, 0.001, 0.07, v * 0.14);
 }
+// Sarsıntı (3+ satır, tokmakta 2+): taş salonun titremesi. Alçak gümbürtü + görüntüdeki salınımla aynı ritimde
+// iki geri tepme + taş kırıntısı tıkırtıları. Telefon hoparlöründe duyulsun diye enerji 150 Hz-1,2 kHz ağırlıklı.
+function quake(A, o, t, n, type) {
+  const tk = type === 'tokmak', k = Math.min(1, (tk ? 0.8 : 0.6) + 0.13 * (n - 2));
+  sp(A, o, 'timpL', t, { v: 1.0 * k, rate: 0.6, lp: 1000 });
+  sp(A, o, 'bd', t + 0.01, { v: 0.9 * k, rate: 0.72, lp: 800 });
+  if (tk) sp(A, o, 'cajon3', t, { v: 0.7 * k, rate: 0.55, lp: 1500 });
+  A.tone(o, t, 'sine', 150, 55, 0.004, 0.5, 0.5 * k);                                  // alt gümbürtü
+  A.tone(o, t, 'triangle', 230, 120, 0.004, 0.35, 0.22 * k);                           // telefonda duyulan gövde
+  A.noiseTo(o, t, 'lowpass', 1100, 200, 0.9, 0.015, 0.8 + 0.1 * n, 0.4 * k);           // taş homurtusu (uzun kuyruk)
+  const D = (160 + 40 * n) / 3000;                                                     // render.clearShake süresiyle aynı
+  for (let i = 1; i <= 2; i++) A.tone(o, t + D * i, 'sine', 180, 95, 0.003, 0.16, 0.3 * k * (1 - i * 0.3));
+  const m = 4 + n * 2;                                                                 // kırıntılar (sentez: ses sınırına takılmaz)
+  for (let i = 0; i < m; i++) {
+    const tt = t + 0.1 + Math.random() * (0.45 + 0.06 * n), f = 1600 + Math.random() * 2400;
+    A.noiseTo(o, tt, 'bandpass', f, f * 0.85, 5, 0.001, 0.04, (0.09 + Math.random() * 0.1) * k);
+  }
+}
 // Kısa yankı kuyruğu: aynı notanın sönen 2 tekrarı
 function tail(A, o, t, midi, v, pan = 0) {
   bell(A, o, t + 0.11, midi, v * 0.32, 0.5, pan * 0.6); bell(A, o, t + 0.22, midi, v * 0.16, 0.45, -pan * 0.6);
@@ -439,6 +457,9 @@ export const sfx = {
     }, { prio: true, wet: 0.18, pan: panOf(x) });
   },
   // Satır silme: sayıya göre kademeli (1: ışıltılı çınlama, 2: daha yüksek+ikinci ses, 3: arp+akor çiçeği, 4+: fanfar); seviye ile hafifçe yükselir
+  quake(n, type = '', x) {
+    play('quake', 1.4, (A, o, t) => quake(A, o, t, n, type), { prio: true, wet: 0.22, pan: panOf(x) });
+  },
   lineClear(n, lvl = 0, type = '', x) {
     const sh = Math.max(0, Math.min(7, lvl | 0)), r = 62 + keyOf(sh);     // Re + müzikle aynı ton kaydırması (music.js KEY)
     const br = 1 + Math.min(3, sh) * 0.12;

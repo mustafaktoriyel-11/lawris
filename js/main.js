@@ -226,7 +226,7 @@ function lockPiece(hard) {
   if (full.length) {
     // satırı tamamlayan parçanın imzası + silinen taşların kırıntıları (oyun beklemez, yalnız görsel)
     burst({ rows: full, kind: ltype, clear: true, cells: full.map((y) => board.grid[y].slice()) });
-    renderer.clearShake(full.length, ltype);
+    if (renderer.clearShake(full.length, ltype)) sfx.quake(full.length, ltype, pcx());
     board.removeRows(full);
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
