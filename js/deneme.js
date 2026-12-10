@@ -82,6 +82,8 @@ export const deneme = {
   init(c) {
     cfg = c;
     on = ls.get(KEY_ON) === '1';
+    // yedek açma yolu: adreste ?deneme=1 (aç) / ?deneme=0 (kapat); seçim kalıcıdır
+    try { const q = new URLSearchParams(location.search).get('deneme'); if (q === '1' || q === '0') { on = q === '1'; ls.set(KEY_ON, q); } } catch (_) { /* yoksay */ }
     try { log = JSON.parse(ls.get(KEY_LOG) || '[]'); if (!Array.isArray(log)) log = []; } catch (_) { log = []; }
     setupUi();
     if (on) enableUi();

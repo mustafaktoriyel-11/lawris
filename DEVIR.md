@@ -21,7 +21,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Günlük Dava:** günün mekânı tarihe göre döner (`gunluk.sceneOf`), mekân adı HUD/sonuç kartı/paylaşımda.
 - **Oynanış/arayüz:** belirgin iniş gölgesi (kullanıcı şimdiki hâliyle kalsın dedi; altın köşe alternatifi reddedildi), düşen parça bronz çerçeve + sıcak LEX/terazi, mermer biraz serin. Tablette büyük arayüz. İpucu balonu tahtanın üstünde. Titreşim (ayarlardan kapatılabilir). `lawris.*` → `lexstack.*` anahtar göçü yapıldı.
 - **Tam ekran:** Android sürükleyici mod (`android-ayar/java/MainActivity.java`), PWA `display: fullscreen`. **Gerçek cihazda henüz denenmedi.**
-- **Deneme modu:** ayarlar panelinde "v1.0.0"ye (veya duraklatma kartı başlığına) 3 sn içinde 7 dokunuş. ⚑ "zorlandım" işareti (tahtanın sağ altı), "Rapor" düğmesi paylaşım menüsünü açar (`js/deneme.js`, son 20 oyun). Veri yalnız cihazda.
+- **Deneme modu:** ayarlar panelinde "v1.0.0"ye (veya duraklatma kartı başlığına) 3 sn içinde 7 dokunuş; yedek yol adreste `?deneme=1` (kapatma `?deneme=0`, kalıcı). Rapor/Kayıtları sil düğmeleri duraklatma ve oyun sonu kartında. ⚑ "zorlandım" işareti (tahtanın sağ altı), "Rapor" düğmesi paylaşım menüsünü açar (`js/deneme.js`, son 20 oyun). Veri yalnız cihazda.
 
 - **Telif (v50):** LICENSE (tüm hakları saklıdır, TR+EN; VCSL örnekleri CC0 istisnası), ayarlar panelinde © 2026 Mustafa Gökdemir, README sonunda not. İletişim e-postası (geçici): lexodak@gmail.com (privacy.html, privacy-en.html, LICENSE). Kullanıcıya önerildi: Play öncesi depoyu gizli yapıp siteyi Cloudflare Pages'e taşımak.
 
