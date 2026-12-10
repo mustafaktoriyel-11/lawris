@@ -12,33 +12,44 @@ Tarihsel dayanak: Roma'da borcunu ödeyemeyen kişi praetor kararıyla alacaklı
 (*addictus*). Eski borç köleliği (*nexum*) MÖ 326'da Lex Poetelia Papiria ile kaldırılmıştı ama
 mahkeme kararıyla borç karşılığı alıkoyma imparatorluk döneminde de sürdü. Sahnelerimizin dönemiyle uyumlu.
 
+## Takvim (karar, 10 Ara)
+Oyunun günü ve haftası **Google Play Games liste sıfırlamalarına uydurulur**:
+- Play Games günlük listeleri her gün UTC-7 gece yarısı (yıl boyu sabit) sıfırlar → **gün değişimi 07:00 UTC = Türkiye 10:00.**
+- Haftalık listeler Cumartesiyi Pazara bağlayan gece yarısı (UTC-7) sıfırlanır → **bölüm Pazar 10:00'da (TR) başlar.**
+- **Günlük Dava da 10:00'a taşınır** (şu an 00:00 UTC = TR 03:00; `gunluk.js` → `dayKey` 7 saat kaydırılmış UTC'ye göre).
+  Göç: geçiş günü aynı dava iki kez görünmesin / seri kırılmasın diye bir defalık kontrol gerekir.
+- Hikâye gerekçesi: Roma'da mahkemeler sabah açılırdı.
+
 ## Haftanın akışı
 | Gün | İçerik | Skor |
 |---|---|---|
-| Pazartesi–Cumartesi | Günün mağduru (6 kişi) | **Geriye akar:** borç sıfıra inince kurtarılır |
-| Pazar | Duruşma: kötü kişi kürsüde | **İleri akar:** hedef puana ulaşınca mahkûm edilir |
+| Pazar–Cuma | Günün mağduru (6 kişi) | **Geriye akar:** borç sıfıra inince kurtarılır, sonrası tazminat |
+| Cumartesi | Duruşma: kötü kişi kürsüde | **İleri akar:** hedef puana ulaşınca mahkûm edilir |
 
-- Hafta sınırı: oyunun günü değiştirdiği saat (şu an Günlük Dava UTC'ye bağlı → Türkiye'de 03:00). Hafta Pazartesi başlar.
 - Mekân bölüme göre seçilir (her günün sahnesi bölüm dosyasında yazılı), Günlük Dava'nın dönüşümünden bağımsız.
 
 ### Kurtarma günü
 - Başlangıçta ekranda mağdurun kartı: portre, ad, 2–3 cümlelik hikâye, borç tutarı (sestertius).
 - Silinen her satırın puanı borçtan düşer. HUD'da skor yerine **kalan borç** ve zincir simgesi.
 - Borç sıfır → zincir kırılır, kısa kurtuluş animasyonu, **ipucu** kartı açılır, kişi albüme girer.
-- Yığın tepeye ulaşırsa: "Bugün yetmedi." Aynı gün sınırsız yeniden deneme (kaç denemede kurtarıldığı saklanır).
+- **Tazminat:** zincir kırıldıktan sonra oyun sürer; yığın tepeye ulaşana kadar kazanılan puan mağdura tazminat olur.
+  Bitiş: "Marcus'a 1.850 sestertius tazminat kazandırdın." Sıralamanın ölçüsü budur (borç herkes için aynı, tazminat değil).
+- Yığın borç bitmeden tepeye ulaşırsa: "Bugün yetmedi." Aynı gün sınırsız yeniden deneme (kaç denemede kurtarıldığı saklanır).
+  Günün en iyi tazminatı saklanır.
 - Tohum: günün anahtarı + bölüm no → herkes aynı parça dizisini görür (Günlük Dava'daki `mulberry32` yeniden kullanılır).
 - Süre sınırı yok (Günlük Dava'dan farkı). Zorluk borç tutarıyla ayarlanır: hafta ilerledikçe artar.
 
-### Duruşma günü (Pazar)
+### Duruşma günü (Cumartesi)
 - Kötü kişi kürsüde, kısa savunma cümlesi. Skor ileri akar; hedef: "hüküm puanı".
 - Toplanan her ipucu bir **delil**: oyunda bir avantaj olarak kullanılır (taslak: her delil 1 altın parça hakkı;
   oyuncu istediği an kullanır). 6 delil = rahat dava; 0 delil = zor ama kazanılabilir.
 - Kazanınca: hüküm metni + mağdurların "sonra ne oldu" cümleleri toplu gösterilir.
+- Ceza puana göre ağırlaşır (taslak: hüküm puanını aşan her dilim → 3 kattan 6 kata kadar tazminat cezası).
 
 ## Esneklik
-- Kaçırılan gün **aynı hafta içinde, duruşma bitene kadar** oynanabilir (bölüm ekranında günler sırayla, açık olanlar seçilebilir).
+- Kaçırılan gün **aynı hafta içinde, Pazar 10:00'a kadar** oynanabilir (bölüm ekranında günler sırayla, açık olanlar seçilebilir).
 - Gelecek günler kilitli (ertesi günün mağduru gölge siluet + "Yarın" yazısıyla görünür → merak).
-- Pazar biter, bölüm kapanır. Kurtarılamayanlar albümde soluk portre: "Bu dava zamanaşımına uğradı."
+- Pazar 10:00'da bölüm kapanır. Kurtarılamayanlar albümde soluk portre: "Bu dava zamanaşımına uğradı."
 - İleride: eski bölümler arşivi (ücretsiz ya da ödüllü reklamla açılan — reklam notu DEVIR.md'de).
 
 ## Liberti albümü
@@ -53,6 +64,45 @@ mahkeme kararıyla borç karşılığı alıkoyma imparatorluk döneminde de sü
   (her oyun sonunda bir sonraki bildirim yeniden zamanlanır). Ayarlardan kapatılır.
 - Metinler bölüm dosyasında, hikâyenin sesiyle. Duruşma günü ayrı metin (delil sayısıyla).
 - PWA: bildirim yok (sunucu gerekir). Menüdeki düğmede "bugünün mağduru bekliyor" işareti.
+
+## Sıralama
+### Listeler (sabit, Play Games'in 70 liste sınırına takılmaz)
+| Liste | Değer | Kullanılan dönem |
+|---|---|---|
+| Günün tazminatı | o günkü en iyi tazminat | günlük |
+| Haftanın bölümü | haftanın birikmiş toplamı (tazminatlar + hüküm puanı) | haftalık |
+| Duruşma | Cumartesi hüküm puanı | haftalık |
+| Günlük Dava | mevcut mod | günlük |
+
+- Play Games her dönemde **yalnız en iyi skoru** tutar, toplamaz → haftalık toplamı oyun hesaplar, her oyundan sonra
+  birikmiş değeri gönderir (hafta içinde hep artar, en iyi = son).
+- Bölüm numarası skor etiketine (scoreTag) yazılır. Skorlar tam sayı (sestertius).
+- **Unvanlar** (hafta sonunda, sıradaki yüzdelik dilime göre): Tiro → Advocatus → Patronus → Iurisconsultus (ilk sıra/ilk %1).
+  Albümde bölüm sayfasında kalır. Sıralama yokken (sunucusuz ilk sürüm) unvan oyuncunun kendi eşiklerine göre verilir.
+- Topluluk sayacı ("Bu hafta 3.412 avukat Marcus'u kurtardı") Play Games'te yok → ileride Cloudflare Worker.
+
+### Arayüz ve sahte katman
+`js/sirala.js` tek arayüz: `skorGonder(liste, puan, etiket)`, `ilkler(liste, donem, n)`, `benimSiram(liste, donem)`, `gosterilebilir()`.
+Arkasında üç uygulama:
+1. **Sahte (şimdi):** localStorage. Belirlenimci tohumla 50–100 sanal Romalı avukat (gün/hafta anahtarından türetilir,
+   puanları oyuncunun düzeyine yakın dağılır). Play Games kurallarını birebir taklit eder: dönem başına en iyi skor,
+   10:00 (TR) günlük / Pazar 10:00 haftalık sıfırlama, tam sayı, etiket ≤ 64 karakter. Seçim: `?sirala=sahte`
+   (Deneme modunda varsayılan).
+2. **Play Games (Console açılınca):** Android Java köprüsü (`MainActivity.java`) ya da Capacitor 8 uyumlu eklenti.
+   Listeler yayından önce taslak kurulup test hesaplarıyla denenir; taslak listeler sıfırlanabilir.
+3. **Cloudflare (sonra):** web oyuncuları + topluluk sayacı. Ücretsiz katman (100 bin istek/gün) ~20 bin günlük oyuncuya yeter;
+   takma ad denetimi, gizlilik metni ve veri güvenliği formu güncellemesi gerekir.
+
+Sıralama ekranı oyunun kendi tasarımıyla çizilir (Google'ın standart ekranı yalnız "tümünü gör" düğmesinde).
+
+## Uygulama sırası
+1. Takvimi 10:00'a taşı (Günlük Dava dahil, göç kontrolüyle).
+2. `js/sirala.js` + sahte katman + sıralama ekranı (Günlük Dava'ya bağlanarak denenir).
+3. Bölüm modu: kurtarma/duruşma oyunu, tazminat, bölüm ekranı, Bölüm 1 verisi (tr).
+4. Liberti albümü.
+5. Yerel bildirimler (Android).
+6. Portreler (Gemini), çeviriler.
+7. Play Games bağlantısı (Console açılınca).
 
 ## Teknik taslak
 - Yeni modüller: `js/bolum.js` (takvim, ilerleme kaydı `lexstack.bolum`), `js/bolumler/NN.js` (veri),

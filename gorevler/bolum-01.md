@@ -1,6 +1,7 @@
 # Bölüm 1 — Sahte Senetler
 
 Durum: **taslak metin (tr).** Tutarlar yer tutucu; zorluk ayarında kalibre edilecek.
+Takvim: bölüm Pazar 10:00'da (TR) başlar, duruşma Cumartesi (bkz. GOREVLER.md → Takvim).
 
 ## Özet
 Quintus Fulvius Rapax, Forum'un saygın tefecisi. Küçük esnafa ve okuma yazma bilmeyenlere ufak ödünçler verir,
@@ -19,7 +20,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 
 ## Mağdurlar
 
-### Pazartesi — Fırıncı Marcus
+### Pazar — Fırıncı Marcus
 - **Mekân:** Forum Romanum · **Borç:** 2.400 sestertius
 - **Hikâye:** Kıtlık kışında Marcus mahallesine ekmeği veresiye verdi, un almak için de Rapax'tan 200 sestertius ödünç aldı.
   Mahkemeye çıkan senette 2.400 yazıyordu. Fırını kapandı, kendisi Rapax'ın değirmeninde taş çeviriyor.
@@ -27,7 +28,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 - **Sonra:** Marcus'un fırını yeniden açıldı. Kapısında bugün hâlâ bir sepet bedava ekmek durur.
 - **Bildirim:** Fırıncı Marcus bugün Forum'da zincirde bekliyor. Borcu 2.400 sestertius.
 
-### Salı — Çömlekçi Lucius
+### Pazartesi — Çömlekçi Lucius
 - **Mekân:** Forum Rostraları · **Borç:** 3.000 sestertius
 - **Hikâye:** Lucius fırınının çatısı çöktüğünde Rapax'a gitti. Ödünç parayı bir yılda ödedi, makbuzunu da aldı.
   Ama Rapax mahkemeye yeni bir senetle geldi. Lucius okuyamadığı için makbuzunda ne yazdığını hiç bilmedi.
@@ -35,7 +36,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 - **Sonra:** Lucius artık her çömleğin dibine adını kazıyor. Çırağına da önce okumayı öğretiyor.
 - **Bildirim:** Çömlekçi Lucius borcunu ödemişti. Yine de zincirde. Rostra'da seni bekliyor.
 
-### Çarşamba — Sütanne Prima
+### Salı — Sütanne Prima
 - **Mekân:** Capitolium · **Borç:** 3.600 sestertius
 - **Hikâye:** Suriye'den getirilip azat edilmiş Prima, bir senatör ailesinin çocuklarını büyüttü.
   Kendi kızını tedavi ettirmek için borç aldı. Senette tanık olarak iki adın mührü vardı; Prima ikisini de hiç görmemişti.
@@ -43,7 +44,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 - **Sonra:** Büyüttüğü çocuklardan biri bugün avukat. İlk davasını Prima için açtı.
 - **Bildirim:** Prima bir ömür başkalarının çocuklarına baktı. Bugün sıra onda. Capitolium'da bekliyor.
 
-### Perşembe — Kâtip Felix
+### Çarşamba — Kâtip Felix
 - **Mekân:** Tabularium Arşivi · **Borç:** 4.200 sestertius
 - **Hikâye:** Felix, Rapax'ın kâtibiydi. Bir gün bir senedi değiştirmesi istendi; reddetti. Ertesi hafta kendi adına,
   hiç almadığı bir borç senedi çıktı. Rapax onu susturmak için zincire vurdurdu.
@@ -51,7 +52,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 - **Sonra:** Felix bugün Tabularium'da çalışıyor. Her senedin bir kopyası artık arşive giriyor.
 - **Bildirim:** Rapax'ın sırlarını bilen adam zincirde: kâtip Felix. Tabularium'da seni bekliyor.
 
-### Cuma — Boyacı Tertia
+### Perşembe — Boyacı Tertia
 - **Mekân:** Palatium · **Borç:** 5.000 sestertius
 - **Hikâye:** Tertia'nın boya tezgâhı Palatin'in eteğinde. Rapax tezgâhı gözüne kestirdi: borç verdi,
   sonra tutarı büyüttü, tezgâhı da senede ipotek diye yazdı. Tertia senedin mührünü açtırmadan ödemeyeceğini söyledi;
@@ -60,7 +61,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 - **Sonra:** Tertia'nın tezgâhında bugün mor boya kaynıyor. Saraya iş yapıyor.
 - **Bildirim:** Tertia senedin mührünü açtırmak istedi, kimse dinlemedi. Palatin'de seni bekliyor.
 
-### Cumartesi — Mühürcü Demetrios
+### Cuma — Mühürcü Demetrios
 - **Mekân:** Pantheon · **Borç:** 6.000 sestertius
 - **Hikâye:** Yunanlı Demetrios yüzük taşı oyar. Rapax ona iki mühür yüzüğünün kopyasını yaptırdı, sonra da
   sustuğu sürece borcunu sileceğini söyledi. Demetrios konuşmaya karar verince borcu iki katına çıktı.
@@ -68,7 +69,7 @@ ama bir senetteki iç nüsha hâlâ mühürlüdür.
 - **Sonra:** Demetrios'un dükkânına artık "Burada kopya yüzük yapılmaz" yazılı bir levha asılı.
 - **Bildirim:** Rapax'ın sahte mühürlerini yapan adam pişman. Demetrios bugün Pantheon'da bekliyor.
 
-## Pazar — Duruşma
+## Cumartesi — Duruşma
 - **Mekân:** Bazilika Iulia (Roma'nın hukuk mahkemesi) · **Hüküm puanı:** 12.000
 - **Açılış:** "Quintus Fulvius Rapax, sahte senet ve sahte tanıkla özgür Romalıları zincire vurmakla suçlanıyor."
 - **Delil sırası (toplanan ipucu sayısına göre):** Tutar → Kazınmış balmumu → Aynı tanıklar → Kâtibin defteri → Mühürlü iç nüsha → Sahte yüzükler
