@@ -1,4 +1,4 @@
-# Lex Stack — Devir notu (10 Aralık 2026, gece)
+# Lex Stack — Devir notu (11 Aralık 2026, gece)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v61**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
@@ -6,7 +6,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
 - Push için kullanıcının açık onayı gerekir ("gönder"). Commit mesajına `[apk]` eklenirse GitHub Actions APK/AAB derler.
 - **Sürüm kuralı (önemli):** `index.html` içindeki tüm `?v=N` (style.css, 00-android.js, main.js) ve importmap'teki her `./js/*.js?v=N` ile `sw.js` içindeki `CACHE = 'lexstack-vN'` hep birlikte artırılır. Yeni JS modülü → importmap'e ve `sw.js` CORE listesine eklenir; yeni görsel/ses → CORE/AUDIO listesine. (Eski sayfa + yeni dosya karışması bu yüzden yaşanmıştı.)
-- Test: `python3 -m http.server`, Playwright + `/usr/bin/google-chrome`; rehberi atlamak için `localStorage['lexstack.rehber']='1'`. Geliştirici kancaları: `window.__lexstack` (setLevel/setRows…), `window.__menuCanli.birds(n)`, adres parametreleri `?saat=sabah|gun|aksam|gece`, `?mevsim=kis|yaz`, `?gun=YYYYMMDD` (Günlük Dava).
+- Test: `python3 -m http.server 8765` (bulut oturumunda arka plandaki sunucu tur aralarında kapanabiliyor; ekran görüntüsünden önce `curl` ile kontrol et, kapandıysa yeniden başlat), Playwright + `/usr/bin/google-chrome`; rehberi atlamak için `localStorage['lexstack.rehber']='1'`. Geliştirici kancaları: `window.__lexstack` (setLevel/setRows…), `window.__menuCanli.birds(n)`, adres parametreleri `?saat=sabah|gun|aksam|gece`, `?mevsim=kis|yaz`, `?gun=YYYYMMDD` (Günlük Dava).
 
 ## Şu anki durum (hepsi yayında)
 - **Sahneler:** 8 Roma mekânı elle boyanmış görsel (`img/sahne/1-forum … 8-pantheon.webp`, küçük resimler `t1–t8`), `js/sahne.js` + `js/render.js`. Aşamalar I/II/III = sabah / öğle / akşamüstü renk tonu (önceden hesaplanır, 1,8 sn geçiş). Satır silmede tam renk. Görsel yüklenmezse eski kod çizimi (`roma.js`) devreye girer.
@@ -52,7 +52,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## Son oturum (11 Ara gece) — özet
-- v60: çerçeve, sütun kademeleri, koyu zemin, açılır pencereler, oyun düğmeleri. v61: bronz üst şerit, taş yuvalar, sıcak zeminler ve Satürn gündüz/gece zemini. İkisi de `[apk]` ile derlendi. Gerçek cihazda henüz bakılmadı.
+- Konu: oyun ekranının "taslak" görünümünü bitirmek. Sırayla: taş çerçeve → LEX yazısı sığdırma → sütun kademeleri → koyu dış zemin (A seçildi, bulanık-sahne B atıldı) → açılır pencereler → oyun düğmeleri → üst şerit/yuvalar → bronzun sıcak zeminlerde karışması düzeltildi → Satürn gündüz/gece zemini.
+- v60 ve v61 push edildi, ikisi de `[apk]` ile derlendi (v61 APK: 11 Ara 00:50). Kullanıcı v61 APK'sını telefonda deneyecek; **ilk iş geri bildirimini sor.**
+- Kullanıcıya denemesi için önerilenler: bronz düğmelerin dokunma hissi, duraklatma kartındaki müzik/efekt düğmeleri, gece Günlük Dava zemini (lacivert olmalı), sütun kademeleri (5. mekânda yaldız, 8 sonrası bronz).
+- Tasarım ilkesi (kullanıcı benimsedi): elle boyanmış sahneyle aynı dünyada, malzeme dili taş/mermer + bronz + bordo levha; düz tek renk dikdörtgen = "taslak". Yeni arayüz parçası eklerken bu dile uy ve bütün zeminlerde (8 mekân + Satürn gündüz/gece) ekran görüntüsüyle kontrol et.
 
 ## Önceki oturum (10 Ara gece) — özet
 - Liberati kodlandı ve dört adımda geliştirildi (v56 ilk sürüm → v57 süresiz + birikimli borç + azat anı → v58 Satürn/Atrium → v59 Satürn gecesi). v59 push edildi, `[apk]` ile APK derlendi (`android-test` sürümü, `lex-stack-test.apk`).
@@ -60,6 +63,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - Kullanıcıyla konuşulan ama yapılmayan: Satürn'ü normal oyunda 9. mekân yapmak (yanlışlıkla seçildi, vazgeçildi).
 
 ## Sıradaki işler
+0. **v61 telefon geri bildirimi** (yukarıya bak). Ardından tasarım tarafında kalan öneriler: Liberati sonuç kartını sadeleştirme (seri + paylaş tek satır, kedi yalnız kurtuluş günü), ayarlar panelinde müzik/efekt/titreşimi aynı anahtar tipine çekme, klavye kısayolu satırını yalnız masaüstünde gösterme, telefonda Sıradaki 2. ve 3. parça yuvaları küçük. Menü ekranı (sikke düğmeler, skor kutuları) bu oturumda değişmedi; yeni bronz/levha diliyle uyumu bir kez gözden geçirilebilir.
 1. **Deneme modu raporu** (kullanıcı gönderecek) → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar) + Liberati `ORTALAMA` (süresiz oyunda tipik skora göre).
 1a. **Liberati kalanlar:** telefonda deneme (kart/albüm sığıyor mu, zincir animasyonu, azat anı); es/pt çevirisi (hikâyeler şimdilik İngilizce görünür); Android yerel bildirimi ("bugünün mağduru bekliyor", `GOREVLER.md`); istenirse Liberati'ye yeni mekânlar (kişilerin `mekan` alanı hazır); günde birden fazla kişi kurtarılabilsin mi (tek satır: `liberti.js` `freedKey` kontrolü).
    - Portre işleme ve tarif notları (gerekirse yeni kişi için): ortak tarif `gorevler/havuz.md` başında; her 5'li grup yeni Gemini sohbetinde; kırpma `python3 -I araclar/portre.py img/liberti NN:ust:cene:merkezx[:kenar]=<görsel>` → 512×512 webp.
