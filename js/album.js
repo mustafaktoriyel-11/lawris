@@ -135,7 +135,13 @@ function izgara() {
     b.type = 'button'; b.className = 'lb-hucre ' + e.durum;
     if (e.durum === 'kilit') {
       b.disabled = true;
-      b.innerHTML = '<span class="lb-sil" aria-hidden="true"><svg viewBox="0 0 40 40"><circle cx="20" cy="15" r="7.5"/><path d="M6 40c0-9 6-14 14-14s14 5 14 14z"/></svg></span><span class="lb-no">' + (e.idx + 1) + '</span>';
+      // Kapalı: portre soluk görünür (silüet yerine); yüklenmezse koyu kutu kalır
+      const sil = el('span', 'lb-sil'); sil.setAttribute('aria-hidden', 'true');
+      const img = new Image(); img.alt = ''; img.decoding = 'async'; img.loading = 'lazy';
+      img.onerror = () => img.remove();
+      img.src = lib.portreUrl(e.idx);
+      sil.appendChild(img); b.appendChild(sil);
+      b.appendChild(el('span', 'lb-no', String(e.idx + 1)));
       b.setAttribute('aria-label', t('lib.locked'));
     } else {
       b.appendChild(portre(e.idx, e.durum, 'kare'));
