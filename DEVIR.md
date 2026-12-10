@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (9 Aralık 2026)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v52**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v54**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -25,13 +25,14 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 - **Telif (v50):** LICENSE (tüm hakları saklıdır, TR+EN; VCSL örnekleri CC0 istisnası), ayarlar panelinde © 2026 Mustafa Gökdemir, README sonunda not. İletişim e-postası (geçici): lexodak@gmail.com (privacy.html, privacy-en.html, LICENSE). Kullanıcıya önerildi: Play öncesi depoyu gizli yapıp siteyi Cloudflare Pages'e taşımak.
 
+- **Parça renkleri (10 Ara, v54):** Roma tonları (B paleti): tokmak koyu ceviz, terazi eskimiş gümüş, sütun travertene kayan mermer, kanun sıcak travertin, § serpantin yeşili, kılıç caeruleum mavisi, kalem Tyros moru (`js/pieces.js` PAL). Altın parçalar (GOLDEN) değişmedi. Düşerken terazi/kanun üstüne bronz ton biniyor; fark en çok sıradaki/tut kutusunda görünür.
+
 - **Ayar dişlisi (v52):** başlıkla aynı hizada (`top: max(4px, 64*k - gb/2)`), safe-area eklenmiyor; tam ekranda çentik payı yüzünden istatistik kutusuna biniyordu.
 
 ## Sıradaki işler
 1. **Kullanıcı bugün Deneme modu raporu gönderecek** → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar).
 2. Telefonda/tablette tam ekran, menü müziği ve seslerin kontrolü.
 3. Satır silme animasyonu (parça imzasıyla uyumlu, ör. tokmakla bitince sarsıntı) — sesler oturduktan sonra planlanmıştı.
-4. Parça renklerini Roma tonlarına yaklaştırma (isteğe bağlı, aynı renk ailesinde).
 5. Yeni mekânlar (güncellemelerle): Basilica Ulpia, Comitium, Satürn Tapınağı, Concordia, Atrium Libertatis, Kolezyum/Circus Maximus.
 6. Bekleyenler: fanfar gerçek kayıtla; Play Games sıralaması (Play Console açılınca); depo adını `lexstack` yapmak artık isteğe bağlı (paylaşım adresi lexstack.lexodak.com, "lawris" görünmüyor); tablette skor/mekân yazıları biraz küçük; ipucu balonu üst satırları kısa süre örtüyor.
 

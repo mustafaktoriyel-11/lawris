@@ -41,16 +41,16 @@ const C = {
   green: '#2F5D50', greenD: '#1B3A31',
   ink: '#F3EBD3', steel: '#888780', steelD: '#5F5E5A',
 };
+// Roma tonları (v54): koyu ceviz, eskimiş gümüş, travertene kayan mermer, serpantin, caeruleum, Tyros moru
 const PAL = {
-  tokmak: { main: '#4E3A35', dark: '#1A1211', acc: '#E0B23A' },
-  terazi: { main: '#A9B0BA', dark: '#5C6470', acc: '#7A5E10', pivot: C.gold },
-  sutun: { main: C.marble, dark: C.marbleD, acc: C.marbleD },
+  tokmak: { main: '#5C3A24', dark: '#24140A', acc: '#E0B23A' },
+  terazi: { main: '#9C9A8E', dark: '#575548', acc: '#7A5E10', pivot: C.gold },
+  sutun: { main: '#E6DDCB', dark: '#A59A85', acc: '#A59A85' },
   // Roma yasa levhasi: sicak travertin / kumtasi, bronz perçinler
-  kanun: { main: '#CDBB94', dark: '#8E7A55', acc: '#B8862B', accD: '#6E4E12' },
-  paragraf: { main: '#3A9168', dark: '#1A4A35', acc: C.gold },
-  kilic: { main: '#5877AB', dark: '#2A3550', acc: '#F1F3F5', hilt: C.gold },
-  // porfir moru: mavi, turkuaz, kiremit ve lacivert zeminlere karsi kontrast
-  kalem: { main: '#8D49A4', dark: '#3E1B4E', acc: '#F4ECD6', ring: '#D9A93A' },
+  kanun: { main: '#D2B98A', dark: '#8C734B', acc: '#B8862B', accD: '#6E4E12' },
+  paragraf: { main: '#3F7458', dark: '#1A3A2B', acc: C.gold },
+  kilic: { main: '#3F6596', dark: '#1E2C48', acc: '#F1F3F5', hilt: C.gold },
+  kalem: { main: '#7A2E58', dark: '#331024', acc: '#F4ECD6', ring: '#D9A93A' },
 };
 // Deneme: ?islem=pirinc ile normal parçaların işlemeleri antik pirinç olur (parlak altın yalnızca altın parçalarda)
 const ISLEM = (() => { try { return new URLSearchParams(location.search).get('islem'); } catch (_) { return null; } })();
