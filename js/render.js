@@ -232,6 +232,25 @@ export class Renderer {
       L = this._sh = { halo: mk(), drop: mk(), bw, bh, h: 0 };
     }
     L.h = h;
+    // v106: siluet bir kez ayrı tuvale çizilir, her katman tek bulanıklaştırmayla (eskiden her hücre için ayrı shadowBlur: 162 × 2 çağrı → yerleşimde 200–300 ms'lik kareler)
+    if (!KAPAT.has('eskigolge')) {
+      const sil = this._sil && this._sil.width === bw && this._sil.height === bh ? this._sil : (this._sil = Object.assign(document.createElement('canvas'), { width: bw, height: bh }));
+      const t = sil.getContext('2d'); t.clearRect(0, 0, bw, bh);
+      for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+        const cl = board.grid[r][q]; if (!cl) continue;
+        if (cl.type === 'plain') t.fillRect(q * s, r * s, s, s);
+        else t.drawImage(getSprite(cl.type, cl.rot, cl.golden, s), cl.lx * s, cl.ly * s, s, s, q * s, r * s, s, s);
+      }
+      const OFF2 = bw + 200, tek = (cv, blur, dx, dy, col) => {
+        const x = cv.getContext('2d'); x.clearRect(0, 0, bw, bh);
+        x.shadowColor = col; x.shadowBlur = blur; x.shadowOffsetX = OFF2 + dx; x.shadowOffsetY = dy;
+        x.drawImage(sil, -OFF2, 0);
+        x.shadowColor = 'rgba(0,0,0,0)'; x.shadowBlur = 0; x.shadowOffsetX = 0; x.shadowOffsetY = 0;
+      };
+      tek(L.halo, s * 0.7, 0, s * 0.08, 'rgba(6,10,28,0.85)');
+      tek(L.drop, s * 0.14, s * 0.03, s * 0.07, 'rgba(0,0,0,0.6)');
+      return L;
+    }
     const OFF = 3 * bw + 200, pen = (cv, blur, dx, dy, col) => {
       const x = cv.getContext('2d'); x.clearRect(0, 0, bw, bh);
       x.shadowColor = col; x.shadowBlur = blur; x.shadowOffsetX = OFF + dx; x.shadowOffsetY = dy;
@@ -479,7 +498,7 @@ export class Renderer {
       const b = list[i], age = now - b.t0;
       if (age >= BURST_MS) { list.splice(i, 1); continue; }
       if (b.cells && !REDUCED.matches && !KAPAT.has('kirinti')) this.drawDebris(c, b, age);
-      if (!KAPAT.has('imza')) drawBurst(c, b, geo, age);
+      if (!KAPAT.has('imza')) drawBurst(c, b, geo, age, !KAPAT.has('eskiimza'));
     }
   }
 

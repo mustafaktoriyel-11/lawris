@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 00:15)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v105**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v106**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -62,11 +62,17 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## İLK İŞ (yeni oturum)
-1. **v105 telefon ölçümü:** kullanıcı `lexstack.lexodak.com/?olcum=1` ile Android 10 telefonda (ve isterse Samsung J8'de) otomatik ölçümü yeniden çalıştıracak; v104 sonucu aşağıda. Karşılaştır: "hepsi açık" tklm% (v104: 63–76) ve hangi katman hâlâ büyük fark yaratıyor. Not: ölçüm 1,4 sn'de bir satır siler (gerçek oyundan çok sık), tekrar ölçümler arası gürültü ±10 puan.
-2. Sonra kalanlar: büyük silmede hâlâ pahalıysa (a) parlama sırasında gölge katmanı eski yoldan (3 çizim) gidiyor, hale güçlenmesi pişmiş katmana eklenebilir; (b) `fx.js` imzalarında her karede `shadowBlur` (tokmak, kılıç, kalem, §, kanun, terazi); (c) kırıntılarda 144 dönen drawImage; (d) yığın değişince `_shadowLayers` iki shadowBlur geçişi (en uzun kare adayı).
+1. **v106 telefon ölçümü** (`?olcum=1`, Android 10 telefon + Samsung J8). Önceki sonuçlar: v104 Android 10 hepsi açık %63/%76 takılma → v105 %19/%13 (imza kapalı %5, gölge kapalı en uzun kare 100 ms). J8 v105 (DPR 1,75, 2 GB): hepsi açık %57/%35, imza kapalı %19; her şey kapalıyken bile 36 fps / %6 ve 2 sn'lik tek kareler → J8'de çizim dışı yük var (bellek toplama / ses / DOM şüphesi), ayrıca bakılacak.
+2. v106'dan sonra hâlâ pahalıysa: parlama sırasında gölge eski yoldan (3 çizim); kırıntılar (144 dönen drawImage); J8 için düşük grafik kipi düşünülebilir.
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v106 (12 Ara 00:25) — imzalar ve yığın gölgesi
+- `fx.js` imzaları (tokmak, kılıç, kanun, terazi, §) her şekilde ayrı `shadowBlur` yerine: şekil 1/4 çözünürlükte ayrı tuvale çizilir, tek gölge geçişiyle ışıma yapılıp büyütülerek altına konur (`glowCiz`, `GLOW` tablosu, `drawBurst(..., hizli)`; `SH` = 0 iken imzalar gölge çizmez). Rehber demosu eski yolda. Kalem ucu gölgesi yerine küçük radyal ışıma; kalem mürekkebi aynı kalınlıktaki (0,25 px) ardışık parçalar tek yolda (eskiden ~1000 stroke/kare).
+- Yığın hale/gölge (`_shadowLayers`): siluet bir kez ayrı tuvale, her katman tek bulanıklaştırma (eskiden hücre başına; 162 × 2 shadowBlur → yerleşimde 200–300 ms kareler). Fark en çok 18/255, piksellerin %0,3'ü > 8.
+- Karşılaştırma için anahtarlar: `?oyunkapat=eskiimza,eskigolge` eski yolları çizer.
+- Yerel ölçüm (yazılımla): imza kapatmanın farkı −10 → −3.
 
 ## Son oturum (11–12 Ara gece, 22:25–00:15, v104–v105) — özet
 - **A35 APK Deneme raporu** (Android 17, uygulama): ort. 55–57 fps; p5 büyük satır silmesi olmayan oyunlarda 59, olanlarda 30 → silme efektleri şüpheli. 10 dk oyun İmparatorluk 6'da 40 ms'de bitti (yeni hız eğrisi kıvamında). Talik yine kullanılmıyor (4 oyunda 1; kullanıcıya soruldu, cevap yok).

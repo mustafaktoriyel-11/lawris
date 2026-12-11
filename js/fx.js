@@ -7,13 +7,16 @@ const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const outQ = (p) => 1 - Math.pow(1 - p, 2.2);
 const outQ2 = (p) => p * (1.15 - 0.15 * p);   // kalem: hafif yavaşlayan, neredeyse doğrusal
 
+// v106: SH = 0 iken imzalar gölge (shadowBlur) çizmez; ışıma drawBurst(..., hizli) içinde düşük çözünürlükte tek seferde eklenir
+let SH = 1;
+
 function clipBoard(c, g) { c.beginPath(); c.rect(g.bx, g.by, g.cols * g.s, g.rows * g.s); c.clip(); }
 
 // Tokmak: satır ortasından iki yana yayılan altın yaylar
 function sigTokmak(c, b, g, age) {
   const s = g.s, W = g.cols * s, cx = g.bx + W / 2, p = clamp01(age / 480), e = outQ(p), fade = 1 - p;
   c.save(); clipBoard(c, g);
-  c.lineCap = 'round'; c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = s * 0.5;
+  c.lineCap = 'round'; c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = SH * s * 0.5;
   for (const y of b.rows) {
     const cy = g.by + (y + 0.5) * s;
     for (const [m, al] of [[1, 1], [0.7, 0.55]]) {
@@ -54,7 +57,7 @@ function sigKilic(c, b, g, age) {
   for (const [u0, u1, off] of parts) {
     const e = Math.min(u1, head); if (e <= u0) continue;
     c.globalAlpha = al;
-    c.shadowColor = 'rgba(255,230,160,0.9)'; c.shadowBlur = s * 0.6;
+    c.shadowColor = 'rgba(255,230,160,0.9)'; c.shadowBlur = SH * s * 0.6;
     blade(u0, e, off); c.fillStyle = '#fffdf4'; c.fill();
     c.shadowBlur = 0; blade(u0, e, off); c.strokeStyle = 'rgba(255,190,60,0.95)'; c.lineWidth = Math.max(1, s * 0.05); c.stroke();
     // sıcak altın çekirdek: merkez çizgisi
@@ -66,7 +69,7 @@ function sigKilic(c, b, g, age) {
     c.strokeStyle = 'rgba(255,214,110,0.55)'; c.lineWidth = Math.max(1, s * 0.07); c.lineCap = 'round'; c.stroke();
   }
   // kıvılcımlar
-  c.shadowColor = 'rgba(255,230,160,0.9)'; c.shadowBlur = s * 0.3;
+  c.shadowColor = 'rgba(255,230,160,0.9)'; c.shadowBlur = SH * s * 0.3;
   for (const [u, dir, v] of KILIC_SPARKS) {
     const t0 = u * KILIC_REVEAL; if (age < t0) continue;
     const k = clamp01((age - t0) / 380), d = outQ(k) * s * (0.8 + 0.7 * v);
@@ -134,13 +137,16 @@ function sigKalem(c, b, g, age) {
   const base = Math.max(1.4, s * 0.052);
   const stroke = (col, wMul, dx, dy, press) => {
     c.strokeStyle = col;
+    // v106: aynı kalınlıktaki (0,25 px'e yuvarlanmış) ardışık parçalar tek yolda çizilir (eskiden her parça ayrı stroke: kare başına ~1000 çağrı)
+    let cw = -1, acik = false;
     for (let i = 1; i < pts.length; i++) {
       const ddx = pts[i][0] - pts[i - 1][0], ddy = pts[i][1] - pts[i - 1][1], dl = Math.hypot(ddx, ddy) || 1;
       // aşağı inen vuruşlar kalın (kalem basıncı), yukarı/yatay ince
-      const w = base * wMul * (press ? 0.4 + 1.25 * Math.max(0, ddy / dl) + 0.25 * Math.abs(ddx / dl) : 1);
-      c.lineWidth = w;
-      c.beginPath(); c.moveTo(pts[i - 1][0] + dx, pts[i - 1][1] + dy); c.lineTo(pts[i][0] + dx, pts[i][1] + dy); c.stroke();
+      const w = Math.round(4 * base * wMul * (press ? 0.4 + 1.25 * Math.max(0, ddy / dl) + 0.25 * Math.abs(ddx / dl) : 1)) / 4;
+      if (w !== cw) { if (acik) c.stroke(); c.lineWidth = cw = Math.max(0.25, w); c.beginPath(); c.moveTo(pts[i - 1][0] + dx, pts[i - 1][1] + dy); acik = true; }
+      c.lineTo(pts[i][0] + dx, pts[i][1] + dy);
     }
+    if (acik) c.stroke();
   };
   stroke('rgba(217,178,74,0.7)', 0.9, -base * 0.3, -base * 0.3, true);   // altın parıltı kenarı
   stroke('#1b1410', 1.0, 0, 0, true);                                      // ana mürekkep
@@ -149,7 +155,14 @@ function sigKalem(c, b, g, age) {
   c.fillStyle = '#1b1410'; c.beginPath(); c.arc(P[0][0], P[0][1], base * 1.15, 0, 6.2832); c.fill();
   // uç: yazarken kalem ucu parıltısı, bitince hafif kalkış
   const e = pts[pts.length - 1];
-  if (reveal < 1) { c.fillStyle = 'rgba(255,226,140,0.9)'; c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = s * 0.3; c.beginPath(); c.arc(e[0], e[1], base * 0.8, 0, 6.2832); c.fill(); }
+  if (reveal < 1) {
+    if (!SH) {   // gölge yerine küçük radyal ışıma (kalem ucu)
+      const R = base * 0.8 + s * 0.3, gr = c.createRadialGradient(e[0], e[1], base * 0.5, e[0], e[1], R);
+      gr.addColorStop(0, 'rgba(255,214,110,0.5)'); gr.addColorStop(1, 'rgba(255,214,110,0)');
+      c.fillStyle = gr; c.beginPath(); c.arc(e[0], e[1], R, 0, 6.2832); c.fill();
+    }
+    c.fillStyle = 'rgba(255,226,140,0.9)'; c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = SH * s * 0.3; c.beginPath(); c.arc(e[0], e[1], base * 0.8, 0, 6.2832); c.fill();
+  }
   else {
     const k = clamp01((age - KALEM_REVEAL) / 140), l = pts[pts.length - 1], r = P[Math.max(0, P.length - 6)];
     const vx = l[0] - r[0], vy = l[1] - r[1], vl = Math.hypot(vx, vy) || 1;
@@ -164,7 +177,7 @@ function sigParagraf(c, b, g, age) {
   if (!b.rows.length) return;
   const s = g.s, p = clamp01(age / STRIP_MS), cx = g.bx + g.cols * s / 2, cy = g.by + (b.rows[0] + 0.5) * s - p * s;
   c.save();
-  c.globalAlpha = 0.6 * (1 - p); c.fillStyle = '#E3B93C'; c.shadowColor = 'rgba(255,214,110,0.8)'; c.shadowBlur = s * 0.4;
+  c.globalAlpha = 0.6 * (1 - p); c.fillStyle = '#E3B93C'; c.shadowColor = 'rgba(255,214,110,0.8)'; c.shadowBlur = SH * s * 0.4;
   c.font = 'bold ' + Math.round(s * 2.2) + 'px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
   c.fillText('§', cx, cy);
   c.restore();
@@ -193,7 +206,7 @@ function sigSutun(c, b, g, age) {
 function sigKanun(c, b, g, age) {
   const s = g.s, W = g.cols * s, p = clamp01(age / 520), e = outQ(p), fade = 1 - p * p;
   c.save(); clipBoard(c, g);
-  c.shadowColor = 'rgba(255,214,110,0.95)'; c.shadowBlur = s * 0.6;
+  c.shadowColor = 'rgba(255,214,110,0.95)'; c.shadowBlur = SH * s * 0.6;
   for (const y of b.rows) {
     const y0 = g.by + y * s, x = g.bx + e * W;
     const gr = c.createLinearGradient(g.bx, 0, x, 0);
@@ -210,7 +223,7 @@ function sigTerazi(c, b, g, age) {
   const s = g.s, W = g.cols * s, cx = g.bx + W / 2, p = clamp01(age / 560), e = outQ(clamp01(age / 340)), fade = 1 - p * p;
   const tilt = Math.sin(age / 70) * s * 0.22 * (1 - clamp01(age / 380));
   c.save(); clipBoard(c, g); c.lineCap = 'round';
-  c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = s * 0.5;
+  c.shadowColor = 'rgba(255,214,110,0.9)'; c.shadowBlur = SH * s * 0.5;
   for (const y of b.rows) {
     const cy = g.by + (y + 0.5) * s, L = e * W / 2;
     c.strokeStyle = `rgba(255,238,175,${(0.95 * fade).toFixed(3)})`; c.lineWidth = Math.max(1.5, s * 0.12);
@@ -246,7 +259,31 @@ function sigSutunRow(c, b, g, age) {
 const SIG = { kanun: sigKanun, tokmak: sigTokmak, kilic: sigKilic, kalem: sigKalem, paragraf: sigParagraf, sutun: sigSutun, terazi: sigTerazi };
 
 // Ortak ışık şeridi + (hareket azaltılmamışsa) parçaya özgü imza
-export function drawBurst(c, b, g, age) {
+// Işıma tablosu: [renk, opaklık, bulanıklık (hücre)] — imzalardaki shadowColor/shadowBlur değerleri
+const GLOW = { tokmak: ['255,214,110', 0.9, 0.5], kilic: ['255,230,160', 0.9, 0.6], paragraf: ['255,214,110', 0.8, 0.4], kanun: ['255,214,110', 0.95, 0.6], terazi: ['255,214,110', 0.9, 0.5] };
+const GD = 4;   // ışıma çözünürlüğü: 1/4
+let gA = null, gB = null;
+function glowCiz(c, b, g, age, sig, gl) {
+  const s = g.s, rows = b.rows; if (!rows || !rows.length) return;
+  const rx = g.bx, rw = g.cols * s, top = Math.max(g.by, g.by + (Math.min(...rows) - 3) * s), bot = Math.min(g.by + g.rows * s, g.by + (Math.max(...rows) + 4) * s);
+  if (bot <= top) return;
+  const w = Math.ceil(rw / GD) + 2, h = Math.ceil((bot - top) / GD) + 2;
+  const mk = (cv) => { if (!cv) cv = document.createElement('canvas'); if (cv.width < w) cv.width = w; if (cv.height < h) cv.height = h; return cv; };
+  gA = mk(gA); gB = mk(gB);
+  const a = gA.getContext('2d'), bb = gB.getContext('2d');
+  a.setTransform(1, 0, 0, 1, 0, 0); a.clearRect(0, 0, w, h);
+  a.save(); a.setTransform(1 / GD, 0, 0, 1 / GD, 1 - rx / GD, 1 - top / GD);
+  SH = 0; try { sig(a, b, g, age); } finally { SH = 1; } a.restore();
+  const OFF = w + 20;
+  bb.setTransform(1, 0, 0, 1, 0, 0); bb.clearRect(0, 0, w, h);
+  bb.shadowColor = `rgba(${gl[0]},${gl[1]})`; bb.shadowBlur = gl[2] * s / GD; bb.shadowOffsetX = OFF;
+  bb.drawImage(gA, 0, 0, w, h, -OFF, 0, w, h);
+  bb.shadowColor = 'rgba(0,0,0,0)'; bb.shadowBlur = 0; bb.shadowOffsetX = 0;
+  c.save(); clipBoard(c, g); c.drawImage(gB, 0, 0, w, h, rx - GD, top - GD, w * GD, h * GD); c.restore();
+}
+
+// hizli: imza gölgeleri her şekil için ayrı bulanıklaştırılmaz; tek düşük çözünürlüklü ışıma katmanı altına eklenir (oyun tahtası)
+export function drawBurst(c, b, g, age, hizli) {
   const s = g.s, a = clamp01(age / STRIP_MS), k = 1 - a, col = b.gold ? '255,214,110' : '255,244,214';
   const red = REDUCED.matches, sig = b.kind === 'sutun' && !b.cols ? sigSutunRow : b.kind && SIG[b.kind];
   c.save();
@@ -261,7 +298,11 @@ export function drawBurst(c, b, g, age) {
     c.fillStyle = gr; c.fillRect(xx, y0, s, g.by + g.rows * s - y0);
   }
   c.restore();
-  if (!red && sig) { c.save(); sig(c, b, g, age); c.restore(); }
+  if (!red && sig) {
+    const gl = hizli && sig !== sigSutunRow && GLOW[b.kind];
+    if (gl) glowCiz(c, b, g, age, sig, gl);
+    c.save(); if (hizli) SH = 0; try { sig(c, b, g, age); } finally { SH = 1; } c.restore();
+  }
 }
 
 // Tokmak çarpma sarsıntısı: yatay ofset (px)

@@ -99,7 +99,7 @@ function tablo(sonuc) {
   const tabanMi = (k) => !ADIM[k][1].length && !ADIM[k][2];
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
-  const L2 = ['Lex Stack ölçüm v105 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz', '',
+  const L2 = ['Lex Stack ölçüm v106 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz', '',
     'kapalı            fps  p5 tklm%  enuzun  çizim  fark'];
   sonuc.forEach((s, k) => {
     const r = R[k]; if (!r) return;
