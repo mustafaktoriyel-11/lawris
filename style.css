@@ -1236,3 +1236,6 @@ html.k-parilti #menu button.big, html.k-parilti #menu .mm-play, html.k-parilti #
 html.k-parilti #menu .mm-play *::before, html.k-parilti #menu .mm-play *::after,
 html.k-parilti #menu .mm-dot::after { animation: none !important; }
 html.k-css #menu *, html.k-css #menu *::before, html.k-css #menu *::after, html.k-css .ls-lion * { animation: none !important; transition: none !important; }
+
+/* v85: menü açıkken altındaki oyun tahtası ve üst şerit çizilmesin (tam ekran katman, tablette GPU doluluğu) */
+#stage:has(> #menu:not([hidden])) > #board, #app:has(#menu:not([hidden])) > #hud { visibility: hidden; }

@@ -13,7 +13,7 @@ const stc = stCv.getContext('2d'), c = fxCv.getContext('2d');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLS = 9, ROWS = 4, SURE_ROT = 0.22, OTUR = 0.17;   // v79: dönüş daha yumuşak; yere oturma (basılma + toz) süresi
 
-let W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 0, lionB = 0;
+let fx0 = 0, fy0 = 0, W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 0, lionB = 0;
 let grid = [], kirli = true, filtre = null, fly = null, clr = null, fade = null, bekle = 0.4, son = 0, gizliydi = false;
 let lock = null, pid = 0;
 let ui = [], uiT = 0, parts = [], dirty = [], up = null, tIdle = 0, hazir = false;
@@ -98,9 +98,15 @@ function kur() {
   sx0 = bx - pad; sw0 = bw + pad * 2; sy0 = zt - Math.round(s * 0.9); sh0 = by + pad - sy0;
   stCv.width = Math.round(sw0 * DPR); stCv.height = Math.round(sh0 * DPR);
   stCv.style.left = sx0 + 'px'; stCv.style.top = sy0 + 'px'; stCv.style.width = sw0 + 'px'; stCv.style.height = sh0 + 'px';
-  fxCv.width = Math.round(W * DPR); fxCv.height = Math.round(H * DPR); fxCv.style.width = W + 'px'; fxCv.style.height = H + 'px';
+  // v85: hareket tuvali tam ekran değil, yalnız uçuş bandı (aslanın altından plazaya, tribün genişliği + pay).
+  // Tablette tam ekran saydam tuval GPU doluluğunu artırıyordu (menü ~24 fps, JS 2 ms).
+  const mx = s * 2.5 + 24;
+  fx0 = Math.max(0, Math.floor(bx - mx)); fy0 = Math.max(0, Math.floor(Math.min(lionB, zt) - s * 2));
+  const fx1 = Math.min(W, Math.ceil(bx + bw + mx)), fy1 = Math.min(H, Math.ceil(by + 48));
+  fxCv.width = Math.round((fx1 - fx0) * DPR); fxCv.height = Math.round((fy1 - fy0) * DPR);
+  fxCv.style.left = fx0 + 'px'; fxCv.style.top = fy0 + 'px'; fxCv.style.width = (fx1 - fx0) + 'px'; fxCv.style.height = (fy1 - fy0) + 'px';
   stc.setTransform(DPR, 0, 0, DPR, -sx0 * DPR, -sy0 * DPR);
-  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.setTransform(DPR, 0, 0, DPR, -fx0 * DPR, -fy0 * DPR);   // çizim koordinatları menüye göre kalır
   fly = null; lock = null; clr = null; up = null; dirty = []; parts = [];
   stCv.style.opacity = 1; fade = null;
   measureUI(); kirli = true; hazir = true;
