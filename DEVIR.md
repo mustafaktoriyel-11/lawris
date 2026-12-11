@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v109**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v110**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -62,6 +62,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## İLK İŞ (yeni oturum)
+0. **v110 (12 Ara 01:40, yerelde commit, push için "gönder" bekleniyor):** J8 bellek azaltma a+b+d yapıldı. Sonraki adım: J8'de normal oyun (ölçüm değil) + `?olcum=1` donma listesi; rapordaki yeni "Bellek:" satırında "düşük bellek kipi AÇIK" görünmeli (görünmezse cihaz `deviceMemory` 2'den büyük bildiriyor → `?azbellek=1` ile dene). Takılma sürerse (c) sahne görselleri.
 1. **J8 (2 GB) bellek azaltma — kullanıcı onayladı, başlanacak.** Teşhis (v104–v109 ölçümleri, ayrıntı aşağıda): J8'de ~her 30 sn'de 2–5 sn süren takılma dalgaları; katmandan, sesten (ses kapalı adımları kısa), JS GC'den (26 MB sabit), SW indirmesinden ve tuval kaybından bağımsız; ters sıra testiyle süreye bağlı olduğu kesinleşti. Kullanıcı oyunda ses kesilmesi de yaşamış. En güçlü aday: Android bellek baskısı (çözülmüş görseller + ses örnekleri + tuvaller). Plan, yalnız `navigator.deviceMemory <= 2` cihazlarda:
    a. Ses örneklerini düşük örnekleme hızında tut (ör. AudioContext `sampleRate: 22050` ya da örnekleri yeniden örnekleyip mono'ya indir; ~130 örnek, tahminen 60–90 MB PCM). Önce gerçek PCM boyutunu ölç (decode edilen AudioBuffer'ların length × kanal × 4).
    b. Oyun sırasında menünün büyük görsellerini/tuvallerini bırak (`menupisir.js` `.mm-tek`, menucanli/menuyigin tuvalleri, menü img'leri), menüye dönünce yeniden kur.
@@ -71,6 +72,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v110 (12 Ara 01:40) — düşük bellek kipi (J8)
+- **Bayrak:** `00-android.js` başında `window.__lsAzBellek` = `navigator.deviceMemory <= 2` (adreste `?azbellek=1` / `?azbellek=0` zorlar, kalıcı değil) + `html.az-bellek`. Diğer cihazlarda hiçbir şey değişmez.
+- **Ses (a):** kipte AudioContext `sampleRate: 24000` (kayıtlar zaten 32 kHz mono; yankılar/işlem yükü de yarıya iner). Arp örnekleri artık müzik ve efektler arasında paylaşılıyor (`ortakTampon`, kayıt `window.__lsSesKay`). Yerel ölçüm: çözülmüş ses 29 MB (44,1 kHz) → 16 MB; telefonda 48 kHz'den ~32 → 16 MB. Kulakla denenmedi: 12 kHz üstü (ışıltı, shaker, flüt parlaklığı) gider; telefon hoparlöründe fark az olmalı, kullanıcı rahatsız olursa 32000 dene.
+- **Menü tuvalleri (b):** kipte menü gizlenince (oyun) `menupisir` pişmiş zemin + tam boy kaynak görseller (kaynaklar menüde de tutulmuyor), `menuyigin` iki tuvali (yığın `grid`'i korunur), `menucanli` iki tuvali sıfırlanır; menüye dönünce yeniden kurulur (yerelde dönüşte 250 ms içinde görsel hazır). Yerel ölçüm 360×740 DPR 2: oyunda canlı tuval 38,9 → 22,5 MB, menüye ait 8,9 → 0 MB.
+- **Ölçüm (d):** `olcum.js` raporunda "Bellek:" satırı (kip, ses Hz, örnek sayısı, ses MB, tuval MB, sayfa görselleri, toplam tahmin; `bellekTahmini()`).
+- Yapılmadı (c): sahne görselleri (şimdiki + sıradaki mekân `Image` ~2×8 MB + varyant tuvalleri) aynı.
 
 ## v109 sonucu (12 Ara 01:13, J8, `?sira=ters`)
 - Donmalar ters sırada başka adımlara kaydı: kırıntı (44 sn), çerçeve (76–82 sn), parça (85–87 sn), sahne (113–115 sn); normal sırada 28, 55–64, 91 sn civarıydı → **katman değil, süre kaynaklı** (~30 sn aralıklı dalgalar). Gölge/silme adımları bu kez temiz.

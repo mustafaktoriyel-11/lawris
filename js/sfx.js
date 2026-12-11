@@ -38,6 +38,7 @@ const panOf = (x) => (typeof x === 'number' && isFinite(x)) ? Math.max(-0.35, Ma
 
 // ---- Gerçek örnekler (VCSL, CC0): tembel yüklenir; yüklenene dek eski sentez sesler çalar ----
 const SM = {};                 // ad -> { b: AudioBuffer, off: ilk ses saniyesi }
+(window.__lsSesKay = window.__lsSesKay || []).push(SM);   // v110: ölçüm (olcum.js)
 const SNAMES = ['wood1', 'wood2', 'wood3', 'tick', 'clav1', 'clav2', 'cajon1', 'cajon2', 'cajon3', 'timp', 'timpL', 'bd', 'seal',
   'slap1', 'slap2', 'rustle', 'tb_D4', 'tb_A4', 'tb_D5', 'gl_G5', 'gl_C6', 'fcym', 'hbell', 'tri', 'chimes', 'gong',
   // v100: 1–3 satır silme için arp (müzikteki VCSL arp örnekleri; dosya adı sfx_ ön eki olmadan)
@@ -56,6 +57,11 @@ function onsetOf(buf) {
   let k = 0; while (k < n && Math.abs(d[k]) < thr) k++;
   return k >= n ? 0 : Math.max(0, k / buf.sampleRate - 0.0015);
 }
+// v110: music.js ile ortak örnekler (harp_*) iki kez çözülmesin: kayıttaki diğer tablolarda aynı bağlamın tamponu varsa onu kullan
+function ortakTampon(n, c) {
+  for (const T of window.__lsSesKay || []) { if (T === SM || T instanceof Map) continue; const e = T[n]; if (e && e.b && e.b.sampleRate === c.sampleRate) return e; }
+  return null;
+}
 function loadSamples(c) {
   if (smpLoading || !c || typeof fetch !== 'function') return;
   smpLoading = true; smpCtx = c;
@@ -63,6 +69,7 @@ function loadSamples(c) {
   const worker = async () => {
     while (queue.length) {
       const n = queue.shift();
+      const hazir = ortakTampon(n, c); if (hazir) { SM[n] = hazir; continue; }   // v110: müzik aynı arp örneğini zaten çözdüyse paylaş
       try {
         const r = await fetch(new URL('../audio/' + (n.startsWith('harp_') ? '' : 'sfx_') + n + '.mp3', import.meta.url).href);
         if (!r.ok) throw new Error('http ' + r.status);

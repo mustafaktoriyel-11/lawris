@@ -11,6 +11,7 @@ const mk = (cls) => { const e = document.createElement('canvas'); e.className = 
 const stCv = mk('menu-yigin-st'), fxCv = mk('menu-yigin-fx');
 const stc = stCv.getContext('2d'), c = fxCv.getContext('2d');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AZ = !!window.__lsAzBellek;   // v110: düşük bellekli cihaz (00-android.js)
 const COLS = 9, ROWS = 4, SURE_ROT = 0.22, OTUR = 0.17;   // v79: dönüş daha yumuşak; yere oturma (basılma + toz) süresi
 
 let fx0 = 0, fy0 = 0, W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 0, lionB = 0;
@@ -367,7 +368,11 @@ function kareCiz(dt, now) {
 const perde = () => { const c = document.documentElement.classList; return c.contains('acilis') && !c.contains('ac-net'); };
 function kare(now) {
   requestAnimationFrame(kare);
-  if (menu.hidden || document.hidden || perde()) { son = 0; gizliydi = true; return; }
+  if (menu.hidden || document.hidden || perde()) {
+    son = 0; gizliydi = true;
+    if (AZ && menu.hidden && stCv.width) { stCv.width = stCv.height = fxCv.width = fxCv.height = 0; hazir = false; }   // v110: oyunda menü tuvallerini bırak
+    return;
+  }
   if (gizliydi) { gizliydi = false; if (!hazir || Math.abs(menu.clientWidth - W) > 1 || Math.abs(menu.clientHeight - H) > 1) kur(); else measureUI(); }
   if (!hazir) return;
   const dt = son ? Math.min(0.05, (now - son) / 1000) : 0; son = now;

@@ -1,3 +1,9 @@
+/* v110: düşük bellekli cihaz (navigator.deviceMemory <= 2 GB; ör. Galaxy J8). Menü tuvalleri oyunda bırakılır, ses bağlamı 24 kHz.
+   Test: ?azbellek=1 zorla aç, ?azbellek=0 kapat (kalıcı değil). html.az-bellek sınıfı ve window.__lsAzBellek. */
+(function(){
+  try{var m=/[?&]azbellek=([01])(&|$)/.exec(location.search);window.__lsAzBellek=m?m[1]==='1':(navigator.deviceMemory>0&&navigator.deviceMemory<=2);
+    if(window.__lsAzBellek)document.documentElement.classList.add('az-bellek');}catch(e){window.__lsAzBellek=false;}
+})();
 /* Tek seferlik depolama göçü: eski 'lawris.*' anahtarlarını 'lexstack.*' adına taşır (modüllerden önce çalışır). */
 (function(){
   try{

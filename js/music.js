@@ -150,7 +150,9 @@ try { sfxMuted = localStorage.getItem(LS_SFX) === 'off'; } catch (_) { sfxMuted 
 function build() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return false;
-  try { ctx = new AC({ latencyHint: 'playback' }); } catch (_) { ctx = new AC(); }   // büyük tampon: cızırtıya karşı
+  // büyük tampon: cızırtıya karşı. v110: düşük bellekli cihazda 24 kHz (örnekler 32 kHz kayıt; çözülmüş PCM ve yankı/işlem yükü yarıya iner)
+  const opt = { latencyHint: 'playback' }; if (window.__lsAzBellek) opt.sampleRate = 24000;
+  try { ctx = new AC(opt); } catch (_) { try { ctx = new AC({ latencyHint: 'playback' }); } catch (__) { ctx = new AC(); } }
   master = ctx.createGain(); master.gain.value = muted ? 0 : MUSIC_GAIN;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = LP_LO; lp.Q.value = 0.4; mainLp = lp;
   // sınırlayıcı: müzik + efekt üst üste binince kırpılma (cızırtı) olmasın
@@ -301,6 +303,7 @@ const freeAfter = (o, nodes) => o.addEventListener('ended', () => { for (const n
 
 // ---- LİR / KITHARA: Karplus-Strong ile önceden üretilmiş telli çalgı tamponları (N örnek uzunluğuna göre önbellek) ----
 const KS = new Map();
+(window.__lsSesKay = window.__lsSesKay || []).push(KS);
 function ksBuf(N) {
   const key = N + '@' + ctx.sampleRate;
   let b = KS.get(key); if (b) return b;
@@ -482,6 +485,7 @@ const CORE_NAMES = [].concat(
     'dar_ka1', 'dar_ka2', 'dar_slap1', 'fcym1', 'clap1', 'clap2', 'tamb_hit1', 'tamb_hit2', 'tamb_shake1', 'shk1', 'shk2', 'shk3', 'shk4']);
 const LATE_NAMES = [].concat(GROUPS.recL[0].map((e) => e[1]), GROUPS.psal[0].map((e) => e[1]), GROUPS.psalb[0].map((e) => e[1]), GROUPS.hc[0].map((e) => e[1]), ['sfx_wood1', 'sfx_wood2']);
 const SMP = {};            // ad -> { b: AudioBuffer, off: ilk ses saniyesi (kodlayıcı gecikmesine karşı) }
+(window.__lsSesKay = window.__lsSesKay || []).push(SMP);   // v110: ölçüm için çözülmüş ses belleği (olcum.js)
 let sampReady = false, sampLoading = false, useSamp = false;
 const audioUrl = (n) => new URL('../audio/' + n + '.mp3', import.meta.url).href;
 const decode = (ab) => new Promise((res, rej) => {
@@ -495,6 +499,10 @@ function onsetOf(buf) {
   let k = 0; while (k < n && Math.abs(d[k]) < thr) k++;
   return k >= n ? 0 : Math.max(0, k / buf.sampleRate - 0.0015);
 }
+function ortakTampon(n) {
+  for (const T of window.__lsSesKay || []) { if (T === SMP || T instanceof Map) continue; const e = T[n]; if (e && e.b && e.b.sampleRate === ctx.sampleRate) return e; }
+  return null;
+}
 async function loadSamples() {
   if (sampLoading || !ctx) return;
   sampLoading = true;
@@ -504,6 +512,8 @@ async function loadSamples() {
   const worker = async () => {
     while (queue.length && ctx) {
       const n = queue.shift(), isCore = CORE_NAMES.includes(n);
+      const hazir = ortakTampon(n);   // v110: efektler aynı arp örneğini zaten çözdüyse paylaş
+      if (hazir) { SMP[n] = hazir; if (isCore) { coreLeft--; markCore(); } continue; }
       try {
         const r = await fetch(audioUrl(n)); if (!r.ok) throw new Error('http ' + r.status);
         const buf = await decode(await r.arrayBuffer());

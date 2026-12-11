@@ -17,7 +17,9 @@ const SAAT = {
 const yukle = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const saatAl = () => (['sabah', 'gun', 'aksam', 'gece'].find((k) => root.classList.contains('saat-' + k)) || 'aksam');
 
-let anahtar = '', cv = null, sira = 0, kaynak = null, kaynakK = '';
+let anahtar = '', cv = null, sira = 0, kaynak = null, kaynakK = '', sonK = '';
+// v110: düşük bellekli cihaz (00-android.js): menü gizliyken (oyunda) pişmiş tuval bırakılır, menüye dönünce yeniden pişirilir
+const AZ = !!window.__lsAzBellek;
 // v89: uzak (bulanık yan) görsel + ana görsel + güneş ışıkları ekran boyutunda TEK tuvalde birleşir. Tablette menüde
 // bir blok kıpırdayınca tüm katmanlar her karede yeniden birleştiriliyordu (gövde zemini, menü rengi, yanlar, görsel,
 // ışık...): bunlar kapatılınca 35-50 → 55-60 fps. Işıkların yavaş nefesi bu yüzden sabit (ortalama parlaklık).
@@ -65,11 +67,14 @@ function birlestir() {
   cv = e; bgEl.insertBefore(e, bgEl.firstChild);
   anahtar = k;
   root.classList.add('pis', 'pis2');
+  if (AZ) { kaynak = null; sonK = kaynakK; kaynakK = ''; }   // v110: tam boy ara görseller (~10 MB) tutulmaz; ekran boyu değişirse yeniden yüklenir
 }
 async function pisir() {
   if (!destek || !img) return;
   const saat = saatAl(), kis = root.classList.contains('kis'), k = saat + (kis ? '-kis' : '');
   if (k === kaynakK) { birlestir(); return; }
+  if (AZ && k === sonK && cv && anahtar.endsWith('|' + boyut())) return;   // v110: zaten bu saat/temada pişmiş
+  if (AZ && menuEl.hidden) return;   // v110: oyundayken pişirme; menüye dönünce
   const no = ++sira;
   const ad = 'img/menu-tapinak' + (kis ? '-kis' : '') + (saat === 'gece' ? '-gece' : '');
   let a, b;
@@ -96,7 +101,14 @@ async function pisir() {
   kaynak = { c, d, saat, kis }; kaynakK = k;
   birlestir();
 }
-addEventListener('resize', () => { clearTimeout(birlestir.t); birlestir.t = setTimeout(birlestir, 200); });
+const boyut = () => (menuEl.clientWidth || innerWidth) + 'x' + (menuEl.clientHeight || innerHeight);
+addEventListener('resize', () => { clearTimeout(birlestir.t); birlestir.t = setTimeout(() => { if (kaynak) birlestir(); else if (AZ) pisir(); }, 200); });
+if (AZ && menuEl) {
+  new MutationObserver(() => {
+    if (menuEl.hidden) { if (cv) { cv.width = cv.height = 0; cv.remove(); cv = null; } anahtar = ''; sonK = ''; }
+    else pisir();
+  }).observe(menuEl, { attributes: true, attributeFilter: ['hidden'] });
+}
 // Saat/tema sınıfı değişince yeniden pişir (menucanli dakikada bir __lsSaat() çağırır)
 let tm = 0;
 new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(pisir, 60); }).observe(root, { attributes: true, attributeFilter: ['class'] });

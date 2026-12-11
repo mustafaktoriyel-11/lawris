@@ -14,6 +14,7 @@ bg.appendChild(cv);
 const c = cv.getContext('2d'), ci = cvI.getContext('2d');
 let DPRI = 0.5, iA = -1, iB = -1, iG = null;
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AZ = !!window.__lsAzBellek;   // v110: düşük bellekli cihaz (00-android.js)
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
 
@@ -400,7 +401,10 @@ function guncelle() {
     if (!hazir || Math.abs(menu.clientWidth - W) > 1 || Math.abs(menu.clientHeight - H) > 1) { if (!kur()) return; }
     if (azHareket) { cancelAnimationFrame(raf); raf = 0; ciz(0); return; }
     if (!raf) { last = 0; acc = 1; raf = requestAnimationFrame(dongu); }
-  } else if (raf) { cancelAnimationFrame(raf); raf = 0; }
+  } else {
+    if (raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (AZ && menu.hidden && cv.width) { cv.width = cv.height = cvI.width = cvI.height = 0; hazir = false; }   // v110: oyunda tuvalleri bırak (menüye dönünce kur())
+  }
 }
 nextBird = rnd(4, 9);
 saat = window.__lsSaat ? window.__lsSaat() : 'aksam'; geceH = geceA = saat === 'gece' ? 1 : 0;

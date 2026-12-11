@@ -131,11 +131,12 @@ function tablo(sonuc) {
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
   const pm = performance.memory, yanVar = sonuc.some((x) => x.yan);
-  const L2 = ['Lex Stack ölçüm v109 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
+  const L2 = ['Lex Stack ölçüm v110 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
     (pm ? ' · JS bellek sınırı ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' MB' : '')];
   if (TERS) L2.push('Sıra: TERS');
   if (yanVar) L2.push('UYARI: ölçüm sırasında telefon yan tutuldu (Y işaretli adımlar karşılaştırılamaz)');
   const TV = window.__lsTuval;
+  L2.push(bellekSatiri());
   if (TV) L2.push('Tuval: ' + TV.n + ' oluşturuldu, canlı ~' + Math.round(TV.alan() * 4 / 1048576) + ' MB; bağlam kaybı ' + TV.kayip + ', geri ' + TV.geri);
   L2.push('', 'kapalı          fps  p5 tk%  enuzun çizim dnm kyp gc sw  fark');
   sonuc.forEach((s, k) => {
@@ -154,6 +155,26 @@ function tablo(sonuc) {
   return L2.join('\n');
 }
 
+// v110: toplam bellek tahmini: çözülmüş ses (AudioBuffer uzunluk × kanal × 4), canlı tuvaller, sahne görselleri (genişlik × yükseklik × 4)
+export function bellekTahmini() {
+  const gor = new Set(); let ses = 0;
+  for (const T of window.__lsSesKay || []) {
+    for (const e of (T instanceof Map ? T.values() : Object.values(T))) {
+      const b = e && (e.b || e); if (b && b.length && !gor.has(b)) { gor.add(b); ses += b.length * b.numberOfChannels * 4; }
+    }
+  }
+  const TV = window.__lsTuval, tuval = TV ? TV.alan() * 4 : 0;
+  let gorsel = 0; const say = new Set();
+  for (const e of performance.getEntriesByType('resource')) if (/\/img\/.*\.(webp|png|jpg)/.test(e.name)) say.add(e.name.replace(/\?.*/, ''));
+  for (const i of document.images) if (i.complete && i.naturalWidth > 256) gorsel += i.naturalWidth * i.naturalHeight * 4;
+  const core = music.core(), sr = core && core.ctx ? core.ctx.sampleRate : 0, M = 1048576;
+  return { ses: ses / M, tuval: tuval / M, gorsel: gorsel / M, sr, az: !!window.__lsAzBellek, ornek: gor.size, dosya: say.size };
+}
+function bellekSatiri() {
+  const b = bellekTahmini();
+  return 'Bellek: düşük bellek kipi ' + (b.az ? 'AÇIK' : 'kapalı') + ' · ses ' + (b.sr || '?') + ' Hz, ' + b.ornek + ' örnek ~' + b.ses.toFixed(0) + ' MB · tuval ~' +
+    b.tuval.toFixed(0) + ' MB · sayfadaki görseller ~' + b.gorsel.toFixed(0) + ' MB (+ sahne görselleri ~2×8 MB) · toplam ~' + (b.ses + b.tuval + b.gorsel + 16).toFixed(0) + ' MB';
+}
 function pencere(html) {
   let el = document.getElementById('olcum');
   if (!el) { el = document.createElement('div'); el.id = 'olcum'; document.body.appendChild(el); }
