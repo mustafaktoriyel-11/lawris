@@ -107,7 +107,7 @@ function kur() {
   fxCv.style.left = fx0 + 'px'; fxCv.style.top = fy0 + 'px'; fxCv.style.width = (fx1 - fx0) + 'px'; fxCv.style.height = (fy1 - fy0) + 'px';
   stc.setTransform(DPR, 0, 0, DPR, -sx0 * DPR, -sy0 * DPR);
   c.setTransform(DPR, 0, 0, DPR, -fx0 * DPR, -fy0 * DPR);   // çizim koordinatları menüye göre kalır
-  fly = null; lock = null; clr = null; up = null; dirty = []; parts = [];
+  fly = null; lock = null; clr = null; up = null; dirty = []; parts = []; golgeler.clear();
   stCv.style.opacity = 1; fade = null;
   measureUI(); kirli = true; hazir = true;
   return true;
@@ -239,6 +239,21 @@ function sonraki() {
 function basla_fade() { sayac.sifir++; fade = { t: 0 }; stCv.style.opacity = 0; }
 
 // ---------- Çizim ----------
+// v87: parça gölgesi önceden pişirilir. Her karede canvas shadowBlur tablette GPU'yu boğuyordu (bloklar kapalıyken menü 60 fps).
+// Gölge yalnız bulanık siluet; çizerken dönmeden önce aşağı kaydırılır, yani eski cihaz-uzayı gölgesiyle aynı yöne düşer.
+const golgeler = new Map();
+function golgeSprite(key, ring) {
+  let g = golgeler.get(key);
+  if (g) return g;
+  const blur = s * 0.2 * DPR, P = Math.ceil(blur * 1.6) + 2, OFF = ring.width + 2 * P + 16;
+  const e = document.createElement('canvas'); e.width = ring.width + 2 * P; e.height = ring.height + 2 * P;
+  const x = e.getContext('2d');
+  x.shadowColor = 'rgba(0,0,0,0.6)'; x.shadowBlur = blur; x.shadowOffsetX = OFF; x.drawImage(ring, P - OFF, P);
+  g = { cv: e, P };
+  if (golgeler.size > 80) golgeler.clear();
+  golgeler.set(key, g);
+  return g;
+}
 function parcaCiz(f, now) {
   const S = Math.round(s * DPR), kr = (f.r0 + f.rotK) & 3, act = activeSprite(f.t, kr, f.g, S), spr = act.body, sw = spr.width / DPR, sh = spr.height / DPR, pd = act.pad / DPR;
   const ang = f.rotT >= 0 ? ease(f.rotT / SURE_ROT) * Math.PI / 2 : 0;
@@ -251,8 +266,11 @@ function parcaCiz(f, now) {
     c.fillStyle = hg; c.fillRect(-R, -R, 2 * R, 2 * R);
   }
   c.globalAlpha = f.alpha;
+  { const g = golgeSprite(f.t + kr + (f.g ? 'g' : '') + S, act.ring), gp = g.P / DPR;
+    c.save(); c.translate(0, s * 0.06); if (ang) c.rotate(ang);
+    c.drawImage(g.cv, -sw / 2 - pd - gp, -sh / 2 - pd - gp, g.cv.width / DPR, g.cv.height / DPR); c.restore(); }
   if (ang) c.rotate(ang);
-  c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = s * 0.2 * DPR; c.shadowOffsetY = s * 0.06 * DPR; c.drawImage(act.ring, -sw / 2 - pd, -sh / 2 - pd, act.ring.width / DPR, act.ring.height / DPR); c.restore();
+  c.drawImage(act.ring, -sw / 2 - pd, -sh / 2 - pd, act.ring.width / DPR, act.ring.height / DPR);
   c.drawImage(spr, -sw / 2, -sh / 2, sw, sh);
   if (f.g) { // parıltı bandı hücrelerin üzerinden süzülür
     c.beginPath(); for (const [qx, qy] of cellsOf(f.t, kr)) c.rect(-sw / 2 + qx * s, -sh / 2 + qy * s, s, s);
