@@ -22,7 +22,8 @@ const ACIKLAMA = {
   silme: 'satır silme efektlerinin hepsi', parlama: 'silmede sahnenin renklenmesi', imza: 'parçanın imza animasyonu', kirinti: 'savrulan taş kırıntıları', cerceve: 'taş çerçeve',
 };
 
-let L, rnd;
+let L, rnd, sonSil = 0, swReg = null;
+const DONMA = [];
 const tohum = (n) => { let s = n | 0; rnd = () => { s = (s * 1664525 + 1013904223) | 0; return ((s >>> 8) & 0xffff) / 0x10000; }; };
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -47,6 +48,7 @@ function silmeYap(i) {
   const [n, kind] = SILME[i % SILME.length], g = L.board.grid;
   g.splice(0, n);
   for (let k = 0; k < n; k++) { const r = []; for (let x = 0; x < COLS; x++) r.push(hucre()); g.push(r); }
+  sonSil = performance.now();
   L.olcumSil(n, kind);
 }
 
@@ -86,9 +88,11 @@ async function adim(ad, liste, opak, serit, no, ses) {
   const t0 = performance.now(), iv = [];
   let son = 0, olcuyor = false, lt = 0;
   // bellek: 200 ms'de bir JS yığını (yalnız Chrome); 1 MB'tan büyük düşüş = bellek toplama
-  const pm = performance.memory, bel = { gc: 0, mx: 0, son: 0, yan: false };
+  const pm = performance.memory, bel = { gc: 0, mx: 0, son: 0, yan: false, sw: false }, TV = window.__lsTuval, kyp0 = TV ? TV.kayip : 0;
+  const swKur = () => !!(swReg && swReg.installing);
   const belT = setInterval(() => {
     if (yatay()) bel.yan = true;
+    if (olcuyor && swKur()) bel.sw = true;
     if (!olcuyor || !pm) return;
     const u = pm.usedJSHeapSize; if (bel.son && bel.son - u > 1048576) bel.gc++; bel.son = u; if (u > bel.mx) bel.mx = u;
   }, 200);
@@ -97,7 +101,10 @@ async function adim(ad, liste, opak, serit, no, ses) {
     const tik = (t) => {
       const ge = t - t0;
       if (!olcuyor && ge >= ISIN) { olcuyor = true; ciz.t = 0; ciz.n = 0; son = 0; }
-      if (olcuyor) { if (son) iv.push(t - son); son = t; }
+      if (olcuyor) {
+        if (son) { const d = t - son; iv.push(d); if (d > 500) DONMA.push([ad, (ge - ISIN) / 1000, d, sonSil ? t - d - sonSil : -1, swKur()]); }
+        son = t;
+      }
       const kalan = Math.ceil((ISIN + OLC - ge) / 1000);
       if (serit.dataset.k !== String(kalan)) { serit.dataset.k = String(kalan); serit.textContent = 'Ölçüm ' + (no + 1) + '/' + ADIM.length + ' · ' + (liste.length ? (liste === OYUN_KATMAN ? 'hepsi kapalı' : ad + ' kapalı') : ad) + ' · ' + kalan + ' sn · telefonu bırakma, ekrana dokunma'; }
       if (ge >= ISIN + OLC) bitti(); else requestAnimationFrame(tik);
@@ -106,7 +113,7 @@ async function adim(ad, liste, opak, serit, no, ses) {
   });
   clearInterval(dongu); clearInterval(belT); r.draw = ciz0; if (po) po.disconnect(); sesGeri();
   document.removeEventListener('visibilitychange', gz);
-  return { ad, iv, ciz: ciz.n ? ciz.t / ciz.n : 0, lt, gizli, gc: pm ? bel.gc : -1, mb: bel.mx / 1048576, yan: bel.yan };
+  return { ad, iv, ciz: ciz.n ? ciz.t / ciz.n : 0, lt, gizli, gc: pm ? bel.gc : -1, mb: bel.mx / 1048576, yan: bel.yan, sw: bel.sw, kyp: TV ? TV.kayip - kyp0 : -1 };
 }
 
 function tablo(sonuc) {
@@ -122,18 +129,24 @@ function tablo(sonuc) {
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
   const pm = performance.memory, yanVar = sonuc.some((x) => x.yan);
-  const L2 = ['Lex Stack ölçüm v107 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
+  const L2 = ['Lex Stack ölçüm v108 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
     (pm ? ' · JS bellek sınırı ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' MB' : '')];
   if (yanVar) L2.push('UYARI: ölçüm sırasında telefon yan tutuldu (Y işaretli adımlar karşılaştırılamaz)');
-  L2.push('', 'kapalı          fps  p5 tk%  enuzun çizim dnm gc  MB  fark');
+  const TV = window.__lsTuval;
+  if (TV) L2.push('Tuval: ' + TV.n + ' oluşturuldu, canlı ~' + Math.round(TV.alan() * 4 / 1048576) + ' MB; bağlam kaybı ' + TV.kayip + ', geri ' + TV.geri);
+  L2.push('', 'kapalı          fps  p5 tk%  enuzun çizim dnm kyp gc sw  fark');
   sonuc.forEach((s, k) => {
     const r = R[k]; if (!r) return;
     const fark = tabanMi(k) ? '' : (r.tk - tk0 >= 0 ? '+' : '') + (r.tk - tk0).toFixed(0);
     L2.push((s.ad + (s.gizli ? '*' : '') + (s.yan ? 'Y' : '')).padEnd(14) + pad(r.fps.toFixed(0), 5) + pad(r.p5.toFixed(0), 4) + pad(r.tk.toFixed(0), 4) +
-      pad(r.uz.toFixed(0) + 'ms', 8) + pad(s.ciz.toFixed(1), 6) + pad(r.dn, 4) + pad(s.gc < 0 ? '-' : s.gc, 3) + pad(s.mb ? s.mb.toFixed(0) : '-', 4) + pad(fark, 6));
+      pad(r.uz.toFixed(0) + 'ms', 8) + pad(s.ciz.toFixed(1), 6) + pad(r.dn, 4) + pad(s.kyp < 0 ? '-' : s.kyp, 4) + pad(s.gc < 0 ? '-' : s.gc, 3) + pad(s.sw ? 'Y' : '-', 3) + pad(fark, 6));
   });
+  if (DONMA.length) {
+    L2.push('', 'Donmalar (>0,5 sn): adım @sn: süre, son silmeden sonra, sw');
+    for (const [a, at, d, ss, sw] of DONMA) L2.push('  ' + a + ' @' + at.toFixed(1) + ': ' + Math.round(d) + ' ms, silmeden +' + (ss < 0 ? '?' : Math.round(ss)) + ' ms' + (sw ? ', sw kuruluyor' : ''));
+  }
   L2.push('', 'tk% = takılan kare oranı; fark = "hepsi açık"a göre (eksi = iyileşme); çizim = kare başına tahta çizimi (ms)',
-    'dnm = 0,5 sn\'den uzun donma sayısı; gc = bellek toplama sayısı; MB = en yüksek JS belleği; * = arka plana geçti');
+    'dnm = 0,5 sn\'den uzun donma; kyp = tuval bağlamı kaybı; gc = bellek toplama; sw = arka planda yeni sürüm dosyaları indiriliyordu; * = arka plana geçti');
   L2.push('Katmanlar: ' + Object.entries(ACIKLAMA).map(([k, v]) => k + '=' + v).join(', ') + ', müzik kapalı=yalnız efektler, ses kapalı=ses motoru durduruldu');
   return L2.join('\n');
 }
@@ -150,6 +163,7 @@ async function calistir() {
   document.getElementById('olcum').hidden = true;
   let kilit = null; try { kilit = await navigator.wakeLock.request('screen'); } catch (_) { /* yok */ }
   const serit = document.createElement('div'); serit.id = 'olcumSerit'; document.body.appendChild(serit);
+  try { swReg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null; } catch (_) { swReg = null; }
   L.start(); L.setLevel(SEVIYE);
   await bekle(600);   // sahne görseli yüklensin
   const sonuc = [];
@@ -179,8 +193,16 @@ export async function hazirla() {
   const el = pencere('<h2>Performans ölçümü</h2><p>Oyun kendi kendine oynayacak ve aynı sahneyi her katman kapalıyken yeniden ölçecek. Yaklaşık <b>' +
     Math.ceil(sure / 60) + ' dakika</b> sürer (' + sure + ' sn).</p><p>Telefonu <b>dik</b> tut (ekran döndürme kilitli olsun), masaya bırak, ekrana dokunma, uygulamadan çıkma. Ses açık kalsın.</p>' + (yatay() ? '<p style="color:#ffb0a0"><b>Telefon şu an yan duruyor.</b> Dik çevirip sayfayı yenile.</p>' : '') + '' +
     '<button type="button" data-k="bas">Başlat</button><button type="button" data-k="vaz" class="ol-alt">Vazgeç</button>');
+  // yeni sürümün dosyaları (görsel + ~130 ses) arka planda iniyorsa uyar: zayıf telefonda ölçümü bozabilir
+  let reg = null; try { reg = navigator.serviceWorker ? await navigator.serviceWorker.getRegistration() : null; } catch (_) { /* yok */ }
+  const not = document.createElement('p'); el.querySelector('.ol-k').insertBefore(not, el.querySelector('button'));
+  const swT = setInterval(() => {
+    const k = !!(reg && reg.installing);
+    not.innerHTML = k ? '<b style="color:#ffb0a0">Yeni sürümün dosyaları arka planda iniyor.</b> Bu yazı kaybolunca Başlat\'a bas.' : '';
+  }, 500);
   el.onclick = (e) => {
     const k = e.target.dataset && e.target.dataset.k;
+    if (k === 'bas') clearInterval(swT);
     if (k === 'bas') { el.onclick = null; calistir().catch((x) => { pencere('<h2>Ölçüm durdu</h2><pre></pre>').querySelector('pre').textContent = String(x && x.stack || x); }); }
     else if (k === 'vaz') location.href = location.pathname;
   };

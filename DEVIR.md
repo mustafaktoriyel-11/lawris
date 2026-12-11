@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 00:15)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v107**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v108**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -67,6 +67,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v108 (12 Ara 00:55) — J8 donma teşhisi
+- J8 v107: JS belleği 26 MB sabit, gc 0 → JS bellek toplama değil. Ses/müzik kapalı adımlarda donma yok, ses kapalı −15. Donmalar üç ölçümde de gölge/silme/parlama/hepsi kapalı adımlarında (1,1–5,8 sn).
+- Yeni şüpheli: her sürümde `CACHE` adı değişince service worker tüm görselleri + ~130 sesi baştan indirir; kullanıcı ölçümleri hep gönderimden hemen sonra yaptı → indirme ölçümle çakışıyordu. Diğer şüpheli: tuval belleği (yerelde 558 tuval, canlı ~84 MB, DPR 2,625) → GPU belleği yetmeyince bağlam kaybı.
+- `index.html` başında (`?olcum=1` iken) `getContext` sarmalanır: `window.__lsTuval` (contextlost/contextrestored sayısı, oluşturulan tuval, canlı alan WeakRef ile). `olcum.js`: kyp (adımda bağlam kaybı), sw (adımda SW kuruluyordu), donma listesi (adım, saniye, süre, son silmeden sonra kaç ms, sw); başlangıçta SW indiriyorsa uyarı ("bu yazı kaybolunca Başlat").
+- Sonraki: sw kuruluyorken donuyorsa → görsel/sesleri sürüm adından bağımsız ayrı önbellekte tut (değişmeyen dosyalar her sürümde yeniden inmesin). Bağlam kaybı varsa → düşük bellekli cihazda tuval belleğini azalt (oyunda menü tuvallerini bırak, sahne aşama sürümlerini azalt).
 
 ## v107 (12 Ara 00:45) — ölçüme ses ve bellek
 - v106 Android 10 sonucu: hepsi açık %9/%8 takılma, 51/43 fps; hiçbir katman gürültüden büyük fark yaratmıyor → bu telefonda çizim sorunu çözüldü. J8 v106 ölçümü telefon YAN tutulduğu için geçersiz (tuval 143×263), ama her şey kapalıyken de 1,2–3 sn donmalar var → J8 donmaları çizim dışı. Kullanıcı oyunda ses kesilmesi de yaşamış.
