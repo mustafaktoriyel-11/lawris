@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 00:15)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v108**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v109**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -67,6 +67,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v109 (12 Ara 01:08) — ters sıra testi
+- J8 v108 iki ölçüm: SW indirmesi yalnız 1. adımda, bağlam kaybı 0, canlı tuval ~47 MB → indirme ve tuval kaybı elendi. Donmalar 5 ölçümün hepsinde aynı adımlarda: gölge (4.), silme (7.), bazen parlama (8.), hepsi kapalı (11.); gölge adımında 5 donma adım boyunca yayılmış, silmede bir 7,5 sn. Bu adımlar daha AZ iş yapıyor → hipotez: kullanılmayan büyük ara tuvaller (gölge: sil/halo/drop/comb; silme: colVeil, ışıma) boşta kalınca GPU belleği boşaltma/geri yükleme tıkanması (Adreno 506, 2 GB). Diğer ihtimal: süreye bağlı (ısınma vb.).
+- `olcum.js` `?sira=ters`: adımlar ters sırada; donma listesinde ölçüm başından geçen süre. Donmalar yine gölge/silme adımlarındaysa → katman kaynaklı; aynı saniyelerdeyse → süre kaynaklı.
 
 ## v108 (12 Ara 00:55) — J8 donma teşhisi
 - J8 v107: JS belleği 26 MB sabit, gc 0 → JS bellek toplama değil. Ses/müzik kapalı adımlarda donma yok, ses kapalı −15. Donmalar üç ölçümde de gölge/silme/parlama/hepsi kapalı adımlarında (1,1–5,8 sn).

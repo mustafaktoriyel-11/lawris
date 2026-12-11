@@ -22,7 +22,9 @@ const ACIKLAMA = {
   silme: 'satır silme efektlerinin hepsi', parlama: 'silmede sahnenin renklenmesi', imza: 'parçanın imza animasyonu', kirinti: 'savrulan taş kırıntıları', cerceve: 'taş çerçeve',
 };
 
-let L, rnd, sonSil = 0, swReg = null;
+let L, rnd, sonSil = 0, swReg = null, bas0 = 0;
+// v109: ?sira=ters adımları ters sırada oynatır (donma katmandan mı, geçen süreden mi ayırmak için)
+const TERS = /[?&]sira=ters(&|$)/.test(location.search);
 const DONMA = [];
 const tohum = (n) => { let s = n | 0; rnd = () => { s = (s * 1664525 + 1013904223) | 0; return ((s >>> 8) & 0xffff) / 0x10000; }; };
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -102,7 +104,7 @@ async function adim(ad, liste, opak, serit, no, ses) {
       const ge = t - t0;
       if (!olcuyor && ge >= ISIN) { olcuyor = true; ciz.t = 0; ciz.n = 0; son = 0; }
       if (olcuyor) {
-        if (son) { const d = t - son; iv.push(d); if (d > 500) DONMA.push([ad, (ge - ISIN) / 1000, d, sonSil ? t - d - sonSil : -1, swKur()]); }
+        if (son) { const d = t - son; iv.push(d); if (d > 500) DONMA.push([ad, (ge - ISIN) / 1000, d, sonSil ? t - d - sonSil : -1, swKur(), (t - d - bas0) / 1000]); }
         son = t;
       }
       const kalan = Math.ceil((ISIN + OLC - ge) / 1000);
@@ -125,12 +127,13 @@ function tablo(sonuc) {
     return { fps: 1000 * n / top, p5: 1000 / so[Math.floor(n * 0.95)], tk: 100 * s.iv.filter((x) => x > hz * 1.5).length / n, uz: so[n - 1], dn: s.iv.filter((x) => x > 500).length };
   };
   const R = sonuc.map(satir);
-  const tabanMi = (k) => !ADIM[k][1].length && !ADIM[k][2] && !ADIM[k][3];
+  const tabanMi = (k) => { const a = sonuc[k].tanim; return !a[1].length && !a[2] && !a[3]; };
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
   const pm = performance.memory, yanVar = sonuc.some((x) => x.yan);
-  const L2 = ['Lex Stack ölçüm v108 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
+  const L2 = ['Lex Stack ölçüm v109 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
     (pm ? ' · JS bellek sınırı ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' MB' : '')];
+  if (TERS) L2.push('Sıra: TERS');
   if (yanVar) L2.push('UYARI: ölçüm sırasında telefon yan tutuldu (Y işaretli adımlar karşılaştırılamaz)');
   const TV = window.__lsTuval;
   if (TV) L2.push('Tuval: ' + TV.n + ' oluşturuldu, canlı ~' + Math.round(TV.alan() * 4 / 1048576) + ' MB; bağlam kaybı ' + TV.kayip + ', geri ' + TV.geri);
@@ -142,8 +145,8 @@ function tablo(sonuc) {
       pad(r.uz.toFixed(0) + 'ms', 8) + pad(s.ciz.toFixed(1), 6) + pad(r.dn, 4) + pad(s.kyp < 0 ? '-' : s.kyp, 4) + pad(s.gc < 0 ? '-' : s.gc, 3) + pad(s.sw ? 'Y' : '-', 3) + pad(fark, 6));
   });
   if (DONMA.length) {
-    L2.push('', 'Donmalar (>0,5 sn): adım @sn: süre, son silmeden sonra, sw');
-    for (const [a, at, d, ss, sw] of DONMA) L2.push('  ' + a + ' @' + at.toFixed(1) + ': ' + Math.round(d) + ' ms, silmeden +' + (ss < 0 ? '?' : Math.round(ss)) + ' ms' + (sw ? ', sw kuruluyor' : ''));
+    L2.push('', 'Donmalar (>0,5 sn): adım @adımdaki sn (ölçüm başından sn): süre, son silmeden sonra, sw');
+    for (const [a, at, d, ss, sw, top] of DONMA) L2.push('  ' + a + ' @' + at.toFixed(1) + ' (' + top.toFixed(0) + ' sn): ' + Math.round(d) + ' ms, silmeden +' + (ss < 0 ? '?' : Math.round(ss)) + ' ms' + (sw ? ', sw kuruluyor' : ''));
   }
   L2.push('', 'tk% = takılan kare oranı; fark = "hepsi açık"a göre (eksi = iyileşme); çizim = kare başına tahta çizimi (ms)',
     'dnm = 0,5 sn\'den uzun donma; kyp = tuval bağlamı kaybı; gc = bellek toplama; sw = arka planda yeni sürüm dosyaları indiriliyordu; * = arka plana geçti');
@@ -167,7 +170,9 @@ async function calistir() {
   L.start(); L.setLevel(SEVIYE);
   await bekle(600);   // sahne görseli yüklensin
   const sonuc = [];
-  for (let k = 0; k < ADIM.length; k++) { const [ad, liste, opak, ses] = ADIM[k]; sonuc.push(await adim(ad, liste, opak, serit, k, ses)); }
+  bas0 = performance.now();
+  const SIRA = TERS ? ADIM.slice().reverse() : ADIM;
+  for (let k = 0; k < SIRA.length; k++) { const [ad, liste, opak, ses] = SIRA[k]; const r = await adim(ad, liste, opak, serit, k, ses); r.tanim = SIRA[k]; sonuc.push(r); }
   oyunKapat([]);
   serit.remove();
   if (L.state === 'play') L.act.pause();
