@@ -1,4 +1,4 @@
-# Lex Stack — Devir notu (12 Aralık 2026, 00:15)
+# Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v109**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
@@ -62,11 +62,18 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## İLK İŞ (yeni oturum)
-1. **v106 telefon ölçümü** (`?olcum=1`, Android 10 telefon + Samsung J8). Önceki sonuçlar: v104 Android 10 hepsi açık %63/%76 takılma → v105 %19/%13 (imza kapalı %5, gölge kapalı en uzun kare 100 ms). J8 v105 (DPR 1,75, 2 GB): hepsi açık %57/%35, imza kapalı %19; her şey kapalıyken bile 36 fps / %6 ve 2 sn'lik tek kareler → J8'de çizim dışı yük var (bellek toplama / ses / DOM şüphesi), ayrıca bakılacak.
-2. v106'dan sonra hâlâ pahalıysa: parlama sırasında gölge eski yoldan (3 çizim); kırıntılar (144 dönen drawImage); J8 için düşük grafik kipi düşünülebilir.
+1. **J8 (2 GB) bellek azaltma — kullanıcı onayladı, başlanacak.** Teşhis (v104–v109 ölçümleri, ayrıntı aşağıda): J8'de ~her 30 sn'de 2–5 sn süren takılma dalgaları; katmandan, sesten (ses kapalı adımları kısa), JS GC'den (26 MB sabit), SW indirmesinden ve tuval kaybından bağımsız; ters sıra testiyle süreye bağlı olduğu kesinleşti. Kullanıcı oyunda ses kesilmesi de yaşamış. En güçlü aday: Android bellek baskısı (çözülmüş görseller + ses örnekleri + tuvaller). Plan, yalnız `navigator.deviceMemory <= 2` cihazlarda:
+   a. Ses örneklerini düşük örnekleme hızında tut (ör. AudioContext `sampleRate: 22050` ya da örnekleri yeniden örnekleyip mono'ya indir; ~130 örnek, tahminen 60–90 MB PCM). Önce gerçek PCM boyutunu ölç (decode edilen AudioBuffer'ların length × kanal × 4).
+   b. Oyun sırasında menünün büyük görsellerini/tuvallerini bırak (`menupisir.js` `.mm-tek`, menucanli/menuyigin tuvalleri, menü img'leri), menüye dönünce yeniden kur.
+   c. Gerekirse sahne görsellerini daha düşük çözünürlükte çöz, sahne aşama sürümlerini (sahne.js keepSet) azalt.
+   d. Ölçüme toplam bellek tahmini ekle (ses PCM MB + çözülmüş görsel MB + tuval MB). Doğrulama: J8'de normal oyunla (ölçüm değil) ses kesilmesi/takılma kaldı mı; `?olcum=1` donma listesi.
+2. Android 10 / A35 telefonda çizim sorunu çözüldü (v106: %9/%8 takılma, katman farkları gürültü düzeyinde). J8'de silme efektleri (imza/kırıntı) hâlâ ölçülür derecede pahalı → bellek işinden sonra gerekirse düşük grafik kipi (daha az kırıntı, imza ışıması kapalı; otomatik ya da ayarlardan).
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v109 sonucu (12 Ara 01:13, J8, `?sira=ters`)
+- Donmalar ters sırada başka adımlara kaydı: kırıntı (44 sn), çerçeve (76–82 sn), parça (85–87 sn), sahne (113–115 sn); normal sırada 28, 55–64, 91 sn civarıydı → **katman değil, süre kaynaklı** (~30 sn aralıklı dalgalar). Gölge/silme adımları bu kez temiz.
 
 ## v109 (12 Ara 01:08) — ters sıra testi
 - J8 v108 iki ölçüm: SW indirmesi yalnız 1. adımda, bağlam kaybı 0, canlı tuval ~47 MB → indirme ve tuval kaybı elendi. Donmalar 5 ölçümün hepsinde aynı adımlarda: gölge (4.), silme (7.), bazen parlama (8.), hepsi kapalı (11.); gölge adımında 5 donma adım boyunca yayılmış, silmede bir 7,5 sn. Bu adımlar daha AZ iş yapıyor → hipotez: kullanılmayan büyük ara tuvaller (gölge: sil/halo/drop/comb; silme: colVeil, ışıma) boşta kalınca GPU belleği boşaltma/geri yükleme tıkanması (Adreno 506, 2 GB). Diğer ihtimal: süreye bağlı (ısınma vb.).
