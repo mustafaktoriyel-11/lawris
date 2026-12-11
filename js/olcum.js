@@ -4,6 +4,7 @@
 import { KAPAT, oyunKapat, OYUN_KATMAN } from './render.js';
 import { COLS, ROWS, nextId } from './board.js';
 import { TYPES, cellsOf } from './pieces.js';
+import { music } from './music.js';
 
 const ISIN = 1000, OLC = 8000, DONGU = 1400, SEVIYE = 10;
 const SILME = [[4, 'tokmak'], [1, 'sutun'], [3, 'kilic'], [2, 'terazi'], [4, 'kanun'], [1, 'kalem'], [3, 'paragraf']];
@@ -12,6 +13,8 @@ const ADIM = [
   ['sahne', ['sahne']], ['izgara', ['izgara']], ['golge', ['golge']], ['parca', ['parca']], ['cerceve', ['cerceve']],
   ['silme', ['silme']], ['parlama', ['parlama']], ['imza', ['imza']], ['kirinti', ['kirinti']],
   ['hepsi kapalı', OYUN_KATMAN],
+  ['müzik kapalı', [], false, 'muzik'],
+  ['ses kapalı', [], false, 'ses'],
   ['hepsi açık (2)', []],
 ];
 const ACIKLAMA = {
@@ -56,8 +59,20 @@ function cihaz() {
 }
 
 // Bir adım: ısınma + ölçüm. Kare aralıkları, çizim süresi, uzun görevler
-async function adim(ad, liste, opak, serit, no) {
+// v107: ses adımları. muzik: zamanlayıcı durur (efektler çalar); ses: ses bağlamı tamamen askıya alınır (yankılar dahil)
+function sesAyar(k) {
+  const core = music.core(), ctx = core && core.ctx;
+  if (k === 'muzik' || k === 'ses') music.pause();
+  if (k === 'ses' && ctx) { try { ctx.suspend(); } catch (_) { /* yoksay */ } }
+  return () => {
+    if (k === 'ses' && ctx) { try { ctx.resume(); } catch (_) { /* yoksay */ } }
+    if (k === 'muzik' || k === 'ses') music.resume();
+  };
+}
+const yatay = () => innerWidth > innerHeight;
+async function adim(ad, liste, opak, serit, no, ses) {
   if (opak) L.renderer.opakYap();
+  const sesGeri = sesAyar(ses);
   oyunKapat(liste);
   tohum(7);   // her adım aynı yığın ve silme dizisi
   yiginKur();
@@ -70,6 +85,13 @@ async function adim(ad, liste, opak, serit, no) {
   document.addEventListener('visibilitychange', gz);
   const t0 = performance.now(), iv = [];
   let son = 0, olcuyor = false, lt = 0;
+  // bellek: 200 ms'de bir JS yığını (yalnız Chrome); 1 MB'tan büyük düşüş = bellek toplama
+  const pm = performance.memory, bel = { gc: 0, mx: 0, son: 0, yan: false };
+  const belT = setInterval(() => {
+    if (yatay()) bel.yan = true;
+    if (!olcuyor || !pm) return;
+    const u = pm.usedJSHeapSize; if (bel.son && bel.son - u > 1048576) bel.gc++; bel.son = u; if (u > bel.mx) bel.mx = u;
+  }, 200);
   let po = null; try { po = new PerformanceObserver((l) => { if (olcuyor) lt += l.getEntries().length; }); po.observe({ type: 'longtask' }); } catch (_) { /* yok */ }
   await new Promise((bitti) => {
     const tik = (t) => {
@@ -82,9 +104,9 @@ async function adim(ad, liste, opak, serit, no) {
     };
     requestAnimationFrame(tik);
   });
-  clearInterval(dongu); r.draw = ciz0; if (po) po.disconnect();
+  clearInterval(dongu); clearInterval(belT); r.draw = ciz0; if (po) po.disconnect(); sesGeri();
   document.removeEventListener('visibilitychange', gz);
-  return { ad, iv, ciz: ciz.n ? ciz.t / ciz.n : 0, lt, gizli };
+  return { ad, iv, ciz: ciz.n ? ciz.t / ciz.n : 0, lt, gizli, gc: pm ? bel.gc : -1, mb: bel.mx / 1048576, yan: bel.yan };
 }
 
 function tablo(sonuc) {
@@ -93,21 +115,26 @@ function tablo(sonuc) {
   const satir = (s) => {
     const n = s.iv.length; if (!n) return null;
     const so = s.iv.slice().sort((a, b) => a - b), top = s.iv.reduce((a, b) => a + b, 0);
-    return { fps: 1000 * n / top, p5: 1000 / so[Math.floor(n * 0.95)], tk: 100 * s.iv.filter((x) => x > hz * 1.5).length / n, uz: so[n - 1] };
+    return { fps: 1000 * n / top, p5: 1000 / so[Math.floor(n * 0.95)], tk: 100 * s.iv.filter((x) => x > hz * 1.5).length / n, uz: so[n - 1], dn: s.iv.filter((x) => x > 500).length };
   };
   const R = sonuc.map(satir);
-  const tabanMi = (k) => !ADIM[k][1].length && !ADIM[k][2];
+  const tabanMi = (k) => !ADIM[k][1].length && !ADIM[k][2] && !ADIM[k][3];
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
-  const L2 = ['Lex Stack ölçüm v106 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz', '',
-    'kapalı            fps  p5 tklm%  enuzun  çizim  fark'];
+  const pm = performance.memory, yanVar = sonuc.some((x) => x.yan);
+  const L2 = ['Lex Stack ölçüm v107 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
+    (pm ? ' · JS bellek sınırı ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' MB' : '')];
+  if (yanVar) L2.push('UYARI: ölçüm sırasında telefon yan tutuldu (Y işaretli adımlar karşılaştırılamaz)');
+  L2.push('', 'kapalı          fps  p5 tk%  enuzun çizim dnm gc  MB  fark');
   sonuc.forEach((s, k) => {
     const r = R[k]; if (!r) return;
     const fark = tabanMi(k) ? '' : (r.tk - tk0 >= 0 ? '+' : '') + (r.tk - tk0).toFixed(0);
-    L2.push((s.ad + (s.gizli ? '*' : '')).padEnd(16) + pad(r.fps.toFixed(0), 5) + pad(r.p5.toFixed(0), 4) + pad(r.tk.toFixed(0), 6) + pad(r.uz.toFixed(0) + 'ms', 8) + pad(s.ciz.toFixed(1), 7) + pad(fark, 6));
+    L2.push((s.ad + (s.gizli ? '*' : '') + (s.yan ? 'Y' : '')).padEnd(14) + pad(r.fps.toFixed(0), 5) + pad(r.p5.toFixed(0), 4) + pad(r.tk.toFixed(0), 4) +
+      pad(r.uz.toFixed(0) + 'ms', 8) + pad(s.ciz.toFixed(1), 6) + pad(r.dn, 4) + pad(s.gc < 0 ? '-' : s.gc, 3) + pad(s.mb ? s.mb.toFixed(0) : '-', 4) + pad(fark, 6));
   });
-  L2.push('', 'tklm% = takılan kare oranı; fark = "hepsi açık"a göre (eksi = iyileşme)', 'çizim = kare başına tahta çizimi (ms); * = ölçüm sırasında uygulama arka plana geçti');
-  L2.push('Katmanlar: ' + Object.entries(ACIKLAMA).map(([k, v]) => k + '=' + v).join(', '));
+  L2.push('', 'tk% = takılan kare oranı; fark = "hepsi açık"a göre (eksi = iyileşme); çizim = kare başına tahta çizimi (ms)',
+    'dnm = 0,5 sn\'den uzun donma sayısı; gc = bellek toplama sayısı; MB = en yüksek JS belleği; * = arka plana geçti');
+  L2.push('Katmanlar: ' + Object.entries(ACIKLAMA).map(([k, v]) => k + '=' + v).join(', ') + ', müzik kapalı=yalnız efektler, ses kapalı=ses motoru durduruldu');
   return L2.join('\n');
 }
 
@@ -126,7 +153,7 @@ async function calistir() {
   L.start(); L.setLevel(SEVIYE);
   await bekle(600);   // sahne görseli yüklensin
   const sonuc = [];
-  for (let k = 0; k < ADIM.length; k++) { const [ad, liste, opak] = ADIM[k]; sonuc.push(await adim(ad, liste, opak, serit, k)); }
+  for (let k = 0; k < ADIM.length; k++) { const [ad, liste, opak, ses] = ADIM[k]; sonuc.push(await adim(ad, liste, opak, serit, k, ses)); }
   oyunKapat([]);
   serit.remove();
   if (L.state === 'play') L.act.pause();
@@ -150,7 +177,7 @@ export async function hazirla() {
   for (let i = 0; i < 160 && document.documentElement.classList.contains('acilis'); i++) await bekle(50);   // açılış animasyonu bitsin
   const sure = Math.round(ADIM.length * (ISIN + OLC) / 1000 + 1);
   const el = pencere('<h2>Performans ölçümü</h2><p>Oyun kendi kendine oynayacak ve aynı sahneyi her katman kapalıyken yeniden ölçecek. Yaklaşık <b>' +
-    Math.ceil(sure / 60) + ' dakika</b> sürer (' + sure + ' sn).</p><p>Telefonu masaya bırak, ekrana dokunma, uygulamadan çıkma. Ses açık kalabilir.</p>' +
+    Math.ceil(sure / 60) + ' dakika</b> sürer (' + sure + ' sn).</p><p>Telefonu <b>dik</b> tut (ekran döndürme kilitli olsun), masaya bırak, ekrana dokunma, uygulamadan çıkma. Ses açık kalsın.</p>' + (yatay() ? '<p style="color:#ffb0a0"><b>Telefon şu an yan duruyor.</b> Dik çevirip sayfayı yenile.</p>' : '') + '' +
     '<button type="button" data-k="bas">Başlat</button><button type="button" data-k="vaz" class="ol-alt">Vazgeç</button>');
   el.onclick = (e) => {
     const k = e.target.dataset && e.target.dataset.k;
