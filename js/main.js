@@ -684,10 +684,10 @@ const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: re
     return { iptal: () => clearTimeout(tm) };
   };
   const pb = $('play'); let basildi = false, acilis = 0;
-  const pk = basKur(pb, { mesgul: () => !!acilis, bas: () => { basildi = true; haptic.lock(); } });
+  const pk = basKur(pb, { mesgul: () => !!acilis, bas: () => { basildi = haptic.lock(); } });
   pb.addEventListener('click', () => {
     if (acilis) return;
-    if (!basildi) haptic.lock();   // klavye / erişilebilirlik ile basıldı
+    if (!basildi) haptic.lock();   // klavye / erişilebilirlik ile basıldı ya da ilk dokunuşta pointerdown titreşimi engellendi (v95)
     basildi = false; pk.iptal(); pb.classList.add('basili');
     acilis = setTimeout(() => { acilis = 0; pb.classList.remove('basili'); start(); }, azHareketMi() ? 0 : 150);
   });

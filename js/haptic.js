@@ -3,9 +3,15 @@ const KEY = 'lexstack.vib';
 let on = true;
 try { on = localStorage.getItem(KEY) !== 'off'; } catch (_) { on = true; }
 export const vibSupported = () => typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+// v95: tarayıcı ilk dokunuşun pointerdown anında titreşimi engeller (kullanıcı etkileşimi parmak kalkınca sayılır);
+// buzz gerçekten titreşip titremediğini döndürür, çağıran gerekirse click'te yeniden dener.
 function buzz(p) {
-  if (!on || !vibSupported()) return;
-  try { navigator.vibrate(p); } catch (_) { /* yoksay */ }
+  if (!on || !vibSupported()) return false;
+  try {
+    const ua = navigator.userActivation;
+    if (ua && !ua.hasBeenActive) return false;
+    return navigator.vibrate(p) !== false;
+  } catch (_) { return false; }
 }
 export const haptic = {
   isOn() { return on; },
@@ -14,7 +20,7 @@ export const haptic = {
     try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (_) { /* yoksay */ }
     if (on) buzz(12);
   },
-  lock() { buzz(12); },
+  lock() { return buzz(12); },
   // Denarius ödemesi: sikke şıkırtısıyla aynı ritimde kısa tıkırtılar
   sikke() { buzz([8, 45, 8, 50, 8, 60, 14]); },
   drop() { buzz(18); },
