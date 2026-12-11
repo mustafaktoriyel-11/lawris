@@ -1239,3 +1239,10 @@ html.k-css #menu *, html.k-css #menu *::before, html.k-css #menu *::after, html.
 
 /* v85: menü açıkken altındaki oyun tahtası ve üst şerit çizilmesin (tam ekran katman, tablette GPU doluluğu) */
 #stage:has(> #menu:not([hidden])) > #board, #app:has(#menu:not([hidden])) > #hud { visibility: hidden; }
+
+/* v88 performans testi: katman katman (?kapat=far,bg,isik,renk). Yalnız adreste verilirse */
+html.k-far #menu .mm-far { display: none !important; }
+html.k-bg #menu .mm-img { display: none !important; }
+html.k-isik #menu .mm-isik { display: none !important; }
+html.k-renk #menu.mm { background: transparent !important; }
+html.k-renk body { background: #000 !important; }
