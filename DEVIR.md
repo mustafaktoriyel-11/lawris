@@ -1,6 +1,6 @@
-# Lex Stack — Devir notu (11 Aralık 2026, 15:10)
+# Lex Stack — Devir notu (11 Aralık 2026, 16:45)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v94**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v100**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -59,9 +59,18 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## İLK İŞ (yeni oturum)
-1. **v94 APK'sının geri bildirimi:** 11 Ara ~15:12'de `gh workflow run android.yml --ref main` ile derlendi (bu notu içeren commit'ten sonra). Kullanıcıdan iste: uygulamada menü akıcılığı (Android WebView; en baştaki 24 fps ölçümü uygulamadandı), Oyna düğmesinin gömülmesi + titreşimi (**gerçek cihazda ilk titreşim denemesi**), Liberati kapalı dosya kartı. Uygulamada ölçer yok (adres çubuğu yok); gerekirse Deneme modunda `?fps=1` eşdeğeri bir anahtar eklenebilir ya da ekran kaydı (aşağıdaki ölçüm betiği).
-2. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarlanacak (kullanıcı: "tekrar güncellenecek"), Deneme raporu. Ayrıntı: "Sıradaki işler".
-3. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok.
+1. **v100 APK'sının geri bildirimi:** 11 Ara ~16:45'te bu notu içeren `[apk]` commit'iyle derlendi. Kullanıcıdan iste: Oyna titreşimi (webde çalıştığı doğrulandı, uygulamada ilk kez), menüde aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
+2. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarlanacak, Deneme raporu. Ayrıntı: "Sıradaki işler".
+3. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister (her web gönderiminde değil).
+
+## Son oturum (11 Ara, 15:24–16:45, v95–v100) — özet
+- **Depo:** yazma yetkisiyle `/home/claude/lawris` klonunda çalışıldı (add_repo access push).
+- **v95 Oyna titreşimi:** Chrome, dokunmatikte ilk dokunuşun `pointerdown` anında `navigator.vibrate`'i engelliyor (etkinleşme parmak kalkınca). `haptic.js` `buzz` artık titreyip titremediğini döndürür (`navigator.userActivation.hasBeenActive` kontrolü); engellenirse `click`'te yeniden denenir (main.js `basKur`/`basildi`).
+- **v98:** Oyna ve "Duruşmayı aç" `haptic.dugme()` = 28 ms (12 ms basılı parmakta hissedilmiyordu; oyun içi 12 ms hissediliyor). Kullanıcı doğruladı: çalışıyor. **Deneme modunda** ayarlardaki "v1.0.0" yanında web derleme numarası (`· w100`, `#mmVer[data-w]`): telefonda hangi sürüm çalışıyor görmek için. Telefon eski sürümü çalıştırabiliyor: sekmeyi kapatıp aç.
+- **v96 oyun içi tomar:** maskot balonları (`maskot.js` `build`) menüdeki aslanın parşömen tomarı gibi: `.bubble.tomar` > `.tm-k` (kâğıt, clip-path ile açılır) + `.tm-r1/.tm-r2` makaralar (transform). Yön maskottan uzağa: kedi soldan, yan aslan sağdan, büyük aslan ortadan. Süre sonunda aynı kareler ters oynar (`--dur`). Oyun sonu kedisi ve rehber balonları eski tarzda (kullanıcıya soruldu, cevap yok).
+- **v97 menü aslanına dokunma** (`menusoz.js`): görünmez `.mm-aslan-dok` (aslan boyu, en az 48 px). Tomar kapalıysa son söz yeniden açılır; açıksa sarılır ve sıradaki sözle açılır (sıra `hepsi()`: Yılbaşı sözü → Liberati haberi → özdeyişler). Baş sallama `lk-bas` (yalnız translate/scale), `sfx.hold()` hışırtı + titreşim; açılırken gelen dokunuş yok sayılır. i18n `soz.dokun`.
+- **v99 Hüküm yazısı** (`#flash`, main.js `flash(text, rows)`): yalnız **3 satırda "Hüküm!"**, **4 satırda "Emsal karar!"** (kullanıcı: "Oybirliğiyle" gereksiz; 1–2 satırda yazı yok). Silinen satırların hemen üstünde (`renderer.rowCss(min(rows) - 1.3)`, en üstteki 3 sıraya çıkmaz) ki parça imza animasyonunu örtmesin; koyu kenarlı altın + koyu şerit. Aslan artık bu sözleri söylemiyor (`aslanHukum` çağrısı kalktı).
+- **v100 satır silme sesi** (`sfx.js` `clearSamples`): pesten tize. 1 satır arpta Re3+La3; 2 satır Re3 La3 Re4 + yumuşak timpani; 3 satır La4'e kadar beş nota + alçak arp akoru + timpani; **çan/glokenspiel/gong/ışıltı yalnız 4+ satırda**. Arp örnekleri müziktekiler (`audio/harp_*`, sfx listesine eklendi, `harpNote`). Parça imzaları değişmedi (kılıç ve terazi hâlâ tiz metal; kullanıcı şimdilik sorun yok dedi).
 
 ## Menü performansı — ne öğrenildi (11 Ara öğleden sonra, v82→v94)
 Tablet (DPR 1,5, 1320×2040 civarı, 60 Hz, Chrome) menüde 24 fps / %84 atlanan kareden 60 fps / ~%5 takılmaya çıktı. Oyun ekranı zaten 58 fps idi. JS hiçbir aşamada sorun değildi (kare başına 1–3 ms); sorun hep **GPU / birleştirme (compositing)** idi. Yeni bir menü öğesi eklerken bu kurallara uy:
@@ -79,7 +88,7 @@ Tablet (DPR 1,5, 1320×2040 civarı, 60 Hz, Chrome) menüde 24 fps / %84 atlanan
 - Kış testi: `?mevsim=kis` (+ `&saat=gece`). Ölçümler: normal tema 43/614, karlı gündüz 27/629, kış gecesi 18/579 takılma (10 sn).
 - Ekran kaydı ölçüm betiği (gerekirse): kareleri `ffmpeg -fps_mode passthrough` + `showinfo` zaman damgalarıyla oku, 270 px genişliğe küçült, ardışık fark eşiği 30, >40 değişen piksel = hareket; aralık dağılımı 16/33/50 ms.
 
-## Son oturum (11 Ara, 13:17–15:10) — özet
+## Önceki oturum (11 Ara, 13:17–15:10) — özet
 - DEVIR.md okundu, menü akıcılığı tablet ekran kayıtları ve `?fps=1` ekran görüntüleriyle adım adım çözüldü (yukarıdaki bölüm). Sürümler: v83 `?kapat=` → v84 ölçer → v85 gizli tahta + küçük blok tuvali → v86 ışıklar ayrı tuvale → v87 parça gölgesi pişirildi → v88 katman testi → v89 zemin tek tuvalde → v90 yığın gölgesi tek bulanıklaştırma → v91 takılma kaydı → v92 aslan katmanları + Oyna ışıması → v93/v94 düğmeler + Liberati.
 - Yanlış izler (tekrar deneme): yalnız gölgeyi pişirmek (v87) ve yığın gölgesi (v90) tek başına fark yaratmadı; "her şey kapalı = 60" sabit katmanların ucuz olduğunu kanıtlamıyor.
 - **Oyna düğmesi (v93–v94):** parmak değer değmez gömülür (4 px iner, gölge küçülür, iç yüz kararır) + 12 ms titreşim (`haptic.lock`), basılı görünüm en az 140 ms (`basKur()`, main.js; mobil Chrome kısa dokunuşta `:active` göstermiyor), oyun click'ten 150 ms sonra açılır (azaltılmış harekette hemen). Sikke, dişli, levhalar, aureus da `.basili` (yalnız görsel). Not: `.mm-pt`'ye transform verme, gizli ◆ süsleri görünür olur.
