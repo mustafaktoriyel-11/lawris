@@ -1299,4 +1299,8 @@ html.k-aslan .mm-lion .lk-nefes, html.k-aslan .mm-lion .lk { animation: none !im
 /* v93: kapalı dosyanın kartında yüz seçilmesin (merak): soluk portre bulanık (albüm ızgarası net kalır, kullanıcı kararı); ödenince netleşirken bulanıklık da açılır.
    Bulanık kenar çerçeveden taşmasın diye görsel biraz büyütülür (kap overflow: hidden). */
 .lb-portre.soluk img { filter: blur(3px) grayscale(.85) sepia(.25) brightness(.7) contrast(.9); transform: scale(1.04); }
+/* ızgaradaki kapalı küçük resimle aynı koyuluk: koyu zemin (.lb-sil) + aynı saydamlık */
+.lb-portre.soluk { background: #240c0f; }
+.lb-portre.soluk img { opacity: .38; }
+.lb-portre.netles { transition: background-color 1.2s ease; }
 .lb-portre.netles img { transition: filter 1.2s ease, opacity 1.2s ease, transform 1.2s ease; }
