@@ -118,8 +118,10 @@ export class Renderer {
         const sc = this.todC || (this.todC = {});
         if (!sc.m || sc.m.width !== bw || sc.m.height !== bh) { const mk = () => Object.assign(document.createElement('canvas'), { width: bw, height: bh }); sc.m = mk(); sc.c = mk(); }
         const mix = (dst, a, b) => { const x = dst.getContext('2d'); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(a, 0, 0); x.globalAlpha = e; x.drawImage(b, 0, 0); x.globalAlpha = 1; };
-        mix(sc.m, ov.mut, sv.mut); mix(sc.c, ov.col, sv.col);
-        sv = { mut: sc.m, col: sc.c };
+        mix(sc.m, ov.mut, sv.mut);
+        // v102: renkli sürüm yalnız satır silme parlamasında gerekir; her karede iki tam tuval karıştırılmasın
+        const svc = sv.col; let cHazir = false;
+        sv = { mut: sc.m, get col() { if (!cHazir) { mix(sc.c, ov.col, svc); cHazir = true; } return sc.c; } };
       }
     }
     if (!fading && this.todC) this.todC = null;
@@ -221,7 +223,9 @@ export class Renderer {
   }
 
   resize(wCss, hCss) {
-    this.dpr = window.devicePixelRatio || 1;
+    // v102: çözünürlük en çok 2x. DPR 2,6 telefonda tahta tuvali 1034×1899 (2 M piksel) her kare yeniden çiziliyordu (45 fps, p5 20);
+    // 2x'te 781×1434 (%43 daha az piksel), görsel fark gözle seçilmiyor.
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
     const aw = wCss * this.dpr, ah = hCss * this.dpr;
     this.s = Math.max(8, Math.floor(Math.min(aw / (COLS + 2 * COLW), ah / (ROWS + TOP + BOTTOM))));
     this.cv.width = Math.round(this.s * (COLS + 2 * COLW));

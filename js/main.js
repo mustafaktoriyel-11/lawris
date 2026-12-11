@@ -646,8 +646,8 @@ function layout() {
   document.documentElement.classList.toggle('rails', rails);
   const cw = w.clientWidth, ch = w.clientHeight;
   if (!cw || !ch) return;
-  const d = window.devicePixelRatio || 1;
   renderer.resize(rails ? cw - 2 * (railMin() + RAIL_GAP) : cw, ch);
+  const d = renderer.dpr;   // v102: tahtayla aynı sınır (en çok 2x)
   const rs = document.documentElement.style;
   rs.setProperty('--cell', renderer.cellCss + 'px');
   rs.setProperty('--stw', canvas.getBoundingClientRect().width + 'px');
