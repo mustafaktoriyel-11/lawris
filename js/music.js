@@ -122,6 +122,8 @@ const TRIM = 0.08;                 // gergin müzikte genel seviye payı
 const R = {};        // katman rampaları: ad -> {v0, v1, t0, t1}
 let muted = false, running = false, paused = false;
 let sfxMuted = false, hidden = false, mode = 'game';   // mode: 'menu' | 'game'
+// Test: adreste ?sessiz=flut,isilti,zil,tef,shaker,klavsen,harp,bas,zemin -> o çalgılar susar (tiz sesin kaynağını kulakla bulmak için)
+const SESSIZ = (() => { try { return new Set((new URLSearchParams(location.search).get('sessiz') || '').split(',').map((x) => x.trim()).filter(Boolean)); } catch (_) { return new Set(); } })();
 let recBus = null;          // menü flütü yumuşatma zinciri (oturum başına)
 const REC_MENU_K = 0.85;    // menüde flüt seviyesi (~-1,4 dB)
 let wetIn = null, duckG = null, holdG = null, sfxIn = null, sfxMaster = null, menuTm = null;
@@ -547,12 +549,12 @@ const drum = (name, t, v, rate, pan) => !!SMP[name] && sPlay([SMP[name], (rate |
 
 // ---- Ses rolleri: örnekler hazırsa gerçek çalgı, değilse eski sentez (bar başında yapılan geçiş) ----
 // folk harp (lir / kithara): dur sn'de yumuşakça söner
-function vLyre(t, m, vel, dur, lowPrio) {
+function vLyre(t, m, vel, dur, lowPrio) { if (SESSIZ.has('harp')) return;
   if (useSamp) { const P = pick('harp', fold(m, 48, 92)); if (P && sPlay(P, t, vel * G.harp, dur || 1.1, 0.3, 0.002, fade, mode === 'menu' ? -0.3 : 0, lowPrio)) return; }
   lyre(t, m, vel);
 }
 // blok flüt (aulos rolü): len >= 3 adımda uzun (sustain) örnek, aksi halde kısa (staccato)
-function vLead(t, m, len, vel, sd) {
+function vLead(t, m, len, vel, sd) { if (SESSIZ.has('flut')) return;
   if (useSamp) {
     const long = len >= 3, dur = Math.max(0.17, len * sd * 0.92), mm = fold(m, 68, 95);
     const menu = mode === 'menu';
@@ -562,12 +564,12 @@ function vLead(t, m, len, vel, sd) {
   aulos(t, m, len * sd * 0.9, vel);
 }
 // konser harbi: tok, kısa bas çekimi (2.-3. harmonikler telefonda bası taşır)
-function vBass(t, m, dur, vol) {
+function vBass(t, m, dur, vol) { if (SESSIZ.has('bas')) return;
   if (useSamp) { const P = pick('charp', fold(m, 38, 71)); if (P && sPlay(P, t, vol * G.bass, Math.max(0.22, dur * 1.15), 0.2, 0.003, bassBus)) return; }
   bassNote(t, m, dur, vol);
 }
 // zemin: yaylı psaltery (yumuşak uzun nota); yedek: boş beşli drone
-function vPad(t, m, dur, k) {
+function vPad(t, m, dur, k) { if (SESSIZ.has('zemin')) return;
   if (useSamp) {
     const P = pick('psalb', fold(m + 24, 72, 88));
     if (P && mode === 'menu') {   // geniş zemin: hafif akortsuz iki kopya sol / sağda (tek kanala toplanınca da uyumlu, faz iptali yok)
@@ -582,12 +584,12 @@ function vPad(t, m, dur, k) {
 }
 // ışıltı: çekilmiş psaltery; yedek: crotale
 let sparkSide = 1;
-function vSpark(t, m, v) {
+function vSpark(t, m, v) { if (SESSIZ.has('isilti')) return;
   if (useSamp) { const P = pick('psal', fold(m, 72, 90)); if (P && sPlay(P, t, v * G.psal, 0, 0, 0.002, fade, mode === 'menu' ? (sparkSide = -sparkSide) * 0.55 : 0.25, true)) return; }
   crotale(t, m, v);
 }
 // klavsen (lute stop; lavta / kithara rengi): kısa, kuru, hafif sağda; yedek yok (örnek yoksa susar)
-function vHc(t, m, vel, dur) {
+function vHc(t, m, vel, dur) { if (SESSIZ.has('klavsen')) return;
   if (!useSamp) return;
   const P = pick('hc', fold(m, 58, 77));
   if (P) sPlay(P, t, vel * G.hc, dur || 0.9, 0.25, 0.002, fade, 0.38, true);
@@ -606,9 +608,9 @@ function vDar(t, kind, v) {
   slap(t, v * 0.6);
 }
 function vClap(t, v) { if (useSamp && drum('clap' + rr('cl'), t, v * G.clap, 1, 0)) return; clap(t, v); }
-function vFc(t, v) { if (useSamp && drum('fcym1', t, v * G.fc, Math.random() < 0.5 ? 1 : 1.12, 0.3)) return; fcym(t, v); }
-function vTamb(t, v, shake) { if (useSamp && drum(shake ? 'tamb_shake1' : 'tamb_hit' + rr('tb'), t, v * G.tamb, 1, -0.25)) return; nz(t, 'highpass', 6500, 0.7, 0.05, 0.03 * v, dfade); }
-function vShk(t, v) { if (useSamp && drum('shk' + (1 + Math.floor(Math.random() * 4)), t, v * G.shk, 1, -0.35)) return; nz(t, 'highpass', 7500, 0.7, 0.03, 0.02 * v, dfade); }
+function vFc(t, v) { if (SESSIZ.has('zil')) return; if (useSamp && drum('fcym1', t, v * G.fc, Math.random() < 0.5 ? 1 : 1.12, 0.3)) return; fcym(t, v); }
+function vTamb(t, v, shake) { if (SESSIZ.has('tef')) return; if (useSamp && drum(shake ? 'tamb_shake1' : 'tamb_hit' + rr('tb'), t, v * G.tamb, 1, -0.25)) return; nz(t, 'highpass', 6500, 0.7, 0.05, 0.03 * v, dfade); }
+function vShk(t, v) { if (SESSIZ.has('shaker')) return; if (useSamp && drum('shk' + (1 + Math.floor(Math.random() * 4)), t, v * G.shk, 1, -0.35)) return; nz(t, 'highpass', 7500, 0.7, 0.03, 0.02 * v, dfade); }
 
 // ---- Katman rampaları (ölçü sınırında çapraz solma) ----
 function val(name, t) {
