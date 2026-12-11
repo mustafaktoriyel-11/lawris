@@ -1169,3 +1169,24 @@ html.yilbasi #menu .mm-yil { --lb: calc(max(8px, calc(env(safe-area-inset-top) +
 #menu .mm-title { width: var(--lw2); top: var(--lc); }
 #menu .mm-lion { width: var(--lsz); height: var(--lsz); top: calc(var(--pt) - var(--lsz) * .97); left: calc(50% - var(--lw2) * .27); }
 html.yilbasi #menu .mm-yil { top: calc(var(--lc) + var(--lh2) / 2 + 3px); }
+
+/* ---- v74 taslak: aslan taşın en solunda ("L" üstü), yanında açılıp sarılan parşömen tomarı (js/menusoz.js) ---- */
+#menu { --sx: calc(50% - var(--lw2) / 2 + var(--lsz) + var(--lw2) * .02 + 2px);              /* tomarın sol kenarı: aslanın sağı */
+  --sw: max(100px, calc(var(--lw2) * .585 - var(--lsz) - var(--lw2) * .02 - 6px)); }         /* A'ya varmadan biter */
+#menu .mm-lion { left: calc(50% - var(--lw2) / 2 + var(--lsz) / 2 + var(--lw2) * .01); }
+.mm-soz { position: absolute; z-index: 3; left: var(--sx); top: calc(var(--pt) - var(--lsz) * .92); height: calc(var(--lsz) * .78); width: 14px;
+  pointer-events: none; opacity: 0; transition: width .7s cubic-bezier(.3,.7,.3,1), opacity .25s ease .45s; }
+.mm-soz.acik { width: var(--sw); opacity: 1; transition: width .7s cubic-bezier(.3,.7,.3,1) .1s, opacity .2s ease; }
+.soz-k { position: absolute; inset: 2px 5px; overflow: hidden; border-radius: 2px;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(255,250,232,.9), rgba(255,250,232,0) 70%), linear-gradient(180deg, #f2e3bd 0%, #e6d09f 55%, #d8bd85 100%);
+  box-shadow: inset 0 0 0 1px rgba(120,80,30,.35), inset 0 -4px 6px rgba(120,80,30,.18), 0 3px 8px rgba(0,0,0,.45); }
+.soz-k::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(110,70,25,.05) 0 1px, transparent 1px 5px); pointer-events: none; }
+.soz-t { position: absolute; left: 7px; top: 50%; transform: translateY(-50%); width: calc(var(--sw) - 24px); box-sizing: border-box;
+  font: italic 600 clamp(10.5px, calc(var(--u) * .031), 17px) / 1.18 Georgia, 'Times New Roman', serif; color: #4a2a10; text-shadow: 0 1px 0 rgba(255,248,225,.7);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.soz-m { position: absolute; top: -3px; bottom: -3px; width: 7px; border-radius: 4px;
+  background: linear-gradient(90deg, #5c3a14 0%, #b77f33 35%, #f0c56f 50%, #a86f28 70%, #4e310f 100%); box-shadow: 0 2px 3px rgba(0,0,0,.45); }
+.soz-m::before, .soz-m::after { content: ""; position: absolute; left: -2px; width: 11px; height: 5px; border-radius: 3px; background: radial-gradient(circle at 40% 35%, #ffe3a0, #c08a3a 60%, #6b4512); }
+.soz-m::before { top: -3px; } .soz-m::after { bottom: -3px; }
+.soz-m1 { left: 0; } .soz-m2 { right: 0; }
+@media (prefers-reduced-motion: reduce) { .mm-soz, .mm-soz.acik { transition: opacity .2s ease; } }

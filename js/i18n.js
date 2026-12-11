@@ -217,6 +217,9 @@ const tr = {
   'mg.tema.klasik': 'Tapınak, Iustitia ve kürsü',
   'mg.tema.yilbasi': 'Kar, altın ışıltı ve gece havai fişekleri',
   'den.bekleyen': '{n} açık dosya kurtarılmayı bekliyor. Her biri fiyatı ◎10 artırır (en çok ◎50); kurtardıkça düşer.',
+  'soz.lib': '{ad} seni bekliyor!',
+  'soz.libOk': '{ad} özgür!',
+  'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Taşı taşın üstüne koy.',
 };
 
 const en = {
@@ -430,6 +433,9 @@ const en = {
   'mg.tema.klasik': 'Temple, Iustitia and the tribunal',
   'mg.tema.yilbasi': 'Snow, golden sparkle and night fireworks',
   'den.bekleyen': '{n} opened file(s) still waiting to be freed. Each adds ◎10 to the price (max ◎50); it drops as you free them.',
+  'soz.lib': '{ad} is waiting for you!',
+  'soz.libOk': '{ad} is free!',
+  'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Stone upon stone.',
 };
 
 const es = {
@@ -612,6 +618,9 @@ const es = {
   'mg.tema.klasik': 'Templo, Iustitia y el tribunal',
   'mg.tema.yilbasi': 'Nieve, brillo dorado y fuegos artificiales',
   'den.bekleyen': '{n} expediente(s) abierto(s) esperan ser liberados. Cada uno suma ◎10 al precio (máx. ◎50); baja al liberarlos.',
+  'soz.lib': '¡{ad} te espera!',
+  'soz.libOk': '¡{ad} es libre!',
+  'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Piedra sobre piedra.',
 };
 
 const pt = {
@@ -794,6 +803,9 @@ const pt = {
   'mg.tema.klasik': 'Templo, Iustitia e o tribunal',
   'mg.tema.yilbasi': 'Neve, brilho dourado e fogos à noite',
   'den.bekleyen': '{n} processo(s) aberto(s) aguardam libertação. Cada um soma ◎10 ao preço (máx. ◎50); cai ao libertá-los.',
+  'soz.lib': '{ad} espera por você!',
+  'soz.libOk': '{ad} está livre!',
+  'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Pedra sobre pedra.',
 };
 
 export const DICT = { tr, en, es, pt };
