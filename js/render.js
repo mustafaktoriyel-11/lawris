@@ -127,9 +127,25 @@ export class Renderer {
     const td = this.tod || (this.tod = {});
     let T = td[lv];
     if (!T) T = td[lv] = { cur: stg, from: stg, t0: -1e9 };
-    else if (T.cur !== stg) { T.from = T.cur; T.cur = stg; T.t0 = REDUCED.matches ? -1e9 : now; }
+    // v113: düşük bellekli cihazda (J8) aşama geçişi anında: 1,8 sn çapraz solma her karede birkaç tam boy sahne çizimi demekti (ölçüm: takılma %30 → %65)
+    else if (T.cur !== stg) { T.from = T.cur; T.cur = stg; T.t0 = REDUCED.matches || AZ ? -1e9 : now; }
     const tk = Math.min(1, Math.max(0, (now - T.t0) / TOD_MS)), fading = tk < 1 && T.from !== T.cur;
     let sv = ss === 'ok' ? sahne.variants(lv, bw, bh, T.cur, fading ? [T.from] : null) : null;
+    // v113: düşük bellekli cihazda sıradaki aşamanın rengi (J8'de ~100 ms) aşama değiştikten 1,5 sn sonra, silmeden önce pişirilir;
+    // son aşamada sıradaki mekânın ilk aşaması. Böylece 3+ satır silmeyle aynı karede pişirme olmaz (ses kesiliyordu).
+    if (AZ && sv && !fading && T.pis !== T.cur) {
+      T.pis = T.cur; const cur = T.cur;
+      clearTimeout(this._onPis);
+      this._onPis = setTimeout(() => {
+        if (T.cur !== cur || this.s !== s) return;
+        const t0 = performance.now();
+        let v = null, vl = lv;
+        if (cur < 2) v = sahne.variants(lv, bw, bh, cur + 1, [cur]);
+        else if (lv < sahne.SATURN && sahne.status((lv + 1) % 8) === 'ok') { vl = (lv + 1) % 8; v = sahne.variants(vl, bw, bh, 0); }
+        if (v && v.col) this._colVeil(vl, v.col, bw, bh);   // silme parlamasının tuvali de hazır olsun
+        if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t0));
+      }, 1500);
+    }
     if (sv && fading) {
       const ov = sahne.variants(lv, bw, bh, T.from, [T.cur]), e = smooth(tk);
       if (ov) {

@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v112**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v113**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -72,6 +72,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v113 (12 Ara 02:35) — J8 aşama geçişi
+- **J8 v112 ölçümü (02:09):** dnm yine 0. Sabit seviyede %32–43 takılma; **aşamalı adımlarda %62–67 (+25…+30), silme kapalıyken de aynı (+28)** → 3+ satır silmedeki tıkanma silme efektlerinden değil aşama geçişinden. 150 ms+ karelerde: `sahneRengi95–107` (aşama renk derecesi pişirme J8'de ~100 ms) ve `geçişBaşla` (1,8 sn çapraz solma: her kare birkaç tam boy sahne çizimi).
+- **v113 (yalnız düşük bellek kipi):** aşama geçişi anında (`T.t0 = -1e9`, azaltılmış hareketteki gibi); aşama değiştikten 1,5 sn sonra sıradaki aşamanın rengi + parlama tuvali (`_colVeil`) önceden pişirilir, son aşamada sıradaki mekânın ilk aşaması (`render.js` `_onPis`, olay `önPişirmeN`). Yerel test: silme karelerinde artık sahneRengi/parlamaTuvali/geçişBaşla yok. Görsel kayıp: J8'de gün ışığı geçişi yumuşak değil, anlık.
+- Sonraki: J8'de `?olcum=1` → aşamalı adımlar sabit adımlara (~%35) yaklaşmalı; kalan %30–40 genel takılma için silme efektleri (silme kapalı −24) ve sahne/ızgara/gölge (her biri −8).
 
 ## v112 (12 Ara 01:55) — ölçüme aşamalı adımlar
 - Kullanıcı test için oynamak istemiyor → `?olcum=1` sonuna 3 adım eklendi: **aşamalı**, **aşamalı, silme kapalı**, **aşamalı (2)**. Bu adımlarda silinen satırlar gerçek oyundaki gibi sayılır (`main.js` `ilerle(n)`: lockPiece'ten ayrıldı, `olcumSil(n, kind, true)` de çağırır) → aşama (gün ışığı) ve mekân geçişleri olur. Her biri İmparatorluk 2, 1. satırdan başlar. Diğer adımlar seviyeyi sabit tutar (ters sırada da `setLevel(SEVIYE)`).

@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/00-android.js?v=112"></script>
+<script src="js/00-android.js?v=113"></script>
 <script>(function(){var m=/[?&]ui=([123])(&|$)/.exec(location.search);document.documentElement.classList.add(m?"ui-"+m[1]:"ui-mix");})();</script>
 <!-- v84 performans ölçeri: ?fps=1 sol üstte yenileme hızı, atlanan kare, rAF içindeki JS süresi (geri çağrı adına göre), uzun görevler. Yalnız adreste verilirse -->
 <script>(function(){if(!/[?&]fps=1(&|$)/.test(location.search))return;
@@ -33,7 +33,7 @@ this.addEventListener('contextlost',function(){T.kayip++;T.olay.push(['kayip',pe
 T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref();if(c){t+=c.width*c.height;k.push(r)}});T.ref=k;return t}})();</script>
 <!-- v83/v88 performans testi: ?kapat=canli,yigin,aslan,parilti,soz,css,far,bg,isik,renk (hepsi = ilk altısı) menü katmanlarını kapatır; yalnız adreste verilirse -->
 <script>(function(){try{var m=/[?&]kapat=([a-z,]+)/.exec(location.search);if(!m)return;var k=m[1].split(",");if(k.indexOf("hepsi")>=0)k=["canli","yigin","aslan","parilti","soz","css"];for(var i=0;i<k.length;i++)if(k[i])document.documentElement.classList.add("k-"+k[i]);}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=112">
+<link rel="stylesheet" href="style.css?v=113">
 <style id="aslan-css">
 .ls-lion .ls-br{transform-box:fill-box;transform-origin:50% 100%;animation:ls-nefes 3.6s ease-in-out infinite}
 .ls-lion .ls-kuyruk{transform-box:fill-box;transform-origin:0% 100%;animation:ls-kuyruk 2.8s ease-in-out infinite}
@@ -48,7 +48,7 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
 </head>
 <body>
 <!-- Açılış (v76): taş belirir, A düşer, tok sesi, logo menüdeki yerine kayar. Dokununca atlanır. Yönetim: js/acilis.js; JS çalışmazsa CSS 5 sn'de kendisi kapanır -->
-<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=112" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=112" alt="" width="1300" height="451" decoding="sync"></div></div>
+<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=113" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=113" alt="" width="1300" height="451" decoding="sync"></div></div>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <radialGradient id="mfk-gov" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FFB25E"/><stop offset="1" stop-color="#F28A2E"/></radialGradient>
@@ -106,7 +106,7 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
     <section id="menu" class="overlay mm">
       <div class="mm-bg" aria-hidden="true"><i class="mm-far"></i><i class="mm-img"></i><i class="mm-far mm-nfar"></i><i class="mm-img mm-nimg"></i></div>
       <p class="mm-yil" aria-hidden="true">MMXXVII</p>
-      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=112" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
+      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=113" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
       <div class="mm-lion" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#mf-aslan" width="240" height="240"/></svg></div>
       <div id="mmSettings" class="mm-set" role="dialog" aria-labelledby="mmSetTitle" hidden>
         <div class="mm-set-h"><b id="mmSetTitle" data-i18n="menu.settings">Ayarlar</b><button id="mmSetX" class="mm-x" type="button" data-i18n-attr="aria-label:aria.close" aria-label="Kapat">&times;</button></div>
@@ -252,7 +252,7 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
   </nav>
 </div>
 <!-- Sürüm eşleme: güncellemede v= değerini ve sw.js CACHE sürümünü birlikte artırın (eski sayfa + yeni dosya karışmasın) -->
-<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=112","./js/olcum.js":"./js/olcum.js?v=112","./js/deneme.js":"./js/deneme.js?v=112","./js/denarius.js":"./js/denarius.js?v=112","./js/demo.js":"./js/demo.js?v=112","./js/fx.js":"./js/fx.js?v=112","./js/gunluk.js":"./js/gunluk.js?v=112","./js/liberti.js":"./js/liberti.js?v=112","./js/magaza.js":"./js/magaza.js?v=112","./js/liberti-veri.js":"./js/liberti-veri.js?v=112","./js/album.js":"./js/album.js?v=112","./js/haptic.js":"./js/haptic.js?v=112","./js/i18n.js":"./js/i18n.js?v=112","./js/input.js":"./js/input.js?v=112","./js/langsw.js":"./js/langsw.js?v=112","./js/main.js":"./js/main.js?v=112","./js/maskot.js":"./js/maskot.js?v=112","./js/menucanli.js":"./js/menucanli.js?v=112","./js/acilis.js":"./js/acilis.js?v=112","./js/menupisir.js":"./js/menupisir.js?v=112","./js/menusoz.js":"./js/menusoz.js?v=112","./js/menuyigin.js":"./js/menuyigin.js?v=112","./js/music.js":"./js/music.js?v=112","./js/pieces.js":"./js/pieces.js?v=112","./js/rehber.js":"./js/rehber.js?v=112","./js/render.js":"./js/render.js?v=112","./js/roma.js":"./js/roma.js?v=112","./js/sahne.js":"./js/sahne.js?v=112","./js/sfx.js":"./js/sfx.js?v=112","./js/skor.js":"./js/skor.js?v=112","./js/theme.js":"./js/theme.js?v=112"}}</script>
-<script type="module" src="js/main.js?v=112"></script>
+<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=113","./js/olcum.js":"./js/olcum.js?v=113","./js/deneme.js":"./js/deneme.js?v=113","./js/denarius.js":"./js/denarius.js?v=113","./js/demo.js":"./js/demo.js?v=113","./js/fx.js":"./js/fx.js?v=113","./js/gunluk.js":"./js/gunluk.js?v=113","./js/liberti.js":"./js/liberti.js?v=113","./js/magaza.js":"./js/magaza.js?v=113","./js/liberti-veri.js":"./js/liberti-veri.js?v=113","./js/album.js":"./js/album.js?v=113","./js/haptic.js":"./js/haptic.js?v=113","./js/i18n.js":"./js/i18n.js?v=113","./js/input.js":"./js/input.js?v=113","./js/langsw.js":"./js/langsw.js?v=113","./js/main.js":"./js/main.js?v=113","./js/maskot.js":"./js/maskot.js?v=113","./js/menucanli.js":"./js/menucanli.js?v=113","./js/acilis.js":"./js/acilis.js?v=113","./js/menupisir.js":"./js/menupisir.js?v=113","./js/menusoz.js":"./js/menusoz.js?v=113","./js/menuyigin.js":"./js/menuyigin.js?v=113","./js/music.js":"./js/music.js?v=113","./js/pieces.js":"./js/pieces.js?v=113","./js/rehber.js":"./js/rehber.js?v=113","./js/render.js":"./js/render.js?v=113","./js/roma.js":"./js/roma.js?v=113","./js/sahne.js":"./js/sahne.js?v=113","./js/sfx.js":"./js/sfx.js?v=113","./js/skor.js":"./js/skor.js?v=113","./js/theme.js":"./js/theme.js?v=113"}}</script>
+<script type="module" src="js/main.js?v=113"></script>
 </body>
 </html>
