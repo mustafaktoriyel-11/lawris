@@ -1246,3 +1246,9 @@ html.k-bg #menu .mm-img { display: none !important; }
 html.k-isik #menu .mm-isik { display: none !important; }
 html.k-renk #menu.mm { background: transparent !important; }
 html.k-renk body { background: #000 !important; }
+
+/* v89: menü zemini tek tuvalde (js/menupisir.js birlestir): eski görsel katmanları, menü rengi ve oyun zemini çizilmez */
+.mm-tek { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+html.pis2 #menu .mm-far, html.pis2 #menu .mm-img { display: none; }
+html.pis2 #menu.mm { background: transparent; }
+html.pis2 body:has(#menu:not([hidden])) { background: #173a58 !important; }

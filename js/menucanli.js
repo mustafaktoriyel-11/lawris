@@ -300,6 +300,7 @@ function ates(dt) {
 }
 
 function isik(gA, a, gB, b) {
+  if (document.documentElement.classList.contains('pis2')) { if (cvI.style.display !== 'none') cvI.style.display = 'none'; return; }   // v89: ışık menü zemin tuvalinde
   if (gA === iG && Math.abs(a - iA) < 0.012 && Math.abs(b - iB) < 0.012) return;
   iG = gA; iA = a; iB = b;
   ci.setTransform(DPRI, 0, 0, DPRI, 0, 0); ci.clearRect(0, 0, W, H); ci.globalCompositeOperation = 'lighter';

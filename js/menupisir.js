@@ -17,11 +17,59 @@ const SAAT = {
 const yukle = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
 const saatAl = () => (['sabah', 'gun', 'aksam', 'gece'].find((k) => root.classList.contains('saat-' + k)) || 'aksam');
 
-let anahtar = '', cv = null, cvFar = null, sira = 0;
+let anahtar = '', cv = null, sira = 0, kaynak = null, kaynakK = '';
+// v89: uzak (bulanık yan) görsel + ana görsel + güneş ışıkları ekran boyutunda TEK tuvalde birleşir. Tablette menüde
+// bir blok kıpırdayınca tüm katmanlar her karede yeniden birleştiriliyordu (gövde zemini, menü rengi, yanlar, görsel,
+// ışık...): bunlar kapatılınca 35-50 → 55-60 fps. Işıkların yavaş nefesi bu yüzden sabit (ortalama parlaklık).
+const bgEl = document.querySelector('#menu .mm-bg');
+const menuEl = document.getElementById('menu');
+const radial = (size, stops) => {
+  const e = document.createElement('canvas'); e.width = e.height = size;
+  const x = e.getContext('2d'), g = x.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  for (const [o, col] of stops) g.addColorStop(o, col);
+  x.fillStyle = g; x.fillRect(0, 0, size, size); return e;
+};
+// menucanli.js ile aynı ışıklar (glowA/B yaz, glowC/D kış) ve ortalama alfa değerleri
+const ISIK = {
+  yaz: [radial(128, [[0, 'rgba(255,196,110,0.55)'], [0.4, 'rgba(255,170,90,0.22)'], [1, 'rgba(255,150,80,0)']]), 0.55 * 0.5,
+        radial(128, [[0, 'rgba(255,214,150,0.45)'], [0.5, 'rgba(255,190,120,0.14)'], [1, 'rgba(255,180,110,0)']]), 0.5 * 0.32],
+  kis: [radial(128, [[0, 'rgba(190,215,255,0.5)'], [0.45, 'rgba(160,195,245,0.18)'], [1, 'rgba(150,185,240,0)']]), 0.5 * 0.3,
+        radial(128, [[0, 'rgba(225,238,255,0.45)'], [0.5, 'rgba(200,225,255,0.13)'], [1, 'rgba(190,215,255,0)']]), 0.45 * 0.2],
+};
+function birlestir() {
+  if (!kaynak || !bgEl) return;
+  const W = menuEl.clientWidth || innerWidth, H = menuEl.clientHeight || innerHeight;
+  if (!W || !H) return;
+  const k = kaynakK + '|' + W + 'x' + H;
+  if (k === anahtar) return;
+  const { c: anaC, d: uzakC, saat, kis } = kaynak;
+  const iw = H * 1438 / 2576, ix = (W - iw) / 2;
+  const z = Math.min(devicePixelRatio || 1, Math.max(1, anaC.width / iw));   // ekran çözünürlüğü, ama görselin kendi çözünürlüğünden fazla değil
+  const e = document.createElement('canvas'); e.width = Math.round(W * z); e.height = Math.round(H * z); e.className = 'mm-tek';
+  const x = e.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0);
+  x.fillStyle = '#173a58'; x.fillRect(0, 0, W, H);
+  if (W / H > 0.558) {   // dar ekranda (style.css max-aspect-ratio 558/1000) uzak görsel yok
+    const fx = -0.06 * W, fy = -0.06 * H, fw = 1.12 * W, fh = 1.12 * H, sc = Math.max(fw / uzakC.width, fh / uzakC.height);
+    const dw = uzakC.width * sc, dh = uzakC.height * sc;
+    x.drawImage(uzakC, fx + (fw - dw) / 2, fy + (fh - dh) / 2, dw, dh);
+  }
+  x.drawImage(anaC, ix, 0, iw, H);
+  // ışıklar: kendi saydam katmanlarında 'lighter' ile toplanıp üste normal biner (menucanli'deki ayrı tuvalle aynı)
+  const gm = saat === 'gece' ? 0.15 : 1, [gA, aA, gB, aB] = kis ? ISIK.kis : ISIK.yaz;
+  const t = document.createElement('canvas'); t.width = Math.max(1, Math.round(W / 2)); t.height = Math.max(1, Math.round(H / 2));
+  const tx = t.getContext('2d'); tx.setTransform(0.5, 0, 0, 0.5, 0, 0); tx.globalCompositeOperation = 'lighter';
+  tx.globalAlpha = aA * gm; { const R = iw * 0.62; tx.drawImage(gA, ix + 0.02 * iw - R, 0.5 * H - R, 2 * R, 2 * R); }
+  tx.globalAlpha = aB * gm; { const R = iw * 0.5; tx.drawImage(gB, ix + 0.5 * iw - R, 0.44 * H - R, 2 * R, 2 * R); }
+  x.drawImage(t, 0, 0, W, H);
+  if (cv) cv.remove();
+  cv = e; bgEl.insertBefore(e, bgEl.firstChild);
+  anahtar = k;
+  root.classList.add('pis', 'pis2');
+}
 async function pisir() {
   if (!destek || !img) return;
   const saat = saatAl(), kis = root.classList.contains('kis'), k = saat + (kis ? '-kis' : '');
-  if (k === anahtar) return;
+  if (k === kaynakK) { birlestir(); return; }
   const no = ++sira;
   const ad = 'img/menu-tapinak' + (kis ? '-kis' : '') + (saat === 'gece' ? '-gece' : '');
   let a, b;
@@ -45,12 +93,10 @@ async function pisir() {
   const d = document.createElement('canvas'); d.width = b.naturalWidth; d.height = b.naturalHeight; d.className = 'mm-pis';
   const y = d.getContext('2d'); y.filter = ff; y.drawImage(b, 0, 0);
   if (no !== sira) return;
-  if (cv) cv.remove(); if (cvFar) cvFar.remove();
-  cv = c; cvFar = d;
-  img.appendChild(c); if (far) far.appendChild(d);
-  anahtar = k;
-  root.classList.add('pis');
+  kaynak = { c, d, saat, kis }; kaynakK = k;
+  birlestir();
 }
+addEventListener('resize', () => { clearTimeout(birlestir.t); birlestir.t = setTimeout(birlestir, 200); });
 // Saat/tema sınıfı değişince yeniden pişir (menucanli dakikada bir __lsSaat() çağırır)
 let tm = 0;
 new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(pisir, 60); }).observe(root, { attributes: true, attributeFilter: ['class'] });
