@@ -1252,3 +1252,38 @@ html.k-renk body { background: #000 !important; }
 html.pis2 #menu .mm-far, html.pis2 #menu .mm-img { display: none; }
 html.pis2 #menu.mm { background: transparent; }
 html.pis2 body:has(#menu:not([hidden])) { background: #173a58 !important; }
+
+/* v92: Oyna düğmesi tablette her karede yeniden boyanmasın. Eski: düğmenin kendisinde box-shadow animasyonu (lwGlow) +
+   tüm düğmeye drop-shadow filtresi (parıltı kayarken filtre her karede yeniden hesaplanıyordu).
+   Yeni: ışıma iki sözde öğede, yalnız opaklık animasyonu (birleştiricide); gölge ayrı, hiç değişmeyen sekizgende (.p0). */
+#menu .mm-play { animation: none; box-shadow: none; filter: none; isolation: isolate; }
+#menu .mm-play:active { filter: none; }
+#menu .mm-play::before, #menu .mm-play::after { content: ''; position: absolute; inset: 0; border-radius: 999px; pointer-events: none; z-index: -1; will-change: opacity; }
+#menu .mm-play::after { box-shadow: 0 0 20px var(--glow), inset 0 0 16px rgba(240,196,106,.16); }
+#menu .mm-play::before { box-shadow: 0 0 32px rgba(240,196,106,.55), inset 0 0 22px rgba(240,196,106,.26); opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  #menu .mm-play::before { animation: mmIsiA 3.4s ease-in-out infinite; }
+  #menu .mm-play::after { animation: mmIsiB 3.4s ease-in-out infinite; }
+}
+@keyframes mmIsiA { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes mmIsiB { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+#menu .mm-play .p0 { inset: 0; clip-path: none; filter: drop-shadow(0 5px 5px rgba(0,0,0,.55)); transition: filter .09s; }
+#menu .mm-play .p0i { inset: 0; --n: calc(var(--cb) * .22); --t: calc(var(--cb) * .12); background: #000; }
+#menu .mm-play:active .p0 { filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
+html.k-parilti #menu .mm-play::before, html.k-parilti #menu .mm-play::after { animation: none !important; }
+
+/* v92: menü aslanı katmanlara ayrıldı (js/menucanli.js aslanKatman): nefes, hale ve kuyruk SVG içinde değil, HTML katmanlarında
+   dönüşüm/opaklık animasyonu; SVG her karede yeniden boyanmaz. Değerler index.html'deki ls-* animasyonlarının birebir karşılığı. */
+.mm-lion .lk-nefes, .mm-lion .lk { position: absolute; inset: 0; }
+.mm-lion .lk-nefes { transform-origin: 50% 100%; will-change: transform; }
+.mm-lion .lk-hale { opacity: .75; will-change: opacity; }
+.mm-lion .lk-kuyruk { transform-origin: 73.333% 92.5%; will-change: transform; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-lion .lk-nefes { animation: lk-nefes 3.6s ease-in-out infinite; }
+  .mm-lion .lk-hale { animation: lk-hale 4s ease-in-out infinite; }
+  .mm-lion .lk-kuyruk { animation: lk-kuyruk 2.8s ease-in-out infinite; }
+}
+@keyframes lk-nefes { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-0.8333%) scale(1.012); } }
+@keyframes lk-hale { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+@keyframes lk-kuyruk { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(-9deg); } }
+html.k-aslan .mm-lion .lk-nefes, html.k-aslan .mm-lion .lk { animation: none !important; }

@@ -410,6 +410,33 @@ new MutationObserver(guncelle).observe(menu, { attributes: true, attributeFilter
 document.addEventListener('visibilitychange', guncelle);
 addEventListener('lex-tema', guncelle);   // ayarlardan tema değişti (kar / kuş)
 addEventListener('resize', () => { clearTimeout(guncelle.t); guncelle.t = setTimeout(() => { hazir = false; guncelle(); }, 150); });
+// v92: menü aslanı katmanlara ayrılır (hale / arka / kuyruk / ön). Nefes, hale ve kuyruk HTML katmanlarında CSS dönüşüm ve
+// opaklık animasyonu (birleştiricide, yeniden boyama yok); göz kırpma ön katmanın SVG'sinde kalır (5 sn'de bir, kısa).
+// Eskiden üçü SVG içinde animasyondu ve aslan her karede baştan boyanıyordu (tablette blok düşerken takılmanın yarısı).
+(function aslanKatman() {
+  const kap = menu.querySelector('.mm-lion'), sym = document.getElementById('mf-aslan');
+  const br = sym && sym.querySelector('.ls-br'); const eski = kap && kap.querySelector('svg');
+  if (!kap || !br || !eski) return;
+  const NS = 'http://www.w3.org/2000/svg', ch = [...br.children];
+  const hale = ch.find((e) => e.classList.contains('ls-hale')), kuyruk = ch.find((e) => e.classList.contains('ls-kuyruk'));
+  if (!hale || !kuyruk) return;
+  const iH = ch.indexOf(hale), iK = ch.indexOf(kuyruk);
+  const katman = (cls, els, sar) => {
+    const d = document.createElement('div'); d.className = 'lk ' + cls;
+    const sv = document.createElementNS(NS, 'svg'); sv.setAttribute('viewBox', '0 0 240 240'); sv.setAttribute('aria-hidden', 'true');
+    let h = sv; if (sar) { h = document.createElementNS(NS, 'g'); h.setAttribute('class', 'ls-lion'); sv.appendChild(h); }   // göz kırpma seçicisi (.ls-lion .ls-goz)
+    for (const e of els) h.appendChild(e.cloneNode(true));
+    d.appendChild(sv); return d;
+  };
+  const nefes = document.createElement('div'); nefes.className = 'lk-nefes';
+  nefes.append(
+    katman('lk-hale', [hale]),
+    katman('lk-arka', ch.filter((e, i) => i < iK && i !== iH)),
+    katman('lk-kuyruk', [kuyruk]),
+    katman('lk-on', ch.slice(iK + 1), true),
+  );
+  eski.style.display = 'none'; kap.appendChild(nefes);
+})();
 // geliştirme kancası: gizli ve oyunu etkilemez
 window.__menuCanli = { birds: (n) => { birds(n); }, fisek: () => { fisekAt(); }, loop: () => !!raf, saat: () => saat };
 guncelle();
