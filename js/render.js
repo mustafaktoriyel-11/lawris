@@ -62,9 +62,20 @@ export function goldFx(c, sprite, ox, oy, cells, s, t, blur) {
 }
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
+// v104 performans testi: oyun ekranı katmanlarını kapatma (yalnız adreste ?oyunkapat=… ya da ?olcum=1 otomatik ölçümü verirse; oyuncu görmez)
+// sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
+export const KAPAT = new Set();
+export const OYUN_KATMAN = ['sahne', 'izgara', 'golge', 'parca', 'silme', 'cerceve', 'zemin', 'hud'];
+export function oyunKapat(list) {
+  KAPAT.clear(); for (const k of list) if (k) KAPAT.add(k);
+  const h = document.documentElement;
+  for (const k of OYUN_KATMAN) h.classList.toggle('ok-' + k, KAPAT.has(k));
+}
+try { const m = /[?&]oyunkapat=([a-z,]+)/.exec(location.search); if (m) { let k = m[1].split(','); if (k.includes('hepsi')) k = OYUN_KATMAN.concat(k); oyunKapat(k); } } catch (_) { /* yoksay */ }
+
 export class Renderer {
   constructor(canvas) {
-    this.cv = canvas; this.ctx = canvas.getContext('2d');
+    this.cv = canvas; this.opak = KAPAT.has('opak'); this.ctx = canvas.getContext('2d', this.opak ? { alpha: false } : undefined);
     this.vz = { id: -1, lx: 0, ly: 0, la: 0, lf: 0, ly0: 0, X: { v0: 0, t0: 0, dur: 1 }, Y: { v0: 0, t0: 0, dur: 1 }, A: { v0: 0, t0: 0, dur: 1 } };
     this.pend = 0; this.trl = null; this.shk = 0; this.shkA = 1; this.shkD = 120;
     this.s = 20; this.dpr = 1; this.calm = 0; this.calmT = 0;
@@ -91,6 +102,13 @@ export class Renderer {
     this.flashes.push({ lv: levelFade().b, y0: 0, y1: ROWS - 1, fe: 0, dur: SHIM_MS, t0: performance.now(), amp: 0.8, shim: true });
   }
   resetReveal() { this.tod = {}; this.todC = null; this.prog = {}; this.progT = {}; this.flashes.length = 0; }
+  // v104 ölçüm: tahta tuvalini saydam olmayan yeni bir tuvalle değiştirir (bağlam seçeneği sonradan değişmez). Dokunma girdisi eski tuvalde kalır: yalnız ölçüm sonu için.
+  opakYap() {
+    const eski = this.cv, yeni = document.createElement('canvas');
+    yeni.id = eski.id; yeni.className = eski.className; eski.replaceWith(yeni);
+    this.cv = yeni; this.opak = true; this.ctx = yeni.getContext('2d', { alpha: false });
+    this.cv.width = eski.width; this.cv.height = eski.height; this.cv.style.cssText = eski.style.cssText;
+  }
 
   _canvases(bw, bh) {
     if (!this.mask || this.mask.width !== bw || this.mask.height !== bh) {
@@ -275,11 +293,13 @@ export class Renderer {
 
   draw(g) {
     const c = this.ctx, s = this.s, W = this.cv.width, H = this.cv.height;
-    if (ZEMIN) c.clearRect(0, 0, W, H); else { c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); }
-    const nowT = performance.now(), sx = g.bursts && g.bursts.length ? shakeX(g.bursts, nowT, s) : 0;
+    if (ZEMIN && !this.opak) c.clearRect(0, 0, W, H); else { c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); }
+    const K = KAPAT, kSil = K.has('silme');
+    if (kSil) { this.flashes.length = 0; this.shk = 0; }
+    const nowT = performance.now(), sx = !kSil && g.bursts && g.bursts.length ? shakeX(g.bursts, nowT, s) : 0;
     let sy = 0; if (this.shk) { const u = (nowT - this.shk) / this.shkD; if (u >= 1 || REDUCED.matches) this.shk = 0; else sy = Math.sin(u * Math.PI * 3) * (1 - u) * 0.09 * s * this.shkA; }
     c.save(); if (sx || sy) c.translate(sx, sy);
-    this.drawFrame(c, s, W, H);
+    if (!K.has('cerceve')) this.drawFrame(c, s, W, H);
     // Roma mekân arka planı (ızgaranın arkasında; seviye geçişinde çapraz solma; renkli sürüm ilerlemeye göre açılır)
     {
       const f = levelFade(), bw = COLS * s, bh = ROWS * s, dt = this.lastT ? Math.min(100, nowT - this.lastT) : 0; this.lastT = nowT;
@@ -290,18 +310,20 @@ export class Renderer {
       for (let i = this.flashes.length - 1; i >= 0; i--) if (nowT - this.flashes[i].t0 >= this.flashes[i].dur) this.flashes.splice(i, 1);
       if (this._wl !== f.b) { this._wl = f.b; sahne.want(f.b, [f.a]); }
       c.save(); c.beginPath(); c.rect(this.bx, this.by, bw, bh); c.clip();
-      if (f.e < 1 && f.a !== f.b) this.paintLevel(c, f.a, 1 - f.e, nowT);
-      this.paintLevel(c, f.b, f.a !== f.b ? f.e : 1, nowT);
+      if (!K.has('sahne')) {
+        if (f.e < 1 && f.a !== f.b) this.paintLevel(c, f.a, 1 - f.e, nowT);
+        this.paintLevel(c, f.b, f.a !== f.b ? f.e : 1, nowT);
+      }
       c.restore();
       // yığının etrafında yumuşak koyu hale (satır silme ışığında biraz güçlenir) + sıkı gölge: siluetler her zeminde okunur
       let fe = 0; for (const fl of this.flashes) fe = Math.max(fe, flashEnv(fl, nowT));
-      const sh = this._shadowLayers(g.board, s);
-      this.drawFrameShade(c, s);
+      const kG = K.has('golge'), sh = kG ? null : this._shadowLayers(g.board, s);
+      if (!kG) this.drawFrameShade(c, s);
       if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
     }
     // ızgara
     // iki tonlu çizgi: koyu çizgi + yanında ince açık çizgi + tema rengi; hem açık hem koyu fresko üzerinde görünür
-    for (const [col, off] of [[TH.grid, 0.5], ['rgba(255,255,255,0.14)', 0.5], ['rgba(6,12,38,0.30)', 1.5]]) {
+    if (!K.has('izgara')) for (const [col, off] of [[TH.grid, 0.5], ['rgba(255,255,255,0.14)', 0.5], ['rgba(6,12,38,0.30)', 1.5]]) {
       c.strokeStyle = col; c.lineWidth = 1; c.beginPath();
       for (let x = 0; x <= COLS; x++) { c.moveTo(this.bx + x * s + off, this.by); c.lineTo(this.bx + x * s + off, this.by + ROWS * s); }
       for (let y = 0; y <= ROWS; y++) { c.moveTo(this.bx, this.by + y * s + off); c.lineTo(this.bx + COLS * s, this.by + y * s + off); }
@@ -342,8 +364,10 @@ export class Renderer {
       if (Math.abs(ang) > 1e-4) c.rotate(ang);
       const dx = -mx * s, dy = -my * s;
       const as = activeSprite(p.type, p.rot, p.golden, s), pls = 0.5 + 0.5 * Math.sin(performance.now() / 260);
+      if (K.has('parca')) c.drawImage(as.ring, dx - as.pad, dy - as.pad); else {
       c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = s * 0.2; c.shadowOffsetY = s * 0.06; c.drawImage(as.ring, dx - as.pad, dy - as.pad); c.restore();   // bronz dis hat + koyu gölge
       c.save(); c.shadowColor = 'rgba(255,196,80,' + (0.35 + 0.3 * pls).toFixed(2) + ')'; c.shadowBlur = s * 0.16; c.drawImage(as.ring, dx - as.pad, dy - as.pad); c.restore();   // soluk nabiz parlamasi
+      }
       if (p.golden) goldFx(c, sp, dx, dy, cs, s, performance.now() / 1000, 0.35);
       else c.drawImage(as.body, dx, dy);
       c.restore();
@@ -352,7 +376,7 @@ export class Renderer {
     // altın parça etkisini gösterince: kilit hücrelerinde kısa altın sönme
     this.flashAge = g.flash ? performance.now() - g.flash.t0 : Infinity;
     this.flashId = g.flash ? g.flash.id : 0;
-    if (g.bursts && g.bursts.length) this.drawBursts(c, g.bursts);
+    if (g.bursts && g.bursts.length && !kSil) this.drawBursts(c, g.bursts);
     // Terazi: yavaşlama süresince sakin ışıma; bitince 0.5 sn'de söner
     const dtc = this.calmT ? Math.min(100, nowT - this.calmT) : 0; this.calmT = nowT;
     this.calm = Math.max(0, Math.min(1, this.calm + (g.slow ? dtc : -dtc) / 500));

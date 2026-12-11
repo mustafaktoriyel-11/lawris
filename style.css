@@ -1365,3 +1365,18 @@ html[class*="ui-"] #flash { text-shadow: -2px -2px 0 #2a1206, 2px -2px 0 #2a1206
 @keyframes hukumPop { 0% { opacity: 0; transform: scale(.82); } 14% { opacity: 1; transform: scale(1.04); } 24% { transform: scale(1); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #flash.show { animation: hukumFade .85s ease-out; } }
 @keyframes hukumFade { 0%, 100% { opacity: 0; } 12%, 72% { opacity: 1; } }
+
+/* v104 performans testi (?oyunkapat= / ?olcum=1): dış zemin düz renk, üst şerit gizli, Hüküm yazısı silme ile birlikte kapalı */
+html.ok-zemin body { background: var(--bg, #1B2340) !important; }
+html.ok-hud #hud { visibility: hidden; }
+html.ok-silme #flash { display: none; }
+/* otomatik ölçüm penceresi ve ilerleme şeridi */
+#olcum { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(8,4,4,.82); font: 14px/1.4 system-ui, sans-serif; color: #f3e6c4; }
+#olcum[hidden] { display: none; }
+#olcum .ol-k { width: min(92vw, 460px); max-height: 88vh; overflow: auto; background: #3a1217; border: 1px solid #c9a227; border-radius: 8px; padding: 16px; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+#olcum h2 { margin: 0 0 8px; font-size: 18px; color: #f0d98a; }
+#olcum p { margin: 6px 0; }
+#olcum button { font: inherit; font-weight: 600; padding: 10px 16px; margin: 10px 8px 0 0; border-radius: 20px; border: 1px solid #c9a227; background: #c9a227; color: #2a0b0f; }
+#olcum button.ol-alt { background: transparent; color: #f0d98a; }
+#olcum pre { margin: 8px 0 0; font: 10px/1.35 ui-monospace, monospace; white-space: pre-wrap; overflow-x: auto; color: #fff; background: rgba(0,0,0,.35); padding: 8px; border-radius: 6px; }
+#olcumSerit { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483000; padding: 4px 8px; font: 12px/1.3 ui-monospace, monospace; color: #fff; background: rgba(0,0,0,.7); text-align: center; pointer-events: none; }
