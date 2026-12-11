@@ -19,6 +19,7 @@ import { initMagaza, magazaAc, magazaYenile, deneBitir } from './magaza.js';
 import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle, atrium } from './album.js';
 import './menuyigin.js';
 import './menusoz.js';
+import './acilis.js';
 import { deneme } from './deneme.js';
 
 const DEBUG_LV = (() => { try { const v = +new URLSearchParams(location.search).get('seviye'); return v >= 1 && v <= 60 ? v | 0 : 0; } catch (_) { return 0; } })();

@@ -1187,3 +1187,27 @@ html.yilbasi #menu .mm-yil { display: none; }   /* v75: MMXXVII artık aslanın 
 .soz-m::before { top: -3px; } .soz-m::after { bottom: -3px; }
 .soz-m1 { left: 0; } .soz-m2 { right: 0; }
 @media (prefers-reduced-motion: reduce) { .mm-soz, .mm-soz.acik { transition: opacity .2s ease; } }
+
+/* ---- v76: açılış animasyonu (js/acilis.js). Bordo zemin Android açılış ekranıyla (#5E1A1F) aynı tonda başlar. ----
+   Zaman çizelgesi: taş 0-.45 sn belirir; A .35 sn'de düşmeye başlar, .66 sn'de yuvaya çarpar (ses + sarsıntı), sekip menüdeki
+   "eksik taş" duruşuna yükselir (1,1 sn). Sonra logo menüdeki yerine kayar. JS çalışmazsa 5 sn'de CSS kendisi kapatır. */
+#acilis { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; touch-action: manipulation; animation: acYedek .45s ease 5s forwards; }
+#acilis::before { content: ""; position: absolute; inset: 0; background: radial-gradient(85% 60% at 50% 46%, #6a1f25 0%, #4a1419 55%, #2a0a0e 100%); transition: opacity var(--ac-sure, .7s) ease; }
+#acilis.gidiyor::before { opacity: 0; }
+#acilis.gidiyor { pointer-events: none; }
+#acilis.bitti { display: none; }
+html.acilis #menu .mm-title { visibility: hidden; }
+.ac-logo { position: relative; width: min(78vw, 560px); aspect-ratio: 1300 / 451; transform-origin: 0 0; }
+.ac-logo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ac-tas { animation: acTas .45s ease-out both; }
+.ac-a { transform-origin: 66.2% 35.1%; animation: acA .75s cubic-bezier(.5,0,.6,1) .35s both; }
+.ac-logo.sars .ac-tas { animation: acSars .32s ease-out; }
+@keyframes acTas { from { opacity: 0; transform: scale(.94); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes acA {
+  0% { transform: translateY(-100vh) rotate(-7deg); animation-timing-function: cubic-bezier(.55,0,1,.6); }
+  42% { transform: translateY(39.6%) rotate(-7deg); animation-timing-function: cubic-bezier(.2,.8,.35,1); }   /* yuvaya çarpar */
+  78% { transform: translateY(-5%) rotate(1.2deg); animation-timing-function: ease-in-out; }
+  100% { transform: none; } }
+@keyframes acSars { 0% { transform: translateY(0); } 25% { transform: translateY(1.6%); } 55% { transform: translateY(-.6%); } 100% { transform: none; } }
+@keyframes acYedek { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) { .ac-tas, .ac-a { animation: acTas .3s ease-out both; } }

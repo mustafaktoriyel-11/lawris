@@ -63,12 +63,12 @@ def slab_part(x0, x1, rl, rr):
 slab = f'<g filter="url(#ds)">{slab_part(SX0, bx0, 0, 1)}{slab_part(bx1, SX1, 1, 0)}</g>'
 # kırık kenar tozu: boşlukta oyundaki iniş gölgesi (saydam ana hat)
 ghost = (f'<rect x="{bx0+26:.0f}" y="{TOP+26}" width="{bx1-bx0-52:.0f}" height="{BOT-TOP-52}" rx="14" fill="#fff6dc" fill-opacity=".22" stroke="#fff6dc" stroke-opacity=".9" stroke-width="14" stroke-dasharray="46 28"/>')
-body = slab + carved(pth(rest), 'c1') + ghost
+body = '<g id="lgTas">' + slab + carved(pth(rest), 'c1') + ghost + '</g>'   # id'ler açılış animasyonu için (js/acilis.js)
 # düşen A taşı
 bw, bh = bx1 - bx0, BOT - TOP
 lift, rot = int((BOT - TOP) * 0.95), 7
 bz = 46   # oyundaki parçalar gibi bronz çerçeve
-blk = (f'<g transform="translate(0 {-lift}) rotate({rot} {(bx0+bx1)/2:.0f} {(TOP+BOT)/2:.0f})"><g filter="url(#ds)">'
+blk = (f'<g id="lgA" transform="translate(0 {-lift}) rotate({rot} {(bx0+bx1)/2:.0f} {(TOP+BOT)/2:.0f})"><g filter="url(#ds)">'
        f'<rect x="{bx0:.0f}" y="{TOP}" width="{bw:.0f}" height="{bh}" rx="30" fill="url(#bronz)" stroke="#2a1806" stroke-width="12"/>'
        f'<rect x="{bx0+bz:.0f}" y="{TOP+bz}" width="{bw-2*bz:.0f}" height="{bh-2*bz}" rx="14" fill="url(#mermer)" stroke="#e8c36a" stroke-width="8"/>'
        f'<rect x="{bx0+bz:.0f}" y="{TOP+bz}" width="{bw-2*bz:.0f}" height="12" fill="#fffaf0" opacity=".7"/></g>'
@@ -76,10 +76,17 @@ blk = (f'<g transform="translate(0 {-lift}) rotate({rot} {(bx0+bx1)/2:.0f} {(TOP
        + carved(f'<path transform="translate({ax:.0f} 0)" d="{ad}"/>', 'c2') + '</g>')
 # hız çizgileri (düşüş)
 cx = (bx0 + bx1) / 2
-speed = ''.join(f'<rect x="{cx+dx:.0f}" y="{-lift+TOP-260+off}" width="14" height="{ln}" rx="7" fill="#fff6dc" opacity="{op}"/>'
-                for dx, off, ln, op in [(-150, 40, 170, .45), (0, 0, 230, .55), (150, 60, 150, .4)])
+speed = '<g id="lgHiz">' + ''.join(f'<rect x="{cx+dx:.0f}" y="{-lift+TOP-260+off}" width="14" height="{ln}" rx="7" fill="#fff6dc" opacity="{op}"/>'
+                for dx, off, ln, op in [(-150, 40, 170, .45), (0, 0, 230, .55), (150, 60, 150, .4)]) + '</g>'
 vb_top = -lift + TOP - 320
 svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{SX0-60:.0f} {vb_top:.0f} {SX1-SX0+120:.0f} {BOT+100-vb_top:.0f}">'
        f'<defs>{defs}</defs>{body}{speed}{blk}</svg>')
 open(OUT, 'w').write(svg)
 print(OUT, len(svg))
+# Açılış animasyonu katmanları (aynı viewBox, üst üste konunca tam logo): taş + düşen A (hız çizgileriyle)
+import os
+vb = f'viewBox="{SX0-60:.0f} {vb_top:.0f} {SX1-SX0+120:.0f} {BOT+100-vb_top:.0f}"'
+for ad_, ic in (('tas', body), ('a', speed + blk)):
+    q = os.path.join(os.path.dirname(OUT), f'logo-{ad_}.svg')
+    open(q, 'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" {vb}><defs>{defs}</defs>{ic}</svg>')
+    print(q)

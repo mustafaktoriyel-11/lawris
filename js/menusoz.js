@@ -39,5 +39,6 @@ function menuAcildi() {
   tm2 = setTimeout(() => { if (!menu.hidden) soyle(secim()); }, 1400);
 }
 new MutationObserver(menuAcildi).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
-menuAcildi();
+// Açılış animasyonu sürüyorsa aslan onun bitmesini bekler
+if (document.documentElement.classList.contains('acilis')) addEventListener('lex-acilis', menuAcildi, { once: true }); else menuAcildi();
 window.__menuSoz = { soyle, secim, lang: getLang };
