@@ -29,7 +29,10 @@ function carpar(cs, x, y) {
   return cs.some(([cx, cy]) => { const gx = x + cx, gy = y + cy; return gx < 0 || gx >= COLS || gy >= ROWS || (gy >= 0 && dolu(gy, gx)); });
 }
 const yukseklik = () => { for (let y = 0; y < ROWS; y++) if (grid[y].some(Boolean)) return ROWS - y; return 0; };
+let sonTip = '';
+const sayac = { satir: 0, sifir: 0, parca: 0 }; window.__menuYigin = sayac;   // geliştirici: silinen satır / sıfırlanma sayısı
 function koy(t, r, g, x, y) {
+  sayac.parca++;
   const id = ++pid;
   cellsOf(t, r).forEach(([cx, cy]) => { if (y + cy >= 0) grid[y + cy][x + cx] = { t, r, g, cx, cy, id }; });
 }
@@ -53,7 +56,11 @@ function enIyi(types) {
         if (n === COLS) satir++;
       }
       const ust = Math.min(...cs.map(([, cy]) => y + cy));
-      const puan = satir * 22 - delik * 9 + ust * 0.9 + Math.random() * 1.6;
+      if (ust < 1 && !satir) continue;   // v80: tepe satırına satır tamamlamadan çıkma (yığın 9x4; hemen dolup sıfırlanmasın)
+      // pürüz: komşu sütun yükseklik farkları (düz yüzey = sonraki parçalara yer)
+      const yuk = (gx) => { for (let gy = 0; gy < ROWS; gy++) if (grid[gy][gx] || set.has(gx + ',' + gy)) return ROWS - gy; return 0; };
+      let puruz = 0; for (let gx = 0; gx < COLS - 1; gx++) puruz += Math.abs(yuk(gx) - yuk(gx + 1));
+      const puan = satir * 30 - delik * 10 + ust * 1.5 - puruz * 1.2 + Math.random() * 1.2;
       if (!en || puan > en.puan) en = { t, r, x, y, puan };
     }
   }
@@ -62,12 +69,13 @@ function enIyi(types) {
 function tohum() {
   grid = Array.from({ length: ROWS }, bosSatir);
   for (let i = 0; i < 60; i++) {
-    const n = grid.flat().filter(Boolean).length; if (n >= COLS * 3) break;
+    const n = grid.flat().filter(Boolean).length; if (n >= COLS * 1.6) break;
     const t = TYPES[(Math.random() * TYPES.length) | 0], p = enIyi([t]);
-    if (p && p.y >= ROWS - 3) koy(p.t, p.r, false, p.x, p.y);
+    if (!p || p.y < ROWS - 2) continue;
+    const yedek = grid.map((r) => r.slice());
+    koy(p.t, p.r, false, p.x, p.y);
+    if (grid.some((r) => r.every(Boolean))) grid = yedek;   // v80: başlangıçta tam satır olmasın, ama parça da kırpılmasın
   }
-  // başlangıçta tam satır kalmasın
-  for (let y = 0; y < ROWS; y++) if (grid[y].every(Boolean)) grid[y][(Math.random() * COLS) | 0] = null;
   kirli = true;
 }
 
@@ -164,12 +172,13 @@ function statikCiz() {
 
 // ---------- Parça uçuşu ----------
 function uret() {
-  const altin = Math.random() < 1 / 6;
+  const altin = false;   // v80: menü altın parça kurallarını (sütun boşluk doldurur, kanun 2 satır siler) uygulamadığı için altın parça yok
   let types;
   if (altin) types = [Math.random() < 0.5 ? 'sutun' : 'kanun'];
-  else { types = []; while (types.length < 6) { const t = TYPES[(Math.random() * TYPES.length) | 0]; if (!types.includes(t)) types.push(t); } }
+  else { types = []; while (types.length < 3) { const t = TYPES[(Math.random() * TYPES.length) | 0]; if (!types.includes(t) && t !== sonTip) types.push(t); } }   // v80: 3 aday, bir önceki tip hariç (çeşitlilik)
   const p = enIyi(types);
   if (!p) { basla_fade(); return; }
+  sonTip = p.t;
   const { w, h } = sizeOf(p.t, p.r);
   const nrot = p.t === 'kanun' ? 0 : [0, 1, 1, 1, 2, 2][(Math.random() * 6) | 0];
   const xs = clamp(p.x + Math.round(rnd(-3, 3)), 0, COLS - w);
@@ -192,8 +201,11 @@ function adim(dt) {
   if (tf >= 1) { f.u = f.total; f.cx = f.cxT; f.cy = f.cyT; f.ot = 0; toz(f); return; }
   if (f.rotT < 0 && f.rotK < f.nrot && tf >= 0.1 + 0.13 * f.rotK) f.rotT = 0;
   if (f.rotT >= 0) { f.rotT += dt; if (f.rotT >= SURE_ROT) { f.rotK++; f.rotT = -1; } }
-  const ge = ease(clamp((tf - 0.05) / 0.45, 0, 1));
-  f.cx = f.cx0 + (f.cxT - f.cx0) * ge; f.cy = f.cy0 + f.u;
+  // yana hareket oyundaki gibi sütun sütun: her adım kısa bir kayma, adımlar düşüşün %8-%45'ine yayılır
+  const n = Math.round(Math.abs(f.cxT - f.cx0) / s), yon = Math.sign(f.cxT - f.cx0);
+  let k = 0;
+  if (n) { const slot = 0.37 / n, sure = Math.min(slot, 0.09 / f.T); for (let i = 0; i < n; i++) k += ease(clamp((tf - 0.08 - i * slot) / sure, 0, 1)); }
+  f.cx = f.cx0 + yon * k * s; f.cy = f.cy0 + f.u;
   f.fin = clamp(f.u / (s * 1.6), 0, 1);   // aslanın hemen altında görünmezden belirir
   const hedef = (uiKesisir(f.cx, f.cy, f.hm / 2) ? 0.35 : 1) * f.fin;
   f.alpha += (hedef - f.alpha) * Math.min(1, dt * 9);
@@ -214,11 +226,11 @@ function indi(f) {
 function sonraki() {
   let y = -1;
   const th = yukseklik();
-  for (let i = ROWS - 1; i >= 0; i--) { const n = grid[i].filter(Boolean).length; if (n === COLS || (th >= 4 && n >= COLS - 1) || (th >= 5 && n >= COLS - 2)) { y = i; break; } }
-  if (y >= 0) { clr = { y, t: 0, k: 0 }; return; }
+  for (let i = ROWS - 1; i >= 0; i--) { const n = grid[i].filter(Boolean).length; if (n === COLS) { y = i; break; } }   // v80: oyun kuralı, yalnız tam dolu satır silinir
+  if (y >= 0) { sayac.satir++; clr = { y, t: 0, k: 0 }; return; }
   if (th >= ROWS) basla_fade();
 }
-function basla_fade() { fade = { t: 0 }; stCv.style.opacity = 0; }
+function basla_fade() { sayac.sifir++; fade = { t: 0 }; stCv.style.opacity = 0; }
 
 // ---------- Çizim ----------
 function parcaCiz(f, now) {
