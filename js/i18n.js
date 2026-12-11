@@ -220,6 +220,7 @@ const tr = {
   'soz.lib': '{ad} seni bekliyor!',
   'soz.libOk': '{ad} özgür!',
   'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Taşı taşın üstüne koy.',
+  'soz.dokun': 'Aslanı dinle',
   'soz.yil': 'MMXXVII · Felix annus novus! Mutlu yıllar!',
 };
 
@@ -437,6 +438,7 @@ const en = {
   'soz.lib': '{ad} is waiting for you!',
   'soz.libOk': '{ad} is free!',
   'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Stone upon stone.',
+  'soz.dokun': 'Listen to the lion',
   'soz.yil': 'MMXXVII · Felix annus novus! Happy New Year!',
 };
 
@@ -623,6 +625,7 @@ const es = {
   'soz.lib': '¡{ad} te espera!',
   'soz.libOk': '¡{ad} es libre!',
   'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Piedra sobre piedra.',
+  'soz.dokun': 'Escucha al león',
   'soz.yil': 'MMXXVII · Felix annus novus! ¡Feliz año!',
 };
 
@@ -809,6 +812,7 @@ const pt = {
   'soz.lib': '{ad} espera por você!',
   'soz.libOk': '{ad} está livre!',
   'soz.ozdeyis': 'Dura lex, sed lex.|Fiat iustitia!|Pedra sobre pedra.',
+  'soz.dokun': 'Ouça o leão',
   'soz.yil': 'MMXXVII · Felix annus novus! Feliz ano-novo!',
 };
 

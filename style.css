@@ -1342,3 +1342,12 @@ html .pop.kedi-corner .tomar .tm-k { padding: 8px 13px; }
 @keyframes tmRorta2 { from { transform: translateX(calc(3.5px - 50%)); } to { transform: none; } }
 .pop.rm .tomar .tm-k, .pop.rm .tomar .tm-r { animation: none !important; }
 @media (prefers-reduced-motion: reduce) { .pop .tomar .tm-k, .pop .tomar .tm-r { animation: none !important; } }
+
+/* ===== v97: aslana dokununca tomar (js/menusoz.js): görünmez dokunma alanı + kısa baş sallama (yalnız translate/scale) ===== */
+.mm-aslan-dok { position: absolute; z-index: 4; left: 50%; top: calc(var(--lt) + var(--lsz) / 2); width: max(48px, var(--lsz)); height: max(48px, var(--lsz));
+  transform: translate(-50%, -50%); padding: 0; margin: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mm-aslan-dok:focus-visible { outline: 2px solid #f3d77f; outline-offset: 2px; border-radius: 50%; }
+@media (prefers-reduced-motion: no-preference) {
+  .mm-lion.bas .lk-nefes { animation: lk-nefes 3.6s ease-in-out infinite, lk-bas .45s ease-out; }
+}
+@keyframes lk-bas { 0% { translate: 0 0; scale: 1; } 35% { translate: 0 4%; scale: 1.03 .96; } 70% { translate: 0 -1%; scale: 1; } 100% { translate: 0 0; scale: 1; } }
