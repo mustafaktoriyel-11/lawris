@@ -11,7 +11,7 @@ const mk = (cls) => { const e = document.createElement('canvas'); e.className = 
 const stCv = mk('menu-yigin-st'), fxCv = mk('menu-yigin-fx');
 const stc = stCv.getContext('2d'), c = fxCv.getContext('2d');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const COLS = 9, ROWS = 4, SURE_ROT = 0.12;
+const COLS = 9, ROWS = 4, SURE_ROT = 0.22, OTUR = 0.17;   // v79: dönüş daha yumuşak; yere oturma (basılma + toz) süresi
 
 let W = 0, H = 0, s = 28, DPR = 1, bx = 0, bw = 0, by = 0, zt = 0, sx0 = 0, sy0 = 0, sw0 = 0, sh0 = 0, ledge = 0, lionB = 0;
 let grid = [], kirli = true, filtre = null, fly = null, clr = null, fade = null, bekle = 0.4, son = 0, gizliydi = false;
@@ -178,19 +178,31 @@ function uret() {
   const S = Math.round(s * DPR); for (let k = 0; k < 4; k++) { getSprite(p.t, k, altin, S); activeSprite(p.t, k, altin, S); }
   if (MERMER) getMarbleSprite(p.t, p.r, S);
   fly = { t: p.t, g: altin, r: p.r, x: p.x, y: p.y, w, h, nrot, r0: (p.r - nrot) & 3, rotK: 0, rotT: -1, cx0: bx + (xs + w / 2) * s, cxT: bx + (p.x + w / 2) * s,
-    cy0, cyT, total, u: 0, fEnd, hm, alpha: 0, fin: 0, ph: Math.random() * 6, v: Math.max(240, H / 2.7), cx: 0, cy: cy0 };
+    cy0, cyT, total, u: 0, fEnd, hm, alpha: 0, fin: 0, ph: Math.random() * 6, cx: 0, cy: cy0,
+    tt: 0, T: clamp(total / Math.max(200, H / 2.5), 1.5, 2.6), ot: -1 };   // v79: süreye bağlı, hızlanarak düşüş
 }
+// v79 (kullanıcı: "takip etmekte zorlanıyorum"): blok hızlanarak düşer; dönüş ve yana kayma düşüşün ilk yarısında biter,
+// son kısımda yalnız düz iner; yere değince kısa bir basılma + kenarlardan ince taş tozu, sonra yığına oturur.
 function adim(dt) {
-  const f = fly; f.u += f.v * dt;
-  if (f.u >= f.total) { indi(f); return; }
-  const fr = f.u / f.total;
-  if (f.rotT < 0 && f.rotK < f.nrot && fr >= f.fEnd * (0.16 + 0.3 * f.rotK)) f.rotT = 0;
+  const f = fly;
+  if (f.ot >= 0) { f.ot += dt; if (f.ot >= OTUR) indi(f); return; }
+  f.tt += dt;
+  const tf = clamp(f.tt / f.T, 0, 1);
+  f.u = f.total * (0.3 * tf + 0.7 * tf * tf);
+  if (tf >= 1) { f.u = f.total; f.cx = f.cxT; f.cy = f.cyT; f.ot = 0; toz(f); return; }
+  if (f.rotT < 0 && f.rotK < f.nrot && tf >= 0.1 + 0.13 * f.rotK) f.rotT = 0;
   if (f.rotT >= 0) { f.rotT += dt; if (f.rotT >= SURE_ROT) { f.rotK++; f.rotT = -1; } }
-  const ge = ease(clamp((fr - 0.1 * f.fEnd) / (0.72 * f.fEnd), 0, 1));
+  const ge = ease(clamp((tf - 0.05) / 0.45, 0, 1));
   f.cx = f.cx0 + (f.cxT - f.cx0) * ge; f.cy = f.cy0 + f.u;
   f.fin = clamp(f.u / (s * 1.6), 0, 1);   // aslanın hemen altında görünmezden belirir
   const hedef = (uiKesisir(f.cx, f.cy, f.hm / 2) ? 0.35 : 1) * f.fin;
   f.alpha += (hedef - f.alpha) * Math.min(1, dt * 9);
+}
+function toz(f) {
+  if (azHareket) return;
+  const y = zt + (f.y + f.h) * s - 2, x0 = bx + f.x * s, x1 = bx + (f.x + f.w) * s;
+  for (let i = 0; i < 10; i++) { const sag = i % 2, x = sag ? x1 : x0;
+    parts.push({ x: x + rnd(-3, 3), y: y + rnd(-2, 1), vx: (sag ? 1 : -1) * rnd(25, 70), vy: rnd(-45, -10), t: 0, L: rnd(0.35, 0.6), col: '232,220,196', r: rnd(1.6, 2.8) }); }
 }
 function indi(f) {
   koy(f.t, f.r, f.g, f.x, f.y); kirli = true; fly = null; bekle = 0.35;
@@ -213,6 +225,7 @@ function parcaCiz(f, now) {
   const S = Math.round(s * DPR), kr = (f.r0 + f.rotK) & 3, act = activeSprite(f.t, kr, f.g, S), spr = act.body, sw = spr.width / DPR, sh = spr.height / DPR, pd = act.pad / DPR;
   const ang = f.rotT >= 0 ? ease(f.rotT / SURE_ROT) * Math.PI / 2 : 0;
   c.save(); c.translate(f.cx, f.cy);
+  if (f.ot >= 0) { const k = Math.sin(clamp(f.ot / OTUR, 0, 1) * Math.PI) * 0.035, hh = f.h * s / 2; c.translate(0, hh); c.scale(1 + k * 0.5, 1 - k); c.translate(0, -hh); }   // oturma basılması (alt kenar sabit)
   if (f.g) { // altın hale
     const R = f.hm * 0.75, hg = c.createRadialGradient(0, 0, 0, 0, 0, R);
     const a = (0.3 + 0.12 * Math.sin(now / 160 + f.ph)) * f.alpha;
@@ -301,7 +314,7 @@ function kareCiz(dt, now) {
     parts = parts.filter((p) => (p.t += dt) < p.L);
     for (const p of parts) {
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; const a = 1 - p.t / p.L;
-      c.fillStyle = `rgba(255,226,120,${a})`; c.fillRect(p.x - 1.5, p.y - 1.5, 3, 3); dirty.push([p.x - 4, p.y - 4, 8, 8]);
+      const r = p.r || 1.5; c.fillStyle = `rgba(${p.col || '255,226,120'},${p.col ? a * 0.75 : a})`; c.fillRect(p.x - r, p.y - r, 2 * r, 2 * r); dirty.push([p.x - r - 3, p.y - r - 3, 2 * r + 6, 2 * r + 6]);
     }
   }
 }
