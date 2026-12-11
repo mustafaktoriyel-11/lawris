@@ -666,8 +666,9 @@ button.mm-stat:active { transform: scale(.97); }
 .mm-coin svg .ln { fill: none; stroke: #86571a; stroke-width: 1.5; }
 .mm-coin svg.mm-daily-ic { width: 62%; height: 62%; fill: none; stroke: none; filter: drop-shadow(0 1.5px 1px rgba(60,30,0,.65)); }
 .mm-coin:active { transform: scale(.94); }
-.mm-dot { position: absolute; z-index: 2; top: 1px; right: 1px; width: 16px; height: 16px; border-radius: 50%; background: #e8332a; border: 2px solid #fff3d6; box-shadow: 0 0 0 0 rgba(232,51,42,.7); animation: mmPulse 1.6s ease-out infinite; }
-@keyframes mmPulse { 0% { box-shadow: 0 0 0 0 rgba(232,51,42,.75); } 70%, 100% { box-shadow: 0 0 0 9px rgba(232,51,42,0); } }
+.mm-dot { position: absolute; z-index: 2; top: 1px; right: 1px; width: 16px; height: 16px; border-radius: 50%; background: #e8332a; border: 2px solid #fff3d6; box-shadow: 0 0 0 0 rgba(232,51,42,.7); }
+.mm-dot::after { content: ''; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid rgba(232,51,42,.75); animation: mmPulse 1.6s ease-out infinite; will-change: transform, opacity; }   /* v82: gölge yerine ölçeklenen halka (her karede boyama yok) */
+@keyframes mmPulse { 0% { transform: scale(1); opacity: 1; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
 
 .mm-play { position: relative; width: clamp(150px, calc(var(--u) * .44), 420px); height: calc(var(--cb) * 1.02); padding: 0; border: 0; background: none; cursor: pointer; font-family: Georgia, 'Times New Roman', serif;
   filter: drop-shadow(0 5px 5px rgba(0,0,0,.55)); transition: transform .09s, filter .09s; -webkit-tap-highlight-color: transparent; }
@@ -686,7 +687,7 @@ button.mm-stat:active { transform: scale(.97); }
 .mm-pt::after { left: calc(100% + clamp(10px, calc(var(--u) * .035), 18px)); }
 .mm-play:active { transform: translateY(2px) scale(.985); filter: drop-shadow(0 2px 3px rgba(0,0,0,.6)); }
 .mm-play:active .p4 { box-shadow: inset 0 6px 10px rgba(25,4,8,.7), inset 0 -2px 4px rgba(255,200,160,.2); filter: brightness(.92); }
-@media (prefers-reduced-motion: reduce) { .mm-play .p4::after, .mm-dot { animation: none; } .mm-play .p4::after { display: none; } .mm-play, .mm-coin { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .mm-play .p4::after, .mm-dot, .mm-dot::after { animation: none; } .mm-play .p4::after { display: none; } .mm-play, .mm-coin { transition: none; } }
 
 .mm-set { position: absolute; z-index: 6; top: calc(max(4px, calc(64 * var(--k) - var(--gb) / 2)) + var(--gb) + 6px); right: max(10px, calc((100% - var(--u)) / 2 + 12px)); width: min(18.2em, calc(100% - 20px)); font-size: clamp(15px, calc(var(--u) * .037), 24px); box-sizing: border-box; padding: 10px 14px 8px; border-radius: 14px; color: #f6e6c4;
   background: linear-gradient(165deg, #4d1722, #2a0d15); border: 2px solid #c9a24a; box-shadow: 0 0 0 1px #2a0d15, 0 12px 30px rgba(0,0,0,.6), inset 0 0 0 1px rgba(255,230,160,.18); }
@@ -1220,3 +1221,11 @@ html:not(.ac-basla) .ac-tas, html:not(.ac-basla) .ac-a { animation-play-state: p
 html.acilis:not(.ac-net) #menu { visibility: hidden; }   /* v78: logo yerine çıkana dek menü hiç çizilmez (perde arkasındaki çizim ilk kareleri takıltıyordu) */
 html.acilis #menu .mm-bg { filter: blur(7px) brightness(.62) saturate(.8); transition: filter var(--ac-net, .75s) ease; }
 html.acilis.ac-net #menu .mm-bg { filter: none; }
+
+/* v82: pişmiş menü görseli (js/menupisir.js): saat renklendirmesi ve kenar maskesi tuvalde hazır; CSS filtre/karışım/maske kapanır */
+.mm-pis { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+html.pis #menu .mm-img:not(.mm-nimg) { background: none; filter: none; transition: none; -webkit-mask-image: none; mask-image: none; }
+html.pis #menu .mm-img:not(.mm-nimg)::before, html.pis #menu .mm-img:not(.mm-nimg)::after { display: none; }
+html.pis #menu .mm-far:not(.mm-nfar) { background: none; filter: none; transition: none; }
+html.pis #menu .mm-nimg, html.pis #menu .mm-nfar { display: none; }
+.mm-far > .mm-pis { object-fit: cover; }
