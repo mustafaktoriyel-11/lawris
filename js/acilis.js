@@ -9,7 +9,7 @@ import { haptic } from './haptic.js';
 const root = document.documentElement;
 const ov = document.getElementById('acilis');
 const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CARPMA = 665, A_SON = 1100, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 5000;   // ms
+const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 5000;   // ms
 
 function kapat() {
   root.classList.remove('acilis', 'ac-net');
