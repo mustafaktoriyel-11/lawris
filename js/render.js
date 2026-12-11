@@ -18,9 +18,7 @@ function mix(a, b, k) {
 }
 const REDUCED = typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
 const SWEEP_CYCLE = 1.8, SWEEP_DUR = 1.3, FLASH_MS = 400;
-const PERSIST = 0.55;       // renkli sürümün kalıcı opaklığı (açığa çıkan bölgede)
-const FEATHER = 1.2;       // kalıcı bölgenin üst kenar yumuşatması (hücre)
-const SWEEP_MS = 900, SHIM_MS = 700, BAND_FEATHER = 1.5;
+const SWEEP_MS = 900, SHIM_MS = 700;
 // Oynanabilirlik katmanı: renkli sürüm alt satırlarda karartılır (yığın bölgesi); parçaların etrafında yumuşak koyu hale + gölge
 const VEIL = ['rgb(8,22,52)', 'rgb(4,28,38)', 'rgb(52,16,8)', 'rgb(4,8,34)'], VEIL_A = 0.4, VEIL_FROM = 0.3;
 const HALO_A = 0.5, HALO_FLASH = 0.35;
@@ -35,15 +33,22 @@ const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 const smooth = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
 const ease = (x) => (x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2);
 
+const GLOW = new WeakMap();
+function goldGlow(sprite, b) {
+  let o = GLOW.get(sprite); if (o && o.b === b && o.w === sprite.width && o.h === sprite.height) return o;
+  const pad = Math.ceil(b * 1.5) + 2, cv = document.createElement('canvas'); cv.width = sprite.width + 2 * pad; cv.height = sprite.height + 2 * pad;
+  const x = cv.getContext('2d'), OFF = cv.width + 50;
+  x.shadowColor = 'rgb(255,215,110)'; x.shadowBlur = b; x.shadowOffsetX = OFF; x.drawImage(sprite, pad - OFF, pad);   // yalnız ışıma
+  o = { cv, pad, b, w: sprite.width, h: sprite.height }; GLOW.set(sprite, o); return o;
+}
 // Altın parça: sprite çevresinde nabızlı ışıltı + hücre maskesine kırpılmış çapraz parıltı süpürmesi
 export function goldFx(c, sprite, ox, oy, cells, s, t, blur) {
   const reduced = REDUCED.matches;
   const pulse = reduced ? 0.85 : 0.8 + 0.2 * Math.sin((t * Math.PI * 2) / 1.2);
-  c.save();
-  c.shadowColor = 'rgba(255,215,110,' + (0.75 * pulse).toFixed(3) + ')';
-  c.shadowBlur = blur * s;
+  // v105: ışıma bir kez pişirilir (sprite/bulanıklık başına), nabız globalAlpha ile (her karede shadowBlur yok)
+  const gl = goldGlow(sprite, blur * s), ga = c.globalAlpha;
+  c.globalAlpha = ga * 0.75 * pulse; c.drawImage(gl.cv, ox - gl.pad, oy - gl.pad); c.globalAlpha = ga;
   c.drawImage(sprite, ox, oy);
-  c.restore();
   if (reduced) return;
   const ph = (t % SWEEP_CYCLE) / SWEEP_DUR;
   if (ph >= 1) return;
@@ -63,7 +68,7 @@ export function goldFx(c, sprite, ox, oy, cells, s, t, blur) {
 const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 // v104 performans testi: oyun ekranı katmanlarını kapatma (yalnız adreste ?oyunkapat=… ya da ?olcum=1 otomatik ölçümü verirse; oyuncu görmez)
-// sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
+// sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı; ayrı ayrı: parlama, imza, kirinti), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
 export const KAPAT = new Set();
 export const OYUN_KATMAN = ['sahne', 'izgara', 'golge', 'parca', 'silme', 'cerceve', 'zemin', 'hud'];
 export function oyunKapat(list) {
@@ -110,12 +115,6 @@ export class Renderer {
     this.cv.width = eski.width; this.cv.height = eski.height; this.cv.style.cssText = eski.style.cssText;
   }
 
-  _canvases(bw, bh) {
-    if (!this.mask || this.mask.width !== bw || this.mask.height !== bh) {
-      const mk = () => { const cv = document.createElement('canvas'); cv.width = bw; cv.height = bh; return cv; };
-      this.mask = mk(); this.band = mk(); this.mctx = this.mask.getContext('2d'); this.bctx = this.band.getContext('2d'); this.comp = {};
-    }
-  }
   // Bir seviyenin arka planı: sönük sürüm + aşağıdan yukarı açılan / ışık süpürmesiyle açılan renkli sürüm
   paintLevel(c, lv, alpha, now) {
     const s = this.s, bw = COLS * s, bh = ROWS * s;
@@ -148,69 +147,76 @@ export class Renderer {
     else mut = this.bdrop[lv] || (this.bdrop[lv] = makeBackdrop(lv, bw, bh, false));
     if (sv) {   // tema (mavi) zemini yerine aşamaya uygun nötr zemin
       const e = fading ? smooth(tk) : 1, A = TOD_BASE[T.from], B = TOD_BASE[T.cur];
-      c.globalAlpha = alpha; c.fillStyle = 'rgb(' + [0, 1, 2].map((i) => Math.round(A[i] + (B[i] - A[i]) * e)).join(',') + ')'; c.fillRect(this.bx, this.by, bw, bh);
+      const zc = 'rgb(' + [0, 1, 2].map((i) => Math.round(A[i] + (B[i] - A[i]) * e)).join(',') + ')';
+      // v105: tam opaklıkta zemin + sahne tek pişmiş tuvalden (güç 0,01 adımla; gün ışığı geçişinde ve seviye çapraz solmasında eski yol)
+      if (alpha === 1 && !fading) {
+        const sq = Math.round(str * 100) / 100, pk = this._sp || (this._sp = {});
+        let e2 = pk[lv];
+        if (!e2 || e2.mut !== mut || e2.zc !== zc || e2.sq !== sq || e2.cv.width !== bw || e2.cv.height !== bh) {
+          const cv = e2 && e2.cv.width === bw && e2.cv.height === bh ? e2.cv : Object.assign(document.createElement('canvas'), { width: bw, height: bh });
+          const x = cv.getContext('2d'); x.globalAlpha = 1; x.fillStyle = zc; x.fillRect(0, 0, bw, bh); x.globalAlpha = sq; x.drawImage(mut, 0, 0); x.globalAlpha = 1;
+          e2 = pk[lv] = { cv, mut, zc, sq };
+        }
+        c.drawImage(e2.cv, this.bx, this.by);
+        mut = null;
+      } else { c.globalAlpha = alpha; c.fillStyle = zc; c.fillRect(this.bx, this.by, bw, bh); }
     }
-    c.globalAlpha = alpha * str; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1;
-    // Kullanıcı kararı: arka plan adım adım açılmaz; yalnız satır silinince anlık parlama (p = 0)
-    const p = 0, fl = this.flashes.filter((f) => f.lv === lv);
-    if (p <= 0.002 && !fl.length) return;
-    this._canvases(bw, bh);
-    const key = bw + 'x' + bh + '|' + p.toFixed(4);
-    let ent = this.comp[lv];
-    if (!ent) ent = this.comp[lv] = { cv: Object.assign(document.createElement('canvas'), { width: bw, height: bh }), key: '' };
-    const streaks = [];
-    if (fl.length || ent.key !== key) {
-      const col = sv ? sv.col : (this.bdrop[lv + 'c'] || (this.bdrop[lv + 'c'] = makeBackdrop(lv, bw, bh, true)));
-      const m = this.mctx; m.globalCompositeOperation = 'source-over'; m.globalAlpha = 1; m.clearRect(0, 0, bw, bh);
-      if (p > 0.002) {   // kalıcı bölge: alt p kadarı, yumuşak üst kenar
-        const yTop = bh * (1 - p), fh = FEATHER * s, g = m.createLinearGradient(0, yTop - fh / 2, 0, yTop + fh / 2);
-        g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,' + PERSIST + ')');
-        m.fillStyle = g; m.fillRect(0, Math.max(0, yTop - fh / 2), bw, bh);
+    if (mut) { c.globalAlpha = alpha * str; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1; }
+    // Kullanıcı kararı: arka plan adım adım açılmaz; yalnız satır silinince anlık parlama
+    const fl = this.flashes.filter((f) => f.lv === lv);
+    if (!fl.length) return;
+    // v105 parlama: renkli sürüm (+ alt satırlarda koyu örtü) seviye/aşama başına bir kez pişirilir; her karede maske/bant tuvalleri
+    // yerine soldan sağa açılan bölge dikey şeritler hâlinde kopyalanır (şerit genişliği hücrenin 1/4'ü, ön kenar yumuşak).
+    // Eskiden kare başına ~10 tam boy tuval işlemi yapılıyordu (Android 10'da silme efektleri takılmanın ana kaynağı).
+    const colSrc = sv ? (fading ? null : sv.col) : (this.bdrop[lv + 'c'] || (this.bdrop[lv + 'c'] = makeBackdrop(lv, bw, bh, true)));
+    const colV = this._colVeil(lv, colSrc || sv.col, bw, bh, !colSrc);
+    const hf = 1.6 * s, prof = fl.map((f) => {
+      const k = (now - f.t0) / f.dur; if (k < 0 || k >= 1) return null;
+      const tt = now - f.t0, sweepK = f.shim ? k : Math.min(1, tt / 420);
+      return { f, k, front: easeOut(sweepK) * (bw + hf * 1.5), a: f.amp * flashEnv({ ...f, amp: 1 }, now) };
+    }).filter(Boolean);
+    if (prof.length) {
+      const sw = Math.max(2, Math.round(s / 4)), at = (x) => {   // x'teki maske değeri: Σ amp·zarf·rampa (en çok 1)
+        let v = 0; for (const p of prof) v += p.a * (x <= p.front - hf ? 1 : x >= p.front ? 0 : (p.front - x) / hf); return Math.min(1, v);
+      };
+      let x0 = 0, a0 = at(sw / 2);
+      for (let x = sw; x <= bw; x += sw) {
+        const son = x + sw > bw, a1 = son ? -1 : at(x + sw / 2);
+        if (son || Math.abs(a1 - a0) > 0.002) {
+          const x1 = son ? bw : x;
+          if (a0 > 0.002) { c.globalAlpha = alpha * a0; c.drawImage(colV, x0, 0, x1 - x0, bh, this.bx + x0, this.by, x1 - x0, bh); }
+          x0 = x1; a0 = a1;
+        }
       }
-      m.globalCompositeOperation = 'lighter';
-      const t = this.bctx;
-      for (const f of fl) {
-        const k = (now - f.t0) / f.dur; if (k < 0 || k >= 1) continue;
-        const fe = f.fe * s, y0 = f.y0 * s - fe, y1 = (f.y1 + 1) * s + fe, hf = 1.6 * s; const tt = now - f.t0, sweepK = f.shim ? k : Math.min(1, tt / 420), front = easeOut(sweepK) * (bw + hf * 1.5);
-        // tam renk: ~120ms yumuşak giriş, ~350ms tam opak bekleme, sonra yumuşak çıkış
-        const env = flashEnv({ ...f, amp: 1 }, now);
-        const shape = () => {   // dikey bant (yumuşak üst/alt)
-          t.globalCompositeOperation = 'source-over'; t.globalAlpha = 1; t.clearRect(0, 0, bw, bh);
-          if (fe > 0) { const g = t.createLinearGradient(0, y0, 0, y1), q = fe / (y1 - y0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(q, '#000'); g.addColorStop(1 - q, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = g; } else t.fillStyle = '#000';
-          t.fillRect(0, y0, bw, y1 - y0);
-          t.globalCompositeOperation = 'destination-in';
-        };
-        shape();   // 0..front arası açığa çıkar (ön kenar yumuşak)
-        { const g = t.createLinearGradient(front - hf, 0, front, 0); g.addColorStop(0, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = g; t.fillRect(0, 0, bw, bh); }
-        m.globalAlpha = f.amp * env; m.drawImage(this.band, 0, 0);
-        streaks.push([f, k, front, hf, shape]);
-      }
-      m.globalAlpha = 1; m.globalCompositeOperation = 'source-over';
-      const cc = ent.cv.getContext('2d');
-      cc.globalCompositeOperation = 'source-over'; cc.clearRect(0, 0, bw, bh); cc.drawImage(col, 0, 0);
-      cc.globalCompositeOperation = 'destination-in'; cc.drawImage(this.mask, 0, 0);
-      { // alt satırlarda koyu örtü: yığın bölgesinde renkli freskonun parlaklığı/doygunluğu düşer (üst kısım tam renkli kalır)
-        cc.globalCompositeOperation = 'source-atop';
-        const vg = cc.createLinearGradient(0, bh * VEIL_FROM, 0, bh), vc = VEIL[lv] || VEIL[0];
-        vg.addColorStop(0, vc.replace('rgb', 'rgba').replace(')', ',0)')); vg.addColorStop(1, vc.replace('rgb', 'rgba').replace(')', ',' + VEIL_A + ')'));
-        cc.fillStyle = vg; cc.fillRect(0, 0, bw, bh);
-      }
-      cc.globalCompositeOperation = 'source-over';
-      ent.key = fl.length ? '' : key;
-    }
-    c.globalAlpha = alpha; c.drawImage(ent.cv, this.bx, this.by);
-    // altın ışık şeridi (ön kenarda) ve seviye parıltısında hafif altın örtü
-    if (streaks.length) {
-      const t = this.bctx;
-      for (const [f, k, front, hf, shape] of streaks) {
-        shape();
-        const g = t.createLinearGradient(front - 0.7 * s, 0, front + 0.25 * s, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(0.8, '#000'); g.addColorStop(1, 'rgba(0,0,0,0)'); t.fillStyle = g; t.fillRect(0, 0, bw, bh);
-        t.globalCompositeOperation = 'source-in'; t.fillStyle = 'rgb(255,214,108)'; t.fillRect(0, 0, bw, bh);
-        c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * 0.4; c.drawImage(this.band, this.bx, this.by); c.globalCompositeOperation = 'source-over';
-        if (f.shim) { c.globalAlpha = alpha * 0.14 * Math.sin(Math.PI * k); c.fillStyle = '#FFE6A0'; c.fillRect(this.bx, this.by, bw, bh); }
+      c.globalAlpha = 1;
+      // altın ışık şeridi (ön kenarda) ve seviye parıltısında hafif altın örtü
+      for (const p of prof) {
+        const fx0 = this.bx + p.front - 0.7 * s, fx1 = this.bx + p.front + 0.25 * s;
+        const g = c.createLinearGradient(fx0, 0, fx1, 0); g.addColorStop(0, 'rgba(255,214,108,0)'); g.addColorStop(0.8, 'rgba(255,214,108,1)'); g.addColorStop(1, 'rgba(255,214,108,0)');
+        c.globalCompositeOperation = 'lighter'; c.globalAlpha = alpha * 0.4; c.fillStyle = g;
+        const l = Math.max(this.bx, fx0), r = Math.min(this.bx + bw, fx1); if (r > l) c.fillRect(l, this.by, r - l, bh);
+        c.globalCompositeOperation = 'source-over';
+        if (p.f.shim) { c.globalAlpha = alpha * 0.14 * Math.sin(Math.PI * p.k); c.fillStyle = '#FFE6A0'; c.fillRect(this.bx, this.by, bw, bh); }
       }
     }
     c.globalAlpha = 1;
+  }
+  // Renkli sahne + alt satırlarda koyu örtü (yığın bölgesinde fresko soluklaşır), kaynak tuval başına önbellekli
+  _colVeil(lv, col, bw, bh, gecici) {
+    const m = this._cv || (this._cv = new WeakMap());
+    let e = gecici ? null : m.get(col);
+    if (e && e.lv === lv && e.cv.width === bw && e.cv.height === bh) return e.cv;
+    const cv = gecici && this._cvTmp && this._cvTmp.width === bw && this._cvTmp.height === bh ? this._cvTmp : Object.assign(document.createElement('canvas'), { width: bw, height: bh });
+    if (gecici) this._cvTmp = cv;
+    const cc = cv.getContext('2d');
+    cc.globalCompositeOperation = 'source-over'; cc.globalAlpha = 1; cc.clearRect(0, 0, bw, bh); cc.drawImage(col, 0, 0);
+    cc.globalCompositeOperation = 'source-atop';
+    const vg = cc.createLinearGradient(0, bh * VEIL_FROM, 0, bh), vc = VEIL[lv] || VEIL[0];
+    vg.addColorStop(0, vc.replace('rgb', 'rgba').replace(')', ',0)')); vg.addColorStop(1, vc.replace('rgb', 'rgba').replace(')', ',' + VEIL_A + ')'));
+    cc.fillStyle = vg; cc.fillRect(0, 0, bw, bh);
+    cc.globalCompositeOperation = 'source-over';
+    if (!gecici) m.set(col, { lv, cv });
+    return cv;
   }
 
   // Kilitli hücrelerin silüetinden halo + gölge katmanları (tahta değişince bir kez kurulur)
@@ -251,7 +257,7 @@ export class Renderer {
     this.cv.style.width = this.cv.width / this.dpr + 'px';
     this.cv.style.height = this.cv.height / this.dpr + 'px';
     this.bx = this.s * COLW; this.by = this.s * TOP;
-    this.bdrop = {}; this.comp = {}; this.mask = null;   // arka plan önbelleği (seviye başına), boyut değişince yeniden kurulur
+    this.bdrop = {}; this._sp = null; this._cvTmp = null;   // arka plan önbelleği (seviye başına), boyut değişince yeniden kurulur
   }
   // görsel yumuşatma yardımcıları: 1=yatay, 2=yumuşak iniş, 4=dönüş (mantık değiştikten sonra main çağırır)
   kick(bits) { this.pend |= bits; }
@@ -295,7 +301,8 @@ export class Renderer {
     const c = this.ctx, s = this.s, W = this.cv.width, H = this.cv.height;
     if (ZEMIN && !this.opak) c.clearRect(0, 0, W, H); else { c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); }
     const K = KAPAT, kSil = K.has('silme');
-    if (kSil) { this.flashes.length = 0; this.shk = 0; }
+    if (kSil || K.has('parlama')) this.flashes.length = 0;
+    if (kSil) this.shk = 0;
     const nowT = performance.now(), sx = !kSil && g.bursts && g.bursts.length ? shakeX(g.bursts, nowT, s) : 0;
     let sy = 0; if (this.shk) { const u = (nowT - this.shk) / this.shkD; if (u >= 1 || REDUCED.matches) this.shk = 0; else sy = Math.sin(u * Math.PI * 3) * (1 - u) * 0.09 * s * this.shkA; }
     c.save(); if (sx || sy) c.translate(sx, sy);
@@ -318,8 +325,19 @@ export class Renderer {
       // yığının etrafında yumuşak koyu hale (satır silme ışığında biraz güçlenir) + sıkı gölge: siluetler her zeminde okunur
       let fe = 0; for (const fl of this.flashes) fe = Math.max(fe, flashEnv(fl, nowT));
       const kG = K.has('golge'), sh = kG ? null : this._shadowLayers(g.board, s);
-      if (!kG) this.drawFrameShade(c, s);
-      if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
+      if (sh && fe <= 0.001) {   // v105: sütun gölgesi + hale + sıkı gölge tek pişmiş katmandan (yığın değişince yeniden)
+        if (!sh.comb || sh.combH !== sh.h || sh.comb.width !== sh.bw || sh.comb.height !== sh.bh) {
+          const cv = sh.comb && sh.comb.width === sh.bw && sh.comb.height === sh.bh ? sh.comb : Object.assign(document.createElement('canvas'), { width: sh.bw, height: sh.bh });
+          const x = cv.getContext('2d'); x.clearRect(0, 0, sh.bw, sh.bh);
+          x.save(); x.translate(-this.bx, -this.by); this.drawFrameShade(x, s); x.restore();
+          x.globalAlpha = HALO_A; x.drawImage(sh.halo, 0, 0); x.globalAlpha = 1; x.drawImage(sh.drop, 0, 0);
+          sh.comb = cv; sh.combH = sh.h;
+        }
+        c.drawImage(sh.comb, this.bx, this.by);
+      } else {
+        if (!kG) this.drawFrameShade(c, s);
+        if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
+      }
     }
     // ızgara
     // iki tonlu çizgi: koyu çizgi + yanında ince açık çizgi + tema rengi; hem açık hem koyu fresko üzerinde görünür
@@ -364,9 +382,12 @@ export class Renderer {
       if (Math.abs(ang) > 1e-4) c.rotate(ang);
       const dx = -mx * s, dy = -my * s;
       const as = activeSprite(p.type, p.rot, p.golden, s), pls = 0.5 + 0.5 * Math.sin(performance.now() / 260);
-      if (K.has('parca')) c.drawImage(as.ring, dx - as.pad, dy - as.pad); else {
-      c.save(); c.shadowColor = 'rgba(0,0,0,0.6)'; c.shadowBlur = s * 0.2; c.shadowOffsetY = s * 0.06; c.drawImage(as.ring, dx - as.pad, dy - as.pad); c.restore();   // bronz dis hat + koyu gölge
-      c.save(); c.shadowColor = 'rgba(255,196,80,' + (0.35 + 0.3 * pls).toFixed(2) + ')'; c.shadowBlur = s * 0.16; c.drawImage(as.ring, dx - as.pad, dy - as.pad); c.restore();   // soluk nabiz parlamasi
+      if (K.has('parca')) c.drawImage(as.ring, dx - as.pad, dy - as.pad);
+      else {   // v105: koyu gölge ve nabızlı altın ışıma önceden pişirilir (her karede iki shadowBlur yerine üç kopya)
+        const pf = this._parcaFx(as, s);
+        c.drawImage(pf.dark, dx - as.pad - pf.pad, dy - as.pad - pf.pad);   // bronz dış hat + koyu gölge
+        c.globalAlpha = 0.35 + 0.3 * pls; c.drawImage(pf.glow, dx - as.pad - pf.pad, dy - as.pad - pf.pad); c.globalAlpha = 1;   // soluk nabız parlaması
+        c.drawImage(as.ring, dx - as.pad, dy - as.pad);
       }
       if (p.golden) goldFx(c, sp, dx, dy, cs, s, performance.now() / 1000, 0.35);
       else c.drawImage(as.body, dx, dy);
@@ -382,6 +403,19 @@ export class Renderer {
     this.calm = Math.max(0, Math.min(1, this.calm + (g.slow ? dtc : -dtc) / 500));
     drawCalm(c, { bx: this.bx, by: this.by, cols: COLS, rows: ROWS, s }, this.calm, nowT / 1000);
     c.restore();
+  }
+
+  // Aktif parçanın gölge/ışıma katmanları: shadowBlur bir kez, parça/boyut başına (koyu gölge + halka, yalnız altın ışıma; ışıma opaklığı kare başına globalAlpha ile)
+  _parcaFx(as, s) {
+    const m = this._pfx || (this._pfx = new WeakMap());
+    let o = m.get(as); if (o && o.s === s) return o;
+    const r = as.ring, pad = Math.ceil(s * 0.2 * 1.5 + s * 0.06) + 2, w = r.width + 2 * pad, h = r.height + 2 * pad;
+    const mk = () => Object.assign(document.createElement('canvas'), { width: w, height: h });
+    const dark = mk(), d = dark.getContext('2d');
+    d.shadowColor = 'rgba(0,0,0,0.6)'; d.shadowBlur = s * 0.2; d.shadowOffsetY = s * 0.06; d.drawImage(r, pad, pad);
+    const glow = mk(), g = glow.getContext('2d'), OFF = w + 50;
+    g.shadowColor = 'rgb(255,196,80)'; g.shadowBlur = s * 0.16; g.shadowOffsetX = OFF; g.drawImage(r, pad - OFF, pad);   // yalnız gölgesi düşer
+    o = { dark, glow, pad, s }; m.set(as, o); return o;
   }
 
   // Satır silme / altın etki ışığı: ortak ışık şeridi + parçaya özgü imza (fx.js)
@@ -444,8 +478,8 @@ export class Renderer {
     for (let i = list.length - 1; i >= 0; i--) {
       const b = list[i], age = now - b.t0;
       if (age >= BURST_MS) { list.splice(i, 1); continue; }
-      if (b.cells && !REDUCED.matches) this.drawDebris(c, b, age);
-      drawBurst(c, b, geo, age);
+      if (b.cells && !REDUCED.matches && !KAPAT.has('kirinti')) this.drawDebris(c, b, age);
+      if (!KAPAT.has('imza')) drawBurst(c, b, geo, age);
     }
   }
 
@@ -559,7 +593,11 @@ export class Renderer {
       const g = cv.getContext('2d'); g.clearRect(0, 0, W, H);
       this._paintFrame(g, s, W, H, ft.g, ft.m);
     }
-    c.drawImage(this._frm, 0, 0);
+    // v105: tahtanın içi sahneyle tamamen örtülüyor; yalnız çerçeve şeritleri kopyalanır (üst, iki yan, alt; üst üste binmeden)
+    const f = this._frm, yT = Math.min(H, Math.ceil(this.by) + 1), yB = Math.max(yT, Math.floor(this.by + ROWS * s) - 1);
+    const xL = Math.min(W, Math.ceil(this.bx) + 1), xR = Math.max(xL, Math.floor(this.bx + COLS * s) - 1);
+    const kopya = (x, y, w, h) => { if (w > 0 && h > 0) c.drawImage(f, x, y, w, h, x, y, w, h); };
+    kopya(0, 0, W, yT); kopya(0, yT, xL, yB - yT); kopya(xR, yT, W - xR, yB - yT); kopya(0, yB, W, H - yB);
     if (ft.glint) this._frameGlint(c, s, W, H, now);
   }
 

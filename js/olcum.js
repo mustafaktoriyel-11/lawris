@@ -9,15 +9,14 @@ const ISIN = 1000, OLC = 8000, DONGU = 1400, SEVIYE = 10;
 const SILME = [[4, 'tokmak'], [1, 'sutun'], [3, 'kilic'], [2, 'terazi'], [4, 'kanun'], [1, 'kalem'], [3, 'paragraf']];
 const ADIM = [
   ['hepsi açık', []],
-  ['sahne', ['sahne']], ['izgara', ['izgara']], ['golge', ['golge']], ['parca', ['parca']],
-  ['silme', ['silme']], ['cerceve', ['cerceve']], ['zemin', ['zemin']], ['hud', ['hud']],
+  ['sahne', ['sahne']], ['izgara', ['izgara']], ['golge', ['golge']], ['parca', ['parca']], ['cerceve', ['cerceve']],
+  ['silme', ['silme']], ['parlama', ['parlama']], ['imza', ['imza']], ['kirinti', ['kirinti']],
   ['hepsi kapalı', OYUN_KATMAN],
   ['hepsi açık (2)', []],
-  ['opak tuval', [], true],
 ];
 const ACIKLAMA = {
   sahne: 'Roma görseli', izgara: 'ızgara çizgileri', golge: 'yığın gölgesi', parca: 'parça gölgesi/ışıması',
-  silme: 'satır silme efektleri', cerceve: 'taş çerçeve', zemin: 'dış zemin', hud: 'üst şerit', opak: 'saydam olmayan tuval',
+  silme: 'satır silme efektlerinin hepsi', parlama: 'silmede sahnenin renklenmesi', imza: 'parçanın imza animasyonu', kirinti: 'savrulan taş kırıntıları', cerceve: 'taş çerçeve',
 };
 
 let L, rnd;
@@ -100,7 +99,7 @@ function tablo(sonuc) {
   const tabanMi = (k) => !ADIM[k][1].length && !ADIM[k][2];
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
-  const L2 = ['Lex Stack ölçüm v104 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz', '',
+  const L2 = ['Lex Stack ölçüm v105 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz', '',
     'kapalı            fps  p5 tklm%  enuzun  çizim  fark'];
   sonuc.forEach((s, k) => {
     const r = R[k]; if (!r) return;
