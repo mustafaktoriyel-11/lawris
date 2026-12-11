@@ -260,9 +260,20 @@ function lockPiece(hard) {
     board.removeRows(full);
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
-    score += pts; rows += n;
+    score += pts;
     if (n >= 3) flash(t(n >= 4 ? 'lion.4' : 'flash.verdict'), full);   // v99: 3 satır Hüküm!, 4 satır Emsal karar!; 1–2 satırda yazı yok
     sfx.lineClear(n, level, ltype, pcx()); if (sars) haptic.quake(n, ltype === 'tokmak'); else haptic.lines(n);
+    ilerle(n);
+  }
+  deneme.lock(hard, wasGold, full.length);
+  piece = null;
+  updateTension();
+  spawn();
+  hud();
+}
+// Silinen n satırla ilerleme: aşama (gün ışığı) ve seviye (mekân) geçişi. v112: ölçüm de bunu kullanır (?olcum=1 aşamalı adımlar)
+function ilerle(n) {
+    rows += n;
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
     if (window.__lsOlay) window.__lsOlay('sil' + n + (stageUp ? ' aşama' : '') + (nl > level ? ' seviye' : ''));   // v111: ?fps=1 donma günlüğü
@@ -273,12 +284,6 @@ function lockPiece(hard) {
       clearTimeout(levelTimer);
       levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
     } else { syncProg(); if (stageUp) stagePop(); }
-  }
-  deneme.lock(hard, wasGold, full.length);
-  piece = null;
-  updateTension();
-  spawn();
-  hud();
 }
 
 const grounded = () => board.collides(piece, piece.x, piece.y + 1);
@@ -840,13 +845,14 @@ layout();
 requestAnimationFrame((t) => { last = t; frame(t); });
 if (/[?&]olcum=1(&|$)/.test(location.search)) import('./olcum.js').then((m) => m.hazirla()).catch((e) => console.error('olcum', e));
 // v104 otomatik ölçüm (?olcum=1): satır silmeyi oyundakiyle aynı görsel/ses yoluyla tetikler (puan/seviye değişmez, titreşim yok)
-function olcumSil(n, kind) {
+function olcumSil(n, kind, ilerlet) {
   const full = []; for (let y = ROWS - n; y < ROWS; y++) full.push(y);
   burst({ rows: full, kind, clear: true, cells: full.map((y) => board.grid[y].slice()) });
   const sars = renderer.clearShake(n, kind); if (sars) sfx.quake(n, kind, COLS / 2);
   board.removeRows(full);
   if (n >= 3) flash(t(n >= 4 ? 'lion.4' : 'flash.verdict'), full);
   sfx.lineClear(n, level, kind, COLS / 2);
+  if (ilerlet) { ilerle(n); hud(); }   // v112: gerçek oyundaki gibi aşama/seviye geçişi
 }
 window.__lexstack = { start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
 

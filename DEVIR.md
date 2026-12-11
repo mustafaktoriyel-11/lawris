@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v111**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v112**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -72,6 +72,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v112 (12 Ara 01:55) — ölçüme aşamalı adımlar
+- Kullanıcı test için oynamak istemiyor → `?olcum=1` sonuna 3 adım eklendi: **aşamalı**, **aşamalı, silme kapalı**, **aşamalı (2)**. Bu adımlarda silinen satırlar gerçek oyundaki gibi sayılır (`main.js` `ilerle(n)`: lockPiece'ten ayrıldı, `olcumSil(n, kind, true)` de çağırır) → aşama (gün ışığı) ve mekân geçişleri olur. Her biri İmparatorluk 2, 1. satırdan başlar. Diğer adımlar seviyeyi sabit tutar (ters sırada da `setLevel(SEVIYE)`).
+- Rapor sonunda "Aşamalı adımlarda 150 ms'den uzun kareler" listesi: süre + son 3 karenin olayları (`__lsOlay`: silN, aşama, seviye, sahneRengiN/sahneTabanN ms, geçişBaşla, parlamaTuvali). Ölçüm ~17 adım × 9 sn ≈ 2,5 dk.
+- Yerel (masaüstü, yazılımsız): aşamalı adımlarda çizim 1,2 → 2,9 ms, takılma +3.
 
 ## v111 (12 Ara 01:50) — J8 sonucu + donma günlüğü
 - **J8 v110 ölçümü (01:41):** düşük bellek kipi AÇIK, ses 24 kHz ~17 MB, tuval ~26 MB. **0,5 sn+ donmalar (dnm) bütün adımlarda 0** (v104–v109'da her ölçümde 1–5 sn donma vardı) → bellek baskısı teşhisi doğru, büyük donmalar çözüldü. Kalan: hepsi açık 28–39 fps / %30–41 takılma, çizim 7–12 ms; silme kapalı −17, hepsi kapalı −24, tek tek katmanlar −1…−7.
