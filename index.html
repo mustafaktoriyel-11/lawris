@@ -9,9 +9,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/00-android.js?v=70"></script>
+<script src="js/00-android.js?v=71"></script>
 <script>(function(){var m=/[?&]ui=([123])(&|$)/.exec(location.search);document.documentElement.classList.add(m?"ui-"+m[1]:"ui-mix");})();</script>
-<link rel="stylesheet" href="style.css?v=70">
+<link rel="stylesheet" href="style.css?v=71">
 <style id="aslan-css">
 .ls-lion .ls-br{transform-box:fill-box;transform-origin:50% 100%;animation:ls-nefes 3.6s ease-in-out infinite}
 .ls-lion .ls-kuyruk{transform-box:fill-box;transform-origin:0% 100%;animation:ls-kuyruk 2.8s ease-in-out infinite}
@@ -81,12 +81,12 @@
     <div id="mascotLayer" aria-hidden="true"></div>
     <section id="menu" class="overlay mm">
       <div class="mm-bg" aria-hidden="true"><i class="mm-far"></i><i class="mm-img"></i><i class="mm-far mm-nfar"></i><i class="mm-img mm-nimg"></i></div>
-      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=70" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
+      <p class="mm-yil" aria-hidden="true">MMXXVII</p>
+      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=71" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
       <div class="mm-lion" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#mf-aslan" width="240" height="240"/></svg></div>
       <div id="mmSettings" class="mm-set" role="dialog" aria-labelledby="mmSetTitle" hidden>
         <div class="mm-set-h"><b id="mmSetTitle" data-i18n="menu.settings">Ayarlar</b><button id="mmSetX" class="mm-x" type="button" data-i18n-attr="aria-label:aria.close" aria-label="Kapat">&times;</button></div>
         <div class="mm-row"><span data-i18n="lang.label">Dil</span><div class="lang-sw" data-lang-menu></div></div>
-        <div class="mm-row"><span data-i18n="tema.label">Tema</span><button id="temaBtn" class="mm-tema" type="button"></button></div>
         <div class="mm-row"><span data-i18n="set.music">Müzik</span><button id="menuMuteBtn" class="snd mm-tg" data-snd="music" type="button" data-i18n-attr="aria-label:aria.musicOff" aria-label="Müziği kapat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic" d="M9 18V6l10-2v12"/><circle class="ic" cx="6.5" cy="18" r="2.5"/><circle class="ic" cx="16.5" cy="16" r="2.5"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
         <div class="mm-row"><span data-i18n="set.sfx">Ses efektleri</span><button id="menuSfxBtn" class="snd mm-tg" data-snd="sfx" type="button" data-i18n-attr="aria-label:aria.sfxOff" aria-label="Efektleri kapat" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ic" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="ic w1" d="M15.2 9.2a4 4 0 010 5.6"/><path class="ic w2" d="M17.6 6.8a7.5 7.5 0 010 10.4"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
         <div class="mm-row" id="menuVibRow" hidden><span data-i18n="set.vib">Titreşim</span><button id="menuVibBtn" class="snd mm-tg" type="button" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="ic" x="8" y="3.5" width="8" height="17" rx="1.8"/><path class="ic w1" d="M4.8 9v6M19.2 9v6"/><path class="ic w2" d="M2.2 10.5v3M21.8 10.5v3"/><path class="slash" d="M3.5 3.5l17 17"/></svg></button></div>
@@ -105,6 +105,11 @@
         <button class="mm-stat" id="casesBox" type="button" data-i18n-attr="aria-label:lib.album" aria-label="Liberati"><svg class="mm-si" viewBox="0 0 48 48" aria-hidden="true"><defs><radialGradient id="mm-wx" cx="38%" cy="32%" r="75%"><stop offset="0" stop-color="#E5584F"/><stop offset=".6" stop-color="#B3231E"/><stop offset="1" stop-color="#7C1210"/></radialGradient></defs><path d="M16 28L9 45l7-3.5 4 5 3.5-15z" fill="#9E1A1C" stroke="#5A0C0C" stroke-width=".9" stroke-linejoin="round"/><path d="M32 28l7 17-7-3.5-4 5-3.5-15z" fill="#B3231E" stroke="#5A0C0C" stroke-width=".9" stroke-linejoin="round"/><path d="M24 4l4 2.4 4.6-.4 1.9 4.2 4 2.3-.9 4.6 2.2 4-3.2 3.4-.2 4.6-4.5 1.3-3 3.5L24 33l-3.9 1.3-3-3.5-4.5-1.3-.2-4.6-3.2-3.4 2.2-4-.9-4.6 4-2.3L15.4 6l4.6.4z" fill="url(#mm-wx)" stroke="#5A0C0C" stroke-width=".9" stroke-linejoin="round" transform="translate(0 -1) scale(1)"/><circle cx="24" cy="19" r="9" fill="none" stroke="#F2A097" stroke-opacity=".75" stroke-width="1.3"/><path d="M24 13.4l1.6 3.4 3.7.4-2.8 2.5.8 3.7-3.3-1.9-3.3 1.9.8-3.7-2.8-2.5 3.7-.4z" fill="#F7C0B8" fill-opacity=".85"/></svg><span class="mm-st"><span class="mm-lb" data-i18n="lib.album">Liberati</span><b id="menuCases">0</b></span></button>
         <i class="mm-ay" aria-hidden="true"></i>
         <button id="mmGear" class="mm-gear" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="mmSettings" data-i18n-attr="aria-label:menu.settings" aria-label="Ayarlar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.6a3.4 3.4 0 100 6.8 3.4 3.4 0 000-6.8z"/><path d="M10.3 2.8h3.4l.5 2.5a7.4 7.4 0 011.9 1.1l2.4-.9 1.7 2.9-1.9 1.7a7.6 7.6 0 010 2.2l1.9 1.7-1.7 2.9-2.4-.9a7.4 7.4 0 01-1.9 1.1l-.5 2.5h-3.4l-.5-2.5a7.4 7.4 0 01-1.9-1.1l-2.4.9-1.7-2.9 1.9-1.7a7.6 7.6 0 010-2.2L3.8 8.4l1.7-2.9 2.4.9a7.4 7.4 0 011.9-1.1z"/></svg></button>
+      </div>
+      <div id="deneBar" class="dene-bar" role="region" aria-live="polite" hidden>
+        <p class="db-ust"><b id="deneAd"></b><span id="deneSn" class="db-sn"></span></p>
+        <div class="db-row"><button id="deneAl" class="mini dn-al" type="button"></button><button id="deneVaz" class="alt" type="button" data-i18n="mg.vazgec">Vazgeç</button></div>
+        <p id="deneNot" class="db-not" hidden></p>
       </div>
       <div class="mm-bar">
         <div class="mm-side"><button id="rehberBtn" class="mm-coin" type="button" data-i18n-attr="aria-label:menu.rehber" aria-label="Nasıl oynanır"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 14.5C19 11 12.5 10.5 7 12v23c5.5-1.5 12-1 17 2.5 5-3.5 11.500-4 17-2.500V12c-5.500-1.500-12-1-17 2.500z"/><path class="ln" d="M24 14.500v22.500M11.500 17.500c3.500-.8 7 0 9.500 1.500M11.500 22.500c3.500-.8 7 0 9.500 1.500M36.500 17.500c-3.500-.8-7 0-9.500 1.500M36.500 22.500c-3.500-.8-7 0-9.500 1.500"/></svg></button><span class="mm-plate" data-i18n="menu.rehber">Nasıl oynanır</span></div>
@@ -161,6 +166,14 @@
       <div id="albumDetay" class="album-detay" hidden></div>
       <div class="album-nav"><button id="albumGeri" class="alt" type="button" data-i18n="lib.back" hidden>Geri</button><button id="albumKapat" class="mini" type="button" data-i18n="kursu.close">Kapat</button></div>
     </section>
+    <section id="magaza" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="magazaBaslik">
+      <h2 id="magazaBaslik" data-i18n="mg.title">Hazine</h2>
+      <p class="mg-bak"><span id="mgBakIc" class="mg-bak-ic"></span><b id="mgBak">0</b> <span data-i18n="den.ad">aureus</span></p>
+      <div class="mg-sek" role="tablist"><button id="mgSekKazan" type="button" role="tab" data-sek="kazan" aria-selected="true" data-i18n="mg.kazan">Aureus kazan</button><button id="mgSekTema" type="button" role="tab" data-sek="tema" aria-selected="false" data-i18n="mg.temalar">Temalar</button></div>
+      <div id="mgKazan" class="mg-pan" role="tabpanel"></div>
+      <div id="mgTema" class="mg-pan" role="tabpanel" hidden></div>
+      <button id="magazaKapat" class="mini" type="button" data-i18n="kursu.close">Kapat</button>
+    </section>
     <section id="kursu" class="overlay" hidden role="dialog" aria-labelledby="kursuBaslik">
       <h2 id="kursuBaslik" data-i18n="kursu.title">Şeref Kürsüsü</h2>
       <ol id="kursuList" class="kursu-list"></ol>
@@ -215,7 +228,7 @@
   </nav>
 </div>
 <!-- Sürüm eşleme: güncellemede v= değerini ve sw.js CACHE sürümünü birlikte artırın (eski sayfa + yeni dosya karışmasın) -->
-<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=70","./js/deneme.js":"./js/deneme.js?v=70","./js/denarius.js":"./js/denarius.js?v=70","./js/demo.js":"./js/demo.js?v=70","./js/fx.js":"./js/fx.js?v=70","./js/gunluk.js":"./js/gunluk.js?v=70","./js/liberti.js":"./js/liberti.js?v=70","./js/liberti-veri.js":"./js/liberti-veri.js?v=70","./js/album.js":"./js/album.js?v=70","./js/haptic.js":"./js/haptic.js?v=70","./js/i18n.js":"./js/i18n.js?v=70","./js/input.js":"./js/input.js?v=70","./js/langsw.js":"./js/langsw.js?v=70","./js/main.js":"./js/main.js?v=70","./js/maskot.js":"./js/maskot.js?v=70","./js/menucanli.js":"./js/menucanli.js?v=70","./js/menuyigin.js":"./js/menuyigin.js?v=70","./js/music.js":"./js/music.js?v=70","./js/pieces.js":"./js/pieces.js?v=70","./js/rehber.js":"./js/rehber.js?v=70","./js/render.js":"./js/render.js?v=70","./js/roma.js":"./js/roma.js?v=70","./js/sahne.js":"./js/sahne.js?v=70","./js/sfx.js":"./js/sfx.js?v=70","./js/skor.js":"./js/skor.js?v=70","./js/theme.js":"./js/theme.js?v=70"}}</script>
-<script type="module" src="js/main.js?v=70"></script>
+<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=71","./js/deneme.js":"./js/deneme.js?v=71","./js/denarius.js":"./js/denarius.js?v=71","./js/demo.js":"./js/demo.js?v=71","./js/fx.js":"./js/fx.js?v=71","./js/gunluk.js":"./js/gunluk.js?v=71","./js/liberti.js":"./js/liberti.js?v=71","./js/magaza.js":"./js/magaza.js?v=71","./js/liberti-veri.js":"./js/liberti-veri.js?v=71","./js/album.js":"./js/album.js?v=71","./js/haptic.js":"./js/haptic.js?v=71","./js/i18n.js":"./js/i18n.js?v=71","./js/input.js":"./js/input.js?v=71","./js/langsw.js":"./js/langsw.js?v=71","./js/main.js":"./js/main.js?v=71","./js/maskot.js":"./js/maskot.js?v=71","./js/menucanli.js":"./js/menucanli.js?v=71","./js/menuyigin.js":"./js/menuyigin.js?v=71","./js/music.js":"./js/music.js?v=71","./js/pieces.js":"./js/pieces.js?v=71","./js/rehber.js":"./js/rehber.js?v=71","./js/render.js":"./js/render.js?v=71","./js/roma.js":"./js/roma.js?v=71","./js/sahne.js":"./js/sahne.js?v=71","./js/sfx.js":"./js/sfx.js?v=71","./js/skor.js":"./js/skor.js?v=71","./js/theme.js":"./js/theme.js?v=71"}}</script>
+<script type="module" src="js/main.js?v=71"></script>
 </body>
 </html>

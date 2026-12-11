@@ -25,6 +25,8 @@
     APP.addListener('backButton',function(){
       if(acik('rehber'))tikla('rehberX');
       else if(acik('kursu'))tikla('kursuKapat');
+      else if(acik('magaza'))tikla('magazaKapat');
+      else if(acik('deneBar')&&!document.getElementById('deneVaz').hidden)tikla('deneVaz');
       else if(acik('mmSettings'))tikla('mmSetX');
       else if(acik('pause'))tikla('pauseMenu');
       else if(acik('over'))tikla('overMenu');
@@ -34,22 +36,24 @@
   }catch(e){}
 })();
 
-/* Ana menü teması (v69): varsayılan klasik (karsız). Kış teması denarius ile alınır (lexstack.denarius .tema), seçim lexstack.tema:
-   'klasik' | 'kis' (hep kar) | 'mevsim' (1 Aralık - Şubat sonu kar). <html class="kis"> ilk boyamadan önce konur; CSS arka planı seçer.
-   Test: ?mevsim=kis / ?mevsim=yaz. window.__lsMevsim() yeniden değerlendirir (menüye dönüş, tema değişimi), kış mı döner. */
+/* Ana menü teması (v71): 'klasik' (ücretsiz, varsayılan) | 'yilbasi' (Yılbaşı 2027: karlı görsel + süsler, aureus ile alınır).
+   Sahiplik lexstack.denarius .tema (eski 'kis' = 'yilbasi'), seçim lexstack.tema. Mağazadaki önizleme window.__lsDene ile geçici tema verir.
+   <html class="kis yilbasi"> ilk boyamadan önce konur; CSS arka planı seçer. Test: ?mevsim=kis / ?mevsim=yaz.
+   window.__lsMevsim() yeniden değerlendirir (menüye dönüş, tema değişimi), karlı mı döner. */
 (function(){
-  function kis(){
-    try{var q=/[?&]mevsim=(kis|yaz)/.exec(location.search);if(q)return q[1]==='kis';}catch(e){}
-    var tema='klasik',sahip=false;
-    try{tema=localStorage.getItem('lexstack.tema')||'klasik';var d=JSON.parse(localStorage.getItem('lexstack.denarius')||'null');sahip=!!(d&&Array.isArray(d.tema)&&d.tema.indexOf('kis')>=0);}catch(e){}
-    if(!sahip)return false;
-    if(tema==='kis')return true;
-    if(tema==='mevsim'){var m=new Date().getMonth();return m===11||m===0||m===1;}
-    return false;
+  function tema(){
+    try{var q=/[?&]mevsim=(kis|yaz)/.exec(location.search);if(q)return q[1]==='kis'?'yilbasi':'klasik';}catch(e){}
+    if(window.__lsDene)return window.__lsDene;
+    var t='klasik',sahip=false;
+    try{t=localStorage.getItem('lexstack.tema')||'klasik';if(t==='kis'||t==='mevsim')t='yilbasi';
+      var d=JSON.parse(localStorage.getItem('lexstack.denarius')||'null');
+      sahip=!!(d&&Array.isArray(d.tema)&&(d.tema.indexOf(t)>=0||(t==='yilbasi'&&d.tema.indexOf('kis')>=0)));}catch(e){}
+    return t!=='klasik'&&sahip?t:'klasik';
   }
+  window.__lsTema=tema;
   window.__lsMevsim=function(){
-    var k=kis();
-    try{document.documentElement.classList.toggle('kis',k);}catch(e){}
+    var t=tema(),k=t==='yilbasi',cl=document.documentElement.classList;
+    try{cl.toggle('kis',k);cl.toggle('yilbasi',t==='yilbasi');}catch(e){}
     return k;
   };
   window.__lsMevsim();

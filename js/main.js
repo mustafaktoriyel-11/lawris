@@ -15,6 +15,7 @@ import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, mas
 import * as gunluk from './gunluk.js';
 import * as lib from './liberti.js';
 import * as den from './denarius.js';
+import { initMagaza, magazaAc, magazaYenile, deneBitir } from './magaza.js';
 import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle, atrium } from './album.js';
 import './menuyigin.js';
 import { deneme } from './deneme.js';
@@ -663,57 +664,21 @@ $('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyB
 $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('mmDenIc').innerHTML = den.SIKKE;
-$('mmDen').addEventListener('click', (e) => albumAc(e.currentTarget));
+$('mmDen').addEventListener('click', (e) => magazaAc('kazan', e.currentTarget));
 // Deneme modu test cüzdanı: aç = yedekle + 5000 denarius; kapat = denarius ve Liberati kaydı birebir geri gelir
 function dnTestSync() { const b = $('dnTestBtn'), on = den.testAcik(); b.textContent = t(on ? 'den.testKapat' : 'den.testAc', { n: gunluk.fmtNum(den.TEST_BAKIYE, getLang()) }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 $('dnTestBtn').addEventListener('click', () => {
   if (den.testAcik()) den.testKapat(); else { den.testAc(); sfx.sikke(); }
-  dnTestSync(); dailyMenu(); albumYenile();
+  dnTestSync(); dailyMenu(); albumYenile(); magazaYenile();
 });
 // Deneme modu kapanınca test cüzdanı da kapanır (gerçek kayıtlar geri gelir)
 new MutationObserver(() => { if (!document.documentElement.classList.contains('deneme-on') && den.testAcik()) { den.testKapat(); dnTestSync(); dailyMenu(); albumYenile(); } })
   .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 dnTestSync();
-// Menü teması (v69): kış teması denarius ile alınır (iki dokunuş: fiyat -> "Öde"); sonra Klasik / Kış / Mevsime göre arasında döner
-const TEMA_KEY = 'lexstack.tema', TEMALAR = ['klasik', 'kis', 'mevsim'];
-let temaKur = 0;
-const temaGet = () => { let v = null; try { v = localStorage.getItem(TEMA_KEY); } catch (_) { v = null; } return TEMALAR.includes(v) ? v : 'klasik'; };
-function temaUygula(v) {
-  try { localStorage.setItem(TEMA_KEY, v); } catch (_) { /* yoksay */ }
-  if (window.__lsMevsim) window.__lsMevsim();
-  if (window.__lsSaat) window.__lsSaat();
-  dispatchEvent(new Event('lex-tema'));
-}
-function temaSync() {
-  const b = $('temaBtn'), sahip = den.temaVar('kis');
-  b.classList.toggle('kilit', !sahip); b.classList.toggle('kur', !!temaKur);
-  if (!sahip) {
-    b.innerHTML = '<span>' + t(temaKur ? 'tema.ode' : 'tema.kisAl') + '</span><span class="dn-fiyat">' + den.SIKKE + den.KIS_FIYAT + '</span>';
-    b.setAttribute('aria-label', t('tema.alAria', { n: den.KIS_FIYAT }));
-  } else {
-    const v = temaGet();
-    b.textContent = t('tema.' + v);
-    b.setAttribute('aria-label', t('tema.label') + ': ' + t('tema.' + v));
-  }
-}
-$('temaBtn').addEventListener('click', () => {
-  if (!den.temaVar('kis')) {
-    if (!temaKur) {   // ilk dokunuş: kur (3 sn), ikinci dokunuş öder
-      if (den.bakiye() < den.KIS_FIYAT) { toast(t('den.az')); return; }
-      temaKur = setTimeout(() => { temaKur = 0; temaSync(); }, 3000); temaSync(); return;
-    }
-    clearTimeout(temaKur); temaKur = 0;
-    if (!den.temaAl('kis', den.KIS_FIYAT)) { temaSync(); toast(t('den.az')); return; }
-    sfx.sikke(); haptic.sikke(); dailyMenu();
-    temaUygula('kis'); temaSync();
-    return;
-  }
-  temaUygula(TEMALAR[(TEMALAR.indexOf(temaGet()) + 1) % TEMALAR.length]); temaSync();
-});
-// Bakiye değişince (test cüzdanı geri alma vb.) düğmeyi ve kararı tazele
-new MutationObserver(() => { temaSync(); if (window.__lsMevsim) { const k = document.documentElement.classList.contains('kis'); if (window.__lsMevsim() !== k) dispatchEvent(new Event('lex-tema')); } })
+// Hazine (v71): sikkeye dokununca aureus mağazası (kazanma yolları + temalar). Bakiye değişince (test cüzdanı vb.) tema kararı tazelenir.
+initMagaza();
+new MutationObserver(() => { if (window.__lsMevsim) { const k = document.documentElement.classList.contains('yilbasi'); window.__lsMevsim(); if (document.documentElement.classList.contains('yilbasi') !== k) dispatchEvent(new Event('lex-tema')); } })
   .observe($('menuDen'), { childList: true, characterData: true, subtree: true });
-temaSync();
 // Denarius'la 'bugün bir dava daha' alındı: mağdur kartını sıradaki kişiyle yeniden aç
 window.addEventListener('lex-ekstra', () => { dailyMenu(); openDaily(); });
 initAlbum();
@@ -724,7 +689,8 @@ function toMenu() {
   state = 'menu'; piece = null;
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
   dailyMenu();
-  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat']) { const el = $(id); if (el) el.hidden = true; }
+  deneBitir(false);
+  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat', 'magaza']) { const el = $(id); if (el) el.hidden = true; }
   atrium(false);
   board.reset(); setLevelColors(0, true); renderer.setFrameTier(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();
@@ -779,7 +745,7 @@ showVib();
 // Dil düğmeleri (açılış ekranı + duraklatma kartı) ve canlı yenileme
 initLangSw();
 onLang(() => {
-  dnTestSync(); temaSync();
+  dnTestSync(); magazaYenile();
   showSnd(); showVib(); hud(); dailyMenu();
   if (!$('over').hidden && daily && daily.res) dailyOverRender();
   if (!$('kursu').hidden) kursuCiz();

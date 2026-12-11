@@ -1031,7 +1031,7 @@ html.ui-mix #hud button:active { transform: translateY(1px) scale(.97); box-shad
 .dn-ic { width: 1.05em; height: 1.05em; vertical-align: -.17em; margin-right: .22em; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
 .dn-bak { white-space: nowrap; }
 .album-sub .dn-bak { margin-left: .5em; padding-left: .6em; border-left: 1px solid rgba(201,162,39,.35); }
-.dn-bak b { color: #e4e7ea; font-weight: 600; }
+.dn-bak b { color: #f3d681; font-weight: 600; }
 .lb-portre.soluk img { filter: grayscale(.85) sepia(.25) brightness(.7) contrast(.9); opacity: .45; }
 .lb-portre.soluk .zincir { opacity: .35; }
 .lb-portre.dn-yeni img { animation: dnAcil 1.3s ease-out; }
@@ -1043,10 +1043,10 @@ button.dn-ac:disabled { filter: grayscale(.7) brightness(.8); opacity: .65; curs
 .lb-hucre.kilit { cursor: pointer; }
 .lb-hucre.acik .lb-isim { opacity: .85; }
 @media (prefers-reduced-motion: reduce) { .lb-portre.dn-yeni img { animation: none; } }
-/* Menü: denarius bakiyesi (sol üst, ayar dişlisinin karşısı; bronz levha + gümüş sikke) */
+/* Menü: aureus bakiyesi (sol üst; bronz levha + altın sikke). Dokununca Hazine açılır (v71) */
 .mm-den { position: absolute; z-index: 5; top: max(4px, calc(64 * var(--k) - var(--gb) / 2)); left: max(10px, calc((100% - var(--u)) / 2 + 12px));
   height: var(--gb); display: inline-flex; align-items: center; gap: 4px; padding: 0 12px 0 0; margin: 0; cursor: pointer; border-radius: 999px;
-  font: 700 calc(var(--gb) * .4) / 1 Georgia, 'Times New Roman', serif; color: #eef1f3; letter-spacing: .02em; text-shadow: 0 1px 1px rgba(0,0,0,.6);
+  font: 700 calc(var(--gb) * .4) / 1 Georgia, 'Times New Roman', serif; color: #f8e3a0; letter-spacing: .02em; text-shadow: 0 1px 1px rgba(0,0,0,.6);
   background: linear-gradient(180deg, rgba(255,226,165,.12), rgba(255,226,165,0) 50%), linear-gradient(180deg, #4d3720, #2a1c0d);
   border: 1px solid #d3a852; box-shadow: inset 0 0 0 2px rgba(15,9,3,.45), 0 0 0 2px rgba(5,3,1,.5), 0 3px 8px rgba(0,0,0,.5); }
 .mm-den-ic { display: block; width: calc(var(--gb) + 4px); height: calc(var(--gb) + 4px); margin: -2px 0 -2px -3px; flex: none; }
@@ -1058,7 +1058,7 @@ button.dn-ac:disabled { filter: grayscale(.7) brightness(.8); opacity: .65; curs
 @keyframes dnPop { 35% { transform: scale(1.35); color: #fff; } }
 .lb-portre.netles img, .lb-portre.netles .zincir { transition: filter 1.2s ease, opacity 1.2s ease; }
 .lb-portre.netles { animation: dnNet 1.2s ease-out; }
-@keyframes dnNet { 40% { box-shadow: 0 0 0 1px #c9ced3, 0 0 0 3px rgba(225,230,235,.55), 0 0 22px rgba(230,235,240,.55); } }
+@keyframes dnNet { 40% { box-shadow: 0 0 0 1px #e9c25a, 0 0 0 3px rgba(240,205,110,.55), 0 0 22px rgba(245,210,120,.55); } }
 .dn-ekstra { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 8px 0 2px; }
 button.dn-ekstra-btn { display: inline-flex; align-items: center; gap: .5em; white-space: nowrap; }
 button.dn-ekstra-btn:disabled { opacity: .55; filter: grayscale(.6); cursor: default; }
@@ -1079,12 +1079,82 @@ button.dn-ekstra-btn:disabled { opacity: .55; filter: grayscale(.6); cursor: def
 #menu .mm-ay { width: 1px; align-self: stretch; margin: 9px 8px; flex: none; background: linear-gradient(180deg, transparent, rgba(211,168,82,.75), transparent); }
 .mm-lion { top: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) + 6px); }
 .mm-set { top: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) + 8px); }
-/* v69: ayarlarda tema düğmesi (kilitliyken fiyat, kurulunca "Öde", sahipken Klasik / Kış / Mevsime göre) */
-.mm-tema { display: inline-flex; align-items: center; gap: .45em; min-height: 2.3em; padding: 0 .9em; border-radius: 999px; cursor: pointer; white-space: nowrap;
-  font: inherit; font-size: .9em; letter-spacing: .04em; color: #f6e3b0; background: rgba(20,6,8,.35); border: 1px solid rgba(230,191,90,.75); box-shadow: inset 0 1px 0 rgba(255,236,170,.18); }
-.mm-tema:active { transform: scale(.96); }
-.mm-tema .dn-fiyat { gap: .15em; padding: 1px 8px 1px 4px; color: #eef1f3; }
-.mm-tema .dn-fiyat .dn-ic { width: 1.15em; height: 1.15em; margin: 0; vertical-align: 0; }
-.mm-tema.kur { color: #2a1606; border-color: #f3d27a; background: linear-gradient(180deg, #f6dd8e, #d6a944 55%, #b5852a); box-shadow: inset 0 1px 0 rgba(255,250,220,.7), 0 0 10px rgba(243,210,122,.45); }
-.mm-tema.kur .dn-fiyat { background: rgba(60,30,0,.25); color: #fff; }
-.mm-tema:focus-visible { outline: 2px solid #fff3d6; outline-offset: 3px; }
+/* ---- v71: Hazine (aureus mağazası) ---- */
+#magaza { z-index: 30; }
+html[class*="ui-"] #magaza { inset: 0; margin: auto; width: min(92%, 372px); height: fit-content; max-height: calc(100% - 16px); padding: 16px 16px 8px; gap: 8px; overflow-y: auto; }
+@media (min-width: 700px) { html.ui-mix #magaza { position: fixed; width: min(92vw, 25rem); max-height: calc(100dvh - 24px); } }
+.mg-bak { display: inline-flex; align-items: center; gap: .3em; font-size: 1.05rem; color: #f8e3a0; }
+.mg-bak b { font-size: 1.5rem; font-variant-numeric: tabular-nums; color: #ffe8a3; text-shadow: 0 1px 2px rgba(0,0,0,.7); }
+.mg-bak b.dn-pop { animation: dnPop .7s ease-out; display: inline-block; }
+.mg-bak-ic { width: 1.9rem; height: 1.9rem; display: inline-block; }
+.mg-bak-ic .dn-ic { width: 100%; height: 100%; margin: 0; vertical-align: top; }
+.mg-sek { display: flex; width: 100%; border-bottom: 1px solid rgba(201,162,39,.35); }
+.mg-sek button { flex: 1; min-height: 40px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; color: var(--g2, #c9a227); opacity: .7; cursor: pointer;
+  font: 400 .92rem Georgia, serif; font-variant: small-caps; letter-spacing: .12em; }
+.mg-sek button[aria-selected="true"] { opacity: 1; color: var(--g1, #f0d98a); border-bottom-color: var(--g1, #f0d98a); }
+.mg-sek button:focus-visible { outline: 2px solid var(--g1, #f0d98a); outline-offset: -2px; }
+.mg-pan { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.mg-pan[hidden] { display: none; }
+.mg-kart, .mg-tema { display: flex; align-items: center; gap: 10px; width: 100%; box-sizing: border-box; padding: 10px; text-align: left; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,226,165,.08), rgba(0,0,0,.18)); border: 1px solid rgba(201,162,39,.45); box-shadow: inset 0 1px 0 rgba(255,236,170,.12); }
+.mg-ik { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle at 40% 30%, #7a5a33, #2f1f0f); border: 1px solid #d3a852; }
+.mg-ik svg { width: 24px; height: 24px; fill: rgba(243,214,129,.15); stroke: #f3d681; stroke-width: 1.4; stroke-linejoin: round; }
+.mg-ik svg .ln { fill: #f3d681; }
+.mg-tx { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.mg-tx b { color: var(--g1, #f0d98a); font-weight: 600; font-size: .98rem; }
+.mg-tx span { font-size: .78rem; opacity: .8; line-height: 1.3; }
+button.mg-btn { flex: none; height: 38px; padding: 0 14px; display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
+button.mg-btn:disabled { opacity: .5; filter: grayscale(.6); cursor: default; }
+button.mg-btn .dn-fiyat { gap: .15em; padding: 1px 8px 1px 4px; }
+button.mg-btn .dn-fiyat .dn-ic { width: 1.1em; height: 1.1em; margin: 0; vertical-align: 0; }
+button.mg-btn.kur { box-shadow: 0 0 0 2px #fff1b8, 0 0 12px rgba(243,210,122,.6); }
+.mg-h { margin: 6px 0 0; font: 400 .85rem Georgia, serif; font-variant: small-caps; letter-spacing: .16em; color: var(--g2, #c9a227); align-self: flex-start; }
+.mg-paketler { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; width: 100%; }
+.mg-paket { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border-radius: 10px;
+  background: linear-gradient(180deg, rgba(255,226,165,.08), rgba(0,0,0,.18)); border: 1px solid rgba(201,162,39,.45); }
+.mg-paket b { color: var(--g1, #f0d98a); font-size: .85rem; font-weight: 600; white-space: nowrap; }
+.mg-paket button.mg-btn { width: 100%; height: 32px; padding: 0 4px; font-size: .74rem; letter-spacing: .04em; justify-content: center; overflow: hidden; text-overflow: ellipsis; }
+.mg-paket { min-width: 0; padding-left: 6px; padding-right: 6px; }
+.mg-yigin { display: flex; justify-content: center; height: 34px; align-items: flex-end; }
+.mg-yigin .dn-ic { width: 30px; height: 30px; margin: 0 -9px; }
+.mg-yigin .dn-ic:nth-child(2) { transform: translateY(-5px); }
+.mg-not { font-size: .74rem !important; opacity: .7; line-height: 1.35; }
+.mg-kazandin { color: #ffe8a3; font-weight: 600; }
+.mg-uyari { color: #ffd2b0; font-size: .82rem; }
+.mg-tema { align-items: stretch; }
+.mg-tema.secili { border-color: var(--g1, #f0d98a); box-shadow: inset 0 0 0 1px rgba(240,217,138,.5), 0 0 12px rgba(240,217,138,.18); }
+.mg-tema-resim { position: relative; flex: none; width: 64px; height: 86px; border-radius: 7px; background: #2a1d12 center 12% / cover no-repeat; border: 1px solid #d3a852; box-shadow: 0 2px 6px rgba(0,0,0,.5); }
+.mg-tema-yil { position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); font: 700 9px Georgia, serif; letter-spacing: .08em; font-style: normal; color: #ffe8a3; text-shadow: 0 1px 2px #000; }
+.mg-tema .mg-tx { justify-content: center; }
+.mg-tema-dg { display: flex; align-items: center; justify-content: flex-end; gap: 2px; margin-top: 6px; }
+.mg-tema-dg .alt { padding: 8px 12px; min-height: 38px; }
+.mg-secili { opacity: .75 !important; cursor: default !important; }
+
+/* Önizleme şeridi: menü alt eylemlerinin yerine */
+html.dene #menu .mm-bar { visibility: hidden; }
+.dene-bar { position: absolute; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(max(24px, var(--u) * .06) + env(safe-area-inset-bottom)); width: min(calc(100% - 24px), calc(var(--u) - 24px)); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 14px 8px; text-align: center; border-radius: 14px; color: #f7e6b8;
+  background: linear-gradient(180deg, rgba(255,226,165,.10), rgba(255,226,165,0) 45%), linear-gradient(180deg, #5a1b20, #2e0e11);
+  border: 1px solid #d3a852; box-shadow: inset 0 0 0 3px rgba(15,9,3,.5), inset 0 0 0 4px rgba(224,184,96,.42), 0 0 0 2px rgba(5,3,1,.5), 0 6px 18px rgba(0,0,0,.55); }
+.dene-bar[hidden] { display: none; }
+.db-ust { margin: 0; display: flex; align-items: baseline; gap: .6em; }
+.db-ust b { font: 600 1.05rem Georgia, serif; color: #f0d98a; }
+.db-sn { font-size: .8rem; opacity: .8; font-variant-numeric: tabular-nums; }
+.db-row { display: flex; align-items: center; gap: 4px; }
+.dene-bar button.mini { --g1: #f0d98a; --g2: #c9a227; --g3: #7a5a0c; --ink: #2b0d0e; display: inline-flex; align-items: center; gap: .45em; height: 40px; }
+.dene-bar .dn-fiyat { gap: .15em; padding: 1px 8px 1px 4px; color: #fff; }
+.dene-bar .dn-fiyat .dn-ic { width: 1.1em; height: 1.1em; margin: 0; vertical-align: 0; }
+.dene-bar .alt { font: 400 .85rem Georgia, serif; font-variant: small-caps; letter-spacing: .16em; color: #c9a227; background: none; border: 0; padding: 8px 14px; min-height: 40px; cursor: pointer; }
+.db-not { margin: 0 0 4px; font: 600 1rem Georgia, serif; color: #ffe8a3; }
+
+/* Yılbaşı 2027 teması: logonun altında MMXXVII levhası (süsler menucanli.js'te) */
+.mm-yil { display: none; }
+html.yilbasi #menu .mm-yil { --lb: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) + 6px + var(--ls));
+  --lw: min(calc(var(--u) * .74), calc((760 * var(--k) - var(--lb)) * 2.88));
+  display: block; position: absolute; z-index: 2; left: 50%; margin: 0; transform: translate(-50%, 0);
+  top: calc(max(calc(520 * var(--k)), calc(var(--lb) + var(--lw) / 5.77 + 2px)) + var(--lw) / 5.77 + 2px);
+  padding: .18em .8em .2em; border-radius: 999px; pointer-events: none;
+  font: 700 clamp(11px, calc(var(--u) * .034), 26px) / 1.15 Georgia, 'Times New Roman', serif; letter-spacing: .28em; text-indent: .28em; color: #ffe39a; text-shadow: 0 1px 1px rgba(0,0,0,.7);
+  background: linear-gradient(180deg, rgba(255,226,165,.14), rgba(255,226,165,0) 50%), linear-gradient(180deg, #4d3720, #2a1c0d);
+  border: 1px solid #d3a852; box-shadow: inset 0 0 0 2px rgba(15,9,3,.45), 0 0 0 2px rgba(5,3,1,.45), 0 3px 8px rgba(0,0,0,.5); }
+.dene-bar [hidden] { display: none !important; }

@@ -13,6 +13,7 @@ const TAU = Math.PI * 2;
 
 let W = 0, H = 0, DPR = 1, ix = 0, iw = 0, motes = [], flock = null, nextBird = 0, raf = 0, last = 0, acc = 0, T = 0, hazir = false;
 let glowA = null, glowB = null, dotS = null, glowC = null, glowD = null, flakeS = [], flakes = [], kisMi = false;
+let yilMi = false, fw = [], fwNext = 2, goldS = null;
 let saat = 'aksam', geceA = 0, geceH = 0, stars = [], moonS = null, starS = null, doorS = null, fireG = null, smokeS = null, bra = null;
 
 // Sprite'lar bir kez üretilir (karede gradyan oluşturulmaz)
@@ -48,9 +49,48 @@ starS = radial(32, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(225,235,255,0.7)'],
 fireG = radial(128, [[0, 'rgba(255,196,110,0.75)'], [0.25, 'rgba(255,150,70,0.34)'], [0.6, 'rgba(255,120,50,0.09)'], [1, 'rgba(255,110,40,0)']]);
 smokeS = radial(64, [[0, 'rgba(34,26,30,0.55)'], [0.5, 'rgba(34,26,30,0.22)'], [1, 'rgba(34,26,30,0)']]);
 doorS = radial(128, [[0, 'rgba(255,190,100,0.5)'], [0.4, 'rgba(255,160,80,0.16)'], [1, 'rgba(255,150,70,0)']]);
+// Yılbaşı 2027 teması (v71): karın bir kısmı altın ışıltı + akşam/gece havai fişekleri
+goldS = radial(32, [[0, 'rgba(255,240,190,1)'], [0.35, 'rgba(255,205,100,0.7)'], [1, 'rgba(255,180,60,0)']]);
+const FW_RENK = [[255, 214, 120], [255, 236, 190], [235, 90, 80], [255, 170, 90], [190, 225, 255]];
+function fisekAt() {
+  const lo = Math.max(0.06, -ix / iw + 0.06), hi = Math.min(0.94, (W - ix) / iw - 0.06);
+  let u = rnd(lo, hi), v = rnd(0.05, 0.2);
+  for (let i = 0; i < 6 && Math.hypot((u - AY.u) * iw, (v - AY.v) * H) < AY.r * iw * 2.6; i++) { u = rnd(lo, hi); v = rnd(0.05, 0.2); }   // aydan uzak
+  const [r, g, b] = FW_RENK[(Math.random() * FW_RENK.length) | 0], n = 30 + ((Math.random() * 14) | 0);
+  const hiz = rnd(0.09, 0.13) * iw;
+  fw.push({ u, v, y0: v + rnd(0.16, 0.22), t: 0, cik: rnd(0.7, 1), col: r + ',' + g + ',' + b, halka: Math.random() < 0.35,
+    p: Array.from({ length: n }, (_, i) => { const a = (i / n) * TAU + rnd(-0.08, 0.08); const sp = hiz * (Math.random() < 0.35 ? rnd(0.55, 0.8) : rnd(0.9, 1.05)); return { vx: Math.cos(a) * sp, vy: Math.sin(a) * sp }; }) });
+}
+function fisekler(dt, guc) {
+  if (guc > 0.05 && !azHareket) { fwNext -= dt; if (fwNext <= 0) { fisekAt(); if (Math.random() < 0.3) fisekAt(); fwNext = rnd(1.4, 3.2); } }
+  const q = Math.max(0.8, Math.min(1.5, iw / 460));
+  for (let i = fw.length - 1; i >= 0; i--) {
+    const f = fw[i]; f.t += dt;
+    const X = PX(f.u);
+    if (f.t < f.cik) {   // yükselen fişek: ince iz
+      const k = f.t / f.cik, e = 1 - (1 - k) * (1 - k), Y = PY(f.y0 + (f.v - f.y0) * e);
+      c.globalAlpha = guc * 0.85; c.drawImage(goldS, X - 3 * q, Y - 3 * q, 6 * q, 6 * q);
+      c.globalAlpha = guc * 0.35; c.fillStyle = 'rgba(255,220,150,1)'; c.fillRect(X - 0.6 * q, Y, 1.2 * q, 16 * q * (1 - k));
+      continue;
+    }
+    const t = f.t - f.cik, life = 1.9;
+    if (t > life) { fw.splice(i, 1); continue; }
+    const a = Math.max(0, 1 - t / life), dr = 1 - Math.exp(-t * 2.6), grav = t * t * 0.018 * H;
+    const Y0 = PY(f.v);
+    if (t < 0.18) { c.globalAlpha = guc * (1 - t / 0.18) * 0.5; const R = iw * 0.12; c.drawImage(goldS, X - R, Y0 - R, 2 * R, 2 * R); }   // patlama parlaması
+    c.fillStyle = 'rgba(' + f.col + ',1)';
+    for (const p of f.p) {
+      const x = X + p.vx * dr, y = Y0 + p.vy * dr + grav;
+      const tw = t > 1 ? (Math.sin(t * 30 + p.vx) > 0 ? 1 : 0.35) : 1;
+      c.globalAlpha = guc * a * tw; const R = (f.halka ? 1.8 : 2.3) * q;
+      c.fillRect(x - R / 2, y - R / 2, R, R);
+      c.globalAlpha = guc * a * tw * 0.35; c.drawImage(goldS, x - 3 * R, y - 3 * R, 6 * R, 6 * R);
+    }
+  }
+}
 const FR = [1.3, 2.0, 3.4], FV = [13, 20, 30], FA = [[0.5, 0.75], [0.6, 0.85], [0.6, 0.9]];   // yarıçap px, düşme px/sn, alfa aralığı
 const yeniFlake = (y) => { const k = Math.random() < 0.5 ? 0 : Math.random() < 0.65 ? 1 : 2, q = H / 915;
-  return { k, x: rnd(-10, W + 10), y, r: FR[k] * Math.max(0.8, Math.min(1.6, W / 412)), vy: FV[k] * q * rnd(0.8, 1.2), ph: rnd(0, TAU), sf: rnd(0.4, 0.9), sa: rnd(5, 14) * (0.6 + k * 0.4), a: rnd(...FA[k]) }; };
+  return { k, g: yilMi && Math.random() < 0.22, x: rnd(-10, W + 10), y, r: FR[k] * Math.max(0.8, Math.min(1.6, W / 412)), vy: FV[k] * q * rnd(0.8, 1.2), ph: rnd(0, TAU), sf: rnd(0.4, 0.9), sa: rnd(5, 14) * (0.6 + k * 0.4), a: rnd(...FA[k]) }; };
 
 // Resim koordinatı (0..1) -> ekran
 const PX = (u) => ix + u * iw, PY = (v) => v * H;
@@ -302,6 +342,7 @@ function ciz_kis(dt, br, br2, gm) {
   c.globalAlpha = a1 * 0.3 * gm; { const R = iw * 0.62; c.drawImage(glowC, PX(0.02) - R, PY(0.5) - R, 2 * R, 2 * R); }
   c.globalAlpha = a2 * 0.2 * gm; { const R = iw * 0.5; c.drawImage(glowD, PX(0.5) - R, PY(0.44) - R, 2 * R, 2 * R); }
   gokyuzu();
+  if (yilMi) fisekler(dt, saat === 'gece' ? Math.max(geceA, 0.15) : saat === 'aksam' ? 0.55 : 0);
   c.globalCompositeOperation = 'source-over';
   const eritS = iw / 1438, eritR = 210 * eritS, eritY = (MANGAL.kis.kok - 110) / 2576 * H, eritX = MANGAL.kis.cx.map((u) => PX(u / 1438));
   const wind = Math.sin(T * 0.11) * 5 + Math.sin(T * 0.037 + 1) * 4 + 3;   // yavaş değişen hafif rüzgar (px/sn)
@@ -313,6 +354,7 @@ function ciz_kis(dt, br, br2, gm) {
     }
     const R = f.r * 2; let fade = f.y < 30 ? Math.max(0, (f.y + 8) / 38) : 1;
     if (geceA > 0.01 && bra) for (const bx of eritX) { const d = Math.hypot(f.x - bx, (f.y - eritY) * 0.8), m = d / (eritR); if (m < 1) fade *= 1 - (1 - m) * (1 - m) * 0.9 * geceA; }   // ateşe yakın kar erir
+    if (f.g) { const tw = azHareket ? 1 : 0.55 + 0.45 * Math.sin(T * 5 + f.ph * 3); c.globalCompositeOperation = 'lighter'; c.globalAlpha = f.a * fade * tw; c.drawImage(goldS, f.x - R * 1.2, f.y - R * 1.2, 2.4 * R, 2.4 * R); c.globalCompositeOperation = 'source-over'; continue; }
     c.globalAlpha = f.a * fade; c.drawImage(flakeS[f.k], f.x - R, f.y - R, 2 * R, 2 * R);
   }
   ates(dt);
@@ -334,7 +376,8 @@ function guncelle() {
   saatBak();
   if (gorunur()) {
     const k = window.__lsMevsim ? window.__lsMevsim() : false;   // tarih değiştiyse menüye dönüşte yeniden karar ver
-    if (k !== kisMi) { kisMi = k; hazir = false; flock = null; }
+    const y = document.documentElement.classList.contains('yilbasi');
+    if (k !== kisMi || y !== yilMi) { kisMi = k; yilMi = y; hazir = false; flock = null; fw = []; fwNext = 1; }
     if (!hazir || Math.abs(menu.clientWidth - W) > 1 || Math.abs(menu.clientHeight - H) > 1) { if (!kur()) return; }
     if (azHareket) { cancelAnimationFrame(raf); raf = 0; ciz(0); return; }
     if (!raf) { last = 0; acc = 1; raf = requestAnimationFrame(dongu); }
@@ -343,11 +386,11 @@ function guncelle() {
 nextBird = rnd(4, 9);
 saat = window.__lsSaat ? window.__lsSaat() : 'aksam'; geceH = geceA = saat === 'gece' ? 1 : 0;
 setInterval(() => { if (gorunur()) guncelle(); else saatBak(); }, 60000);
-kisMi = window.__lsMevsim ? window.__lsMevsim() : false;
+kisMi = window.__lsMevsim ? window.__lsMevsim() : false; yilMi = document.documentElement.classList.contains('yilbasi');
 new MutationObserver(guncelle).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
 document.addEventListener('visibilitychange', guncelle);
 addEventListener('lex-tema', guncelle);   // ayarlardan tema değişti (kar / kuş)
 addEventListener('resize', () => { clearTimeout(guncelle.t); guncelle.t = setTimeout(() => { hazir = false; guncelle(); }, 150); });
 // geliştirme kancası: gizli ve oyunu etkilemez
-window.__menuCanli = { birds: (n) => { birds(n); }, loop: () => !!raf, saat: () => saat };
+window.__menuCanli = { birds: (n) => { birds(n); }, fisek: () => { fisekAt(); }, loop: () => !!raf, saat: () => saat };
 guncelle();
