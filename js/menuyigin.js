@@ -167,7 +167,10 @@ function golge(x, f) {
   // çerçeve yok: yalnız taşlara yumuşak, zemine düşen gölge (gölge ofseti dönüşümden etkilenmez: DPR ile çarpılır)
   const O = 5000;
   x.save(); x.shadowColor = 'rgba(40,20,8,0.5)'; x.shadowBlur = 10 * DPR; x.shadowOffsetX = O * DPR; x.shadowOffsetY = Math.max(3, s * 0.12) * DPR; x.fillStyle = '#000';
-  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let gx = 0; gx < COLS; gx++) if (grid[y][gx]) x.fillRect(bx + gx * s - O, zt + y * s, s, s);
+  // v90: tüm taşlar tek yolda, tek dolgu = tek bulanıklaştırma (eskiden taş başına bir shadowBlur: yere oturmada tek karede ~36)
+  x.beginPath();
+  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let gx = 0; gx < COLS; gx++) if (grid[y][gx]) x.rect(bx + gx * s - O, zt + y * s, s, s);
+  x.fill();
   x.restore();
 }
 function statikCiz() {
