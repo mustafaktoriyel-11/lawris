@@ -5,8 +5,14 @@ const menu = document.getElementById('menu');
 const bg = menu && (menu.querySelector('.mm-bg') || menu);
 const cv = document.createElement('canvas');
 cv.className = 'deco mm-canli'; cv.setAttribute('aria-hidden', 'true');
+// v86: büyük, yavaş nefes alan güneş ışıkları ayrı, yarım çözünürlüklü tuvalde; yalnız parlaklık fark edilir
+// ölçüde değişince yeniden çizilir (saniyede ~2). Ana tuval her karede bu iki büyük ışığı çizmiyor (tablette GPU doluluğu).
+const cvI = document.createElement('canvas');
+cvI.className = 'deco mm-canli mm-isik'; cvI.setAttribute('aria-hidden', 'true');
+bg.appendChild(cvI);
 bg.appendChild(cv);
-const c = cv.getContext('2d');
+const c = cv.getContext('2d'), ci = cvI.getContext('2d');
+let DPRI = 0.5, iA = -1, iB = -1, iG = null;
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd = (a, b) => a + Math.random() * (b - a);
 const TAU = Math.PI * 2;
@@ -102,10 +108,13 @@ const AY = { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (
 function kur() {
   const r = menu.getBoundingClientRect();
   if (!r.width || !r.height) return false;
-  W = r.width; H = r.height; DPR = Math.min(1.25, devicePixelRatio || 1);   // v81: yumuşak ışık/kar/kuş katmanı; tam çözünürlük tablette dolgu maliyetini katlıyordu
+  W = r.width; H = r.height; DPR = Math.min(W >= 600 ? 1 : 1.25, devicePixelRatio || 1);   // v86: tablette 1 (zerre/kuş/kar yumuşak)   // v81: yumuşak ışık/kar/kuş katmanı; tam çözünürlük tablette dolgu maliyetini katlıyordu
   iw = H * 1438 / 2576; ix = (W - iw) / 2;   // görsel her zaman yüksekliğe sığar, ortalanır (style.css .mm-img)
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
   c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  DPRI = Math.min(0.5, devicePixelRatio || 1);
+  cvI.width = Math.max(1, Math.round(W * DPRI)); cvI.height = Math.max(1, Math.round(H * DPRI)); cvI.style.width = W + 'px'; cvI.style.height = H + 'px';
+  iG = null;   // ışık tuvali yeniden çizilsin
   const n = azHareket ? 4 : (W < 700 ? 14 : 18);
   const lo = Math.max(0, -ix / iw), hi = Math.min(1, (W - ix) / iw);   // yalnız görünen kısım
   motes = Array.from({ length: n }, () => ({
@@ -290,6 +299,14 @@ function ates(dt) {
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 }
 
+function isik(gA, a, gB, b) {
+  if (gA === iG && Math.abs(a - iA) < 0.012 && Math.abs(b - iB) < 0.012) return;
+  iG = gA; iA = a; iB = b;
+  ci.setTransform(DPRI, 0, 0, DPRI, 0, 0); ci.clearRect(0, 0, W, H); ci.globalCompositeOperation = 'lighter';
+  ci.globalAlpha = a; { const R = iw * 0.62; ci.drawImage(gA, PX(0.02) - R, PY(0.5) - R, 2 * R, 2 * R); }
+  ci.globalAlpha = b; { const R = iw * 0.5; ci.drawImage(gB, PX(0.5) - R, PY(0.44) - R, 2 * R, 2 * R); }
+  ci.globalAlpha = 1; ci.globalCompositeOperation = 'source-over';
+}
 function ciz(dt) {
   T += dt; lastDt = dt;
   if (geceA !== geceH) geceA = azHareket ? geceH : geceA < geceH ? Math.min(geceH, geceA + dt / 2) : Math.max(geceH, geceA - dt / 2);
@@ -300,8 +317,7 @@ function ciz(dt) {
   c.globalCompositeOperation = 'lighter';
   if (kisMi) return ciz_kis(dt, br, br2, gm);
   const a1 = azHareket ? 0.55 : 0.4 + 0.3 * br, a2 = azHareket ? 0.5 : 0.35 + 0.3 * br2;
-  c.globalAlpha = a1 * 0.5 * gm; { const R = iw * 0.62; c.drawImage(glowA, PX(0.02) - R, PY(0.5) - R, 2 * R, 2 * R); }
-  c.globalAlpha = a2 * 0.32 * gm; { const R = iw * 0.5; c.drawImage(glowB, PX(0.5) - R, PY(0.44) - R, 2 * R, 2 * R); }
+  isik(glowA, a1 * 0.5 * gm, glowB, a2 * 0.32 * gm);
   gokyuzu();
   if (azHareket) { c.globalAlpha = 1; for (const m of motes) { c.globalAlpha = 0.25 * (m.ff ? Math.max(gd, geceA * 0.6) : gd); const R = m.r * 4; c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R); } ates(0); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over'; return; }
   // Işık zerreleri
@@ -339,8 +355,7 @@ function ciz(dt) {
 
 function ciz_kis(dt, br, br2, gm) {
   const a1 = azHareket ? 0.5 : 0.35 + 0.3 * br, a2 = azHareket ? 0.45 : 0.3 + 0.3 * br2;
-  c.globalAlpha = a1 * 0.3 * gm; { const R = iw * 0.62; c.drawImage(glowC, PX(0.02) - R, PY(0.5) - R, 2 * R, 2 * R); }
-  c.globalAlpha = a2 * 0.2 * gm; { const R = iw * 0.5; c.drawImage(glowD, PX(0.5) - R, PY(0.44) - R, 2 * R, 2 * R); }
+  isik(glowC, a1 * 0.3 * gm, glowD, a2 * 0.2 * gm);
   gokyuzu();
   if (yilMi) fisekler(dt, saat === 'gece' ? Math.max(geceA, 0.15) : saat === 'aksam' ? 0.55 : 0);
   c.globalCompositeOperation = 'source-over';
@@ -375,7 +390,7 @@ function saatBak() {
 }
 const KAPALI = document.documentElement.classList.contains('k-canli');   // v83 performans testi (?kapat=canli)
 function guncelle() {
-  if (KAPALI) { cv.style.display = 'none'; if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
+  if (KAPALI) { cv.style.display = cvI.style.display = 'none'; if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
   saatBak();
   if (gorunur()) {
     const k = window.__lsMevsim ? window.__lsMevsim() : false;   // tarih değiştiyse menüye dönüşte yeniden karar ver
