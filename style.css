@@ -1191,7 +1191,7 @@ html.yilbasi #menu .mm-yil { display: none; }   /* v75: MMXXVII artık aslanın 
 /* ---- v76: açılış animasyonu (js/acilis.js). Bordo zemin Android açılış ekranıyla (#5E1A1F) aynı tonda başlar. ----
    Zaman çizelgesi: taş 0-.45 sn belirir; A .35 sn'de düşmeye başlar, .66 sn'de yuvaya çarpar (ses + sarsıntı), sekip menüdeki
    "eksik taş" duruşuna yükselir (1,1 sn). Sonra logo menüdeki yerine kayar. JS çalışmazsa 5 sn'de CSS kendisi kapatır. */
-#acilis { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; touch-action: manipulation; animation: acYedek .45s ease 5s forwards; }
+#acilis { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; touch-action: manipulation; animation: acYedek .45s ease 7s forwards; }
 #acilis::before { content: ""; position: absolute; inset: 0; background: radial-gradient(85% 60% at 50% 46%, #6a1f25 0%, #4a1419 55%, #2a0a0e 100%); transition: opacity var(--ac-sure, .7s) ease; }
 #acilis.gidiyor::before { opacity: 0; }
 #acilis.gidiyor { pointer-events: none; }
@@ -1211,3 +1211,8 @@ html.acilis #menu .mm-title { visibility: hidden; }
 @keyframes acSars { 0% { transform: translateY(0); } 25% { transform: translateY(1.6%); } 55% { transform: translateY(-.6%); } 100% { transform: none; } }
 @keyframes acYedek { to { opacity: 0; visibility: hidden; pointer-events: none; } }
 @media (prefers-reduced-motion: reduce) { .ac-tas, .ac-a { animation: acTas .3s ease-out both; } }
+/* v77: animasyon Android açılış ekranı kalkıp logolar yüklenince başlar (html.ac-basla); o zamana dek ilk kare bekler */
+html:not(.ac-basla) .ac-tas, html:not(.ac-basla) .ac-a { animation-play-state: paused; }
+/* Bitiş: önce logo bordo zeminde yerine çıkar, sonra menü soluk/bulanık hâlden netleşir (html.ac-net) */
+html.acilis #menu .mm-bg { filter: blur(7px) brightness(.62) saturate(.8); transition: filter var(--ac-net, .75s) ease; }
+html.acilis.ac-net #menu .mm-bg { filter: none; }

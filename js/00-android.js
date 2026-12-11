@@ -17,7 +17,16 @@
   var CAP=window.Capacitor;if(!CAP)return;
   var P=CAP.Plugins||{},APP=P.App,SS=P.SplashScreen;
   try{document.documentElement.classList.add('ls-uygulama');}catch(e){}
-  if(SS)try{requestAnimationFrame(function(){requestAnimationFrame(function(){SS.hide({fadeOutDuration:180});});});}catch(e){}
+  /* Açılış ekranı ilk karede kapanır (altında aynı bordo açılış zemini var); kapanması bitince window.__lsSplash çözülür,
+     açılış animasyonu (js/acilis.js) ancak o zaman başlar ki A'nın düşüşü perdenin arkasında kalmasın. */
+  window.__lsSplash=new Promise(function(res){
+    if(!SS){res();return;}
+    try{requestAnimationFrame(function(){requestAnimationFrame(function(){
+      var p=null;try{p=SS.hide({fadeOutDuration:180});}catch(e){}
+      if(p&&p.then)p.then(function(){setTimeout(res,140);},function(){res();});else setTimeout(res,330);
+    });});}catch(e){res();}
+    setTimeout(res,2500);
+  });
 
   function acik(id){var e=document.getElementById(id);return !!e&&!e.hidden;}
   function tikla(id){var e=document.getElementById(id);if(e)e.click();}
