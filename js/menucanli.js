@@ -346,6 +346,7 @@ setInterval(() => { if (gorunur()) guncelle(); else saatBak(); }, 60000);
 kisMi = window.__lsMevsim ? window.__lsMevsim() : false;
 new MutationObserver(guncelle).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
 document.addEventListener('visibilitychange', guncelle);
+addEventListener('lex-tema', guncelle);   // ayarlardan tema değişti (kar / kuş)
 addEventListener('resize', () => { clearTimeout(guncelle.t); guncelle.t = setTimeout(() => { hazir = false; guncelle(); }, 150); });
 // geliştirme kancası: gizli ve oyunu etkilemez
 window.__menuCanli = { birds: (n) => { birds(n); }, loop: () => !!raf, saat: () => saat };

@@ -34,12 +34,18 @@
   }catch(e){}
 })();
 
-/* Mevsimlik ana menü: 1 Aralık - Şubat sonu (yerel tarih) kış görseli. <html class="kis"> ilk boyamadan önce konur; CSS arka planı seçer.
-   Test: ?mevsim=kis / ?mevsim=yaz. window.__lsMevsim() menüye dönüşte yeniden değerlendirir, kış mı döner. */
+/* Ana menü teması (v69): varsayılan klasik (karsız). Kış teması denarius ile alınır (lexstack.denarius .tema), seçim lexstack.tema:
+   'klasik' | 'kis' (hep kar) | 'mevsim' (1 Aralık - Şubat sonu kar). <html class="kis"> ilk boyamadan önce konur; CSS arka planı seçer.
+   Test: ?mevsim=kis / ?mevsim=yaz. window.__lsMevsim() yeniden değerlendirir (menüye dönüş, tema değişimi), kış mı döner. */
 (function(){
   function kis(){
     try{var q=/[?&]mevsim=(kis|yaz)/.exec(location.search);if(q)return q[1]==='kis';}catch(e){}
-    var m=new Date().getMonth();return m===11||m===0||m===1;
+    var tema='klasik',sahip=false;
+    try{tema=localStorage.getItem('lexstack.tema')||'klasik';var d=JSON.parse(localStorage.getItem('lexstack.denarius')||'null');sahip=!!(d&&Array.isArray(d.tema)&&d.tema.indexOf('kis')>=0);}catch(e){}
+    if(!sahip)return false;
+    if(tema==='kis')return true;
+    if(tema==='mevsim'){var m=new Date().getMonth();return m===11||m===0||m===1;}
+    return false;
   }
   window.__lsMevsim=function(){
     var k=kis();
@@ -57,7 +63,7 @@
   function bul(){
     try{var q=/[?&]saat=(sabah|gun|aksam|gece)/.exec(location.search);if(q)return q[1];}catch(e){}
     var d=new Date(),t=d.getHours()*60+d.getMinutes();
-    var w=false;try{w=document.documentElement.classList.contains('kis');}catch(e){}
+    var mo=d.getMonth(),w=mo===11||mo===0||mo===1;   // gün ışığı saatleri temaya değil gerçek mevsime bağlı
     if(w)return t>=420&&t<600?'sabah':t>=600&&t<960?'gun':t>=960&&t<1080?'aksam':'gece';   // kış: 07-10 sabah, 10-16 gün, 16-18 akşam, 18-07 gece
     return t>=360&&t<600?'sabah':t>=600&&t<990?'gun':t>=990&&t<1170?'aksam':'gece';
   }

@@ -1079,3 +1079,12 @@ button.dn-ekstra-btn:disabled { opacity: .55; filter: grayscale(.6); cursor: def
 #menu .mm-ay { width: 1px; align-self: stretch; margin: 9px 8px; flex: none; background: linear-gradient(180deg, transparent, rgba(211,168,82,.75), transparent); }
 .mm-lion { top: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) + 6px); }
 .mm-set { top: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) + 8px); }
+/* v69: ayarlarda tema düğmesi (kilitliyken fiyat, kurulunca "Öde", sahipken Klasik / Kış / Mevsime göre) */
+.mm-tema { display: inline-flex; align-items: center; gap: .45em; min-height: 2.3em; padding: 0 .9em; border-radius: 999px; cursor: pointer; white-space: nowrap;
+  font: inherit; font-size: .9em; letter-spacing: .04em; color: #f6e3b0; background: rgba(20,6,8,.35); border: 1px solid rgba(230,191,90,.75); box-shadow: inset 0 1px 0 rgba(255,236,170,.18); }
+.mm-tema:active { transform: scale(.96); }
+.mm-tema .dn-fiyat { gap: .15em; padding: 1px 8px 1px 4px; color: #eef1f3; }
+.mm-tema .dn-fiyat .dn-ic { width: 1.15em; height: 1.15em; margin: 0; vertical-align: 0; }
+.mm-tema.kur { color: #2a1606; border-color: #f3d27a; background: linear-gradient(180deg, #f6dd8e, #d6a944 55%, #b5852a); box-shadow: inset 0 1px 0 rgba(255,250,220,.7), 0 0 10px rgba(243,210,122,.45); }
+.mm-tema.kur .dn-fiyat { background: rgba(60,30,0,.25); color: #fff; }
+.mm-tema:focus-visible { outline: 2px solid #fff3d6; outline-offset: 3px; }

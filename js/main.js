@@ -674,6 +674,46 @@ $('dnTestBtn').addEventListener('click', () => {
 new MutationObserver(() => { if (!document.documentElement.classList.contains('deneme-on') && den.testAcik()) { den.testKapat(); dnTestSync(); dailyMenu(); albumYenile(); } })
   .observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 dnTestSync();
+// Menü teması (v69): kış teması denarius ile alınır (iki dokunuş: fiyat -> "Öde"); sonra Klasik / Kış / Mevsime göre arasında döner
+const TEMA_KEY = 'lexstack.tema', TEMALAR = ['klasik', 'kis', 'mevsim'];
+let temaKur = 0;
+const temaGet = () => { let v = null; try { v = localStorage.getItem(TEMA_KEY); } catch (_) { v = null; } return TEMALAR.includes(v) ? v : 'klasik'; };
+function temaUygula(v) {
+  try { localStorage.setItem(TEMA_KEY, v); } catch (_) { /* yoksay */ }
+  if (window.__lsMevsim) window.__lsMevsim();
+  if (window.__lsSaat) window.__lsSaat();
+  dispatchEvent(new Event('lex-tema'));
+}
+function temaSync() {
+  const b = $('temaBtn'), sahip = den.temaVar('kis');
+  b.classList.toggle('kilit', !sahip); b.classList.toggle('kur', !!temaKur);
+  if (!sahip) {
+    b.innerHTML = '<span>' + t(temaKur ? 'tema.ode' : 'tema.kisAl') + '</span><span class="dn-fiyat">' + den.SIKKE + den.KIS_FIYAT + '</span>';
+    b.setAttribute('aria-label', t('tema.alAria', { n: den.KIS_FIYAT }));
+  } else {
+    const v = temaGet();
+    b.textContent = t('tema.' + v);
+    b.setAttribute('aria-label', t('tema.label') + ': ' + t('tema.' + v));
+  }
+}
+$('temaBtn').addEventListener('click', () => {
+  if (!den.temaVar('kis')) {
+    if (!temaKur) {   // ilk dokunuş: kur (3 sn), ikinci dokunuş öder
+      if (den.bakiye() < den.KIS_FIYAT) { toast(t('den.az')); return; }
+      temaKur = setTimeout(() => { temaKur = 0; temaSync(); }, 3000); temaSync(); return;
+    }
+    clearTimeout(temaKur); temaKur = 0;
+    if (!den.temaAl('kis', den.KIS_FIYAT)) { temaSync(); toast(t('den.az')); return; }
+    sfx.sikke(); haptic.sikke(); dailyMenu();
+    temaUygula('kis'); temaSync();
+    return;
+  }
+  temaUygula(TEMALAR[(TEMALAR.indexOf(temaGet()) + 1) % TEMALAR.length]); temaSync();
+});
+// Bakiye değişince (test cüzdanı geri alma vb.) düğmeyi ve kararı tazele
+new MutationObserver(() => { temaSync(); if (window.__lsMevsim) { const k = document.documentElement.classList.contains('kis'); if (window.__lsMevsim() !== k) dispatchEvent(new Event('lex-tema')); } })
+  .observe($('menuDen'), { childList: true, characterData: true, subtree: true });
+temaSync();
 // Denarius'la 'bugün bir dava daha' alındı: mağdur kartını sıradaki kişiyle yeniden aç
 window.addEventListener('lex-ekstra', () => { dailyMenu(); openDaily(); });
 initAlbum();
@@ -739,7 +779,7 @@ showVib();
 // Dil düğmeleri (açılış ekranı + duraklatma kartı) ve canlı yenileme
 initLangSw();
 onLang(() => {
-  dnTestSync();
+  dnTestSync(); temaSync();
   showSnd(); showVib(); hud(); dailyMenu();
   if (!$('over').hidden && daily && daily.res) dailyOverRender();
   if (!$('kursu').hidden) kursuCiz();

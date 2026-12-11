@@ -9,6 +9,7 @@ export const SIKKE = '<svg class="dn-ic" viewBox="0 0 48 48" aria-hidden="true">
 export const FIYAT = 10;          // bir dosyayı açma bedeli (sabit; fiyat kararı açık)
 export const EKSTRA = 20;         // günde bir kişi sınırını aşma: 'bugün bir dava daha'
 export const HOSGELDIN = 10;      // ilk açılışta bir kez
+export const KIS_FIYAT = 30;      // menü kış teması (tek seferlik; v69)
 // Seviye (mekân) eşiği -> hediye. Eşiği ilk kez geçince verilir; rekor seviyesi saklanır.
 const HEDIYE = { 2: 5, 4: 10, 6: 10, 8: 15 };
 const SONRA = 10;                 // 8'den sonraki her yeni mekân
@@ -22,6 +23,8 @@ function read() {
   o.lv = Math.max(0, Math.floor(+o.lv) || 0);
   if (!Array.isArray(o.acik)) o.acik = [];
   o.acik = o.acik.filter((i) => Number.isInteger(i) && i >= 0);
+  if (!Array.isArray(o.tema)) o.tema = [];
+  o.tema = o.tema.filter((k) => typeof k === 'string');   // satın alınan menü temaları (00-android.js de okur)
   if (yeni) write(o);
   return o;
 }
@@ -63,6 +66,15 @@ export function ilkKapali(cur, sayi) {
   const a = read().acik;
   for (let i = cur + 1; i < sayi; i++) if (!a.includes(i)) return i;
   return -1;
+}
+// Menü teması: sahip mi / satın al (tek seferlik). Dönüş: true = sahip
+export const temaVar = (k) => read().tema.includes(k);
+export function temaAl(k, n) {
+  const o = read();
+  if (o.tema.includes(k)) return true;
+  if (o.bal < n) return false;
+  o.bal -= n; o.tema.push(k); write(o);
+  return true;
 }
 // İleride: ödüllü reklam / satın alma buradan ekler
 export function ekle(n) { const o = read(); o.bal += Math.max(0, Math.floor(n) || 0); write(o); return o.bal; }
