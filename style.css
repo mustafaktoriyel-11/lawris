@@ -1158,3 +1158,14 @@ html.yilbasi #menu .mm-yil { --lb: calc(max(8px, calc(env(safe-area-inset-top) +
   background: linear-gradient(180deg, rgba(255,226,165,.14), rgba(255,226,165,0) 50%), linear-gradient(180deg, #4d3720, #2a1c0d);
   border: 1px solid #d3a852; box-shadow: inset 0 0 0 2px rgba(15,9,3,.45), 0 0 0 2px rgba(5,3,1,.45), 0 3px 8px rgba(0,0,0,.5); }
 .dene-bar [hidden] { display: none !important; }
+
+/* ---- v73: aslan logonun taşına oturur (ayrı satır yok), logo levhalarla çatı arasında ortalanır; çatıya değmez ---- */
+#menu { --tt: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh));                         /* üst levhaların alt kenarı */
+  --lw2: min(calc(var(--u) * .74), calc((760 * var(--k) - var(--tt) - 34px) * 2.88));                 /* logo genişliği: levha + 12 px ile çatı - 22 px arasına sığsın */
+  --lh2: calc(var(--lw2) / 2.88);
+  --lc: max(calc(var(--tt) + 12px + var(--lh2) / 2), calc((var(--tt) + 760 * var(--k)) / 2 - var(--lh2) * .06));   /* logo merkezi */
+  --pt: calc(var(--lc) + var(--lh2) * .038);                                                           /* logodaki taşın üst kenarı */
+  --lsz: max(36px, min(var(--ls), calc(var(--pt) - var(--tt) - 2px))); }
+#menu .mm-title { width: var(--lw2); top: var(--lc); }
+#menu .mm-lion { width: var(--lsz); height: var(--lsz); top: calc(var(--pt) - var(--lsz) * .97); left: calc(50% - var(--lw2) * .27); }
+html.yilbasi #menu .mm-yil { top: calc(var(--lc) + var(--lh2) / 2 + 3px); }
