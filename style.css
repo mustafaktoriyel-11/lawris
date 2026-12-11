@@ -1229,3 +1229,10 @@ html.pis #menu .mm-img:not(.mm-nimg)::before, html.pis #menu .mm-img:not(.mm-nim
 html.pis #menu .mm-far:not(.mm-nfar) { background: none; filter: none; transition: none; }
 html.pis #menu .mm-nimg, html.pis #menu .mm-nfar { display: none; }
 .mm-far > .mm-pis { object-fit: cover; }
+
+/* v83 performans testi: ?kapat=... (index.html başı). Yalnız adreste verilirse etkili */
+html.k-aslan .ls-lion, html.k-aslan .ls-lion * { animation: none !important; }   /* aslan <use> ile çizilir, #menu altında seçilemez */
+html.k-parilti #menu button.big, html.k-parilti #menu .mm-play, html.k-parilti #menu .mm-play *,
+html.k-parilti #menu .mm-play *::before, html.k-parilti #menu .mm-play *::after,
+html.k-parilti #menu .mm-dot::after { animation: none !important; }
+html.k-css #menu *, html.k-css #menu *::before, html.k-css #menu *::after, html.k-css .ls-lion * { animation: none !important; transition: none !important; }

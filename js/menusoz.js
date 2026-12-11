@@ -34,6 +34,7 @@ function secim() {
   return L[(Math.random() * L.length) | 0];
 }
 function menuAcildi() {
+  if (document.documentElement.classList.contains('k-soz')) return;   // v83 performans testi (?kapat=soz)
   if (menu.hidden) { clearTimeout(tm2); soz.classList.remove('acik'); return; }
   clearTimeout(tm2);
   tm2 = setTimeout(() => { if (!menu.hidden) soyle(secim()); }, 1400);

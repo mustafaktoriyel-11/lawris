@@ -363,6 +363,10 @@ function basla() {
   else setTimeout(adimIsit, 200);
   requestAnimationFrame(kare);
 }
+// v83 performans testi (?kapat=yigin): tuvaller gizli, döngü hiç başlamaz
+if (document.documentElement.classList.contains('k-yigin')) { stCv.style.display = fxCv.style.display = 'none'; }
+else {
 addEventListener('resize', () => { clearTimeout(kur.t); kur.t = setTimeout(() => { if (kur()) { statikCiz(); } }, 150); });
 basla();
+}
 

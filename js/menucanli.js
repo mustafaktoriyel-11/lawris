@@ -373,7 +373,9 @@ function saatBak() {
   const k = window.__lsSaat ? window.__lsSaat() : 'aksam';   // html.saat-* sınıfını da günceller
   if (k !== saat) { saat = k; geceH = k === 'gece' ? 1 : 0; if (azHareket) { geceA = geceH; if (hazir && gorunur()) ciz(0); } }
 }
+const KAPALI = document.documentElement.classList.contains('k-canli');   // v83 performans testi (?kapat=canli)
 function guncelle() {
+  if (KAPALI) { cv.style.display = 'none'; if (raf) { cancelAnimationFrame(raf); raf = 0; } return; }
   saatBak();
   if (gorunur()) {
     const k = window.__lsMevsim ? window.__lsMevsim() : false;   // tarih değiştiyse menüye dönüşte yeniden karar ver
