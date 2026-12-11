@@ -4,8 +4,8 @@
 import { KISILER } from './liberti-veri.js';
 
 const KEY = 'lexstack.liberti';
-// Geçici günlük ortalama skor (Deneme raporu gelince buradan ayarlanır). Borç = gün × ORTALAMA.
-export const ORTALAMA = 100000;
+// Borç = gün × ORTALAMA. 11 Ara v101: Deneme raporuna göre 100000 → 30000 (iyi 5 dk oyun ≈ 36 bin; borçlar 60–150 bin).
+export const ORTALAMA = 30000;
 export const SAYI = KISILER.length;
 // Liberati'nin mekânı (şimdilik tek): Satürn Tapınağı = sahne.js SATURN. Kişilerin 'mekan' alanı ileride çok mekân için saklı.
 export const MEKAN = 100;
