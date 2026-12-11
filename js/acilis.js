@@ -43,7 +43,7 @@ else {
       try { haptic.lock(); } catch (_) { /* yoksay */ }
     }, CARPMA);
     // (3) menü hazır ve animasyon bitmiş olunca
-    sinir(Promise.all([gorsel(), yukle('img/logo-lexstack.svg?v=80'), document.fonts ? document.fonts.ready : null]), 3000)
+    sinir(Promise.all([gorsel(), yukle('img/logo-lexstack.svg?v=81'), document.fonts ? document.fonts.ready : null]), 3000)
       .then(() => setTimeout(() => bitir(false), az ? 200 : Math.max(0, A_SON + BEKLE - gecen())));
   };
   // Sayfa açılırken ana iş parçacığı meşgul (modüller, ses, sprite'lar): perde + logolar hazır olunca bir de boş anı bekle ki ilk kareler takılmasın

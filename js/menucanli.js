@@ -102,7 +102,7 @@ const AY = { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (
 function kur() {
   const r = menu.getBoundingClientRect();
   if (!r.width || !r.height) return false;
-  W = r.width; H = r.height; DPR = Math.min(2, devicePixelRatio || 1);
+  W = r.width; H = r.height; DPR = Math.min(1.25, devicePixelRatio || 1);   // v81: yumuşak ışık/kar/kuş katmanı; tam çözünürlük tablette dolgu maliyetini katlıyordu
   iw = H * 1438 / 2576; ix = (W - iw) / 2;   // görsel her zaman yüksekliğe sığar, ortalanır (style.css .mm-img)
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
   c.setTransform(DPR, 0, 0, DPR, 0, 0);

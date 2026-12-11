@@ -590,36 +590,37 @@ html.ui-mix.rails #app #hud #holdBox { grid-row: 4 / 8; align-self: end; }
 @supports (height: 100dvh) { #menu.mm { --H: 100dvh; } }
 #menu.mm[hidden], .mm-set[hidden], .mm-dot[hidden], .mm-row[hidden] { display: none; }
 .mm-bg { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.mm-far { position: absolute; inset: -6%; background: url("img/menu-tapinak.webp") center / cover no-repeat; filter: blur(18px) brightness(.82) saturate(1.05); }
+.mm-far { position: absolute; inset: -6%; background: url("img/menu-tapinak-uzak.webp") center / cover no-repeat; filter: brightness(.82) saturate(1.05); }   /* v81: bulanıklık görselde hazır (her karede blur yok) */
 .mm-img { position: absolute; top: 0; left: 50%; height: 100%; aspect-ratio: 1438 / 2576; transform: translateX(-50%); background: url("img/menu-tapinak.webp") 0 0 / 100% 100% no-repeat;
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent); }
-html.kis .mm-far:not(.mm-nfar), html.kis .mm-img:not(.mm-nimg) { background-image: url("img/menu-tapinak-kis.webp"); }
+html.kis .mm-img:not(.mm-nimg) { background-image: url("img/menu-tapinak-kis.webp"); }
+html.kis .mm-far:not(.mm-nfar) { background-image: url("img/menu-tapinak-kis-uzak.webp"); }
 /* Günün saati: yalnız resim katmanları (.mm-far/.mm-img) boyanır; arayüz, taşlar ve tuval etkilenmez. filter + iki renk katmanı 2 sn'de geçiş yapar. */
 .mm-far, .mm-img { transition: filter 2s ease; }
-.mm-far { filter: blur(18px) brightness(.82) saturate(1.05) hue-rotate(0deg); }
+.mm-far { filter: brightness(.82) saturate(1.05) hue-rotate(0deg); }
 .mm-img { filter: brightness(1) saturate(1) hue-rotate(0deg); }
 .mm-img::before, .mm-img::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-color: transparent; transition: background-color 2s ease; }
 .mm-img::before { mix-blend-mode: soft-light; }
 .mm-img::after { mix-blend-mode: multiply; }
 html.saat-sabah .mm-img { filter: brightness(1.1) saturate(.88) hue-rotate(-4deg); }
-html.saat-sabah .mm-far { filter: blur(18px) brightness(.9) saturate(.9) hue-rotate(-4deg); }
+html.saat-sabah .mm-far { filter: brightness(.9) saturate(.9) hue-rotate(-4deg); }
 html.saat-sabah .mm-img::before { background-color: rgba(150,205,255,.5); }
 html.saat-sabah .mm-img::after { background-color: rgba(238,246,255,1); }
 html.saat-gun .mm-img { filter: brightness(1.14) saturate(.9) hue-rotate(-8deg); }
-html.saat-gun .mm-far { filter: blur(18px) brightness(.95) saturate(.92) hue-rotate(-8deg); }
+html.saat-gun .mm-far { filter: brightness(.95) saturate(.92) hue-rotate(-8deg); }
 html.saat-gun .mm-img::before { background-color: rgba(110,190,255,.6); }
 html.saat-gun .mm-img::after { background-color: rgba(255,250,240,1); }
 html.saat-gece .mm-img { filter: brightness(1) saturate(.8) hue-rotate(2deg); }
-html.saat-gece .mm-far { filter: blur(18px) brightness(.66) saturate(.7) hue-rotate(8deg); }
+html.saat-gece .mm-far { filter: brightness(.66) saturate(.7) hue-rotate(8deg); }
 html.saat-gece .mm-img::before { background-color: rgba(90,135,225,.6); }
 html.saat-gece .mm-img::after { background-color: rgba(186,206,246,1); }
 html.saat-gece.kis .mm-img::after { background-color: rgba(192,210,248,1); }
 /* Elle boyanmış gece görselleri: html.saat-gece'de normal görselin üstüne 2 sn'de belirir (filtre/renk katmanı yok).
-   Mevsim x gece haritası: --gece-img. Kış gece resmi gelince: html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); } ve aşağıdaki ":not(.kis)" kaldırılır (+ menucanli.js boyaliGece()). */
-html { --gece-img: url("img/menu-tapinak-gece.webp"); }
-html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); }
+   Mevsim x gece haritası: --gece-img. Kış gece resmi gelince: html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); --gece-uzak: url("img/menu-tapinak-kis-gece-uzak.webp"); } ve aşağıdaki ":not(.kis)" kaldırılır (+ menucanli.js boyaliGece()). */
+html { --gece-img: url("img/menu-tapinak-gece.webp"); --gece-uzak: url("img/menu-tapinak-gece-uzak.webp"); }
+html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); --gece-uzak: url("img/menu-tapinak-kis-gece-uzak.webp"); }
 .mm-nfar, .mm-nimg { background-image: var(--gece-img); opacity: 0; transition: opacity 2s ease; filter: none; }
-.mm-nfar { filter: blur(18px) brightness(.85); }
+.mm-nfar { background-image: var(--gece-uzak); filter: brightness(.85); }
 .mm-nimg::before, .mm-nimg::after { content: none; }
 html.saat-gece .mm-nfar, html.saat-gece .mm-nimg { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .mm-nfar, .mm-nimg { transition: none; } }

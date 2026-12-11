@@ -574,6 +574,7 @@ function gameOver() {
   hud();
 }
 
+const menuEl = document.getElementById('menu');
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
   tickColors(dt);
@@ -604,6 +605,8 @@ function frame(t) {
     }
     if ($('status').textContent !== '' || slowMs > 0) hud();
   }
+  // v81: ana menü açıkken tahta tamamen örtülü; her karede sahne + çerçeve çizmek tablette menüyü ~15 fps'e düşürüyordu
+  if (state === 'menu' && menuEl && !menuEl.hidden) { requestAnimationFrame(frame); return; }
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }
   renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0,
     clock: playMs, f: piece && state !== 'menu' && !grounded() ? Math.min(1, acc / gravityMs()) : 0 });
