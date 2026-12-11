@@ -266,6 +266,8 @@ export class Renderer {
     }
   }
   get cellCss() { return this.s / this.dpr; }
+  // v99: satır y'sinin (ya da tahtanın üstünün) tuval içindeki CSS konumu (Hüküm yazısını yerleştirmek için)
+  rowCss(y) { return (this.by + (y + 0.5) * this.s) / this.dpr; }
 
   draw(g) {
     const c = this.ctx, s = this.s, W = this.cv.width, H = this.cv.height;

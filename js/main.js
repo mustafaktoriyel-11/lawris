@@ -159,9 +159,15 @@ function toast(text, gold) {
   el.textContent = text;
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
-function flash(text) {
+// v99: Hüküm yazısı yalnız 3+ satırda (her silmede değil); silinen satırların hemen üstünde, satırı silen parçanın
+// animasyonunu örtmeden; koyu kenarlı net altın. Yığın çok yüksekse parçaların doğduğu üst sıralara çıkmaz.
+function flash(text, rows) {
   const el = $('flash');
   el.textContent = text;
+  if (rows && rows.length) {
+    const y = Math.max(3, Math.min(...rows) - 1.3);
+    el.style.top = ($('board').offsetTop + renderer.rowCss(y)) + 'px';
+  } else el.style.top = '';
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 
@@ -254,8 +260,7 @@ function lockPiece(hard) {
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
     score += pts; rows += n;
-    flash(t('flash.verdict'));
-    if (n >= 2) aslanHukum(n);
+    if (n >= 3) flash(t('lion.' + Math.min(n, 4)), full);   // v99: 1–2 satırda yazı yok; aslan bu sözü artık söylemiyor
     sfx.lineClear(n, level, ltype, pcx()); if (sars) haptic.quake(n, ltype === 'tokmak'); else haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;

@@ -1354,3 +1354,14 @@ html .pop.kedi-corner .tomar .tm-k { padding: 8px 13px; }
 
 /* v98: Deneme modunda derleme numarası (main.js, #mmVer data-w) */
 html.deneme-on .mm-ver[data-w]::after { content: ' · w' attr(data-w); }
+
+/* ===== v99: Hüküm yazısı: 2+ satırda, silinen satır hizasında, koyu şerit üstünde koyu kenarlı altın (main.js flash) ===== */
+#flash { top: 42%; transform-origin: 50% 50%; translate: 0 -50%; padding: .18em 0 .14em; font: italic 700 clamp(1.45rem, 7.2vw, 2.2rem)/1.1 Georgia, 'Times New Roman', serif;
+  letter-spacing: .04em; color: #F6D77A;
+  background: linear-gradient(90deg, transparent 0%, rgba(24,9,6,.62) 18%, rgba(24,9,6,.62) 82%, transparent 100%);
+  text-shadow: -2px -2px 0 #2a1206, 2px -2px 0 #2a1206, -2px 2px 0 #2a1206, 2px 2px 0 #2a1206, 0 -2px 0 #2a1206, 0 2px 0 #2a1206, -2px 0 0 #2a1206, 2px 0 0 #2a1206, 0 4px 8px rgba(0,0,0,.6); }
+html[class*="ui-"] #flash { text-shadow: -2px -2px 0 #2a1206, 2px -2px 0 #2a1206, -2px 2px 0 #2a1206, 2px 2px 0 #2a1206, 0 -2px 0 #2a1206, 0 2px 0 #2a1206, -2px 0 0 #2a1206, 2px 0 0 #2a1206, 0 4px 8px rgba(0,0,0,.6); }
+#flash.show { animation: hukumPop .85s ease-out; }
+@keyframes hukumPop { 0% { opacity: 0; transform: scale(.82); } 14% { opacity: 1; transform: scale(1.04); } 24% { transform: scale(1); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { #flash.show { animation: hukumFade .85s ease-out; } }
+@keyframes hukumFade { 0%, 100% { opacity: 0; } 12%, 72% { opacity: 1; } }
