@@ -684,10 +684,10 @@ const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: re
     return { iptal: () => clearTimeout(tm) };
   };
   const pb = $('play'); let basildi = false, acilis = 0;
-  const pk = basKur(pb, { mesgul: () => !!acilis, bas: () => { basildi = haptic.lock(); } });
+  const pk = basKur(pb, { mesgul: () => !!acilis, bas: () => { basildi = haptic.dugme(); } });
   pb.addEventListener('click', () => {
     if (acilis) return;
-    if (!basildi) haptic.lock();   // klavye / erişilebilirlik ile basıldı ya da ilk dokunuşta pointerdown titreşimi engellendi (v95)
+    if (!basildi) haptic.dugme();   // klavye / erişilebilirlik ile basıldı ya da ilk dokunuşta pointerdown titreşimi engellendi (v95)
     basildi = false; pk.iptal(); pb.classList.add('basili');
     acilis = setTimeout(() => { acilis = 0; pb.classList.remove('basili'); start(); }, azHareketMi() ? 0 : 150);
   });
@@ -695,7 +695,9 @@ const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: re
 }
 $('again').addEventListener('click', () => { if (daily) startDaily(); else start(); });
 $('dailyBtn').addEventListener('click', openDaily);
-$('magBasla').addEventListener('click', () => { haptic.lock(); startDaily(); });
+$('magBasla').addEventListener('click', () => { haptic.dugme(); startDaily(); });
+// v98: Deneme modunda sürüm yazısının yanında web derleme numarası (telefonda hangi sürüm çalışıyor, görülsün)
+{ const m = (document.querySelector('script[src*="main.js?v="]') || {}).src; const w = m && m.match(/v=(\d+)/); if (w) $('mmVer').dataset.w = w[1]; }
 $('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyBtn').focus({ preventScroll: true }); });
 $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));

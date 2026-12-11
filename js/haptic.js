@@ -21,6 +21,8 @@ export const haptic = {
     if (on) buzz(12);
   },
   lock() { return buzz(12); },
+  // v98: Oyna düğmesi: parmak geniş düğmeye bastırırken 12 ms hissedilmiyordu, biraz daha uzun
+  dugme() { return buzz(28); },
   // Denarius ödemesi: sikke şıkırtısıyla aynı ritimde kısa tıkırtılar
   sikke() { buzz([8, 45, 8, 50, 8, 60, 14]); },
   drop() { buzz(18); },

@@ -1351,3 +1351,6 @@ html .pop.kedi-corner .tomar .tm-k { padding: 8px 13px; }
   .mm-lion.bas .lk-nefes { animation: lk-nefes 3.6s ease-in-out infinite, lk-bas .45s ease-out; }
 }
 @keyframes lk-bas { 0% { translate: 0 0; scale: 1; } 35% { translate: 0 4%; scale: 1.03 .96; } 70% { translate: 0 -1%; scale: 1; } 100% { translate: 0 0; scale: 1; } }
+
+/* v98: Deneme modunda derleme numarası (main.js, #mmVer data-w) */
+html.deneme-on .mm-ver[data-w]::after { content: ' · w' attr(data-w); }
