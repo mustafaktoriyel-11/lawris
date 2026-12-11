@@ -265,6 +265,7 @@ function lockPiece(hard) {
     sfx.lineClear(n, level, ltype, pcx()); if (sars) haptic.quake(n, ltype === 'tokmak'); else haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
+    if (window.__lsOlay) window.__lsOlay('sil' + n + (stageUp ? ' aşama' : '') + (nl > level ? ' seviye' : ''));   // v111: ?fps=1 donma günlüğü
     if (nl > level) {
       level = nl; music.setLevel(level); if (!daily) { placeToast(level); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş

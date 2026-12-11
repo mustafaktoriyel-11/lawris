@@ -69,6 +69,7 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 
 // v104 performans testi: oyun ekranı katmanlarını kapatma (yalnız adreste ?oyunkapat=… ya da ?olcum=1 otomatik ölçümü verirse; oyuncu görmez)
 // sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı; ayrı ayrı: parlama, imza, kirinti), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
+const AZ = !!window.__lsAzBellek;   // v111: düşük bellekli cihaz (00-android.js)
 export const KAPAT = new Set();
 export const OYUN_KATMAN = ['sahne', 'izgara', 'golge', 'parca', 'silme', 'cerceve', 'zemin', 'hud'];
 export function oyunKapat(list) {
@@ -133,7 +134,7 @@ export class Renderer {
       const ov = sahne.variants(lv, bw, bh, T.from, [T.cur]), e = smooth(tk);
       if (ov) {
         const sc = this.todC || (this.todC = {});
-        if (!sc.m || sc.m.width !== bw || sc.m.height !== bh) { const mk = () => Object.assign(document.createElement('canvas'), { width: bw, height: bh }); sc.m = mk(); sc.c = mk(); }
+        if (!sc.m || sc.m.width !== bw || sc.m.height !== bh) { const mk = () => Object.assign(document.createElement('canvas'), { width: bw, height: bh }); sc.m = mk(); sc.c = mk(); if (window.__lsOlay) window.__lsOlay('geçişBaşla'); }
         const mix = (dst, a, b) => { const x = dst.getContext('2d'); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.drawImage(a, 0, 0); x.globalAlpha = e; x.drawImage(b, 0, 0); x.globalAlpha = 1; };
         mix(sc.m, ov.mut, sv.mut);
         // v102: renkli sürüm yalnız satır silme parlamasında gerekir; her karede iki tam tuval karıştırılmasın
@@ -216,6 +217,7 @@ export class Renderer {
     cc.fillStyle = vg; cc.fillRect(0, 0, bw, bh);
     cc.globalCompositeOperation = 'source-over';
     if (!gecici) m.set(col, { lv, cv });
+    if (window.__lsOlay) window.__lsOlay('parlamaTuvali');
     return cv;
   }
 
@@ -516,7 +518,8 @@ export class Renderer {
       b.rows.forEach((y, ri) => b.cells[ri].forEach((cell, x) => {
         if (!cell) return;
         const dx = (x + 0.5 - COLS / 2) / (COLS / 2);   // -1..1, tahta ortasına göre
-        const pcs = kind === 'kilic' ? [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+        // v111: düşük bellekli cihazda (J8) hücre bölünmez: 4 kat az dönen parça
+        const pcs = AZ ? [[0, 0, 1, 1]] : kind === 'kilic' ? [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
         for (const [u, v, w, h] of pcs) {
           let vx, vy, vr;
           if (kind === 'kilic') { const up = v === 0; vx = (up ? -1 : 1) * s * (2.2 + R() * 1.2); vy = (up ? -1.4 : 0.6) * s * (1 + R() * 0.5); vr = (up ? -1 : 1) * (0.6 + R() * 0.8); }

@@ -81,13 +81,15 @@ export function variants(lv, w, h, stage, keep) {
   const key = w + 'x' + h;
   let v = cache[lv];
   if (!v || v.key !== key) {
-    const base = mk(w, h); cover(base.getContext('2d'), e.img, base.width, base.height);
+    const tb = performance.now(); const base = mk(w, h); cover(base.getContext('2d'), e.img, base.width, base.height);
+    if (window.__lsOlay) window.__lsOlay('sahneTaban' + Math.round(performance.now() - tb));
     v = cache[lv] = { key, base, g: {} };
   }
   const keepSet = new Set([stage, Math.min(2, stage + 1), ...(keep || [])]);
   for (const k in v.g) if (!keepSet.has(+k)) delete v.g[k];
   let r = v.g[stage];
   if (r) return r;
+  const t0 = performance.now();   // v111: ?fps=1 donma günlüğü (sahne rengi pişirme)
   let col = v.base;
   if (stage !== 1) { col = mk(w, h); const cx = col.getContext('2d'); cx.drawImage(v.base, 0, 0); grade(cx, col.width, col.height, stage); }
   const mut = mk(w, h), c = mut.getContext('2d');
@@ -96,6 +98,7 @@ export function variants(lv, w, h, stage, keep) {
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, 'rgba(6,12,34,0.10)'); g.addColorStop(0.45, 'rgba(6,12,34,0.04)'); g.addColorStop(0.72, 'rgba(6,12,34,0.22)'); g.addColorStop(1, 'rgba(6,12,34,0.38)');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
+  if (window.__lsOlay) window.__lsOlay('sahneRengi' + Math.round(performance.now() - t0));
   return (v.g[stage] = { col, mut });
 }
 export function dropCache() { for (const k in cache) delete cache[k]; }

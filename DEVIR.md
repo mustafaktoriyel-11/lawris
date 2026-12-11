@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v110**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v111**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -72,6 +72,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v111 (12 Ara 01:50) — J8 sonucu + donma günlüğü
+- **J8 v110 ölçümü (01:41):** düşük bellek kipi AÇIK, ses 24 kHz ~17 MB, tuval ~26 MB. **0,5 sn+ donmalar (dnm) bütün adımlarda 0** (v104–v109'da her ölçümde 1–5 sn donma vardı) → bellek baskısı teşhisi doğru, büyük donmalar çözüldü. Kalan: hepsi açık 28–39 fps / %30–41 takılma, çizim 7–12 ms; silme kapalı −17, hepsi kapalı −24, tek tek katmanlar −1…−7.
+- Kullanıcı gerçek oyunda: **3–5 satır silmelerde ses kesiliyor**, kendisi "mesele ses değil" diyor (telefon tıkanıyor, ses yetişemiyor). Otomatik ölçüm seviyeyi sabit tuttuğu için aşama geçişini hiç denemedi; 3+ satır silme çoğu zaman aşama (I→II→III) atlatır → `sahne.variants` yeni renk derecesini tam boy tuvallerde karışım modlarıyla pişirir + 1,8 sn geçişte her kare iki tam tuval harmanlanır (`todC`) + `_colVeil` yeni parlama tuvali.
+- **v111:** `?fps=1` ölçerine **DONMALAR (>150 ms, son 8)** listesi: süre + o karede/önceki 2 karede olan olaylar: `silN`, `aşama`, `seviye`, `sahneTabanN`/`sahneRengiN` (pişirme ms), `geçişBaşla`, `parlamaTuvali`, menüde `[menü]`. Yerelde (hızlı bilgisayar) sahneRengi 31 ms. Düşük bellek kipinde kırıntı hücre başına 1 parça (eskiden 4, kılıçta 2).
+- Sonraki: J8'de `?fps=1` ile oynayıp ses kesildiğinde ekran görüntüsü → `sahneRengi` büyükse aşama renklerini önceden boşta pişir (ya da AZ'de aşama tonu kapalı); `sil` yalnızsa silme efektlerini AZ'de hafiflet (parlama).
 
 ## v110 (12 Ara 01:40) — düşük bellek kipi (J8)
 - **Bayrak:** `00-android.js` başında `window.__lsAzBellek` = `navigator.deviceMemory <= 2` (adreste `?azbellek=1` / `?azbellek=0` zorlar, kalıcı değil) + `html.az-bellek`. Diğer cihazlarda hiçbir şey değişmez.
