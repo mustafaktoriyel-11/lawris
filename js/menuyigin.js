@@ -174,13 +174,16 @@ function golge(x, f) {
   x.restore();
 }
 function statikCiz() {
+  olay('yigin');
   stc.clearRect(sx0, sy0, sw0, sh0);
   golge(stc, filtre); hucreler(stc, filtre);
   kirli = false;
 }
 
 // ---------- Parça uçuşu ----------
+const olay = (a) => { if (window.__lsOlay) window.__lsOlay(a); };   // v91: ?fps=1 ölçeri için olay işaretleri
 function uret() {
+  olay('yeni');
   const altin = false;   // v80: menü altın parça kurallarını (sütun boşluk doldurur, kanun 2 satır siler) uygulamadığı için altın parça yok
   let types;
   if (altin) types = [Math.random() < 0.5 ? 'sutun' : 'kanun'];
@@ -208,7 +211,7 @@ function adim(dt) {
   const tf = clamp(f.tt / f.T, 0, 1);
   f.u = f.total * (0.3 * tf + 0.7 * tf * tf);
   if (tf >= 1) { f.u = f.total; f.cx = f.cxT; f.cy = f.cyT; f.ot = 0; toz(f); return; }
-  if (f.rotT < 0 && f.rotK < f.nrot && tf >= 0.1 + 0.13 * f.rotK) f.rotT = 0;
+  if (f.rotT < 0 && f.rotK < f.nrot && tf >= 0.1 + 0.13 * f.rotK) { f.rotT = 0; olay('don'); }
   if (f.rotT >= 0) { f.rotT += dt; if (f.rotT >= SURE_ROT) { f.rotK++; f.rotT = -1; } }
   // yana hareket oyundaki gibi sütun sütun: her adım kısa bir kayma, adımlar düşüşün %8-%45'ine yayılır
   const n = Math.round(Math.abs(f.cxT - f.cx0) / s), yon = Math.sign(f.cxT - f.cx0);
@@ -226,6 +229,7 @@ function toz(f) {
     parts.push({ x: x + rnd(-3, 3), y: y + rnd(-2, 1), vx: (sag ? 1 : -1) * rnd(25, 70), vy: rnd(-45, -10), t: 0, L: rnd(0.35, 0.6), col: '232,220,196', r: rnd(1.6, 2.8) }); }
 }
 function indi(f) {
+  olay('otur');
   koy(f.t, f.r, f.g, f.x, f.y); kirli = true; fly = null; bekle = 0.35;
   if (MERMER && !azHareket) lock = { t: f.t, r: f.r, g: f.g, x: f.x, y: f.y, w: f.w, h: f.h, a: 0 };
   if (f.g) for (let i = 0; i < 14; i++) parts.push({ x: bx + (f.x + rnd(0, f.w)) * s, y: zt + (f.y + rnd(0, f.h)) * s, vx: rnd(-60, 60), vy: rnd(-110, -20), t: 0, L: rnd(0.45, 0.8) });
@@ -236,10 +240,10 @@ function sonraki() {
   let y = -1;
   const th = yukseklik();
   for (let i = ROWS - 1; i >= 0; i--) { const n = grid[i].filter(Boolean).length; if (n === COLS) { y = i; break; } }   // v80: oyun kuralı, yalnız tam dolu satır silinir
-  if (y >= 0) { sayac.satir++; clr = { y, t: 0, k: 0 }; return; }
+  if (y >= 0) { sayac.satir++; clr = { y, t: 0, k: 0 }; olay('satir'); return; }
   if (th >= ROWS) basla_fade();
 }
-function basla_fade() { sayac.sifir++; fade = { t: 0 }; stCv.style.opacity = 0; }
+function basla_fade() { olay('sonme'); sayac.sifir++; fade = { t: 0 }; stCv.style.opacity = 0; }
 
 // ---------- Çizim ----------
 // v87: parça gölgesi önceden pişirilir. Her karede canvas shadowBlur tablette GPU'yu boğuyordu (bloklar kapalıyken menü 60 fps).
@@ -334,6 +338,7 @@ function satirEfekt(dt) {
   dirty.push([sx0 - 4, sy0 - 4, sw0 + 8, sh0 + 8]);
 }
 function kareCiz(dt, now) {
+  if (fly) olay('ucus'); if (parts.length) olay('toz'); if (clr) olay('silme');
   for (const d of dirty) c.clearRect(d[0], d[1], d[2], d[3]);
   dirty.length = 0;
   if (fly) { hayalet(fly, now); parcaCiz(fly, now); }
