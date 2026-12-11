@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (11 Aralık 2026, öğleden önce)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v71**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v72**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -60,7 +60,8 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 ## Son oturum (11 Ara, 10:24–) — özet
 - Kullanıcı APK'yı indirmedi, web'de beş şikâyet: (1) menüdeki sikke Liberati albümünü açıyordu, orası ücretli para bölümü olmalı; (2) gümüş para hiyerarşiye ters, altın olmalı; (3) tema ayarlarda denemeden alınıyordu; (4) "Mevsime göre" tema olmaz, klasik + özel temalar; (5) kış teması Yılbaşı 2027 olarak pazarlansın. Hepsi v71'de (ayrıntı: "Menü teması" ve "Aureus sistemi"). Kararlar: ad **aureus**, önizleme **menüde canlı 15 sn**, yılbaşı **kodla süslendi** (yeni Gemini görseli yok), reklam **+5 / günde 5**, paketler **100/300/750**.
-- v71 yerelde commit'lendi; **push kullanıcının "gönder" onayını bekliyor.**
+- v72: dosya açma fiyatı bekleyen dosya sayısıyla artar (10, 20, 30…, tavan 50).
+- v71 + v72 yerelde commit'lendi; **push kullanıcının "gönder" onayını bekliyor.**
 
 ## Önceki oturum (11 Ara, 02:25–04:00) — özet
 - **İlk iş:** v70 APK'sının (11 Ara ~04:00, `[apk]`) telefondaki geri bildirimini sor: logo, iki bronz levha, sessizleşen menü müziği, kış teması (test cüzdanıyla satın alınıp denenebilir).
@@ -90,7 +91,8 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
    - **Hazine (v71, `js/magaza.js`):** menüde sikkeye dokununca açılır (eskiden Liberati albümünü açıyordu; albüm yine Liberati levhasından). İki sekme: **Aureus kazan** (ödüllü reklam +5, günde 5, tek tek; paketler 100/300/750; "yeni mekân" hediyesi notu) ve **Temalar** (küçük resim, açıklama, "Dene" + "Satın al ◎" iki dokunuş; sahipse Kullan/Kullanılıyor). **Dene:** Hazine kapanır, menü 15 sn o temada görünür, alt düğmelerin yerinde bordo şerit "Satın al ◎30 / Vazgeç"; süre bitince/Vazgeç'te Hazine'ye döner; aureus yetmezse Kazan sekmesi + uyarı.
    - **Reklam/paket bağlantısı yok:** `window.__lsReklam()` (AdMob) ve `window.__lsSatinAl(paketId)` (Play Faturalandırma, kimlikler `aureus_100/300/750`) Promise<boolean> döndürecek şekilde eklenince düğmeler çalışır. Yokken web'de "Uygulamada", uygulamada "Yakında". **Deneme modunda** reklam 3 sn sahte geri sayımla denenebilir (gerçek aureus verir; test cüzdanı geri alınca gider). Sayaç `rk` (yerel takvim günü).
    - **Kazanma:** hoş geldin 10; normal oyunda bir mekâna ilk kez ulaşınca 2→5, 4→10, 6→10, 8→15, sonrası her mekân 10 (Günlük Dava/Liberati'de yok); aslan balonu "Yeni mekân! +n aureus".
-   - **Dosya açma (sıralı):** yalnız kapalıların ilki açılabilir. "Öde ◎10" → sikke sesi + titreşim + portre netleşir → "Dosyayı aç". Sıra atlama YOK.
+   - **Dosya açma (sıralı):** yalnız kapalıların ilki açılabilir. "Öde ◎n" → sikke sesi + titreşim + portre netleşir → "Dosyayı aç". Sıra atlama YOK.
+   - **Artan fiyat (v72, kullanıcı fikri):** fiyat = 10 × (aureusla açılmış ama henüz kurtarılmamış dosya sayısı + 1), **tavan ◎50** (`den.acmaFiyati`, `FIYAT_TAVAN`). Zincirdeki kişi aureusla açıldıysa o da sayılır. Bekleyen varsa düğmenin üstünde açıklama (`den.bekleyen`). Sırayla açan oyuncu hep ◎10 öder.
    - **Günde bir kişi sınırını aşma:** "Bugün bir dava daha ◎20" (`liberti.ekstraOlur/ekstraAc`).
    - **Test cüzdanı (v65):** Deneme modunda ayarlarda; 5.000 ver / Bitir ve geri al (aureus + Liberati kaydı birebir geri gelir).
    - Kancalar: `__lexstack.denarius` (`bakiye()`, `ekle(n)`, `seviye(lv)`, `reklamKalan()`, `_sifirla()`). Sayılar geçici (Deneme raporu).

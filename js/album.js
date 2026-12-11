@@ -212,14 +212,18 @@ function kilitDetay(e) {
     return;
   }
   d.appendChild(el('p', 'lb-hikaye dn-aciklama', t('den.aciklama')));
-  const yeter = den.bakiye() >= den.FIYAT;
+  // Açık ama henüz kurtarılmamış dosyalar (zincirdeki kişi dahil, aureusla açıldıysa)
+  const bekleyen = lib.album().filter((x) => x.durum !== 'ozgur' && den.acikMi(x.idx)).length;
+  const fiyat = den.acmaFiyati(bekleyen);
+  const yeter = den.bakiye() >= fiyat;
   const btn = document.createElement('button');
   btn.type = 'button'; btn.className = 'big dn-ac';
-  btn.innerHTML = esc(t('den.ode')) + ' <span class="dn-fiyat">' + SIKKE + f(den.FIYAT) + '</span>';
+  btn.innerHTML = esc(t('den.ode')) + ' <span class="dn-fiyat">' + SIKKE + f(fiyat) + '</span>';
   btn.disabled = !yeter;
   const not = el('p', 'lb-not', yeter ? '' : t('den.az'));
+  if (bekleyen) d.appendChild(el('p', 'lb-not dn-bekleyen', t('den.bekleyen', { n: bekleyen })));
   btn.addEventListener('click', () => {
-    if (!den.ac(e.idx)) return;
+    if (!den.ac(e.idx, fiyat)) return;
     odemeAni(); subYaz();
     fig.classList.add('netles'); fig.classList.remove('soluk');
     btn.classList.add('dn-acildi');

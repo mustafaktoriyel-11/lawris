@@ -216,6 +216,7 @@ const tr = {
   'mg.az': 'Yeterli aureus yok. Aşağıdan aureus kazanabilirsin.',
   'mg.tema.klasik': 'Tapınak, Iustitia ve kürsü',
   'mg.tema.yilbasi': 'Kar, altın ışıltı ve gece havai fişekleri',
+  'den.bekleyen': '{n} açık dosya kurtarılmayı bekliyor. Her biri fiyatı ◎10 artırır (en çok ◎50); kurtardıkça düşer.',
 };
 
 const en = {
@@ -428,6 +429,7 @@ const en = {
   'mg.az': 'Not enough aurei. You can earn more below.',
   'mg.tema.klasik': 'Temple, Iustitia and the tribunal',
   'mg.tema.yilbasi': 'Snow, golden sparkle and night fireworks',
+  'den.bekleyen': '{n} opened file(s) still waiting to be freed. Each adds ◎10 to the price (max ◎50); it drops as you free them.',
 };
 
 const es = {
@@ -609,6 +611,7 @@ const es = {
   'mg.az': 'No tienes suficientes áureos. Puedes ganar más abajo.',
   'mg.tema.klasik': 'Templo, Iustitia y el tribunal',
   'mg.tema.yilbasi': 'Nieve, brillo dorado y fuegos artificiales',
+  'den.bekleyen': '{n} expediente(s) abierto(s) esperan ser liberados. Cada uno suma ◎10 al precio (máx. ◎50); baja al liberarlos.',
 };
 
 const pt = {
@@ -790,6 +793,7 @@ const pt = {
   'mg.az': 'Áureos insuficientes. Você pode ganhar mais abaixo.',
   'mg.tema.klasik': 'Templo, Iustitia e o tribunal',
   'mg.tema.yilbasi': 'Neve, brilho dourado e fogos à noite',
+  'den.bekleyen': '{n} processo(s) aberto(s) aguardam libertação. Cada um soma ◎10 ao preço (máx. ◎50); cai ao libertá-los.',
 };
 
 export const DICT = { tr, en, es, pt };
