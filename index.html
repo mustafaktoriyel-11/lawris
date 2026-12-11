@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/00-android.js?v=99"></script>
+<script src="js/00-android.js?v=100"></script>
 <script>(function(){var m=/[?&]ui=([123])(&|$)/.exec(location.search);document.documentElement.classList.add(m?"ui-"+m[1]:"ui-mix");})();</script>
 <!-- v84 performans ölçeri: ?fps=1 sol üstte yenileme hızı, atlanan kare, rAF içindeki JS süresi (geri çağrı adına göre), uzun görevler. Yalnız adreste verilirse -->
 <script>(function(){if(!/[?&]fps=1(&|$)/.test(location.search))return;
@@ -28,7 +28,7 @@ var tkYazi='son 10 sn: ölçülüyor…';
 setInterval(goster,1000)})();</script>
 <!-- v83/v88 performans testi: ?kapat=canli,yigin,aslan,parilti,soz,css,far,bg,isik,renk (hepsi = ilk altısı) menü katmanlarını kapatır; yalnız adreste verilirse -->
 <script>(function(){try{var m=/[?&]kapat=([a-z,]+)/.exec(location.search);if(!m)return;var k=m[1].split(",");if(k.indexOf("hepsi")>=0)k=["canli","yigin","aslan","parilti","soz","css"];for(var i=0;i<k.length;i++)if(k[i])document.documentElement.classList.add("k-"+k[i]);}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=99">
+<link rel="stylesheet" href="style.css?v=100">
 <style id="aslan-css">
 .ls-lion .ls-br{transform-box:fill-box;transform-origin:50% 100%;animation:ls-nefes 3.6s ease-in-out infinite}
 .ls-lion .ls-kuyruk{transform-box:fill-box;transform-origin:0% 100%;animation:ls-kuyruk 2.8s ease-in-out infinite}
@@ -43,7 +43,7 @@ setInterval(goster,1000)})();</script>
 </head>
 <body>
 <!-- Açılış (v76): taş belirir, A düşer, tok sesi, logo menüdeki yerine kayar. Dokununca atlanır. Yönetim: js/acilis.js; JS çalışmazsa CSS 5 sn'de kendisi kapanır -->
-<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=99" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=99" alt="" width="1300" height="451" decoding="sync"></div></div>
+<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=100" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=100" alt="" width="1300" height="451" decoding="sync"></div></div>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <radialGradient id="mfk-gov" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FFB25E"/><stop offset="1" stop-color="#F28A2E"/></radialGradient>
@@ -101,7 +101,7 @@ setInterval(goster,1000)})();</script>
     <section id="menu" class="overlay mm">
       <div class="mm-bg" aria-hidden="true"><i class="mm-far"></i><i class="mm-img"></i><i class="mm-far mm-nfar"></i><i class="mm-img mm-nimg"></i></div>
       <p class="mm-yil" aria-hidden="true">MMXXVII</p>
-      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=99" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
+      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=100" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
       <div class="mm-lion" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#mf-aslan" width="240" height="240"/></svg></div>
       <div id="mmSettings" class="mm-set" role="dialog" aria-labelledby="mmSetTitle" hidden>
         <div class="mm-set-h"><b id="mmSetTitle" data-i18n="menu.settings">Ayarlar</b><button id="mmSetX" class="mm-x" type="button" data-i18n-attr="aria-label:aria.close" aria-label="Kapat">&times;</button></div>
@@ -247,7 +247,7 @@ setInterval(goster,1000)})();</script>
   </nav>
 </div>
 <!-- Sürüm eşleme: güncellemede v= değerini ve sw.js CACHE sürümünü birlikte artırın (eski sayfa + yeni dosya karışmasın) -->
-<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=99","./js/deneme.js":"./js/deneme.js?v=99","./js/denarius.js":"./js/denarius.js?v=99","./js/demo.js":"./js/demo.js?v=99","./js/fx.js":"./js/fx.js?v=99","./js/gunluk.js":"./js/gunluk.js?v=99","./js/liberti.js":"./js/liberti.js?v=99","./js/magaza.js":"./js/magaza.js?v=99","./js/liberti-veri.js":"./js/liberti-veri.js?v=99","./js/album.js":"./js/album.js?v=99","./js/haptic.js":"./js/haptic.js?v=99","./js/i18n.js":"./js/i18n.js?v=99","./js/input.js":"./js/input.js?v=99","./js/langsw.js":"./js/langsw.js?v=99","./js/main.js":"./js/main.js?v=99","./js/maskot.js":"./js/maskot.js?v=99","./js/menucanli.js":"./js/menucanli.js?v=99","./js/acilis.js":"./js/acilis.js?v=99","./js/menupisir.js":"./js/menupisir.js?v=99","./js/menusoz.js":"./js/menusoz.js?v=99","./js/menuyigin.js":"./js/menuyigin.js?v=99","./js/music.js":"./js/music.js?v=99","./js/pieces.js":"./js/pieces.js?v=99","./js/rehber.js":"./js/rehber.js?v=99","./js/render.js":"./js/render.js?v=99","./js/roma.js":"./js/roma.js?v=99","./js/sahne.js":"./js/sahne.js?v=99","./js/sfx.js":"./js/sfx.js?v=99","./js/skor.js":"./js/skor.js?v=99","./js/theme.js":"./js/theme.js?v=99"}}</script>
-<script type="module" src="js/main.js?v=99"></script>
+<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=100","./js/deneme.js":"./js/deneme.js?v=100","./js/denarius.js":"./js/denarius.js?v=100","./js/demo.js":"./js/demo.js?v=100","./js/fx.js":"./js/fx.js?v=100","./js/gunluk.js":"./js/gunluk.js?v=100","./js/liberti.js":"./js/liberti.js?v=100","./js/magaza.js":"./js/magaza.js?v=100","./js/liberti-veri.js":"./js/liberti-veri.js?v=100","./js/album.js":"./js/album.js?v=100","./js/haptic.js":"./js/haptic.js?v=100","./js/i18n.js":"./js/i18n.js?v=100","./js/input.js":"./js/input.js?v=100","./js/langsw.js":"./js/langsw.js?v=100","./js/main.js":"./js/main.js?v=100","./js/maskot.js":"./js/maskot.js?v=100","./js/menucanli.js":"./js/menucanli.js?v=100","./js/acilis.js":"./js/acilis.js?v=100","./js/menupisir.js":"./js/menupisir.js?v=100","./js/menusoz.js":"./js/menusoz.js?v=100","./js/menuyigin.js":"./js/menuyigin.js?v=100","./js/music.js":"./js/music.js?v=100","./js/pieces.js":"./js/pieces.js?v=100","./js/rehber.js":"./js/rehber.js?v=100","./js/render.js":"./js/render.js?v=100","./js/roma.js":"./js/roma.js?v=100","./js/sahne.js":"./js/sahne.js?v=100","./js/sfx.js":"./js/sfx.js?v=100","./js/skor.js":"./js/skor.js?v=100","./js/theme.js":"./js/theme.js?v=100"}}</script>
+<script type="module" src="js/main.js?v=100"></script>
 </body>
 </html>

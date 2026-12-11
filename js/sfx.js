@@ -39,7 +39,9 @@ const panOf = (x) => (typeof x === 'number' && isFinite(x)) ? Math.max(-0.35, Ma
 // ---- Gerçek örnekler (VCSL, CC0): tembel yüklenir; yüklenene dek eski sentez sesler çalar ----
 const SM = {};                 // ad -> { b: AudioBuffer, off: ilk ses saniyesi }
 const SNAMES = ['wood1', 'wood2', 'wood3', 'tick', 'clav1', 'clav2', 'cajon1', 'cajon2', 'cajon3', 'timp', 'timpL', 'bd', 'seal',
-  'slap1', 'slap2', 'rustle', 'tb_D4', 'tb_A4', 'tb_D5', 'gl_G5', 'gl_C6', 'fcym', 'hbell', 'tri', 'chimes', 'gong'];
+  'slap1', 'slap2', 'rustle', 'tb_D4', 'tb_A4', 'tb_D5', 'gl_G5', 'gl_C6', 'fcym', 'hbell', 'tri', 'chimes', 'gong',
+  // v100: 1–3 satır silme için arp (müzikteki VCSL arp örnekleri; dosya adı sfx_ ön eki olmadan)
+  'harp_C3', 'harp_D3', 'harp_E3', 'harp_Fs3', 'harp_Gs3', 'harp_As3', 'harp_C4', 'harp_D4', 'harp_E4', 'harp_Fs4', 'harp_Gs4', 'harp_As4', 'harp_C5', 'harp_D5', 'harp_E5'];
 let smpLoading = false, smpCtx = null, svoices = 0;
 const SMAX = 16;               // aynı anda en çok örnek sesi (CPU + bellek)
 const have = (...ns) => ns.every((n) => SM[n]);
@@ -62,7 +64,7 @@ function loadSamples(c) {
     while (queue.length) {
       const n = queue.shift();
       try {
-        const r = await fetch(new URL('../audio/sfx_' + n + '.mp3', import.meta.url).href);
+        const r = await fetch(new URL('../audio/' + (n.startsWith('harp_') ? '' : 'sfx_') + n + '.mp3', import.meta.url).href);
         if (!r.ok) throw new Error('http ' + r.status);
         const buf = await decodeBuf(c, await r.arrayBuffer());
         SM[n] = { b: buf, off: onsetOf(buf) };
@@ -101,6 +103,15 @@ function bellNote(A, o, t, midi, v, pan = 0, w = 0.1) {
   for (const [m, n] of BELLS) { if (!SM[n]) continue; if (midi <= 77 && n.startsWith('gl')) continue; const d = Math.abs(midi - m); if (d < bd) { bd = d; best = [m, n]; } }
   if (!best) return false;
   return sp(A, o, best[1], t, { v, rate: Math.pow(2, (midi - best[0]) / 12) * jit(0.002), pan, w });
+}
+
+// v100: arp notası (C3..E5 arası tam ton aralıklı örnekler, en yakınından perde kaydırılır)
+const HARPS = [[48, 'C3'], [50, 'D3'], [52, 'E3'], [54, 'Fs3'], [56, 'Gs3'], [58, 'As3'], [60, 'C4'], [62, 'D4'], [64, 'E4'], [66, 'Fs4'], [68, 'Gs4'], [70, 'As4'], [72, 'C5'], [74, 'D5'], [76, 'E5']];
+function harpNote(A, o, t, midi, v, pan = 0, w = 0.08) {
+  let best = null, bd = 99;
+  for (const [m, n] of HARPS) { if (!SM['harp_' + n]) continue; const d = Math.abs(midi - m); if (d < bd) { bd = d; best = [m, 'harp_' + n]; } }
+  if (!best) return false;
+  return sp(A, o, best[1], t, { v, rate: Math.pow(2, (midi - best[0]) / 12) * jit(0.002), pan, w, lp: 3800 });
 }
 
 // Testere yığını (pirinç havası): detune'lu testereler -> alçak geçiren (süpürmeli) -> zarf
@@ -256,36 +267,47 @@ function tail(A, o, t, midi, v, pan = 0) {
   bell(A, o, t + 0.11, midi, v * 0.32, 0.5, pan * 0.6); bell(A, o, t + 0.22, midi, v * 0.16, 0.45, -pan * 0.6);
 }
 
-// Satır silme, gerçek örneklerle: (a) ortak ödül katmanı (Re tonunda çan/glokenspiel, satır sayısıyla zenginleşir; 4'te gong)
-// + (b) tamamlayan parçanın imza vurgusu. Yüklü değilse false (sentez yedeği).
+// Satır silme, gerçek örneklerle. v100: pesten tize hiyerarşi; çan yalnız 4+ satırda (sık duyulan tiz çan yorucuydu).
+//  1 satır: arpta alçak beşli (Re3 + La3), kısa ve sıcak
+//  2 satır: üç notalı yükselen arp (Re3 La3 Re4) + yumuşak timpani
+//  3 satır: beş notalı arp (La4'e kadar) + akor çiçeği + daha güçlü timpani
+//  4+ satır: eski tam ödül: çan/glokenspiel arpeji, akor çiçeği, gong (ve mekâna göre parlak üst katmanlar)
+// + her zaman tamamlayan parçanın imza vurgusu. Örnekler yüklü değilse false (sentez yedeği).
 function clearSamples(A, o, t, n, r, type, sh = 0) {
-  if (!have('tb_D5', 'gl_G5', 'timp')) return false;
   const nn = Math.max(1, Math.min(4, n | 0));
+  const pg = lvK(sh);
+  if (nn < 4) {
+    if (!have('harp_D3', 'harp_D4', 'timp')) return false;
+    signature(A, o, t, type, nn);
+    const S = 0.07, b = r - 12;                    // Re3 (müzikle aynı ton kaydırması)
+    const notes = nn === 1 ? [[0, 0.7, -0.1], [7, 0.55, 0.12]]
+      : nn === 2 ? [[0, 0.7, -0.2], [7, 0.58, 0], [12, 0.52, 0.2]]
+      : [[0, 0.72, -0.3], [7, 0.6, -0.12], [12, 0.56, 0.05], [16, 0.5, 0.2], [19, 0.46, 0.32]];
+    notes.forEach(([x, v, pn], i) => harpNote(A, o, t + 0.015 + i * S, b + x, v * (1 + pg * 0.08), pn));
+    if (sh >= 3) harpNote(A, o, t + 0.015 + notes.length * S, b + 24, 0.16 + 0.08 * pg, 0.25);   // ilerleme: üstte tek yumuşak oktav
+    if (nn >= 2) sp(A, o, 'timp', t, { v: nn === 2 ? 0.32 : 0.5, rate: Math.pow(2, (r - 62) / 12) * jit(0.02), lp: 1200 });
+    if (nn === 3) {                                // akor çiçeği: arpta birlikte, alçak
+      const tb = t + 0.015 + notes.length * S + 0.05;
+      [0, 7, 12, 16].forEach((x, i) => harpNote(A, o, tb + i * 0.012, b + x, 0.3, (i - 1.5) * 0.25));
+    }
+    return true;
+  }
+  if (!have('tb_D5', 'gl_G5', 'timp')) return false;
   const S = 0.058;
-  // imza vurgusu (en başta, vuruşla birlikte)
   signature(A, o, t, type, nn);
-  // ortak ödül motifi: her seferinde aynı ilk çift nota (Re5 + La5), sonra sayıya göre yükselen arpej
-  const notes = [[12, 0.62, -0.1], [19, 0.46, 0.15]];
-  if (nn >= 2) notes.push([16, 0.4, -0.2], [24, 0.4, 0.25]);
-  if (nn >= 3) notes.push([7, 0.4, -0.3], [28, 0.34, 0.3], [31, 0.3, 0.1]);
-  if (nn >= 4) notes.push([0, 0.5, 0], [26, 0.34, -0.3], [36, 0.26, 0.3]);
-  const pg = lvK(sh), W = 0.14 + pg * 0.04;       // ilerleme: yüksek mahkemede parlak üst katman + biraz daha yankı
+  const notes = [[12, 0.62, -0.1], [19, 0.46, 0.15], [16, 0.4, -0.2], [24, 0.4, 0.25], [7, 0.4, -0.3], [28, 0.34, 0.3], [31, 0.3, 0.1], [0, 0.5, 0], [26, 0.34, -0.3], [36, 0.26, 0.3]];
+  const W = 0.14 + pg * 0.04;
   notes.forEach(([x, v, pn], i) => bellNote(A, o, t + 0.02 + i * S, r + x, v * (1 + pg * 0.12), pn, W));
-  // ilerleme katmanları: ilk notaların oktav üstü (parlaklık), sonra zil ışıltısı ve rüzgâr çanı (yoğunluk); 7. kademede doyar
   if (sh >= 2) { bellNote(A, o, t + 0.03, r + 24, 0.1 + 0.07 * pg, 0.2, 0.2); bellNote(A, o, t + 0.03 + S, r + 31, 0.08 + 0.06 * pg, -0.2, 0.2); }
   if (sh >= 4) sp(A, o, 'fcym', t + 0.05, { v: 0.08 + 0.1 * pg, rate: 1.1, pan: 0.25, hp: 2500, cut: 0.7, w: 0.2 });
   if (sh >= 6) sp(A, o, 'chimes', t + 0.08, { v: 0.1 + 0.05 * pg, rate: 1.2, pan: -0.25, hp: 2500, cut: 0.9, w: 0.2 });
   sparkle(A, o, t + 0.04, 0.3, 4200 + sh * 250, 0.03 + 0.1 * pg);
-  if (nn >= 3) {      // akor çiçeği: tüm notalar bir arada, uzun sönüm
-    const tb = t + 0.02 + notes.length * S * 0.7;
-    [0, 7, 12, 16, 19].forEach((x, i) => bellNote(A, o, tb, r + x, 0.22, (i - 2) * 0.25));
-  }
-  if (nn >= 2) sp(A, o, 'timp', t, { v: 0.35 + 0.1 * nn, rate: Math.pow(2, (r - 62) / 12) * jit(0.02), lp: 1500 });
-  if (nn >= 4) {      // 4 satır: gong
-    sp(A, o, 'gong', t + 0.04, { v: 0.62, rate: 1 * Math.pow(2, (r - 62) / 12), w: 0.3 });
-    sp(A, o, 'fcym', t + 0.3, { v: 0.2, rate: 1, pan: -0.3 });
-  }
-  if (nn >= 3) sparkle(A, o, t + 0.1, 0.5, 4200, 0.1);
+  const tb = t + 0.02 + notes.length * S * 0.7;
+  [0, 7, 12, 16, 19].forEach((x, i) => bellNote(A, o, tb, r + x, 0.22, (i - 2) * 0.25));
+  sp(A, o, 'timp', t, { v: 0.75, rate: Math.pow(2, (r - 62) / 12) * jit(0.02), lp: 1500 });
+  sp(A, o, 'gong', t + 0.04, { v: 0.62, rate: 1 * Math.pow(2, (r - 62) / 12), w: 0.3 });
+  sp(A, o, 'fcym', t + 0.3, { v: 0.2, rate: 1, pan: -0.3 });
+  sparkle(A, o, t + 0.1, 0.5, 4200, 0.1);
   return true;
 }
 // Parçaya göre gerçek örnek yerleşmesi: [sert katman havuzu, sert hız, sert seviye, gövde havuzu, gövde hız, gövde seviye, alçak geçiren Hz]
@@ -482,34 +504,9 @@ export const sfx = {
     const br = 1 + Math.min(3, sh) * 0.12;
     play('clear', 3.4, (A, o, t) => {
       if (clearSamples(A, o, t, n, r, type, sh)) return;
-      if (n === 1) {
-        thump(A, o, t, 0.28);
-        shing(A, o, t, 0.55);
-        [0, 4, 7].forEach((x, i) => { bell(A, o, t + i * 0.05, r + 12 + x, 0.55, 0.55, (i - 1) * 0.25); });
-        tail(A, o, t + 0.1, r + 19, 0.55, 0.3);
-        sparkle(A, o, t, 0.25, 3000, 0.22);
-      } else if (n === 2) {
-        thump(A, o, t, 0.28);
-        shing(A, o, t, 0.6);
-        tail(A, o, t + 0.2, r + 24, 0.5, 0.3);
-        [0, 4, 7, 12].forEach((x, i) => {
-          bell(A, o, t + i * 0.055, r + 12 + x, 0.5, 0.6, (i - 1.5) * 0.25);
-          bell(A, o, t + i * 0.055 + 0.012, r + 19 + x, 0.22, 0.5, (1.5 - i) * 0.2);   // beşli üstü ikinci ses
-        });
-        sparkle(A, o, t, 0.34, 3000, 0.3);
-        crotale(A, o, t + 0.17, r + 36, 0.07, 0.3);
-      } else if (n === 3) {
-        thump(A, o, t, 0.28);
-        shing(A, o, t, 0.65);
-        [0, 4, 7, 12].forEach((x, i) => bell(A, o, t + i * 0.06, r + 12 + x, 0.4, 0.65, (i - 1.5) * 0.4));
-        const tb = t + 0.24;                                       // akor çiçeği
-        [12, 19, 24, 28].forEach((x, i) => {
-          bell(A, o, tb, r + x, 0.24, 1.0, (i - 1.5) * 0.45);
-          A.tone(o, tb, 'triangle', A.hz(r + x), A.hz(r + x), 0.03, 0.8, 0.06);
-        });
-        sparkle(A, o, t, 0.5, 3200, 0.3);
-        crotale(A, o, t + 0.18, r + 31, 0.08, -0.4); crotale(A, o, t + 0.26, r + 36, 0.08, 0.4); crotale(A, o, tb + 0.06, r + 40, 0.07, 0);
-        sparkle(A, o, tb, 0.6, 5500, 0.16); shing(A, o, tb, 0.4); tail(A, o, tb, r + 31, 0.4, 0.4);
+      if (n < 4) {      // v100: örnekler yüklenmeden: çansız, alçak gövde (sayıyla güçlenir)
+        thump(A, o, t, 0.24 + 0.04 * n);
+        timp(A, o, t, A.hz(r - 12), 0.16 + 0.07 * n, 0.5 + 0.1 * n);
       } else {
         thump(A, o, t, 0.32);
         shing(A, o, t, 0.7);
