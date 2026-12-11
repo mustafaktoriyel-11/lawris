@@ -662,7 +662,20 @@ function layout() {
 let layoutTm = 0;
 function layoutSoon() { clearTimeout(layoutTm); layoutTm = setTimeout(layout, 60); }
 
-$('play').addEventListener('click', () => { haptic.lock(); start(); });
+const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
+// v93: Oyna fiziksel tuş gibi: parmak değer değmez gömülür + kısa titreşim; oyun, gömülme görünsün diye 130 ms sonra açılır.
+{
+  const pb = $('play'); let basildi = false, acilis = 0;
+  const birak = () => { if (!acilis) pb.classList.remove('basili'); };
+  pb.addEventListener('pointerdown', (e) => { if (e.button > 0 || acilis) return; basildi = true; pb.classList.add('basili'); haptic.lock(); });
+  pb.addEventListener('pointerup', birak); pb.addEventListener('pointercancel', () => { basildi = false; birak(); }); pb.addEventListener('pointerleave', birak);
+  pb.addEventListener('click', () => {
+    if (acilis) return;
+    if (!basildi) haptic.lock();   // klavye / erişilebilirlik ile basıldı
+    basildi = false; pb.classList.add('basili');
+    acilis = setTimeout(() => { acilis = 0; pb.classList.remove('basili'); start(); }, azHareketMi() ? 0 : 130);
+  });
+}
 $('again').addEventListener('click', () => { if (daily) startDaily(); else start(); });
 $('dailyBtn').addEventListener('click', openDaily);
 $('magBasla').addEventListener('click', () => { haptic.lock(); startDaily(); });
