@@ -1304,3 +1304,7 @@ html.k-aslan .mm-lion .lk-nefes, html.k-aslan .mm-lion .lk { animation: none !im
 .lb-portre.soluk img { opacity: .38; }
 .lb-portre.netles { transition: background-color 1.2s ease; }
 .lb-portre.netles img { transition: filter 1.2s ease, opacity 1.2s ease, transform 1.2s ease; }
+/* v94: kısa dokunuşta da basılı görünüm (main.js .basili, en az 140 ms); :active ile aynı */
+#menu .mm-gear.basili, #menu .mm-coin.basili { transform: scale(.94); }
+#menu button.mm-stat.basili { transform: scale(.97); }
+#menu .mm-den.basili { transform: scale(.95); }

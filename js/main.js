@@ -663,18 +663,35 @@ let layoutTm = 0;
 function layoutSoon() { clearTimeout(layoutTm); layoutTm = setTimeout(layout, 60); }
 
 const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
-// v93: Oyna fiziksel tuş gibi: parmak değer değmez gömülür + kısa titreşim; oyun, gömülme görünsün diye 130 ms sonra açılır.
+// v93: Oyna fiziksel tuş gibi: parmak değer değmez gömülür + kısa titreşim; oyun, gömülme görünsün diye 150 ms sonra açılır.
+// v94: hızlı dokunuşta da görünsün: basılı görünüm en az BAS_MIN ms kalır (mobil Chrome kısa dokunuşta :active'i göstermiyor).
+// Diğer menü düğmeleri (sikke, dişli, levhalar, aureus) aynı yolla en az BAS_MIN ms basılı görünür.
 {
+  const BAS_MIN = 140;
+  const basKur = (b, ozel) => {
+    let t0 = 0, tm = 0;
+    b.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || (ozel && ozel.mesgul())) return;
+      clearTimeout(tm); t0 = performance.now(); b.classList.add('basili');
+      if (ozel) ozel.bas();
+    });
+    const birak = () => {
+      if (!t0 || (ozel && ozel.mesgul())) return;
+      const k = Math.max(0, BAS_MIN - (performance.now() - t0)); t0 = 0;
+      tm = setTimeout(() => { if (!(ozel && ozel.mesgul())) b.classList.remove('basili'); }, k);
+    };
+    b.addEventListener('pointerup', birak); b.addEventListener('pointercancel', birak); b.addEventListener('pointerleave', birak);
+    return { iptal: () => clearTimeout(tm) };
+  };
   const pb = $('play'); let basildi = false, acilis = 0;
-  const birak = () => { if (!acilis) pb.classList.remove('basili'); };
-  pb.addEventListener('pointerdown', (e) => { if (e.button > 0 || acilis) return; basildi = true; pb.classList.add('basili'); haptic.lock(); });
-  pb.addEventListener('pointerup', birak); pb.addEventListener('pointercancel', () => { basildi = false; birak(); }); pb.addEventListener('pointerleave', birak);
+  const pk = basKur(pb, { mesgul: () => !!acilis, bas: () => { basildi = true; haptic.lock(); } });
   pb.addEventListener('click', () => {
     if (acilis) return;
     if (!basildi) haptic.lock();   // klavye / erişilebilirlik ile basıldı
-    basildi = false; pb.classList.add('basili');
-    acilis = setTimeout(() => { acilis = 0; pb.classList.remove('basili'); start(); }, azHareketMi() ? 0 : 130);
+    basildi = false; pk.iptal(); pb.classList.add('basili');
+    acilis = setTimeout(() => { acilis = 0; pb.classList.remove('basili'); start(); }, azHareketMi() ? 0 : 150);
   });
+  for (const b of $('menu').querySelectorAll('.mm-coin, .mm-gear, .mm-stat, .mm-den')) basKur(b);
 }
 $('again').addEventListener('click', () => { if (daily) startDaily(); else start(); });
 $('dailyBtn').addEventListener('click', openDaily);
