@@ -260,7 +260,7 @@ function lockPiece(hard) {
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
     score += pts; rows += n;
-    if (n >= 3) flash(t('lion.' + Math.min(n, 4)), full);   // v99: 1–2 satırda yazı yok; aslan bu sözü artık söylemiyor
+    if (n >= 3) flash(t(n >= 4 ? 'lion.4' : 'flash.verdict'), full);   // v99: 3 satır Hüküm!, 4 satır Emsal karar!; 1–2 satırda yazı yok
     sfx.lineClear(n, level, ltype, pcx()); if (sars) haptic.quake(n, ltype === 'tokmak'); else haptic.lines(n);
     const nl = levelOf(rows), si = stageIdx(rows);
     const stageUp = si > prevStage; prevStage = si;
