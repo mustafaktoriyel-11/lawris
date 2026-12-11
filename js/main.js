@@ -39,8 +39,9 @@ const LINE_SCORE = [0, 100, 300, 500, 800, 1200, 1800];
 const GOLD_TYPES = ['sutun', 'kanun'];   // yalnız Sütun ve Kanun altın olabilir
 const GOLD_CHANCE = 0.4;     // bu iki türden gelen parçanın altın olma şansı
 const GOLD_GUARANTEE = 6;    // 6 parçadır altın yoksa sıradaki Sütun/Kanun altın olur
-const LOCK_DELAY = 700;   // yere değdikten sonra kayma/döndürme süresi (ms)
-const MAX_RESETS = 15;    // aynı yükseklikte süreyi en fazla kaç kez yenileyebilir
+const LOCK_DELAY = 500;   // yere değdikten sonra kayma/döndürme süresi (ms). v101: 700 → 500 (oyuncu: hareketle sonsuz oyalanılıyordu)
+const MAX_RESETS = 8;     // aynı yükseklikte süreyi en fazla kaç kez yenileyebilir (v101: 15 → 8)
+const LOCK_CAP = 2000;    // aynı yükseklikte yerde geçen toplam süre sınırı; hareket bunu yenilemez (v101)
 const $ = (id) => document.getElementById(id);
 
 const board = new Board();
@@ -55,7 +56,7 @@ const fmtSure = (ms) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60
 let state = 'menu'; // menu | play | pause | over
 let piece = null, queue = [], held = null, holdUsed = false;
 let score = 0, rows = 0, level = 0, best = 0;
-let lockMs = 0, resets = 0, lowestY = 0;
+let lockMs = 0, resets = 0, lowestY = 0, groundMs = 0;
 let flashInfo = null, pvMs = 0;
 const bursts = [];
 const burst = (o) => {
@@ -119,7 +120,7 @@ function place(p) {
   piece.rot = 0; piece.rx = 0; piece.ry = 0;
   piece.x = Math.floor((COLS - sizeOf(piece.type, 0).w) / 2);
   piece.y = 0;
-  acc = 0; lockMs = 0; resets = 0; lowestY = 0;
+  acc = 0; lockMs = 0; resets = 0; lowestY = 0; groundMs = 0;
   drawQueue();
   deneme.spawn(piece);
   if (board.collides(piece)) gameOver();
@@ -282,14 +283,14 @@ function lockPiece(hard) {
 const grounded = () => board.collides(piece, piece.x, piece.y + 1);
 function fell() {
   // Yalnız gerçekten daha aşağı inince kilit sayacı ve yenileme hakkı sıfırlanır
-  if (piece.y > lowestY) { lowestY = piece.y; resets = 0; lockMs = 0; }
+  if (piece.y > lowestY) { lowestY = piece.y; resets = 0; lockMs = 0; groundMs = 0; }
 }
 function stepDown() {
   if (!grounded()) { piece.y++; fell(); }
 }
-// Yerdeyken yapılan başarılı hareket kilit süresini yeniler (sınırlı sayıda)
+// Yerdeyken yapılan başarılı hareket kilit süresini yeniler (sınırlı sayıda; havadaki hareket hak harcamaz)
 function moved() {
-  if (resets < MAX_RESETS) { lockMs = 0; resets++; }
+  if (grounded() && resets < MAX_RESETS) { lockMs = 0; resets++; }
 }
 
 const act = {
@@ -601,8 +602,8 @@ function frame(t) {
   if (state === 'play' && piece) {
     if (slowMs > 0) { slowMs = Math.max(0, slowMs - dt); }
     if (grounded()) {
-      acc = 0; lockMs += dt;
-      if (lockMs >= LOCK_DELAY) lockPiece();
+      acc = 0; lockMs += dt; groundMs += dt;
+      if (lockMs >= LOCK_DELAY || groundMs >= LOCK_CAP) lockPiece();
     } else {
       // Döndürme parçayı bir anlığına zeminden kaldırsa bile kilit süresi sıfırlanmaz (sonsuz döndürme olmasın)
       acc += dt;
