@@ -1,4 +1,4 @@
-# Lex Stack — Devir notu (11 Aralık 2026, gece)
+# Lex Stack — Devir notu (11 Aralık 2026, gece yarısından sonra, ~04:00)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v70**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
@@ -57,7 +57,14 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Üst şerit (v61):** bronz levha (`--plate`, telefonda tek levha + oyma ayraçlar; rails/geniş düzende her kutu ayrı levha), oyma etiketler, Talik/Sıradaki içe göçük taş yuvalar (kesik çizgi kaldırıldı), HUD düğmeleri küçük bronz sikke. v62: telefonda Sıradaki 2./3. yuvalar yan yana 24 px (≤400 px'te 21 px).
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
-## Son oturum (11 Ara gece) — özet
+## Son oturum (11 Ara, 02:25–04:00) — özet
+- **İlk iş:** v70 APK'sının (11 Ara ~04:00, `[apk]`) telefondaki geri bildirimini sor: logo, iki bronz levha, sessizleşen menü müziği, kış teması (test cüzdanıyla satın alınıp denenebilir).
+- **Menü müziği:** kullanıcı "tiz, tırmalayan" bir sesten şikâyet etti. İlk tahmin blok flüttü (v66'da hafifçe yumuşatıldı, kaldı). `?sessiz=` test ayarıyla (v68) kulakla bulundu: asıl kaynak menüdeki sürekli yaylı psaltery zemini. v69'da menüden kaldırıldı. Oyun içindeki zemin kullanıcıyı rahatsız etmiyor, dokunulmadı.
+- **Başlık / logo:** parşömen şerit görsellerden silindi (v67). Cinzel denendi (kullanıcı zip'i yükledi; Google Fonts bağlantısı gizlilik ve çevrimdışı yüzünden bilerek kullanılmadı). Logo seçenekleri: taş yazıt (Trajan/afiş klişesi), harf karoları (Scrabble klişesi), harflerde parçalar (küçük boyda okunmuyor), mühür (oyunda merkezi motif değil, kullanıcı eledi). **Seçilen: "eksik taş"** (bronz çerçeveli A yerine düşüyor) + küçük aslan + üstte iki bronz levha (v69).
+- **Kış teması (v70):** kullanıcının önerisi. Menü varsayılan olarak karsız, kış ◎30, Klasik / Kış / Mevsime göre (ayrıntı yukarıda "Menü teması").
+- v66–v70 yayında, v70 APK derlendi.
+
+## Bir önceki oturum (11 Ara gece) — özet
 - Konu: oyun ekranının "taslak" görünümünü bitirmek. Sırayla: taş çerçeve → LEX yazısı sığdırma → sütun kademeleri → koyu dış zemin (A seçildi, bulanık-sahne B atıldı) → açılır pencereler → oyun düğmeleri → üst şerit/yuvalar → bronzun sıcak zeminlerde karışması düzeltildi → Satürn gündüz/gece zemini.
 - v62: kalan tasarım önerileri (sonuç kartı, ayar anahtarları, Sıradaki yuvaları) + menüde skor kutuları, ayar dişlisi ve sikke altı levhalar bronz (mavi levhalar kalktı).
 - v60 ve v61 push edildi, ikisi de `[apk]` ile derlendi (v61 APK: 11 Ara 00:50). Kullanıcı v61 APK'sını telefonda deneyecek; **ilk iş geri bildirimini sor.**
@@ -70,7 +77,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - Kullanıcıyla konuşulan ama yapılmayan: Satürn'ü normal oyunda 9. mekân yapmak (yanlışlıkla seçildi, vazgeçildi).
 
 ## Sıradaki işler
-0. **Telefon geri bildirimi** (v64 APK). Tasarım önerilerinin hepsi v62'de yapıldı; açık öneri yok.
+0. **Telefon geri bildirimi** (v70 APK): logo, üst levhalar, menü müziği, kış teması satın alma/seçme.
+0a. **Satürn VIP menü teması (konuşma aşamasında):** kullanıcı Günlük Dava/Liberati mekânını (Satürn Tapınağı, gündüz+gece görseli var) menü teması yapmak istiyor. Mevcut `10-saturn*.webp` menüye doğrudan uymaz: kürsü yok (menuyigin blokları kürsüye yığar), Iustitia ve kullanıcının yüzlü magistrat heykeli yok, gök dar ve arka plan kalabalık (logo/levhalar için), gece görselinde boyalı meşaleler menucanli mangallarıyla çakışır. **Önerilen ve kullanıcıya iletilen yol:** Gemini'de menü görselini referans verip aynı kompozisyonda Satürn Tapınağı (gök üstte, önde mermer kürsü, iki yanda heykeller) + aynı sahnenin gece sürümü; kullanıcı görselleri getirecek. Sonra: heykel yüzü kompoziti (aşağıdaki menü notları), `araclar/menu-cerceve-sil.py` / `menu-serit-sil.py` gerekirse, menuyigin kürsü ve menucanli mangal/kar konumlarını yeni görsele göre ayarla, tema altyapısına (`den.temaAl`, `lexstack.tema`, `TEMALAR`) ekle. Önerilen fiyat ◎50 (karar kullanıcıda). Tema seçici şu an tek düğmeyle dönüyor; 4+ seçenekte açılır liste daha iyi olur.
+0b. Logo ileride uygulama ikonu / Play mağaza görseli için de kullanılabilir (`araclar/logo-eksik-tas.py`); en küçük telefonda (360×640) logo çatının ucuna hafif değiyor, kabul edildi.
 1. **Deneme modu raporu** (kullanıcı gönderecek) → zorluk ayarı (hız eğrisi, altın parça sıklığı, aşamalar) + Liberati `ORTALAMA` (süresiz oyunda tipik skora göre).
 1. b) **Gem (denarius) sistemi — v64'te kodlandı** (plan aşağıda "Reklam fikri" bölümünde). `js/denarius.js` (kayıt `lexstack.denarius`: `bal`, `lv` rekor seviye, `acik` açılan kişiler; `SIKKE` SVG'si, üretici `araclar/denarius-sikke.py`).
    - **Sikke:** gümüş denarius (elle dövülmüş kenar, boncuklu çember, defne, değer işareti X). Menüde sol üstte, dişlinin karşısında bronz levha + sikke + bakiye (`#mmDen`, dokununca albüm; harcayınca sayı "pop" eder). Albüm alt başlığında da bakiye.
