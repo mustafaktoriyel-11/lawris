@@ -306,9 +306,11 @@ function kareCiz(dt, now) {
   }
 }
 
+// Açılış animasyonu sürerken (menü perde arkasında) hiçbir şey çizilmez; ilk kareler takılmasın (v78)
+const perde = () => { const c = document.documentElement.classList; return c.contains('acilis') && !c.contains('ac-net'); };
 function kare(now) {
   requestAnimationFrame(kare);
-  if (menu.hidden || document.hidden) { son = 0; gizliydi = true; return; }
+  if (menu.hidden || document.hidden || perde()) { son = 0; gizliydi = true; return; }
   if (gizliydi) { gizliydi = false; if (!hazir || Math.abs(menu.clientWidth - W) > 1 || Math.abs(menu.clientHeight - H) > 1) kur(); else measureUI(); }
   if (!hazir) return;
   const dt = son ? Math.min(0.05, (now - son) / 1000) : 0; son = now;
@@ -332,7 +334,8 @@ function basla() {
   isit.push(['sutun', 0, true], ['sutun', 1, true], ['kanun', 0, true]);
   if (MERMER) for (const t of TYPES) for (let k = 0; k < 4; k++) isit.push([t, k, 'm']);
   const adimIsit = () => { const q = isit.shift(); if (q) { if (q[2] === 'm') getMarbleSprite(q[0], q[1], S); else { getSprite(q[0], q[1], q[2], S); activeSprite(q[0], q[1], q[2], S); } setTimeout(adimIsit, 16); } };
-  setTimeout(adimIsit, 200);
+  if (document.documentElement.classList.contains('acilis')) addEventListener('lex-acilis', () => setTimeout(adimIsit, 200), { once: true });
+  else setTimeout(adimIsit, 200);
   requestAnimationFrame(kare);
 }
 addEventListener('resize', () => { clearTimeout(kur.t); kur.t = setTimeout(() => { if (kur()) { statikCiz(); } }, 150); });

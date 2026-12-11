@@ -1198,11 +1198,12 @@ html.yilbasi #menu .mm-yil { display: none; }   /* v75: MMXXVII artık aslanın 
 #acilis.bitti { display: none; }
 html.acilis #menu .mm-title { visibility: hidden; }
 .ac-logo { position: relative; width: min(78vw, 560px); aspect-ratio: 1300 / 451; transform-origin: 0 0; }
-.ac-logo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.ac-logo img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; will-change: transform, opacity; backface-visibility: hidden; }
+.ac-logo { will-change: transform; }
 .ac-tas { animation: acTas .45s ease-out both; }
 .ac-a { transform-origin: 66.2% 35.1%; animation: acA .75s cubic-bezier(.5,0,.6,1) .35s both; }
 .ac-logo.sars .ac-tas { animation: acSars .32s ease-out; }
-@keyframes acTas { from { opacity: 0; transform: scale(.94); filter: blur(3px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes acTas { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }   /* v78: bulanıklık kaldırıldı (her karede SVG yeniden çiziliyordu) */
 @keyframes acA {
   0% { transform: translateY(-100vh) rotate(-7deg); animation-timing-function: cubic-bezier(.55,0,1,.6); }
   42% { transform: translateY(39.6%) rotate(-7deg); animation-timing-function: cubic-bezier(.2,.8,.35,1); }   /* yuvaya çarpar */
@@ -1214,5 +1215,6 @@ html.acilis #menu .mm-title { visibility: hidden; }
 /* v77: animasyon Android açılış ekranı kalkıp logolar yüklenince başlar (html.ac-basla); o zamana dek ilk kare bekler */
 html:not(.ac-basla) .ac-tas, html:not(.ac-basla) .ac-a { animation-play-state: paused; }
 /* Bitiş: önce logo bordo zeminde yerine çıkar, sonra menü soluk/bulanık hâlden netleşir (html.ac-net) */
+html.acilis:not(.ac-net) #menu { visibility: hidden; }   /* v78: logo yerine çıkana dek menü hiç çizilmez (perde arkasındaki çizim ilk kareleri takıltıyordu) */
 html.acilis #menu .mm-bg { filter: blur(7px) brightness(.62) saturate(.8); transition: filter var(--ac-net, .75s) ease; }
 html.acilis.ac-net #menu .mm-bg { filter: none; }

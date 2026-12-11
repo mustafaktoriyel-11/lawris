@@ -43,10 +43,14 @@ else {
       try { haptic.lock(); } catch (_) { /* yoksay */ }
     }, CARPMA);
     // (3) menü hazır ve animasyon bitmiş olunca
-    sinir(Promise.all([gorsel(), yukle('img/logo-lexstack.svg?v=77'), document.fonts ? document.fonts.ready : null]), 3000)
+    sinir(Promise.all([gorsel(), yukle('img/logo-lexstack.svg?v=78'), document.fonts ? document.fonts.ready : null]), 3000)
       .then(() => setTimeout(() => bitir(false), az ? 200 : Math.max(0, A_SON + BEKLE - gecen())));
   };
-  sinir(Promise.all([window.__lsSplash || null, ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null))]), 2500).then(basla);
+  // Sayfa açılırken ana iş parçacığı meşgul (modüller, ses, sprite'lar): perde + logolar hazır olunca bir de boş anı bekle ki ilk kareler takılmasın
+  const bos = () => new Promise((r) => { const ri = window.requestIdleCallback; if (ri) ri(() => r(), { timeout: 450 }); else setTimeout(r, 120); });
+  const kare = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  sinir(Promise.all([window.__lsSplash || null, ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null))]), 2500)
+    .then(bos).then(kare).then(basla);
 
   // (3) logo yerine çıkar (zemin bordo kalır) -> (4) zemin söner, menü netleşir
   const bitir = (hizli) => {

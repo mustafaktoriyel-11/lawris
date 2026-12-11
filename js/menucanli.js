@@ -363,6 +363,7 @@ function ciz_kis(dt, br, br2, gm) {
 
 function dongu(now) {
   raf = requestAnimationFrame(dongu);
+  { const k = document.documentElement.classList; if (k.contains('acilis') && !k.contains('ac-net')) { last = 0; return; } }   // açılış perdesi arkasında çizme (v78)
   const dt = last ? Math.min(0.1, (now - last) / 1000) : 0; last = now; acc += dt;
   if (acc < 1 / 30 - 0.002) return;
   const d = acc; acc = 0; ciz(d);
