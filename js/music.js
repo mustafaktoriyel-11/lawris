@@ -750,8 +750,8 @@ function scheduleStep(t, s, b) {
   const bsm = menu ? ML.bass[mb] : 1;
   if (bsm > 0) for (const [bs, iv, len] of (menu ? BASS_MENU : BASS[bi % 2])) if (bs === s && (!menu || bsm >= 0.5 || s === 0)) vBass(tt0, root + iv, len * sd * 0.9, menu ? 0.6 * bsm : 1);
 
-  // Zemin: yaylı psaltery (boş beşli)
-  if (s === 0) {
+  // Zemin: yaylı psaltery (boş beşli). Menüde YOK (v69): iki oktav yukarıdaki sürekli, akortsuz çift kopya kulağı tırmalıyordu (kullanıcı ?sessiz=zemin ile doğruladı)
+  if (s === 0 && !menu) {
     const pr = wrapTo(c.r + key, 50), k = val('pad', t) * (menu ? 1.5 : 0.7);
     if (useSamp) { vPad(t, pr, sd * SPB, k); vPad(t, pr + 7, sd * SPB, k * 0.8); }
     else [0, 7, 12].forEach((i) => vPad(t, pr + i, sd * SPB, k));
