@@ -1,4 +1,4 @@
-// Lex Stack - menüde aslanın sözü (v74 taslak): aslan logonun taşında, "L"nin üstünde oturur; yanında küçük bir parşömen
+// Lex Stack - menüde aslanın sözü (v75): aslan tapınak çatısının tepesinde (akroter) oturur; yanında küçük bir parşömen
 // tomarı açılır (iki bronz makara), birkaç saniye kalır, yeniden sarılır. Kalıcı değildir: menü her açıldığında bir kez konuşur.
 import { t, getLang } from './i18n.js';
 import * as lib from './liberti.js';
@@ -22,7 +22,9 @@ export function soyle(text, sure = 4800) {
 }
 
 // Menüde ne söylesin: önce oyunu ilerleten haber, yoksa bir özdeyiş
+let yilDendi = false;
 function secim() {
+  if (document.documentElement.classList.contains('yilbasi') && !yilDendi) { yilDendi = true; return t('soz.yil'); }   // Yılbaşı teması: ilk söz
   try {
     const key = gunluk.dayKey(), b = lib.bugun(key);
     if (b && !b.freedToday) return t('soz.lib', { ad: lib.kisi(b.idx).ad });
