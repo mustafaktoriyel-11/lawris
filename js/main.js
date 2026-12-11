@@ -29,7 +29,8 @@ const DEBUG_LV = (() => { try { const v = +new URLSearchParams(location.search).
 const PLACES = 8, PLACE_ROWS = 8;
 // Acemi oyuncular için ilk mekânlar daha yavaş (kullanıcı geri bildirimi: oyun zor)
 const STAGE_MS = [1000, 940, 880, 820, 770, 720, 670, 625, 585, 545, 505, 470, 435, 405, 375, 345, 320, 295, 270, 250, 230, 210, 195, 180];
-const ENDLESS_MUL = 0.96, GRAV_FLOOR = 110;   // sonsuzda her aşamada x0,96; alt sınır 110 ms
+// Sonsuzda her aşamada x0,92; alt sınır 17 ms (≈ her karede bir satır). v101: eskiden x0,96 / 110 ms, oyuncu ölmeden sonsuz oynayabiliyordu.
+const ENDLESS_MUL = 0.92, GRAV_FLOOR = 17;
 const levelOf = (r) => Math.floor(r / PLACE_ROWS);
 const stageOf = (r) => { const w = r % PLACE_ROWS; return w < 3 ? 0 : w < 6 ? 1 : 2; };
 const stageIdx = (r) => levelOf(r) * 3 + stageOf(r);
@@ -39,9 +40,8 @@ const LINE_SCORE = [0, 100, 300, 500, 800, 1200, 1800];
 const GOLD_TYPES = ['sutun', 'kanun'];   // yalnız Sütun ve Kanun altın olabilir
 const GOLD_CHANCE = 0.4;     // bu iki türden gelen parçanın altın olma şansı
 const GOLD_GUARANTEE = 6;    // 6 parçadır altın yoksa sıradaki Sütun/Kanun altın olur
-const LOCK_DELAY = 500;   // yere değdikten sonra kayma/döndürme süresi (ms). v101: 700 → 500 (oyuncu: hareketle sonsuz oyalanılıyordu)
-const MAX_RESETS = 8;     // aynı yükseklikte süreyi en fazla kaç kez yenileyebilir (v101: 15 → 8)
-const LOCK_CAP = 2000;    // aynı yükseklikte yerde geçen toplam süre sınırı; hareket bunu yenilemez (v101)
+const LOCK_DELAY = 700;   // yere değdikten sonra kayma/döndürme süresi (ms)
+const MAX_RESETS = 15;    // aynı yükseklikte süreyi en fazla kaç kez yenileyebilir
 const $ = (id) => document.getElementById(id);
 
 const board = new Board();
@@ -56,7 +56,7 @@ const fmtSure = (ms) => { const s = Math.floor(ms / 1000), m = Math.floor(s / 60
 let state = 'menu'; // menu | play | pause | over
 let piece = null, queue = [], held = null, holdUsed = false;
 let score = 0, rows = 0, level = 0, best = 0;
-let lockMs = 0, resets = 0, lowestY = 0, groundMs = 0;
+let lockMs = 0, resets = 0, lowestY = 0;
 let flashInfo = null, pvMs = 0;
 const bursts = [];
 const burst = (o) => {
@@ -120,7 +120,7 @@ function place(p) {
   piece.rot = 0; piece.rx = 0; piece.ry = 0;
   piece.x = Math.floor((COLS - sizeOf(piece.type, 0).w) / 2);
   piece.y = 0;
-  acc = 0; lockMs = 0; resets = 0; lowestY = 0; groundMs = 0;
+  acc = 0; lockMs = 0; resets = 0; lowestY = 0;
   drawQueue();
   deneme.spawn(piece);
   if (board.collides(piece)) gameOver();
@@ -283,7 +283,7 @@ function lockPiece(hard) {
 const grounded = () => board.collides(piece, piece.x, piece.y + 1);
 function fell() {
   // Yalnız gerçekten daha aşağı inince kilit sayacı ve yenileme hakkı sıfırlanır
-  if (piece.y > lowestY) { lowestY = piece.y; resets = 0; lockMs = 0; groundMs = 0; }
+  if (piece.y > lowestY) { lowestY = piece.y; resets = 0; lockMs = 0; }
 }
 function stepDown() {
   if (!grounded()) { piece.y++; fell(); }
@@ -602,8 +602,8 @@ function frame(t) {
   if (state === 'play' && piece) {
     if (slowMs > 0) { slowMs = Math.max(0, slowMs - dt); }
     if (grounded()) {
-      acc = 0; lockMs += dt; groundMs += dt;
-      if (lockMs >= LOCK_DELAY || groundMs >= LOCK_CAP) lockPiece();
+      acc = 0; lockMs += dt;
+      if (lockMs >= LOCK_DELAY) lockPiece();
     } else {
       // Döndürme parçayı bir anlığına zeminden kaldırsa bile kilit süresi sıfırlanmaz (sonsuz döndürme olmasın)
       acc += dt;
