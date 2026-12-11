@@ -1308,3 +1308,37 @@ html.k-aslan .mm-lion .lk-nefes, html.k-aslan .mm-lion .lk { animation: none !im
 #menu .mm-gear.basili, #menu .mm-coin.basili { transform: scale(.94); }
 #menu button.mm-stat.basili { transform: scale(.97); }
 #menu .mm-den.basili { transform: scale(.95); }
+
+/* ===== v96: oyun içi maskot sözleri menüdeki aslanın tomarı gibi: parşömen + iki bronz makara ===== */
+/* Açılış yönü maskottan uzağa: kedi (solda) soldan sağa, yan aslan (sağda) sağdan sola, büyük aslan ortadan iki yana. */
+html .pop .bubble.tomar { position: relative; background: none; border: 0; border-radius: 0; box-shadow: none; padding: 3px 0; color: #4a2a10; }
+html .pop .bubble.tomar::before { display: none; }
+.tomar .tm-k { position: relative; display: block; margin: 0 5px; padding: 6px 10px; border-radius: 2px;
+  font-style: italic; font-weight: 600; color: #4a2a10; text-shadow: 0 1px 0 rgba(255,248,225,.7);
+  background: repeating-linear-gradient(90deg, rgba(110,70,25,.05) 0 1px, transparent 1px 5px),
+    radial-gradient(120% 90% at 50% 40%, rgba(255,250,232,.9), rgba(255,250,232,0) 70%), linear-gradient(180deg, #f2e3bd 0%, #e6d09f 55%, #d8bd85 100%);
+  box-shadow: inset 0 0 0 1px rgba(120,80,30,.35), inset 0 -4px 6px rgba(120,80,30,.18), 0 3px 8px rgba(0,0,0,.45); }
+.tomar .tm-k b { font-style: normal; color: #5a1a14; }
+.tomar .tm-r { position: absolute; inset: 0; pointer-events: none; }
+.tomar .tm-r b { position: absolute; top: 0; bottom: 0; width: 7px; border-radius: 4px;
+  background: linear-gradient(90deg, #5c3a14 0%, #b77f33 35%, #f0c56f 50%, #a86f28 70%, #4e310f 100%); box-shadow: 0 2px 3px rgba(0,0,0,.45); }
+.tomar .tm-r b::before, .tomar .tm-r b::after { content: ""; position: absolute; left: -2px; width: 11px; height: 5px; border-radius: 3px; background: radial-gradient(circle at 40% 35%, #ffe3a0, #c08a3a 60%, #6b4512); }
+.tomar .tm-r b::before { top: -3px; } .tomar .tm-r b::after { bottom: -3px; }
+.tomar .tm-r1 b { left: 0; } .tomar .tm-r2 b { right: 0; }
+html .pop.kedi-corner .bubble.tomar { padding: 3px 0; box-shadow: none; }
+html .pop.kedi-corner .tomar .tm-k { padding: 8px 13px; }
+/* açılma: ilk ~0,5 sn; sarılma: süre bitmeden ~0,45 sn önce (aynı kareler ters) */
+.pop .tomar .tm-k, .pop .tomar .tm-r { animation-duration: .5s, .42s; animation-timing-function: cubic-bezier(.3,.7,.3,1), ease-in;
+  animation-delay: .1s, calc(var(--dur, 1.5s) - .5s); animation-direction: normal, reverse; animation-fill-mode: both, forwards; }
+.pop.kedi-corner .tomar .tm-k { animation-name: tmKsol, tmKsol; }   .pop.kedi-corner .tomar .tm-r2 { animation-name: tmRsol, tmRsol; }
+.pop.aslan-side .tomar .tm-k { animation-name: tmKsag, tmKsag; }    .pop.aslan-side .tomar .tm-r1 { animation-name: tmRsag, tmRsag; }
+.pop.aslan-big .tomar .tm-k { animation-name: tmKorta, tmKorta; }   .pop.aslan-big .tomar .tm-r1 { animation-name: tmRorta1, tmRorta1; } .pop.aslan-big .tomar .tm-r2 { animation-name: tmRorta2, tmRorta2; }
+@keyframes tmKsol { from { clip-path: inset(-6px 100% -6px 0); } to { clip-path: inset(-6px 0 -10px 0); } }
+@keyframes tmKsag { from { clip-path: inset(-6px 0 -6px 100%); } to { clip-path: inset(-6px 0 -10px 0); } }
+@keyframes tmKorta { from { clip-path: inset(-6px 50% -6px 50%); } to { clip-path: inset(-6px 0 -10px 0); } }
+@keyframes tmRsol { from { transform: translateX(calc(7px - 100%)); } to { transform: none; } }
+@keyframes tmRsag { from { transform: translateX(calc(100% - 7px)); } to { transform: none; } }
+@keyframes tmRorta1 { from { transform: translateX(calc(50% - 3.5px)); } to { transform: none; } }
+@keyframes tmRorta2 { from { transform: translateX(calc(3.5px - 50%)); } to { transform: none; } }
+.pop.rm .tomar .tm-k, .pop.rm .tomar .tm-r { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .pop .tomar .tm-k, .pop .tomar .tm-r { animation: none !important; } }

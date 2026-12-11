@@ -11,13 +11,15 @@ let busy = false, timer = 0, cur = null;
 function build(who, text, cls, head) {
   const el = document.createElement('div');
   el.className = 'pop ' + cls;
-  el.innerHTML = '<div class="mascot-badge"><svg viewBox="0 0 120 120"><use href="#' + (who === 'aslan' ? 'mf-aslan' : 'mf-kedi') + '"/></svg></div><div class="bubble"></div>';
-  const bb = el.querySelector('.bubble');
+  // v96: balon yerine menüdeki aslanın tomarı gibi parşömen (iki bronz makara); açılır, süre sonunda sarılır (CSS .tomar)
+  el.innerHTML = '<div class="mascot-badge"><svg viewBox="0 0 120 120"><use href="#' + (who === 'aslan' ? 'mf-aslan' : 'mf-kedi') + '"/></svg></div>'
+    + '<div class="bubble tomar"><span class="tm-k"></span><i class="tm-r tm-r1" aria-hidden="true"><b></b></i><i class="tm-r tm-r2" aria-hidden="true"><b></b></i></div>';
+  const bb = el.querySelector('.bubble'), kg = bb.querySelector('.tm-k');
   if (head) {   // tam ad (kalın) + kısa bilgi
     const b = document.createElement('b'); b.textContent = head; b.style.cssText = 'display:block;margin-bottom:2px';
-    bb.appendChild(b); bb.appendChild(document.createTextNode(text));
+    kg.appendChild(b); kg.appendChild(document.createTextNode(text));
     bb.style.fontSize = '.78em'; bb.style.maxWidth = '236px'; bb.style.lineHeight = '1.25';
-  } else bb.textContent = text;
+  } else kg.textContent = text;
   return el;
 }
 
