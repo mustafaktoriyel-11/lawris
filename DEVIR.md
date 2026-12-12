@@ -78,6 +78,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## Constantinopolis ekran taraması (13 Ara 02:40)
+- `araclar/olcum/tema-tarama.py` (Deneme + vipTest ile): menü gündüz/gece, 9 mekân × gündüz/gece, duraklatma, oyun sonu, Günlük Dava kartı/oyunu (Satürn gündüz/gece), Hazine, Ayarlar, albüm. Hata bulunmadı. Notlar: dış zemin (`LEVEL_COLORS`) temada da klasik (Senato/Kapitol koyu kızıl-kahve) → istenirse tema için lacivert ton dizisi; Hazine > Temalar'da Constantinopolis henüz yok (bağlantı bekliyor).
+
 ## v148 (13 Ara 02:35, web) — LEX taşında yalnız LEX
 - Kullanıcı onayı: düstur (DVRA LEX / SED LEX) kalktı (telefonda 5–6 px, okunmuyordu). `dKanun`: büyük LEX (0,66 s, en çok 1,34 s genişlik) + altında iki ince oyma çizgi. Tüm temalarda, yerleşmiş ve düşen hâlde.
 
