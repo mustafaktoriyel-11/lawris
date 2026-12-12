@@ -74,7 +74,8 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
 
 ## v116 (yerelde) + J8 gerçek oyun sonucu (12 Ara 03:33)
-- **Kullanıcı J8'de v115 ile oynadı: ses hiç kesilmedi, takılma yok.** J8 işi büyük ölçüde çözüldü; v115 `?olcum=1` raporu bekleniyor.
+- **Kullanıcı J8'de v115 ile oynadı: ses hiç kesilmedi, takılma yok.** J8 işi büyük ölçüde çözüldü.
+- **J8 v115 ölçümü (03:32):** tuval 341×626 (doğru sürüm), canlı tuval 35 → 21 MB, toplam tahmin ~54 MB. Hepsi açık %25 / %18 (v114 %36/%18, v113 %41/%30), fps 37–47, dnm 0. Aşamalı %49/%37 (silme kapalı %25); ölçüm mekân değişimini ~10 kat abarttığı ve gürültü ±10 olduğu için gerçek oyunla (takılma yok) birlikte yeterli sayıldı. J8 performans işi burada bırakılabilir.
 - v116: `deneme.js` `start()` `?olcum=1` iken oyun kaydetmez (otomatik ölçüm oyunları Deneme raporunda "İmparatorluk 3 I ×15" ölüm diye sayılıyordu).
 - **Sıradaki iş (kullanıcı fikri, öneri verildi):** ayarlarda **Grafik** bölümü: Otomatik (varsayılan) / Yüksek / Düşük. Öneri: bellek korumaları (24 kHz ses, menü tuvallerini oyunda bırakma) grafik ayarına bağlanmaz, `deviceMemory <= 2` ise hep açık (yoksa J8'de 1–5 sn donmalar geri gelir); ayara bağlananlar: tahta çözünürlüğü (1,25x / 2x), kırıntı + imza ışıması, aşama geçişi (anlık / 1,8 sn). Otomatik = deviceMemory + ilk oyunlarda ölçülen fps (sürekli takılıyorsa bir kez "Grafiği düşüreyim mi?" önerisi). iPhone deviceMemory vermez → Otomatik orada yalnız fps'e bakar. Kullanıcı onayı bekleniyor.
 
