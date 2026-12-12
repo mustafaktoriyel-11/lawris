@@ -143,6 +143,7 @@ export class Renderer {
         let v = null, vl = lv;
         if (cur < 2) v = sahne.variants(lv, bw, bh, cur + 1, [cur]);
         else if (sahne.nextOf(lv) >= 0 && sahne.status(sahne.nextOf(lv)) === 'ok') { vl = sahne.nextOf(lv); v = sahne.variants(vl, bw, bh, 0); }
+        else if (sahne.nextOf(lv) < 0) v = sahne.variants(lv, bw, bh, 0, [2]);   // ek sahne (Concilium): yeni turun sabahı aynı sahnede
         if (v && v.col) this._colVeil(vl, v.col, bw, bh);   // silme parlamasının tuvali de hazır olsun
         if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t0));
       }, 1500);

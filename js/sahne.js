@@ -90,7 +90,8 @@ export function variants(lv, w, h, stage, keep) {
     if (window.__lsOlay) window.__lsOlay('sahneTaban' + Math.round(performance.now() - tb));
     v = cache[lv] = { key, base, g: {} };
   }
-  const keepSet = new Set([stage, Math.min(2, stage + 1), ...(keep || [])]);
+  // sıradaki aşama da saklanır; son aşamada sıradaki mekân yoksa (Concilium: sonsuz turlar aynı sahnede) yeni turun sabahı
+  const keepSet = new Set([stage, stage < 2 ? stage + 1 : nextOf(lv) < 0 ? 0 : 2, ...(keep || [])]);
   for (const k in v.g) if (!keepSet.has(+k)) delete v.g[k];
   let r = v.g[stage];
   if (r) return r;
