@@ -72,7 +72,7 @@ const VIP_TEMA = {
       tokmak: { main: '#B8322A', dark: '#4A0E0A', acc: '#F0CC6A' },
       terazi: { main: '#2EA6A8', dark: '#0B4446', acc: '#123A66', pivot: C.gold },
       sutun: { main: '#F2F4F0', dark: '#8C9AAC', acc: '#2A4B9B' },
-      kanun: { main: '#AFC6B0', dark: '#5F7E69', acc: '#2A4B9B', accD: '#14265A' },
+      kanun: { main: '#AFC6B0', dark: '#2F4A3B', acc: '#2A4B9B', accD: '#14265A' },   // v147: yazı (dark) koyulaştı: seladon üstünde okunaklı
       paragraf: { main: '#1E6E3C', dark: '#082A15', acc: C.gold },
       kilic: { main: '#1F3FA6', dark: '#0A1844', acc: '#F1F3F5', hilt: C.gold },
       kalem: { main: '#6A3B24', dark: '#2B140A', acc: '#F4ECD6', ring: '#D9A93A' },
@@ -502,6 +502,8 @@ function buildMarble(src, seed, s, type) {
   const derin = type === 'kalem' ? 0.62 : 1;
   // v146: VIP çinide (kobalt semboller ince çizgi) kalemin tüyü dolu gri-mavi leke gibi kalıyordu: tüy kenar çizgisi olarak oyulur (§ / kılıç gibi), içi çok hafif
   const cizgi = VIP && type === 'kalem';
+  // v147: çinide LEX yazısı kalın ve dağınık çıkıyordu (koyu kobalt uç + kabartma gölgesi harfleri şişiriyordu): yazıda oyma ve kabartma hafif
+  const KO = VIP && type === 'kanun' ? 0.5 : 0.66, KE = VIP && type === 'kanun' ? 0.25 : 0.75;
   const L = (x, y) => lum[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   for (let i = 0; i < N; i++) {
     if (a[i * 4 + 3] < 8) continue;
@@ -525,7 +527,7 @@ function buildMarble(src, seed, s, type) {
     const i = py * w + px, o = i * 4; if (a[o + 3] < 8) continue;
     const c0 = carve[i], e = cg(px - 1, py - 1) - cg(px + 1, py + 1);
     let T = 0.9 + 0.035 * Math.sin(px * f1 * 3 + py * f1 * 2 + ph1) + 0.025 * Math.sin(px * f2 - py * f2 * 1.3 + ph2);
-    T -= 0.66 * Math.min(1, c0 * 2.1) + 0.75 * e;
+    T -= KO * Math.min(1, c0 * 2.1) + KE * e;
     let r = mramp(T, 0, 0), g = mramp(T, 0, 1), b = mramp(T, 0, 2);
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
     // oluklarda çok ince altın; v145: kalemin tüyü de diğer sembollerdeki gibi sıcak (altın) oyma tonu alır
