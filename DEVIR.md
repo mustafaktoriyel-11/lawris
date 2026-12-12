@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v115**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v116** (v116 yerelde, gönderilmedi). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -72,6 +72,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v116 (yerelde) + J8 gerçek oyun sonucu (12 Ara 03:33)
+- **Kullanıcı J8'de v115 ile oynadı: ses hiç kesilmedi, takılma yok.** J8 işi büyük ölçüde çözüldü; v115 `?olcum=1` raporu bekleniyor.
+- v116: `deneme.js` `start()` `?olcum=1` iken oyun kaydetmez (otomatik ölçüm oyunları Deneme raporunda "İmparatorluk 3 I ×15" ölüm diye sayılıyordu).
+- **Sıradaki iş (kullanıcı fikri, öneri verildi):** ayarlarda **Grafik** bölümü: Otomatik (varsayılan) / Yüksek / Düşük. Öneri: bellek korumaları (24 kHz ses, menü tuvallerini oyunda bırakma) grafik ayarına bağlanmaz, `deviceMemory <= 2` ise hep açık (yoksa J8'de 1–5 sn donmalar geri gelir); ayara bağlananlar: tahta çözünürlüğü (1,25x / 2x), kırıntı + imza ışıması, aşama geçişi (anlık / 1,8 sn). Otomatik = deviceMemory + ilk oyunlarda ölçülen fps (sürekli takılıyorsa bir kez "Grafiği düşüreyim mi?" önerisi). iPhone deviceMemory vermez → Otomatik orada yalnız fps'e bakar. Kullanıcı onayı bekleniyor.
 
 ## v115 (12 Ara 03:20) — J8'de düşük çözünürlüklü tahta (kullanıcı onayladı)
 - Düşük bellek kipinde `render.js` `resize` DPR sınırı 2 → **1,25** (J8 DPR 1,75: tahta tuvali 473×869 → 341×626, piksel −%48; önizleme/talik tuvalleri de `renderer.dpr` kullanır). Yerel ekran görüntüsünde taşlar ve sahne biraz yumuşak ama okunaklı. Kullanıcı: "başka çaresi yok gibi".
