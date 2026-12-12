@@ -500,7 +500,15 @@ function buildMarble(src, seed, s, type) {
   const raw = new Float32Array(N), carve = new Float32Array(N);
   // v145: kalemde tüy parçanın neredeyse tamamını kaplıyor: oyma sığ tutulur (eskiden gövde diğer taşlardan koyu, tüy gri leke gibiydi)
   const derin = type === 'kalem' ? 0.62 : 1;
-  for (let i = 0; i < N; i++) { if (a[i * 4 + 3] < 8) continue; raw[i] = dist[i] <= t * 1.6 ? 0 : Math.min(1, Math.abs(lum[i] - base) / 90) * derin; }
+  // v146: VIP çinide (kobalt semboller ince çizgi) kalemin tüyü dolu gri-mavi leke gibi kalıyordu: tüy kenar çizgisi olarak oyulur (§ / kılıç gibi), içi çok hafif
+  const cizgi = VIP && type === 'kalem';
+  const L = (x, y) => lum[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
+  for (let i = 0; i < N; i++) {
+    if (a[i * 4 + 3] < 8) continue;
+    if (dist[i] <= t * 1.6) { raw[i] = 0; continue; }
+    if (cizgi) { const x = i % w, y = (i / w) | 0, kn = Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1)); raw[i] = Math.min(1, kn / 70 + Math.abs(lum[i] - base) / 90 * 0.18); }
+    else raw[i] = Math.min(1, Math.abs(lum[i] - base) / 90) * derin;
+  }
   // v145: kanunda (LEX) küçük yazı yumuşatmayla bulanıyordu: yumuşatma yok
   if (type === 'kanun') carve.set(raw);
   else for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
@@ -521,7 +529,7 @@ function buildMarble(src, seed, s, type) {
     let r = mramp(T, 0, 0), g = mramp(T, 0, 1), b = mramp(T, 0, 2);
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
     // oluklarda çok ince altın; v145: kalemin tüyü de diğer sembollerdeki gibi sıcak (altın) oyma tonu alır
-    if ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && c0 > 0.28)) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
+    if ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && !VIP && c0 > 0.28)) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
     const d = dist[i];
     if (d <= t) { if (VIP) { r = VIP.edge[0]; g = VIP.edge[1]; b = VIP.edge[2]; } else { r = 0x70; g = 0x74; b = 0x72; } }
     else if (d <= t + 1.2) { r = r * 0.55 + 0xF6 * 0.45; g = g * 0.55 + 0xF8 * 0.45; b = b * 0.55 + 0xF6 * 0.45; }

@@ -78,6 +78,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v146 (13 Ara 02:25, web) — Constantinopolis'te kilitli kalem
+- Kullanıcı: uyumsuzluk asıl yeni temada. Çinide kalemin tüyü dolu gri-mavi leke gibiydi, diğer semboller ince kobalt çizgi. VIP'te kalem oyması kenar çizgisinden (parlaklık türevi) + çok hafif dolgu; altın oyma tonu VIP'te kalemde yok. Klasik v145'teki gibi.
+
 ## v145 (13 Ara 02:20, web) — kilitli kalem ve LEX görünümü
 - Kullanıcı: yerleşmiş tüy kalemin rengi diğer taşları tutmuyor; LEX'teki yazılar bulanık. `buildMarble(src, seed, s, type)`: kalemde oyma derinliği ×0,62 (gövde 184 → 199, diğerleri ~204) ve tüy de sıcak altın oyma tonunu alır; kanunda oyma yumuşatması yok (küçük yazı net).
 
