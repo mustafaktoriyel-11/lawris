@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 20:55)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v127** (yayında; son APK v126, 12 Ara 20:20, 1076a44; v127'nin APK'sı yok). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v128** (yayında, APK'sı yok; son APK v126, 12 Ara 20:20, 1076a44; v127'nin APK'sı yok). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -69,6 +69,14 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 2. **Yeni zorluk için Deneme raporu:** kullanıcıya "Kayıtları sil" ile raporu sıfırlaması önerildi (özette eski kolay eğrinin 2 oyunu vardı). Yeni eğriyle 2 oyun: 4:55 / 6:16, ikisi de Concilium I'de öldü (hedef). Başka oyuncuların raporlarıyla Liberati borçlarına (ORTALAMA 30000) yeniden bakılacak.
 3. **Sıradaki konu (kullanıcı seçecek):** Satürn VIP menü teması, Yılbaşı teması yeniden tasarımı, AdMob bağlantısı (Hazine reklamı + Temyiz reklamı hazır bekliyor). Talik hâlâ hiç kullanılmıyor (raporlarda 0).
 4. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v128 (12 Ara 21:30, yerelde) — okunaklı logo
+- Kullanıcı: LEX STACK gece bile net okunmuyor, gündüz daha zor (açık altın harf krem taşa karışıyordu). Denenen: krem/bordo/koyu/oyma → bordo seçildi; objektif değerlendirmede bordo Oyna düğmesiyle yarışıyordu, gündüz sertti, bordo A taşı parça benzerliğini yitirmişti → **şarap** (koyu, az doygun bordo levha `#5e2329→#2e0f13`, kenar `#b8904a`) + **A taşı oyun parçası gibi** (bronz çerçeve, açık mermer iç, koyu bronz A). Kullanıcı onayladı.
+- Kullanıcı fikri: L, E, T, K'nın dikey gövdelerinde **altın sütun olukları** (3 ince koyu oluk + açık ışık çizgisi, serifler oluksuz = başlık/kaide). Oyundaki altın sütunla karşılaştırıldı, onaylandı.
+- **Harf içi çizgi kusuru düzeltildi** (kullanıcı fark etti: T'nin kolunda kanal): Cinzel glifleri üst üste binen parçalar (gövde/kol/serif) → koyu kenar her parçanın etrafına çiziliyordu. Kenar artık dolgunun ALTINDA (`ALTKENAR=1`, görünen kenar = hkw/2, hkw 24), oyma kayması 22 → 10 (ince kollar gölgede kalıyordu), harf içi ışık çizgisi kalktı (`ISIK=0`).
+- Üretici: `python3 -I araclar/logo-eksik-tas.py` (varsayılanlar yukarıdaki; tema ve ortam seçenekleri dosya başında). `logo-lexstack.svg`, `logo-tas.svg`, `logo-a.svg` yeniden yazıldı. Test görüntüleri `/home/claude/test/logo/` (depoda değil).
+- **Açılış zemini** (kullanıcı fikri): levhayla aynı şarap tonu, ortası hafif aydınlık (`#acilis::before` #5e2329 / #46191e / #2e0f13); levha zemine karışır, altın kenar + harfler + mermer A kalır. Android açılış ekranı `capacitor.config.json` `backgroundColor` #5E1A1F → **#46191E** (yalnız yeni APK'da; eski APK'da açılışta küçük renk sıçraması olabilir).
+- İkon kararı (öneri, kullanıcı itiraz etmedi): ikonda aslan kalsın (9 harf ~1 cm'de okunmaz); logo Play vitrin görseli (1024×500), açılış ve paylaşım görsellerinde.
 
 ## v127 (12 Ara 20:50) — üç kanun yolu (kullanıcı fikri)
 - Temyiz yerine yanınca sırayla **İstinaf ◎10 / reklam**, **Temyiz ◎20 / reklam**, **Yargılamanın yenilenmesi ◎30 (yalnız aureus)** (`den.HAKLAR`, `main.js` `hakNo`, `olum/temyizCiz/temyizEt`). Etki aynı (üst silinir, en çok 6 satır, 10 sn yavaş). Dördüncü yanışta oyun sonu.
