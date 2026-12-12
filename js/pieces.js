@@ -65,17 +65,17 @@ const GOLDEN = { main: C.gold, dark: C.goldD, acc: C.ink, accD: '#A89C74', grip:
 // Kurallar: semboller değişmez; her parça ayırt edilebilir renkte kalır; altın parçalar (GOLDEN) her temada altın.
 // ramp: kilitli taşın koyu→orta→açık tonu (oyulan sembol koyu uca düşer); edge: taş dış hattı; ring: düşen parçanın [dış, iç] kenarı.
 const VIP_TEMA = {
-  // Constantinopolis: İznik çinisi. Mercan kırmızısı, firuze, sırlı beyaz, kum, zümrüt, kobalt, patlıcan moru.
-  // Kilitli taşlar sırlı beyaz çini, semboller kobalt mavisi; düşen parça altın kenarlı.
+  // Constantinopolis: İznik çinisi (v132, belirgin): mercan kırmızısı, firuze, sırlı beyaz, seladon, İznik yeşili, kobalt, manganez kahvesi.
+  // Kilitli taşlar sırlı beyaz çini, semboller kobalt mavisi; düşen parça altın kenarlı. Sarı/safran kullanılmaz (altın parçayla karışır).
   constantinopolis: {
     pal: {
-      tokmak: { main: '#A3352C', dark: '#45100C', acc: '#E8C25A' },
-      terazi: { main: '#2E9FA2', dark: '#0E4547', acc: '#123A66', pivot: C.gold },
-      sutun: { main: '#EEF1EE', dark: '#8C9AAC', acc: '#2A4B9B' },
-      kanun: { main: '#D9C89D', dark: '#85734B', acc: '#2A4B9B', accD: '#14265A' },
-      paragraf: { main: '#2E7B4B', dark: '#0E3820', acc: C.gold },
-      kilic: { main: '#2747A0', dark: '#0D1B48', acc: '#F1F3F5', hilt: C.gold },
-      kalem: { main: '#6B3A79', dark: '#291133', acc: '#F4ECD6', ring: '#D9A93A' },
+      tokmak: { main: '#B8322A', dark: '#4A0E0A', acc: '#F0CC6A' },
+      terazi: { main: '#2EA6A8', dark: '#0B4446', acc: '#123A66', pivot: C.gold },
+      sutun: { main: '#F2F4F0', dark: '#8C9AAC', acc: '#2A4B9B' },
+      kanun: { main: '#AFC6B0', dark: '#5F7E69', acc: '#2A4B9B', accD: '#14265A' },
+      paragraf: { main: '#1E6E3C', dark: '#082A15', acc: C.gold },
+      kilic: { main: '#1F3FA6', dark: '#0A1844', acc: '#F1F3F5', hilt: C.gold },
+      kalem: { main: '#6A3B24', dark: '#2B140A', acc: '#F4ECD6', ring: '#D9A93A' },
     },
     ramp: [[0x1B, 0x33, 0x7C], [0x93, 0xAC, 0xD6], [0xF2, 0xF4, 0xEF]],
     edge: [0x1A, 0x2B, 0x60], hi: [0xFF, 0xFF, 0xFF], veins: false, tint: {},

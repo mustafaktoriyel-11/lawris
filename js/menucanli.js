@@ -104,7 +104,10 @@ const PX = (u) => ix + u * iw, PY = (v) => v * H;
 
 // Elle boyanmış gece görseli var mı? (yaz gecesi: evet; kış gecesi resmi gelince burası true olur)
 const boyaliGece = () => true;   // yaz ve kış gecesi elle boyanmış görsel
-const AY = { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+// v132: VIP tema görselinin kendi ayı ve mangalları (Constantinopolis: ay sol üstte, duvarlarda mangal yok)
+const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''; } })();
+const AY = VIPM === 'constantinopolis' ? { u: 0.307, v: 0.146, r: 0.047 } : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+const MANGALSIZ = VIPM === 'constantinopolis';
 
 function kur() {
   const r = menu.getBoundingClientRect();
@@ -207,7 +210,7 @@ function alev(x, y, w, h, lean, wv, ph, as) {   // dalgalı (S-kıvrımlı) kena
 const ALEV_RENK = ['#c8301a', '#f2711c', '#ffc13a', '#fff1b8'];
 
 function ates(dt) {
-  if (geceA < 0.01) return;
+  if (geceA < 0.01 || MANGALSIZ) return;
   const P = MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024), hw = P.hw * S;
   const wind = azHareket ? 0 : Math.sin(T * 0.37) * 0.5 + Math.sin(T * 0.13 + 2) * 0.5;
   for (const b of bra) {

@@ -71,12 +71,13 @@ function birlestir() {
 }
 async function pisir() {
   if (!destek || !img) return;
-  const saat = saatAl(), kis = root.classList.contains('kis'), k = saat + (kis ? '-kis' : '');
+  const vip = window.__lsVip === 'constantinopolis' ? 'cpl' : '';   // v132: VIP tema menü görseli (img/menu-<vip>[-gece])
+  const saat = saatAl(), kis = !vip && root.classList.contains('kis'), k = saat + (kis ? '-kis' : '') + (vip ? '-' + vip : '');
   if (k === kaynakK) { birlestir(); return; }
   if (AZ && k === sonK && cv && anahtar.endsWith('|' + boyut())) return;   // v110: zaten bu saat/temada pişmiş
   if (AZ && menuEl.hidden) return;   // v110: oyundayken pişirme; menüye dönünce
   const no = ++sira;
-  const ad = 'img/menu-tapinak' + (kis ? '-kis' : '') + (saat === 'gece' ? '-gece' : '');
+  const ad = (vip ? 'img/menu-' + vip : 'img/menu-tapinak' + (kis ? '-kis' : '')) + (saat === 'gece' ? '-gece' : '');
   let a, b;
   try { [a, b] = await Promise.all([yukle(ad + '.webp'), yukle(ad + '-uzak.webp')]); } catch (_) { return; }
   if (no !== sira) return;
