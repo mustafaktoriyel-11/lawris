@@ -145,7 +145,7 @@ let prevStage = 0;
 function placeToast(lv) {
   let head, body;
   if (lv < PLACES) { head = t('court.' + lv + '.full'); body = t('court.' + lv + '.fact'); }
-  else if (lv === PLACES) { head = t('court.end.full'); body = t('court.end.line'); }
+  else if (lv === PLACES) { head = t('court.end.era'); body = t('court.end.line'); }
   else { head = t('court.end.short') + ' ' + roman(lv - PLACES + 1); body = t('court.end.round'); }
   aslanSeviye(head, body);
 }
