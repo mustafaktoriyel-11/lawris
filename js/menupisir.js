@@ -71,7 +71,7 @@ function birlestir() {
 }
 async function pisir() {
   if (!destek || !img) return;
-  const vip = window.__lsVip === 'constantinopolis' ? 'cpl' : '';   // v132: VIP tema menü görseli (img/menu-<vip>[-gece])
+  const vip = window.__lsVip === 'constantinopolis' ? 'ays' : '';   // v151: Ayasofya'lı görseller (img/menu-ays*)   // v132: VIP tema menü görseli (img/menu-<vip>[-gece])
   const saat = saatAl(), kis = !vip && root.classList.contains('kis'), k = saat + (kis ? '-kis' : '') + (vip ? '-' + vip : '');
   if (k === kaynakK) { birlestir(); return; }
   if (AZ && k === sonK && cv && anahtar.endsWith('|' + boyut())) return;   // v110: zaten bu saat/temada pişmiş

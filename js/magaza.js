@@ -50,12 +50,12 @@ function temaSec(id) {
 }
 // satın alınan VIP temanın görselleri arka planda iner (önbellek-önce): ilk açılışta beklenmesin
 function onYukle(id) {
-  const K = { constantinopolis: ['img/menu-cpl.webp', 'img/menu-cpl-uzak.webp', 'img/menu-cpl-gece.webp', 'img/menu-cpl-gece-uzak.webp'] }[id] || [];
+  const K = { constantinopolis: ['img/menu-ays.webp', 'img/menu-ays-uzak.webp', 'img/menu-ays-gece.webp', 'img/menu-ays-gece-uzak.webp'] }[id] || [];
   for (const u of K) try { fetch(u).catch(() => {}); } catch (_) { /* yoksay */ }
 }
 const temaAd = (id) => t('tema.' + id);
 // Küçük resim: temanın menü görseli (üst kısım: gök + tapınak)
-const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp', constantinopolis: 'img/menu-cpl.webp' };
+const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp', constantinopolis: 'img/menu-ays.webp' };
 
 // ---- Panel çizimi ----
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -106,7 +106,7 @@ function temaCiz() {
     const c = el('div', 'mg-tema' + (secili === th.id ? ' secili' : ''));
     const r = el('span', 'mg-tema-resim'); r.style.backgroundImage = 'url("' + KUCUK[th.id] + '")'; r.setAttribute('aria-hidden', 'true');
     if (th.id === 'yilbasi') r.appendChild(el('i', 'mg-tema-yil', 'MMXXVII'));
-    if (th.id === 'constantinopolis') { r.style.backgroundSize = '330% auto'; r.style.backgroundPosition = '97% 47%'; }   // küçük resimde Ayasofya görünsün
+    if (th.id === 'constantinopolis') { r.style.backgroundSize = '170% auto'; r.style.backgroundPosition = '50% 44%'; }   // küçük resimde Ayasofya'nın kubbesi
     c.appendChild(r);
     const tx = el('div', 'mg-tx');
     tx.appendChild(el('b', null, temaAd(th.id)));

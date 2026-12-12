@@ -78,6 +78,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v151 (13 Ara 03:05, web) — Constantinopolis menüsünde Ayasofya
+- Kullanıcı: ortadaki klasik tapınak temayı Klasik'e fazla benzetiyordu. Gemini ile ortada Jüstinyen dönemi Ayasofya (minaresiz; tepe süsü küçük — büyük haçlı seçenek hassasiyet nedeniyle seçilmedi), solda Boğaz. Gece: kapının iki yanında meşale ayakları + Samanyolu. Kürsü/heykeller önceki görselle piksel hizalı → `menu-bas-tasi.py` dönüşümü aynen; yüz iki görsele taşındı.
+- Dosyalar `img/menu-ays(-uzak|-gece|-gece-uzak).webp` (eski `menu-cpl*` silindi); `menupisir.js` vip anahtarı 'ays'; `menucanli.js` `MANGAL.cpl` cx 539,4 / 900,6, y0 1352, hw 23, h 54, ol 0,35; `AY` u .188 v .291 r .043. Vestiarium küçük resmi kubbe.
+- Kaynaklar `/home/claude/test/vip/kaynak/ayasofya-gunduz.jpg`, `ayasofya-gece.jpg` (depoda değil).
+
 ## v150 (13 Ara 03:00, web) — Vestiarium + Constantinopolis satışta
 - Kullanıcı kararı: kozmetikler için Hazine'den ayrı yer. **Vestiarium** (`#vestiarium`, menü sağ levhasında tişört simgeli düğme `#mmVest`; levhalar çakışmasın diye sağdaki "Liberati" yazısı gizli): sekmeler Temalar / Karakterler (yakında: Liberati'de kurtarılanlar yol arkadaşı olacak — kullanıcıya önerildi: kurtarılan kişiler satılmaz, kazanılır; satılanlar tema/kıyafet; kadın karakterler güçlü ve cinselleştirilmeden). Hazine artık yalnız aureus kazanma (sekme çubuğu gizli).
 - `den.TEMALAR` + `{ id: 'constantinopolis', fiyat: 300, vip: true }` (kullanıcı: 30'un çok ötesinde değer; 300 = orta paket, reklamla ~2 hafta). Küçük resim `menu-cpl.webp` Ayasofya kısmı.

@@ -1460,9 +1460,9 @@ html.vip-constantinopolis.ui-mix #pad button:not(.rot):active { background: radi
 html.vip-constantinopolis.ui-mix #pad button.rot { color: #0e1a44; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(2,4,12,.55), 0 0 0 4px rgba(64,184,180,.5), 0 6px 14px rgba(0,0,0,.55); }
 /* Constantinopolis menü görselleri (v132): klasik görselin düzenine hizalı (araclar/menu-bas-tasi.py dönüşümünün tersi), magistrat yüzü taşındı.
    Gece görselinde duvar mangalı yok → menucanli.js canlı ateşi kapıdaki iki meşaleye küçük çizer (MANGAL.cpl); boyalı ay sol üstte (AY). */
-html.vip-constantinopolis .mm-img:not(.mm-nimg) { background-image: url("img/menu-cpl.webp"); }
-html.vip-constantinopolis .mm-far:not(.mm-nfar) { background-image: url("img/menu-cpl-uzak.webp"); }
-html.vip-constantinopolis { --gece-img: url("img/menu-cpl-gece.webp"); --gece-uzak: url("img/menu-cpl-gece-uzak.webp"); }
+html.vip-constantinopolis .mm-img:not(.mm-nimg) { background-image: url("img/menu-ays.webp"); }
+html.vip-constantinopolis .mm-far:not(.mm-nfar) { background-image: url("img/menu-ays-uzak.webp"); }
+html.vip-constantinopolis { --gece-img: url("img/menu-ays-gece.webp"); --gece-uzak: url("img/menu-ays-gece-uzak.webp"); }
 
 /* v133: Orta grafikte (J8 gibi; Otomatik düşük bellekte Orta seçer) maskot balonları yalnız saydamlıkla belirir:
    ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */

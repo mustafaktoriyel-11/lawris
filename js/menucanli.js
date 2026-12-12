@@ -106,7 +106,7 @@ const PX = (u) => ix + u * iw, PY = (v) => v * H;
 const boyaliGece = () => true;   // yaz ve kış gecesi elle boyanmış görsel
 // v132: VIP tema görselinin kendi ayı ve mangalları (Constantinopolis: ay sol üstte, duvarlarda mangal yok)
 const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''; } })();
-const AY = VIPM === 'constantinopolis' ? { u: 0.307, v: 0.146, r: 0.047 } : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+const AY = VIPM === 'constantinopolis' ? { u: 0.188, v: 0.291, r: 0.043 } : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
 // v135: Constantinopolis gecesinde duvar mangalı yok; kapının iki yanındaki boyalı meşalelere küçük canlı alev (MANGAL.cpl, ol = ışık/duman/kıvılcım ölçeği)
 const MANGALSIZ = false;
 
@@ -177,7 +177,7 @@ function gokyuzu() {
 const MANGAL = {
   yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
-  cpl: { cx: [571.5, 865], y0: 1400, kok: 1404, hw: 16, sag: 3, h: 44, ol: 0.3 },
+  cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35 },   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
 // v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
 // Ucuz: ~14 kısa ışık çizgisi, deniz çokgenine kırpılır; azaltılmış harekette yok.
