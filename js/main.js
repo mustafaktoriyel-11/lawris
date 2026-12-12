@@ -325,6 +325,8 @@ const act = {
   },
   rotate() {
     if (state !== 'play') return;
+    // v134: kanun (LEX) 2x2 kare: döndürmek biçimi değiştirmez; eskiden yine de kilit süresini yeniliyor, ses/sarsıntı veriyordu (kullanıcı kararı: dönmesin)
+    if (piece.type === 'kanun') return;
     const nr = (piece.rot + 1) & 3;
     // Parça kendi merkezi etrafında döner. Yarım hücrelik kayma rx/ry'de saklanır,
     // böylece 4 dönüşte parça başladığı yere döner (yukarı/sola tırmanmaz).

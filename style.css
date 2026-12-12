@@ -1459,7 +1459,7 @@ html.vip-constantinopolis.ui-mix #pad button:not(.rot)::before { border-color: r
 html.vip-constantinopolis.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #34529c 0%, #1c3470 50%, #0b1638 100%); }
 html.vip-constantinopolis.ui-mix #pad button.rot { color: #0e1a44; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(2,4,12,.55), 0 0 0 4px rgba(64,184,180,.5), 0 6px 14px rgba(0,0,0,.55); }
 /* Constantinopolis menü görselleri (v132): klasik görselin düzenine hizalı (araclar/menu-bas-tasi.py dönüşümünün tersi), magistrat yüzü taşındı.
-   Gece görselinde boyalı mangal yok → menucanli.js canlı ateşi çizmez; boyalı ay sol üstte (AY). */
+   Gece görselinde duvar mangalı yok → menucanli.js canlı ateşi kapıdaki iki meşaleye küçük çizer (MANGAL.cpl); boyalı ay sol üstte (AY). */
 html.vip-constantinopolis .mm-img:not(.mm-nimg) { background-image: url("img/menu-cpl.webp"); }
 html.vip-constantinopolis .mm-far:not(.mm-nfar) { background-image: url("img/menu-cpl-uzak.webp"); }
 html.vip-constantinopolis { --gece-img: url("img/menu-cpl-gece.webp"); --gece-uzak: url("img/menu-cpl-gece-uzak.webp"); }

@@ -77,6 +77,15 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v135 (13 Ara 01:00, yerelde) — Constantinopolis menüsünde canlı meşale + Boğaz ışıltısı
+- Gece: kapının iki yanındaki boyalı meşalelere küçük canlı alev (`menucanli.js` `MANGAL.cpl` cx 571,5 / 865, y0 1400, hw 16, h 44, `ol` 0,3 = ışık/duman/kıvılcım ölçeği; 1438 çerçevesinde).
+- Gündüz + gece: arkadaki Boğaz'da hafif dalga ışıltısı (`deniz()`: 14 kısa ışık çizgisi, deniz çokgenine kırpılır, gece ay ışığı mavisi; azaltılmış harekette yok). Dar telefonda denizin sol kısmı ekran dışında kalıyor.
+
+## v134 (13 Ara 00:50, yerelde, gönderilmedi) — LEX dönmez
+- Kullanıcı: § ve LEX döndürülünce içindeki yazı parçadan bağımsız dik kalacak şekilde yeniden çiziliyor, yük mü? Cevap: hayır (her yön sprite'ı bir kez çizilip önbellekte; `pieces.js` `UPRIGHT`). Yine de **kanun (LEX, 2x2) döndürülmüyor** (`main.js` `act.rotate`): biçim değişmiyordu ama ses/sarsıntı veriyor ve yerdeyken kilit süresini yeniliyordu (döndür tuşuyla bekletme).
+- **Bekleyen karar (kullanıcı: "şimdilik dursun, sonra bakalım"):** § işareti parçayla birlikte mi dönsün (diğer parçalar gibi, yan/ters okunur) yoksa şimdiki gibi hep dik mi kalsın (`UPRIGHT`'tan `paragraf` çıkarılırsa döner).
+- A35 (web, v132) Constantinopolis oyunu: 58 fps, p5 59; tema yük getirmiyor. Kullanıcı: "her şey iyi". İlk açılışta `menu-cpl-gece.webp` 3,3 sn indi → tema satışa çıkınca satın alınca arka planda indir.
+
 ## v133 (13 Ara 00:45, yerelde) — J8: Orta grafikte efekt azaltma, açılış ekranı süresi 0
 - J8 raporu (v130 APK, 7:19, 48 fps): 100ms+ kareler olaysız x21 (en kötü 533), sil1 x11 (400), önPişirme x8 (200), mekân/aşama silmeleri 100–150. Kullanıcı: mekân geçişleri, altın sütun (doldurulacak az şey olsa da) ve çerçeve sütun efekti belirgin kasıyor; açılışta A'nın düşüşü hâlâ görünmüyor.
 - Orta grafikte (`__lsGrafikDusuk`; J8'de Otomatik → Orta): çerçeve kademe geçişi anında ve parıltısız (`setFrameTier`; 1,5 sn her karede `_paintFrame`); mekân geçişi parıltısı (`shimmer`) yok; sahne sabah/ikindi derecesi pişirilmez (`sahne.variants` stage 1; Yüksek'te var); maskot balonları (aslan/kedi: altın parça, mekân) yalnız saydamlıkla (`html.grafik-dusuk .pop`, gölgesiz). Ön pişirmede parlama tuvali ayrı ana bölündü (400 ms sonra).
@@ -301,6 +310,7 @@ Tablet (DPR 1,5, 1320×2040 civarı, 60 Hz, Chrome) menüde 24 fps / %84 atlanan
 - Kullanıcıyla konuşulan ama yapılmayan: Satürn'ü normal oyunda 9. mekân yapmak (yanlışlıkla seçildi, vazgeçildi).
 
 ## Sıradaki işler
+00. **§ sembolü dönsün mü** (v134 notu): kullanıcı sonra karar verecek.
 0. **Web geri bildirimi (v71):** Hazine, altın aureus, tema önizleme, Yılbaşı 2027 süsleri (havai fişek gece/akşam görünür; `?saat=gece`). Telefon geri bildirimi (logo, levhalar, menü müziği) hâlâ bekliyor.
 0a. **Satürn VIP menü teması (konuşma aşamasında):** kullanıcı Günlük Dava/Liberati mekânını (Satürn Tapınağı, gündüz+gece görseli var) menü teması yapmak istiyor. Mevcut `10-saturn*.webp` menüye doğrudan uymaz: kürsü yok (menuyigin blokları kürsüye yığar), Iustitia ve kullanıcının yüzlü magistrat heykeli yok, gök dar ve arka plan kalabalık (logo/levhalar için), gece görselinde boyalı meşaleler menucanli mangallarıyla çakışır. **Önerilen ve kullanıcıya iletilen yol:** Gemini'de menü görselini referans verip aynı kompozisyonda Satürn Tapınağı (gök üstte, önde mermer kürsü, iki yanda heykeller) + aynı sahnenin gece sürümü; kullanıcı görselleri getirecek. Sonra: heykel yüzü kompoziti (aşağıdaki menü notları), `araclar/menu-cerceve-sil.py` / `menu-serit-sil.py` gerekirse, menuyigin kürsü ve menucanli mangal/kar konumlarını yeni görsele göre ayarla, tema altyapısına ekle: `den.TEMALAR`'a kayıt, `magaza.js` `KUCUK` küçük resmi, `00-android.js` sınıfı, CSS arka planı, i18n `tema.<id>` + `mg.tema.<id>`. Önerilen fiyat ◎50 (karar kullanıcıda).
 0b. Logo ileride uygulama ikonu / Play mağaza görseli için de kullanılabilir (`araclar/logo-eksik-tas.py`); en küçük telefonda (360×640) logo çatının ucuna hafif değiyor, kabul edildi.
