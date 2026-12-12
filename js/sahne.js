@@ -81,6 +81,8 @@ function grade(c, w, h, stage) {
 export function variants(lv, w, h, stage, keep) {
   lv = mod(lv); stage = stage === 0 || stage === 2 ? stage : 1;
   if (isNight(lv)) stage = 1;   // gece görseli kendi ışığıyla: sabah/ikindi derecesi uygulanmaz
+  // v133: Orta grafikte (J8 gibi telefonlarda Otomatik) sabah/ikindi derecesi pişirilmez: her pişirme J8'de 100–200 ms takılmaydı (Deneme raporu önPişirme x8)
+  try { if (window.__lsGrafikDusuk) stage = 1; } catch (_) { /* yoksay */ }
   const e = load(lv);
   if (e.s !== 'ok') return null;
   const key = w + 'x' + h;

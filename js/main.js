@@ -260,6 +260,7 @@ function updateTension() {
 
 const pcx = () => piece.x + sizeOf(piece.type, piece.rot).w / 2;   // ses konumu: parçanın yatay merkezi (hücre)
 function lockPiece(hard) {
+  if (window.__lsOlay) window.__lsOlay('kilit');   // v133: Deneme raporunda uzun karelerin nedeni
   const wasGold = piece.golden, ltype = piece.type;
   board.lock({ ...piece, golden: false });   // etkisini gösterince söner
   if (wasGold) { flashInfo = { id: piece.id, t0: performance.now() }; applyGolden(piece); }

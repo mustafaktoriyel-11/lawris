@@ -16,6 +16,10 @@ let hist = null, perf = null;
 const sonOlay = { pis: null, sil: null, diger: null };
 { const eski = window.__lsOlay; window.__lsOlay = (a) => { a = String(a); const k = /^(sil\d)/.test(a) ? 'sil' : /^(önPişirme|sahneRengi|sahneTaban)/.test(a) ? 'pis' : 'diger'; sonOlay[k] = [performance.now(), a]; if (eski) eski(a); }; }
 const olayEtiket = (a) => (a.startsWith('sil') ? a.split(' ')[0] + (a.includes('seviye') ? ' mekân' : a.includes('aşama') ? ' aşama' : '') : a.replace(/\d+$/, ''));
+// v133: uzun karede ana iş parçacığı payı (Long Tasks API: JS + stil + yerleşim + boyama); kalanı GPU/raster ya da bekleme
+const uzunIs = [], bekleyen = [];
+try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { uzunIs.push([e.startTime, e.duration]); if (uzunIs.length > 40) uzunIs.shift(); } }).observe({ type: 'longtask' }); } catch (_) { /* desteklenmiyor */ }
+function anaIs(t0, t1) { let s = 0; for (const [a, d] of uzunIs) s += Math.max(0, Math.min(t1, a + d) - Math.max(t0, a)); return s; }
 function olayBul(now) {
   const o = sonOlay, yakin = (e, ms) => e && now - e[0] < ms;
   const e = yakin(o.pis, 300) ? o.pis : yakin(o.sil, 1200) ? o.sil : yakin(o.diger, 1200) ? o.diger : null;
@@ -143,7 +147,11 @@ export const deneme = {
     perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
     if (dt > 100) {
       const k = olayBul(performance.now());
-      const u = (cur.uk || (cur.uk = {}))[k] || (cur.uk[k] = [0, 0]); u[0]++; u[1] = Math.max(u[1], Math.round(dt));
+      const u = (cur.uk || (cur.uk = {}))[k] || (cur.uk[k] = [0, 0, 0, 0]); u[0]++; u[1] = Math.max(u[1], Math.round(dt));
+      bekleyen.push([t - dt, t, u]);   // ana iş payı uzun görev kayıtları gelince (~300 ms sonra) eklenir
+    }
+    while (bekleyen.length && t - bekleyen[0][1] > 300) {
+      const [a, b, u] = bekleyen.shift(); u[2] = (u[2] || 0) + (b - a); u[3] = (u[3] || 0) + anaIs(a, b);
     }
     hist[Math.min(200, Math.round(dt))]++;
     sampAcc += dt;
@@ -261,7 +269,7 @@ function gameLine(g, i) {
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}`;
-  if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]})`).join(', ');
+  if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   const tl = tmList(g);
   tl.forEach((m, k) => { const sonraki = tl[k + 1]; s += ` | ${m.h || 'temyiz'} ${mmss(m.t)} ${pStage(m.pl, m.st)} ${m.sp}ms yığın ${m.sk} boşluk ${m.ho} → ${m.s}${m.s !== 'red' ? ', sonra ' + mmss(Math.max(0, (sonraki ? sonraki.t : g.d) - m.t)) + ' yaşadı' : ''}`; });
   if (g.mk && g.mk.length) s += ` | ⚑ ` + g.mk.map((k) => `${mmss(k[0])} ${pStage(k[1], k[2])} ${k[3]}ms yığın ${k[4]} boşluk ${k[5]} ${k[6]}p`).join('; ');

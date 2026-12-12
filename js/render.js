@@ -105,7 +105,7 @@ export class Renderer {
   }
   // Seviye tamamlanınca kısa tüm-sahne parıltısı
   shimmer() {
-    if (REDUCED.matches) return;
+    if (REDUCED.matches || DUSUK()) return;   // v133: Orta grafikte mekân geçişindeki tam tahta parıltısı yok
     this.flashes.push({ lv: levelFade().b, y0: 0, y1: ROWS - 1, fe: 0, dur: SHIM_MS, t0: performance.now(), amp: 0.8, shim: true });
   }
   resetReveal() { this.tod = {}; this.todC = null; this.prog = {}; this.progT = {}; this.flashes.length = 0; }
@@ -144,8 +144,9 @@ export class Renderer {
         if (cur < 2) v = sahne.variants(lv, bw, bh, cur + 1, [cur]);
         else if (sahne.nextOf(lv) >= 0 && sahne.status(sahne.nextOf(lv)) === 'ok') { vl = sahne.nextOf(lv); v = sahne.variants(vl, bw, bh, 0); }
         else if (sahne.nextOf(lv) < 0) v = sahne.variants(lv, bw, bh, 0, [2]);   // ek sahne (Concilium): yeni turun sabahı aynı sahnede
-        if (v && v.col) this._colVeil(vl, v.col, bw, bh);   // silme parlamasının tuvali de hazır olsun
         if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t0));
+        // silme parlamasının tuvali de hazır olsun; v133: ayrı bir boş anda (tek parçada J8'de ~200 ms takılma)
+        if (v && v.col) setTimeout(() => { if (this.s === s) { const t1 = performance.now(); this._colVeil(vl, v.col, bw, bh); if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t1)); } }, 400);
       }, 1500);
     }
     if (sv && fading) {
@@ -648,7 +649,8 @@ export class Renderer {
     const tier = level >= 8 ? 2 : level >= 4 ? 1 : 0;
     const tg = tier ? 1 : 0, tm = tier === 2 ? 1 : 0, up = tier > (ft.tier || 0);
     ft.tier = tier; ft.tg = tg; ft.tm = tm;
-    if (instant || REDUCED.matches) { ft.g = tg; ft.m = tm; ft.glint = 0; return; }
+    // v133: Orta grafikte anında ve parıltısız: 1,5 sn'lik geçişte çerçeve her karede baştan çiziliyordu (J8: sütun efekti takılması)
+    if (instant || REDUCED.matches || DUSUK()) { ft.g = tg; ft.m = tm; ft.glint = 0; return; }
     if (up) ft.glint = performance.now();
   }
 

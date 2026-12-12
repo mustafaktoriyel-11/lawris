@@ -1463,3 +1463,10 @@ html.vip-constantinopolis.ui-mix #pad button.rot { color: #0e1a44; box-shadow: i
 html.vip-constantinopolis .mm-img:not(.mm-nimg) { background-image: url("img/menu-cpl.webp"); }
 html.vip-constantinopolis .mm-far:not(.mm-nfar) { background-image: url("img/menu-cpl-uzak.webp"); }
 html.vip-constantinopolis { --gece-img: url("img/menu-cpl-gece.webp"); --gece-uzak: url("img/menu-cpl-gece-uzak.webp"); }
+
+/* v133: Orta grafikte (J8 gibi; Otomatik düşük bellekte Orta seçer) maskot balonları yalnız saydamlıkla belirir:
+   ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */
+@keyframes popSoluk { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
+html.grafik-dusuk .pop { animation-name: popSoluk !important; will-change: opacity; }
+html.grafik-dusuk .pop.aslan-big { transform: translateX(-50%); }
+html.grafik-dusuk .pop .mascot-badge, html.grafik-dusuk .pop .bubble { box-shadow: none; }
