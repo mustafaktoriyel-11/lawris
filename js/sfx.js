@@ -544,15 +544,21 @@ export const sfx = {
     }, { gap: 200, wet: 0.14 });
   },
   levelUp(lvl = 1, delay = 0.3) {
-    play('level', 1.8, (A, o, t0) => {
-      const t = t0 + delay, r = 60 + keyOf(lvl);
-      timp(A, o, t, 82, 0.8, 0.7);
-      [[0, 0, 0.16], [4, 0.16, 0.16], [7, 0.32, 0.16]].forEach(([x, d, du]) => { brass(A, o, t + d, r + x, du + 0.04, 0.2); brass(A, o, t + d, r + x + 12, du + 0.04, 0.12); });
-      [0, 4, 7, 12, 16].forEach((x) => brass(A, o, t + 0.48, r + x, 0.85, 0.18));
-      timp(A, o, t + 0.48, 98, 0.9, 0.9);
-      A.tone(o, t + 0.5, 'sine', A.hz(r + 24), A.hz(r + 24), 0.01, 0.6, 0.06);
+    // v144: yapay boru fanfarı (Do majör arpej + akor) kaldırıldı: tek sentez çalgıydı, müziğin tonunda değildi (Re), Constantinopolis'te Hicaz'la çatışıyordu
+    // ve müziği kısıyordu. Kutlamayı müziğin kendi glissandosu taşır; burada yalnız ezgisiz vurgu: timpani + bas davul + zil (her tema ve tonla uyumlu).
+    play('level', 1.6, (A, o, t0) => {
+      const t = t0 + delay;
+      if (have('timpL', 'fcym')) {
+        sp(A, o, 'timpL', t, { v: 0.55, rate: 0.7, lp: 1200 });
+        sp(A, o, 'timpL', t + 0.12, { v: 0.7, rate: 0.66, lp: 1100 });
+        if (have('bd')) sp(A, o, 'bd', t + 0.12, { v: 0.35, rate: 0.9, lp: 900 });
+        sp(A, o, 'fcym', t + 0.14, { v: 0.22, rate: 1, pan: -0.25, w: 0.2 });
+        sp(A, o, 'fcym', t + 0.16, { v: 0.16, rate: 1.12, pan: 0.25, w: 0.2 });
+      } else {
+        const f = A.hz(38 + keyOf(lvl));   // yedek: müziğin tonik notasında (Re) iki timpani vuruşu
+        timp(A, o, t, f, 0.6, 0.6); timp(A, o, t + 0.12, f, 0.8, 0.9);
+      }
     }, { prio: true, wet: 0.15 });
-    music.duck(0.55, 0.5 + delay);
   },
   // Dava düştü: "tokmak hükmü": iki hızlı vuruş + ağır son darbe, ardından inen çan figürü (Fa-Re-La-Re, Re minör) ve gong kuyruğu (~2.5 sn)
   gameOver(lvl = 0) {

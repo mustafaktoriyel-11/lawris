@@ -78,6 +78,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v144 (13 Ara 02:15, web) — seviye geçişi sesi (bütün temalar)
+- Kullanıcı: geçişteki "dı dı dı dıııt" akışa uymuyor. Sebep: `sfx.levelUp` sentez boru (Do majör arpej + akor; müzik Re'de, Hicaz'la çatışıyor) + `music.duck(0,55)`. Yerine ezgisiz vurgu: iki timpani (timpL) + bas davul + çift parmak zili; müzik kısılmıyor. Kutlamayı müziğin kendi glissandosu (fanOn, lvUp) taşır. Yedek (örnek yoksa): tonik Re'de iki sentez timpani.
+
 ## v143 (13 Ara 02:05, web) — Constantinopolis oyun içi müziği de Hicaz
 - Kullanıcı onayladı (uyarıyla: oyunda 5–7 dk sürekli Hicaz yorabilir). Oyunda `SEC_HICAZ` sırası B, A, A', C; flütte yalnız uzun notalarda hafif kayma/titreşim (gl 1,1, vib 12); kanun tekrarı yalnız uzun cevap notalarında (4 vuruş); darbukada 2. ve 6. adımda tek (maksum hissi); ison oyunda 0,04 ve yalnız Forum–Rostra (curLevel ≤ 2), sonra 1,5 sn'de çekilir (`isonG`). Kayıtlar `/home/claude/test/vip/kulak3.py` (oyunu `board.reset` ile canlı tutar).
 
