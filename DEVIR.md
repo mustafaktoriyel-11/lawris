@@ -78,6 +78,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v141 (13 Ara 01:50, web) — müzikte B bölümü aydınlatıldı
+- Kullanıcı: kulak testinde (6 kayıt, `?sessiz=` ile çalgı susturma; yeni `davul` anahtarı) çalgı değil "12–16. saniyedeki geçiş" rahatsız ediyordu. Analiz: B bölümünün Frig-dominant rengi (bII akoru, Sib b9). Düzeltme (`music.js`, SECTIONS üstünde): Mib→Mi, Sib→Si (Sib akorlu ölçüler hariç), Eb→Em, B'de Bb→Bm. Ezgiler aynı; menü de aynı bölümleri yavaş çaldığı için menüde de geçerli. Kullanıcı: "aradan çıkması iyi olmuş".
+- Constantinopolis Hicaz müziği kapatıldı (`VIP_MUZ = false`, kod saklı); tema Klasik müziği çalar.
+
 ## v140 (13 Ara 01:35, web) — J8: yerleşim ('kilit') takılmaları
 - J8 raporu (v136 APK, 5:42, 49 fps): 100ms+ kareler **kilit x20 (en kötü 301, ana iş %71)**, sil1 x9 (%22 → GPU), önPişirme x4 (133), mekân geçişleri artık küçük (ana iş %0). Açılış/mekân/altın sütun hakkında kullanıcı yorumu gelmedi.
 - Düzeltmeler: kilitli taş sprite'ları (`buildMarble`, piksel döngüsü) boşta önceden üretilir (`render._isit`, resize'da; tür × 4 yön, kanun 1); Orta grafikte hale gölgesi yarım çözünürlükte bulanıklaştırılır (`_shadowLayers` `hk` 0,5). Gerçek cihazda denenmedi.

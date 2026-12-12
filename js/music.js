@@ -28,7 +28,7 @@ const CH = {
 const TRI = { M: [0, 4, 7], m: [0, 3, 7] };
 // v136: Constantinopolis teması (Deneme): menü müziği Re Hicaz'da (Bizans kromatik dizisine yakın: Re Mib Fa# Sol La Sib Do) + ison (sürekli pes Re).
 // Ezgiler aynı; perde sınıfları diziye taşınır (Mi->Mib, Fa->Fa#, Si->Sib, Do#->Do), akorlar Hicaz'ın akorlarına (Dm->D, C->Cm, G->Gm, A/Bb->Eb/Gm).
-const VIP_MUZ = (() => { try { return window.__lsVip === 'constantinopolis'; } catch (_) { return false; } })();
+const VIP_MUZ = false;   // v141: Constantinopolis Hicaz denemesi kapalı (kullanıcı: sıkıcı; bu rengi sevmiyor). Kod saklı.
 const CPL = () => VIP_MUZ && mode === 'menu';
 // Hicaz dizisinde bir üst basamak (çarpma süslemesi için): Re Mib Fa# Sol La Sib Do
 const HIC_DIZI = [2, 3, 6, 7, 9, 10, 0];
@@ -95,6 +95,19 @@ const SECTIONS = [
 const SEC_HICAZ = SECTIONS.map((sec) => ({ ...sec,
   chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[HIC_CH[ad] || ad]; }),
   lead: sec.lead.map((bar) => bar.map(([st, m, l]) => [st, hic(m), l])) }));
+// v141: kullanıcı B bölümündeki Frig-dominant geçişi (bII akoru Mib, yükseltilmiş 3., Sib b9) sevmedi ("12–16. saniye").
+// Ezgiler aynı kalır; Mib -> Mi, Sib -> Si (Sib akorlu ölçüler hariç), akorlar Eb -> Em, B bölümünde Bb -> Bm. Böylece müzik baştan sona aydınlık Dorian/Miksolidyen.
+CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' };
+{
+  const ad = (c) => Object.keys(CH).find((k) => CH[k] === c);
+  SECTIONS.forEach((sec, si) => {
+    sec.chords = sec.chords.map((c) => (ad(c) === 'Eb' ? CH.Em : ad(c) === 'Bb' && si === 1 ? CH.Bm : c));
+    sec.lead = sec.lead.map((bar, bi) => bar.map(([st, m, l]) => {
+      const pc = ((m % 12) + 12) % 12, bb = ad(sec.chords[bi]) === 'Bb';
+      return [st, pc === 3 ? m + 1 : pc === 10 && !bb ? m + 1 : m, l];
+    }));
+  });
+}
 const SEC_START = [];
 let TOTAL_BARS = 0;
 for (const s of SECTIONS) { SEC_START.push(TOTAL_BARS); TOTAL_BARS += s.chords.length; }   // 32 ölçü = ~1 dk
@@ -593,7 +606,7 @@ function sPlay(P, t, peak, hold, rel, atk, dest, pan, prio, sus) {
   src.start(t, smp.off); src.stop(stopAt + 0.03);
   return true;
 }
-const drum = (name, t, v, rate, pan) => !!SMP[name] && sPlay([SMP[name], (rate || 1) * (1 + rnd(0.012))], t, v * (1 + rnd(0.07)), 0, 0, 0.001, dfade, (pan || 0) * (mode === 'menu' ? 0.5 : 1), false);
+const drum = (name, t, v, rate, pan) => !SESSIZ.has('davul') && !!SMP[name] && sPlay([SMP[name], (rate || 1) * (1 + rnd(0.012))], t, v * (1 + rnd(0.07)), 0, 0, 0.001, dfade, (pan || 0) * (mode === 'menu' ? 0.5 : 1), false);
 
 // ---- Ses rolleri: örnekler hazırsa gerçek çalgı, değilse eski sentez (bar başında yapılan geçiş) ----
 // folk harp (lir / kithara): dur sn'de yumuşakça söner
