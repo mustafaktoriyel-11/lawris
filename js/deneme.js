@@ -8,6 +8,7 @@ const MAX_GAMES = 20, SAMPLE_MS = 2000, HI_ROWS = 12, ROMAN = ['I', 'II', 'III']
 const $ = (id) => document.getElementById(id);
 
 let on = false, cfg = null, cur = null, log = [];
+const OLCUM = typeof location !== 'undefined' && /[?&]olcum=1(&|$)/.test(location.search);
 let pt = 0, spawnPt = 0, keep = false, lastRaf = 0, wasPlaying = false, sampAcc = 0;
 let hist = null, perf = null;
 
@@ -88,7 +89,7 @@ export const deneme = {
     setupUi();
     if (on) enableUi();
   },
-  start() { if (on) newGame(false); },
+  start() { if (on && !OLCUM) newGame(false); },   // v116: otomatik ölçümün (?olcum=1) oyunları rapora girmez (ölümler İmparatorluk 3 I ×15 gibi sayılıyordu)
   spawn(p) {
     if (!on || !cur) return;
     if (keep) { keep = false; return; }   // talik: karar süresi kesilmez
