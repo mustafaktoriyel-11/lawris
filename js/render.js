@@ -142,7 +142,7 @@ export class Renderer {
         const t0 = performance.now();
         let v = null, vl = lv;
         if (cur < 2) v = sahne.variants(lv, bw, bh, cur + 1, [cur]);
-        else if (lv < sahne.SATURN && sahne.status((lv + 1) % 8) === 'ok') { vl = (lv + 1) % 8; v = sahne.variants(vl, bw, bh, 0); }
+        else if (sahne.nextOf(lv) >= 0 && sahne.status(sahne.nextOf(lv)) === 'ok') { vl = sahne.nextOf(lv); v = sahne.variants(vl, bw, bh, 0); }
         if (v && v.col) this._colVeil(vl, v.col, bw, bh);   // silme parlamasının tuvali de hazır olsun
         if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t0));
       }, 1500);

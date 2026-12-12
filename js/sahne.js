@@ -6,7 +6,11 @@ export const SCENE_COUNT = FILES.length;
 // Ek sahneler: normal oyunun 8'li döngüsüne girmez, yalnız açıkça istenince (id >= 100). gece: gece görseli varsa dosya adı
 // 100 = Satürn Tapınağı (Liberati'nin mekânı); gece saatlerinde (html saat-gece, __lsSaat) gece sürümü kullanılır
 export const SATURN = 100;
-const EXTRA = { [SATURN]: { file: '10-saturn', gece: '10-saturn-gece', thumb: 't10' } };
+// 101 = Concilium Deorum (tanrıların divanı): Pantheon'dan sonraki gizli mekân; sonsuz modun tamamı burada geçer
+export const CONCILIUM = 101;
+const EXTRA = { [SATURN]: { file: '10-saturn', gece: '10-saturn-gece', thumb: 't10' }, [CONCILIUM]: { file: '11-concilium', thumb: 't11' } };
+// Normal döngüde sıradaki mekân (önceden yükleme / ön pişirme): Pantheon'dan sonra Concilium; ek sahnelerin sıradakisi yok
+export const nextOf = (lv) => (EXTRA[lv] ? -1 : mod(lv) === SCENE_COUNT - 1 ? CONCILIUM : mod(lv) + 1);
 const geceMi = () => { try { return (window.__lsSaat ? window.__lsSaat() : '') === 'gece'; } catch (_) { return false; } };
 const extraFile = (x) => (x.gece && geceMi() ? x.gece : x.file);
 export const isNight = (lv) => { const x = EXTRA[lv]; return !!(x && x.gece && geceMi()); };
@@ -35,8 +39,9 @@ export function status(lv) { return load(lv).s; }
 // Şimdiki ve sıradaki mekânı hazırla; diğerlerinin belleğini bırak
 export function want(lv, keep) {
   lv = mod(lv);
-  load(lv); if (!EXTRA[lv]) load(lv + 1);
-  const keepSet = new Set([lv, EXTRA[lv] ? lv : mod(lv + 1), ...(keep || []).map(mod)]);
+  const nx = nextOf(lv);
+  load(lv); if (nx >= 0) load(nx);
+  const keepSet = new Set([lv, nx >= 0 ? nx : lv, ...(keep || []).map(mod)]);
   for (const k in cache) if (!keepSet.has(+k)) delete cache[k];
   for (const k in st) if (!keepSet.has(+k) && st[k].s === 'ok') delete st[k];
 }

@@ -26,10 +26,11 @@ const LEVEL_COLORS = [
 ];
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
 // Satürn: gündüz sahnenin gök rengine uyan arduvaz mavisi, gece lacivert (gece görseliyle aynı saat)
-const EXTRA_COLORS = { 100: { bg: '#1C2430', grid: '#2A3444' } };
+// 101 Concilium Deorum: göksel, koyu lacivert-mor (altın ışıklı bulut sahnesinin çevresi)
+const EXTRA_COLORS = { 100: { bg: '#1C2430', grid: '#2A3444' }, 101: { bg: '#1D1E38', grid: '#2C2D52' } };
 const EXTRA_NIGHT = { 100: { bg: '#10152A', grid: '#1A2140' } };
 const isNight = () => { try { return !!window.__lsSaat && window.__lsSaat() === 'gece'; } catch (_) { return false; } };
-// Sonsuz modda (seviye >= 8) sahneler ve renkler yeniden döner
+// Sonsuz mod (seviye >= 8) main.js'te Concilium'a (101) çevrilir
 const sceneOf = (lv) => (EXTRA_COLORS[lv] ? lv : ((lv % LEVEL_COLORS.length) + LEVEL_COLORS.length) % LEVEL_COLORS.length);
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');

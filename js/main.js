@@ -2,6 +2,7 @@
 import { Board, COLS, ROWS, nextId } from './board.js';
 import { TYPES, WEIGHTS, cellsOf, sizeOf, clearSpriteCache } from './pieces.js';
 import { Renderer } from './render.js';
+import { CONCILIUM } from './sahne.js';
 import { setLevelColors, tickColors } from './theme.js';
 import { initInput } from './input.js';
 import { music } from './music.js';
@@ -24,7 +25,7 @@ import './menupisir.js';
 import { deneme } from './deneme.js';
 
 const DEBUG_LV = (() => { try { const v = +new URLSearchParams(location.search).get('seviye'); return v >= 1 && v <= 60 ? v | 0 : 0; } catch (_) { return 0; } })();
-// 8 Roma mekânı (court.N.short/full/fact) + sonsuz mod (seviye >= 8: sahneler yeniden döner, hız artmaya devam eder).
+// 8 Roma mekânı (court.N.short/full/fact) + sonsuz mod (seviye >= 8): gizli 9. mekân Concilium Deorum (sahne 101), hep orada kalınır, hız artmaya devam eder.
 // Her mekân 8 satır; 3 aşama (I: 0-2, II: 3-5, III: 6-7 satır). Yerçekimi: aşama başına açık tablo (ms/satır).
 const PLACES = 8, PLACE_ROWS = 8;
 // Acemi oyuncular için ilk mekânlar daha yavaş (kullanıcı geri bildirimi: oyun zor)
@@ -68,7 +69,7 @@ const burst = (o) => {
 };
 // Roma'yı yeniden inşa: görsel seviye (seviye atlama parıltısı sürerken eski seviyede kalır) ve seviye içi ilerleme
 let visLevel = 0, levelTimer = 0;
-const sc = (l) => (daily ? daily.scene : l);   // görsel sahne: Günlük Davada günün mekânı sabit, normalde seviye
+const sc = (l) => (daily ? daily.scene : l >= PLACES ? CONCILIUM : l);   // görsel sahne: Günlük Davada günün mekânı sabit, sonsuzda Concilium, normalde seviye
 const scK = (l) => { const s = sc(l); return s >= 100 ? s : s % PLACES; };   // ek sahneler (>= 100) döngüye girmez
 const syncProg = (instant) => renderer.setProgress(scK(visLevel), Math.min(8, Math.max(0, rows - visLevel * 8)), instant);
 function resetReveal() { clearTimeout(levelTimer); levelTimer = 0; renderer.resetReveal(); visLevel = level; syncProg(true); }
@@ -145,7 +146,7 @@ function placeToast(lv) {
   let head, body;
   if (lv < PLACES) { head = t('court.' + lv + '.full'); body = t('court.' + lv + '.fact'); }
   else if (lv === PLACES) { head = t('court.end.full'); body = t('court.end.line'); }
-  else { head = t('court.end.short') + ' ' + roman(lv - PLACES + 1); body = t('court.' + (lv % PLACES) + '.full'); }
+  else { head = t('court.end.short') + ' ' + roman(lv - PLACES + 1); body = t('court.end.round'); }
   aslanSeviye(head, body);
 }
 // Aşama atlama: rakam hafifçe büyüyüp altına döner + yumuşak çınlama (büyük geri bildirim yalnız mekân değişiminde)
@@ -278,7 +279,7 @@ function ilerle(n) {
     const stageUp = si > prevStage; prevStage = si;
     if (window.__lsOlay) window.__lsOlay('sil' + n + (stageUp ? ' aşama' : '') + (nl > level ? ' seviye' : ''));   // v111: ?fps=1 donma günlüğü
     if (nl > level) {
-      level = nl; music.setLevel(level); if (!daily) { placeToast(level); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
+      level = nl; music.setLevel(level); if (!daily) { placeToast(level); if (level === PLACES) setTimeout(() => { if (state === 'play') flash(t('court.end.full')); }, REDUCED_MOTION ? 0 : 750); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
       const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
       clearTimeout(levelTimer);
@@ -880,7 +881,7 @@ function olcumSil(n, kind, ilerlet) {
   sfx.lineClear(n, level, kind, COLS / 2);
   if (ilerlet) { ilerle(n); hud(); }   // v112: gerçek oyundaki gibi aşama/seviye geçişi
 }
-window.__lexstack = { start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(visLevel % PLACES, n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
+window.__lexstack = { start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(n); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(level); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(scK(visLevel), n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
 
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez

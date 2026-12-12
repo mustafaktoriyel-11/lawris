@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/00-android.js?v=117"></script>
+<script src="js/00-android.js?v=118"></script>
 <script>(function(){var m=/[?&]ui=([123])(&|$)/.exec(location.search);document.documentElement.classList.add(m?"ui-"+m[1]:"ui-mix");})();</script>
 <!-- v84 performans ölçeri: ?fps=1 sol üstte yenileme hızı, atlanan kare, rAF içindeki JS süresi (geri çağrı adına göre), uzun görevler. Yalnız adreste verilirse -->
 <script>(function(){if(!/[?&]fps=1(&|$)/.test(location.search))return;
@@ -33,7 +33,7 @@ this.addEventListener('contextlost',function(){T.kayip++;T.olay.push(['kayip',pe
 T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref();if(c){t+=c.width*c.height;k.push(r)}});T.ref=k;return t}})();</script>
 <!-- v83/v88 performans testi: ?kapat=canli,yigin,aslan,parilti,soz,css,far,bg,isik,renk (hepsi = ilk altısı) menü katmanlarını kapatır; yalnız adreste verilirse -->
 <script>(function(){try{var m=/[?&]kapat=([a-z,]+)/.exec(location.search);if(!m)return;var k=m[1].split(",");if(k.indexOf("hepsi")>=0)k=["canli","yigin","aslan","parilti","soz","css"];for(var i=0;i<k.length;i++)if(k[i])document.documentElement.classList.add("k-"+k[i]);}catch(e){}})();</script>
-<link rel="stylesheet" href="style.css?v=117">
+<link rel="stylesheet" href="style.css?v=118">
 <style id="aslan-css">
 .ls-lion .ls-br{transform-box:fill-box;transform-origin:50% 100%;animation:ls-nefes 3.6s ease-in-out infinite}
 .ls-lion .ls-kuyruk{transform-box:fill-box;transform-origin:0% 100%;animation:ls-kuyruk 2.8s ease-in-out infinite}
@@ -48,7 +48,7 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
 </head>
 <body>
 <!-- Açılış (v76): taş belirir, A düşer, tok sesi, logo menüdeki yerine kayar. Dokununca atlanır. Yönetim: js/acilis.js; JS çalışmazsa CSS 5 sn'de kendisi kapanır -->
-<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=117" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=117" alt="" width="1300" height="451" decoding="sync"></div></div>
+<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=118" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=118" alt="" width="1300" height="451" decoding="sync"></div></div>
 <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
 <defs>
 <radialGradient id="mfk-gov" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#FFB25E"/><stop offset="1" stop-color="#F28A2E"/></radialGradient>
@@ -106,7 +106,7 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
     <section id="menu" class="overlay mm">
       <div class="mm-bg" aria-hidden="true"><i class="mm-far"></i><i class="mm-img"></i><i class="mm-far mm-nfar"></i><i class="mm-img mm-nimg"></i></div>
       <p class="mm-yil" aria-hidden="true">MMXXVII</p>
-      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=117" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
+      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=118" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
       <div class="mm-lion" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#mf-aslan" width="240" height="240"/></svg></div>
       <div id="mmSettings" class="mm-set" role="dialog" aria-labelledby="mmSetTitle" hidden>
         <div class="mm-set-h"><b id="mmSetTitle" data-i18n="menu.settings">Ayarlar</b><button id="mmSetX" class="mm-x" type="button" data-i18n-attr="aria-label:aria.close" aria-label="Kapat">&times;</button></div>
@@ -228,9 +228,9 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
         <article class="rh-card" data-i="2"><h3 data-i18n="rh.c2.title">Altın parçalar</h3><p data-i18n="rh.c2.text">Yalnızca Sütun ve Kanun altın olabilir; yaklaşık her 7 parçada bir altın gelir. Parıldayarak gelir, etkisini gösterince söner.</p>
           <div class="rh-demo"><canvas id="demoCv" aria-hidden="true"></canvas><div class="rh-cap" aria-live="off"><b id="demoName"></b><span id="demoText"></span></div></div>
           <ul class="rh-gold" id="rhGold"><li><button type="button" data-p="sutun" data-n="Sütun" data-d="Altındaki boşlukları mermerle doldurur." data-i18n-attr="data-n:piece.sutun;data-d:gold.sutun"><canvas data-t="sutun" data-g="1" aria-hidden="true"></canvas><span data-i18n="piece.sutun">Sütun</span></button></li><li><button type="button" data-p="kanun" data-n="Kanun" data-d="Kanun hükmü: en alttaki 2 dolu satırı siler, +100 puan." data-i18n-attr="data-n:piece.kanun;data-d:gold.kanun"><canvas data-t="kanun" data-g="1" aria-hidden="true"></canvas><span data-i18n="piece.kanun">Kanun</span></button></li></ul></article>
-        <article class="rh-card" data-i="3"><h3 data-i18n="rh.c3.title">Roma mekânları</h3><ol class="rh-courts"><li style="--c:#2C5E92;--t:url(img/sahne/t1.webp)" data-i18n="court.0.short">Forum</li><li style="--c:#1C6B7C;--t:url(img/sahne/t2.webp)" data-i18n="court.1.short">Bazilika</li><li style="--c:#15608E;--t:url(img/sahne/t3.webp)" data-i18n="court.2.short">Rostra</li><li style="--c:#5A4A18;--t:url(img/sahne/t4.webp)" data-i18n="court.3.short">Tabularium</li><li style="--c:#8A3C27;--t:url(img/sahne/t5.webp)" data-i18n="court.4.short">Senato</li><li style="--c:#603C14;--t:url(img/sahne/t6.webp)" data-i18n="court.5.short">Kapitol</li><li style="--c:#3C2C78;--t:url(img/sahne/t7.webp)" data-i18n="court.6.short">Palatin</li><li style="--c:#1E2659;--t:url(img/sahne/t8.webp)" data-i18n="court.7.short">Pantheon</li></ol>
+        <article class="rh-card" data-i="3"><h3 data-i18n="rh.c3.title">Roma mekânları</h3><ol class="rh-courts"><li style="--c:#2C5E92;--t:url(img/sahne/t1.webp)" data-i18n="court.0.short">Forum</li><li style="--c:#1C6B7C;--t:url(img/sahne/t2.webp)" data-i18n="court.1.short">Bazilika</li><li style="--c:#15608E;--t:url(img/sahne/t3.webp)" data-i18n="court.2.short">Rostra</li><li style="--c:#5A4A18;--t:url(img/sahne/t4.webp)" data-i18n="court.3.short">Tabularium</li><li style="--c:#8A3C27;--t:url(img/sahne/t5.webp)" data-i18n="court.4.short">Senato</li><li style="--c:#603C14;--t:url(img/sahne/t6.webp)" data-i18n="court.5.short">Kapitol</li><li style="--c:#3C2C78;--t:url(img/sahne/t7.webp)" data-i18n="court.6.short">Palatin</li><li style="--c:#1E2659;--t:url(img/sahne/t8.webp)" data-i18n="court.7.short">Pantheon</li><li class="rh-gizli" style="--c:#1D1E38;--t:url(img/sahne/t11.webp)"><b aria-hidden="true">?</b><span data-i18n="rh.gizli">Sürpriz</span></li></ol>
           <p data-i18n="rh.c3.p1">Her 8 satırda yeni bir mekâna geçersin. Her mekânın 3 aşaması (I, II, III) vardır; aşama atladıkça hız artar.</p>
-          <p data-i18n="rh.c3.p2">Pantheon'dan sonra sonsuz İmparatorluk başlar: mekânlar yeniden döner, hız artmaya devam eder.</p>
+          <p data-i18n="rh.c3.p2">Pantheon'dan sonra bir mekân daha var; oraya ulaşınca göreceksin. Orada dava hiç kapanmaz, hız artmaya devam eder.</p>
           <p data-i18n="rh.c3.p3">Satır sildiğinde anıt bir an renklenir; yerleşen parçalar mermere işlenir.</p>
           <p class="rh-note" data-i18n="rh.c3.note">Günlük Dava: her gün herkese aynı parçalar, 2 dakika.</p></article>
       </div>
@@ -253,7 +253,7 @@ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref(
   </nav>
 </div>
 <!-- Sürüm eşleme: güncellemede v= değerini ve sw.js CACHE sürümünü birlikte artırın (eski sayfa + yeni dosya karışmasın) -->
-<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=117","./js/olcum.js":"./js/olcum.js?v=117","./js/deneme.js":"./js/deneme.js?v=117","./js/denarius.js":"./js/denarius.js?v=117","./js/demo.js":"./js/demo.js?v=117","./js/fx.js":"./js/fx.js?v=117","./js/gunluk.js":"./js/gunluk.js?v=117","./js/liberti.js":"./js/liberti.js?v=117","./js/magaza.js":"./js/magaza.js?v=117","./js/liberti-veri.js":"./js/liberti-veri.js?v=117","./js/album.js":"./js/album.js?v=117","./js/haptic.js":"./js/haptic.js?v=117","./js/i18n.js":"./js/i18n.js?v=117","./js/input.js":"./js/input.js?v=117","./js/langsw.js":"./js/langsw.js?v=117","./js/main.js":"./js/main.js?v=117","./js/maskot.js":"./js/maskot.js?v=117","./js/menucanli.js":"./js/menucanli.js?v=117","./js/acilis.js":"./js/acilis.js?v=117","./js/menupisir.js":"./js/menupisir.js?v=117","./js/menusoz.js":"./js/menusoz.js?v=117","./js/menuyigin.js":"./js/menuyigin.js?v=117","./js/music.js":"./js/music.js?v=117","./js/pieces.js":"./js/pieces.js?v=117","./js/rehber.js":"./js/rehber.js?v=117","./js/render.js":"./js/render.js?v=117","./js/roma.js":"./js/roma.js?v=117","./js/sahne.js":"./js/sahne.js?v=117","./js/sfx.js":"./js/sfx.js?v=117","./js/skor.js":"./js/skor.js?v=117","./js/theme.js":"./js/theme.js?v=117"}}</script>
-<script type="module" src="js/main.js?v=117"></script>
+<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=118","./js/olcum.js":"./js/olcum.js?v=118","./js/deneme.js":"./js/deneme.js?v=118","./js/denarius.js":"./js/denarius.js?v=118","./js/demo.js":"./js/demo.js?v=118","./js/fx.js":"./js/fx.js?v=118","./js/gunluk.js":"./js/gunluk.js?v=118","./js/liberti.js":"./js/liberti.js?v=118","./js/magaza.js":"./js/magaza.js?v=118","./js/liberti-veri.js":"./js/liberti-veri.js?v=118","./js/album.js":"./js/album.js?v=118","./js/haptic.js":"./js/haptic.js?v=118","./js/i18n.js":"./js/i18n.js?v=118","./js/input.js":"./js/input.js?v=118","./js/langsw.js":"./js/langsw.js?v=118","./js/main.js":"./js/main.js?v=118","./js/maskot.js":"./js/maskot.js?v=118","./js/menucanli.js":"./js/menucanli.js?v=118","./js/acilis.js":"./js/acilis.js?v=118","./js/menupisir.js":"./js/menupisir.js?v=118","./js/menusoz.js":"./js/menusoz.js?v=118","./js/menuyigin.js":"./js/menuyigin.js?v=118","./js/music.js":"./js/music.js?v=118","./js/pieces.js":"./js/pieces.js?v=118","./js/rehber.js":"./js/rehber.js?v=118","./js/render.js":"./js/render.js?v=118","./js/roma.js":"./js/roma.js?v=118","./js/sahne.js":"./js/sahne.js?v=118","./js/sfx.js":"./js/sfx.js?v=118","./js/skor.js":"./js/skor.js?v=118","./js/theme.js":"./js/theme.js?v=118"}}</script>
+<script type="module" src="js/main.js?v=118"></script>
 </body>
 </html>
