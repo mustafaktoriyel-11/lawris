@@ -26,6 +26,13 @@ const CH = {
   A: { r: 9, q: 'M' }, Eb: { r: 3, q: 'M' }, Bb: { r: 10, q: 'M' },
 };
 const TRI = { M: [0, 4, 7], m: [0, 3, 7] };
+// v136: Constantinopolis teması (Deneme): menü müziği Re Hicaz'da (Bizans kromatik dizisine yakın: Re Mib Fa# Sol La Sib Do) + ison (sürekli pes Re).
+// Ezgiler aynı; perde sınıfları diziye taşınır (Mi->Mib, Fa->Fa#, Si->Sib, Do#->Do), akorlar Hicaz'ın akorlarına (Dm->D, C->Cm, G->Gm, A/Bb->Eb/Gm).
+const VIP_MUZ = (() => { try { return window.__lsVip === 'constantinopolis'; } catch (_) { return false; } })();
+CH.Cm = { r: 0, q: 'm' }; CH.Gm = { r: 7, q: 'm' };
+const HIC_PC = { 4: 3, 5: 6, 11: 10, 1: 0, 8: 7 };
+const hic = (m) => { const pc = ((m % 12) + 12) % 12; return pc in HIC_PC ? m + HIC_PC[pc] - pc : m; };
+const HIC_CH = { Dm: 'D', C: 'Cm', G: 'Gm', A: 'Eb', Bb: 'Gm' };
 
 // ---- LEX STACK TEMASI ----
 // Biçim: ölçü başına [[adım(0-15), midi (Re modu), uzunluk(adım)], ...]
@@ -81,6 +88,9 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Dm', 'C', 'Bb', 'A'), lead: HA2, who: 'llaallaa', dbl: true, march: true },
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
+const SEC_HICAZ = SECTIONS.map((sec) => ({ ...sec,
+  chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[HIC_CH[ad] || ad]; }),
+  lead: sec.lead.map((bar) => bar.map(([st, m, l]) => [st, hic(m), l])) }));
 const SEC_START = [];
 let TOTAL_BARS = 0;
 for (const s of SECTIONS) { SEC_START.push(TOTAL_BARS); TOTAL_BARS += s.chords.length; }   // 32 ölçü = ~1 dk
@@ -107,6 +117,7 @@ const RAMPED = ['fd', 'dar', 'clap', 'fcym', 'psal', 'tamb', 'shk', 'lyre', 'rec
 const G = { hc: 0.42, harp: 0.5, rec: 0.44, bass: 0.5, psal: 0.3, pad: 0.32, doum: 0.34, tek: 0.2, dar: 0.27, tamb: 0.13, clap: 0.18, shk: 0.14, fc: 0.1 };
 
 let ctx = null, fade = null, bus = null, master = null;
+let isonNodes = [];
 let timer = null, nextT = 0, step = 0, bar = 0, loopN = 0;
 let level = 0;       // istenen (bekleyen) seviye - setLevel yazar
 let curLevel = 0;    // çalan seviye - yalnızca ölçü başında güncellenir
@@ -282,6 +293,22 @@ function newSession(target, inDur) {
   const rpk = ctx.createBiquadFilter(); rpk.type = 'peaking'; rpk.frequency.value = 2800; rpk.Q.value = 0.8; rpk.gain.value = -4;
   const rhs = ctx.createBiquadFilter(); rhs.type = 'highshelf'; rhs.frequency.value = 5000; rhs.gain.value = -3;
   recBus.connect(rpk); rpk.connect(rhs); rhs.connect(fade);
+  // v136: ison (Constantinopolis menüsü): sürekli pes Re (D3 + yumuşak D2), testere -> alçak geçiren (insan sesi / ney gövdesi gibi), yavaş titreşim; oturumla solar
+  for (const o of isonNodes) try { o.stop(t + inDur + 0.2); } catch (_) { /* yoksay */ }
+  isonNodes = [];
+  if (VIP_MUZ && mode === 'menu') {
+    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(0.035, t + 2.5);
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.7;
+    const fm = ctx.createBiquadFilter(); fm.type = 'peaking'; fm.frequency.value = 420; fm.Q.value = 1.2; fm.gain.value = 4;   // "o" sesli harfi gibi gövde
+    lp.connect(fm); fm.connect(ig); ig.connect(fade);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.21; lg.gain.value = 1.6;   // ~±1,6 Hz: canlı ses titreşimi
+    lfo.connect(lg);
+    for (const [f, ty, g] of [[146.83, 'sawtooth', 0.55], [146.83 * 1.003, 'sawtooth', 0.35], [73.42, 'sine', 0.6]]) {
+      const o = ctx.createOscillator(), og = ctx.createGain(); o.type = ty; o.frequency.value = f; og.gain.value = g;
+      lg.connect(o.frequency); o.connect(og); og.connect(lp); o.start(t); isonNodes.push(o);
+    }
+    lfo.start(t); isonNodes.push(lfo);
+  }
   bassNodes.push(rpk, rhs, recBus);
   setTimeout(() => {
     try { for (const n of [old.fade, old.dfade, old.bass, ...old.nodes]) if (n) n.disconnect(); } catch (_) { /* yoksay */ }
@@ -667,7 +694,7 @@ function scheduleStep(t, s, b) {
   let lvUp = false;
   if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; }
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
-  const sec = SECTIONS[si], bi = b - SEC_START[si];
+  const sec = (VIP_MUZ && mode === 'menu' ? SEC_HICAZ : SECTIONS)[si], bi = b - SEC_START[si];
   const c = sec.chords[bi], tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur(), menu = mode === 'menu';
   const hot = clamp01((tens - 0.3) / 0.7);
   const tt0 = t + (s % 2 ? sd * 0.1 : 0);   // hafif swing: tek 16'lıklar biraz geç (zıplama)

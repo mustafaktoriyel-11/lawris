@@ -77,6 +77,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v136 (13 Ara 01:10, yerelde) — Constantinopolis menü müziği (deneme): Re Hicaz + ison
+- Kullanıcı: temada eksik kalan müzik; tını güzel, "İstanbul havası" verilsin mi? Karar: Bizans yönü (Bizans kromatik dizisi ≈ Hicaz, ison = sürekli pes ses), mehter/göbek havası kalıpları yok. Önce yalnız **menü** müziği; beğenilirse oyun içi.
+- `music.js`: `VIP_MUZ` (window.__lsVip), `SEC_HICAZ` = SECTIONS'ın ezgileri perde sınıfı eşlemesiyle (Mi→Mib, Fa→Fa#, Si→Sib, Do#→Do, Sol#→Sol), akorlar `HIC_CH` (Dm→D, C→Cm, G→Gm, A→Eb, Bb→Gm); yalnız `mode === 'menu'`da kullanılır. Ison `newSession` içinde (D3 iki testere + D2 sinüs → alçak geçiren 620 Hz + 420 Hz "o" vurgusu, 0,21 Hz titreşim, kazanç 0,035 (ilk 0,085 kayıtta ezgi kadar yüksekti), oturumla solar). Kulakla denenmedi (oturumda ses dinlenemiyor): seviye/renk kullanıcıya göre ayarlanacak.
+
 ## v135 (13 Ara 01:00, yerelde) — Constantinopolis menüsünde canlı meşale + Boğaz ışıltısı
 - Gece: kapının iki yanındaki boyalı meşalelere küçük canlı alev (`menucanli.js` `MANGAL.cpl` cx 571,5 / 865, y0 1400, hw 16, h 44, `ol` 0,3 = ışık/duman/kıvılcım ölçeği; 1438 çerçevesinde).
 - Gündüz + gece: arkadaki Boğaz'da hafif dalga ışıltısı (`deniz()`: 14 kısa ışık çizgisi, deniz çokgenine kırpılır, gece ay ışığı mavisi; azaltılmış harekette yok). Dar telefonda denizin sol kısmı ekran dışında kalıyor.
