@@ -173,6 +173,13 @@ function flash(text, rows) {
   el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
 }
 
+// v122: çabukluk puanı silinen satırların altında küçük "+n" olarak yükselip söner
+function bonusYaz(n, rows) {
+  const el = $('bonus'); if (!el) return;
+  el.textContent = '+' + gunluk.fmtNum(n, getLang());
+  el.style.top = ($('board').offsetTop + renderer.rowCss(Math.min(ROWS - 1.2, Math.max(...rows) + 0.15))) + 'px';
+  el.classList.remove('show'); void el.offsetWidth; el.classList.add('show');
+}
 // Uzun mekân adları (Tabularium II...) kutuya sığmazsa yazı biraz küçülür; tek satırda kalır
 function fitLevel() {
   const el = $('level'); if (!el) return;
@@ -261,6 +268,9 @@ function lockPiece(hard) {
     board.removeRows(full);
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
+    // v122 çabukluk: düşürme tek başına puan getirmez; satır silen parçanın düşürüldüğü satırlar (yumuşak 1, sert 2) x (seviye + 1)
+    const hiz = (piece.dp || 0) * (level + 1);
+    if (hiz > 0) { pts += hiz; bonusYaz(hiz, full); }
     score += pts;
     if (n >= 3) flash(t(n >= 4 ? 'lion.4' : 'flash.verdict'), full);   // v99: 3 satır Hüküm!, 4 satır Emsal karar!; 1–2 satırda yazı yok
     sfx.lineClear(n, level, ltype, pcx()); if (sars) haptic.quake(n, ltype === 'tokmak'); else haptic.lines(n);
@@ -305,7 +315,7 @@ const act = {
   right() { if (state === 'play' && !board.collides(piece, piece.x + 1, piece.y)) { piece.x++; moved(); sfx.move(); renderer.kick(1); } },
   down() {
     if (state !== 'play') return;
-    if (!grounded()) { piece.y++; fell(); score += 1; acc = 0; deneme.soft(); hud(); renderer.kick(2); }
+    if (!grounded()) { piece.y++; fell(); piece.dp = (piece.dp || 0) + 1; acc = 0; deneme.soft(); renderer.kick(2); }
   },
   rotate() {
     if (state !== 'play') return;
@@ -330,7 +340,7 @@ const act = {
     let n = 0; const y0 = piece.y;
     while (!board.collides(piece, piece.x, piece.y + 1)) { piece.y++; n++; }
     if (n > 0) renderer.hardDropFx(piece, y0, piece.y);
-    score += n * 2;
+    piece.dp = (piece.dp || 0) + n * 2;
     sfx.hardDrop(piece.type, n, pcx(), level);
     lockPiece(true);
   },

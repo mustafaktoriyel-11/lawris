@@ -1370,6 +1370,14 @@ html[class*="ui-"] #flash { text-shadow: -2px -2px 0 #2a1206, 2px -2px 0 #2a1206
 @keyframes hukumPop { 0% { opacity: 0; transform: scale(.82); } 14% { opacity: 1; transform: scale(1.04); } 24% { transform: scale(1); } 72% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { #flash.show { animation: hukumFade .85s ease-out; } }
 @keyframes hukumFade { 0%, 100% { opacity: 0; } 12%, 72% { opacity: 1; } }
+/* v122 çabukluk puanı: satır silen düşürmenin "+n"i, silinen satırların altında küçük, yükselip söner */
+#bonus { position: absolute; left: var(--bx, 0px); width: var(--bw, 100%); text-align: center; translate: 0 -50%; opacity: 0; pointer-events: none; z-index: 3;
+  font: italic 700 clamp(.95rem, 4.4vw, 1.25rem)/1 Georgia, 'Times New Roman', serif; color: #F6D77A; letter-spacing: .03em;
+  text-shadow: -1px -1px 0 #2a1206, 1px -1px 0 #2a1206, -1px 1px 0 #2a1206, 1px 1px 0 #2a1206, 0 2px 5px rgba(0,0,0,.7); }
+#bonus.show { animation: bonusUc 1s ease-out; }
+@keyframes bonusUc { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
+@media (prefers-reduced-motion: reduce) { #bonus.show { animation: hukumFade 1s ease-out; } }
+html.ok-silme #bonus { display: none; }
 
 /* v104 performans testi (?oyunkapat= / ?olcum=1): dış zemin düz renk, üst şerit gizli, Hüküm yazısı silme ile birlikte kapalı */
 html.ok-zemin body { background: var(--bg, #1B2340) !important; }
