@@ -246,7 +246,7 @@ export class Renderer {
   _isit(s) {
     const is = []; for (const t of TYPES) for (let r = 0; r < (t === 'kanun' ? 1 : 4); r++) is.push([t, r]);
     const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 150);
-    const adim = () => { if (this.s !== s || !is.length) return; const [t, r] = is.shift(); try { getMarbleSprite(t, r, s); } catch (_) { /* yoksay */ } bos(adim); };
+    const adim = () => { if (this.s !== s || !is.length) return; const [t, r] = is.shift(); const t0 = performance.now(); try { getMarbleSprite(t, r, s); } catch (_) { /* yoksay */ } if (window.__lsOlay && performance.now() - t0 > 30) window.__lsOlay('ısıtma'); bos(adim); };
     bos(adim);
   }
   _shadowLayers(board, s) {

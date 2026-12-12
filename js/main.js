@@ -605,6 +605,7 @@ function olum() {
   $('tmOde').focus({ preventScroll: true });
 }
 function temyizCiz() {
+  if (window.__lsOlay) window.__lsOlay('kanunYolu');   // v149: Deneme raporunda uzun kare nedeni
   const h = hakAl(), bal = den.bakiye(), hediye = hediyeVar(), yeter = hediye || bal >= h.fiyat, f = (n) => gunluk.fmtNum(n, getLang());
   $('tmBaslik').textContent = t('tm.' + h.id);
   $('tmAsama').textContent = t('tm.asama', { n: hakNo + 1, m: den.HAKLAR.length });

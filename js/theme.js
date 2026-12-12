@@ -24,6 +24,12 @@ const LEVEL_COLORS = [
   { bg: '#25213F', grid: '#352F58' }, // 6 Palatin: alacakaranlık (koyu mor)
   { bg: '#12162E', grid: '#1D2445' }, // 7 Pantheon: gece
 ];
+// v149: Constantinopolis teması: dış zemin lacivert ailesinde kalır (Senato/Kapitol'ün kızıl-kahvesi çini çerçeveyle sıcak kaçıyordu);
+// günün saati sırası tonda korunur (şafak çelik mavisi -> deniz -> serülen -> gün batımı menekşesi -> gece)
+const VIP_ZEMIN = (() => { try { return window.__lsVip === 'constantinopolis'; } catch (_) { return false; } })() ? [
+  { bg: '#16233F', grid: '#22355C' }, { bg: '#122A40', grid: '#1D3D59' }, { bg: '#122A48', grid: '#1C3E63' }, { bg: '#18253F', grid: '#253757' },
+  { bg: '#221F3F', grid: '#332E59' }, { bg: '#1C2140', grid: '#2B3159' }, { bg: '#1D1C40', grid: '#2C2A5C' }, { bg: '#10162E', grid: '#1B2445' },
+] : null;
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
 // Satürn: gündüz sahnenin gök rengine uyan arduvaz mavisi, gece lacivert (gece görseliyle aynı saat)
 // 101 Concilium Deorum: göksel, koyu lacivert-mor (altın ışıklı bulut sahnesinin çevresi)
@@ -39,7 +45,7 @@ let from = null, to = null, t = 1, fromLv = 0, toLv = 0;
 export function levelFade() { return { a: fromLv, b: toLv, e: t * t * (3 - 2 * t) }; }
 export function setLevelColors(level, instant) {
   if (THEME.name !== 'b') return;
-  const target = (isNight() && EXTRA_NIGHT[level]) || EXTRA_COLORS[level] || LEVEL_COLORS[sceneOf(level)];
+  const target = (isNight() && EXTRA_NIGHT[level]) || EXTRA_COLORS[level] || (VIP_ZEMIN || LEVEL_COLORS)[sceneOf(level)];
   fromLv = toLv; toLv = sceneOf(level); if (instant) fromLv = toLv;
   // v130: düşük bellekli cihazda / Orta grafikte zemin rengi anında değişir. 1,5 sn'lik geçişte --bg her karede değişince
   // bütün sayfanın stili yeniden hesaplanıyor, gövde zemini yeniden boyanıyor ve çerçeve (alınlık rengi) her karede yeniden çiziliyordu (J8 mekân geçişi takılması).

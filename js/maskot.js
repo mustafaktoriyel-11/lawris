@@ -24,6 +24,7 @@ function build(who, text, cls, head) {
 }
 
 function enqueue(item) {
+  if (window.__lsOlay) window.__lsOlay('maskot');   // v149: Deneme raporunda uzun kare nedeni
   // Birikme olursa eski çoklu-satır pop-in'lerini at; altın/seviye olaylarını koru.
   if (item.kind === 'hukum') {
     for (let i = queue.length - 1; i >= 0; i--) if (queue[i].kind === 'hukum') queue.splice(i, 1);

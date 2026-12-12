@@ -78,6 +78,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v149 (13 Ara 02:45, web) — tema dış zemini lacivert + rapor işaretleri
+- `theme.js` `VIP_ZEMIN`: Constantinopolis'te 8 mekânın dış zemini lacivert ailesinde (gün sırası tonda korunur). Concilium/Satürn ek renkleri aynı.
+- A35 raporu (web, v14x, Constantinopolis'li oyun #6): 59 fps, p5 59, uzun 20; tek büyük takılma **olaysız 784 ms (ana iş %71)**; #5'te sahneRengi 300 ms (Yüksek grafikte sabah/ikindi pişirme). Nedeni bilinmeyen takılma için yeni işaretler: `ısıtma` (30 ms+ süren kilitli taş ön üretimi), `kanunYolu` (kart), `maskot` (balon kuyruğu).
+
 ## Constantinopolis ekran taraması (13 Ara 02:40)
 - `araclar/olcum/tema-tarama.py` (Deneme + vipTest ile): menü gündüz/gece, 9 mekân × gündüz/gece, duraklatma, oyun sonu, Günlük Dava kartı/oyunu (Satürn gündüz/gece), Hazine, Ayarlar, albüm. Hata bulunmadı. Notlar: dış zemin (`LEVEL_COLORS`) temada da klasik (Senato/Kapitol koyu kızıl-kahve) → istenirse tema için lacivert ton dizisi; Hazine > Temalar'da Constantinopolis henüz yok (bağlantı bekliyor).
 
