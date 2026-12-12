@@ -29,6 +29,10 @@ const TRI = { M: [0, 4, 7], m: [0, 3, 7] };
 // v136: Constantinopolis teması (Deneme): menü müziği Re Hicaz'da (Bizans kromatik dizisine yakın: Re Mib Fa# Sol La Sib Do) + ison (sürekli pes Re).
 // Ezgiler aynı; perde sınıfları diziye taşınır (Mi->Mib, Fa->Fa#, Si->Sib, Do#->Do), akorlar Hicaz'ın akorlarına (Dm->D, C->Cm, G->Gm, A/Bb->Eb/Gm).
 const VIP_MUZ = (() => { try { return window.__lsVip === 'constantinopolis'; } catch (_) { return false; } })();
+const CPL = () => VIP_MUZ && mode === 'menu';
+// Hicaz dizisinde bir üst basamak (çarpma süslemesi için): Re Mib Fa# Sol La Sib Do
+const HIC_DIZI = [2, 3, 6, 7, 9, 10, 0];
+const ustBasamak = (m) => { for (let k = 1; k <= 4; k++) if (HIC_DIZI.includes(((m + k) % 12 + 12) % 12)) return m + k; return m + 2; };
 CH.Cm = { r: 0, q: 'm' }; CH.Gm = { r: 7, q: 'm' };
 const HIC_PC = { 4: 3, 5: 6, 11: 10, 1: 0, 8: 7 };
 const hic = (m) => { const pc = ((m % 12) + 12) % 12; return pc in HIC_PC ? m + HIC_PC[pc] - pc : m; };
@@ -297,7 +301,7 @@ function newSession(target, inDur) {
   for (const o of isonNodes) try { o.stop(t + inDur + 0.2); } catch (_) { /* yoksay */ }
   isonNodes = [];
   if (VIP_MUZ && mode === 'menu') {
-    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(0.035, t + 2.5);
+    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(0.05, t + 2.5);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.7;
     const fm = ctx.createBiquadFilter(); fm.type = 'peaking'; fm.frequency.value = 420; fm.Q.value = 1.2; fm.gain.value = 4;   // "o" sesli harfi gibi gövde
     lp.connect(fm); fm.connect(ig); ig.connect(fade);
@@ -561,11 +565,18 @@ function pick(group, m) {
 const rrs = {};
 const rr = (k) => (rrs[k] = (rrs[k] || 0) ^ 1) + 1;   // 1,2,1,2... (aynı vuruş tekrarında makine tüfeği etkisi olmasın)
 // Örnek sesi: hold>0 ise o süre sonra rel sn'de söner; 0 ise doğal uzunluğunda. prio: düşük öncelikli sesler kalabalıkta susar
-function sPlay(P, t, peak, hold, rel, atk, dest, pan, prio) {
+function sPlay(P, t, peak, hold, rel, atk, dest, pan, prio, sus) {
   if (mode === 'menu') peak *= menuDyn;
   if (!P || peak < 0.004 || live > (prio ? MAX_V - 14 : MAX_V)) return false;
   const smp = P[0], rate = P[1];
   const src = ctx.createBufferSource(); src.buffer = smp.b; src.playbackRate.value = rate;
+  // v139 süsleme (Constantinopolis menüsü): sus.gl yarım ses alttan kayarak giriş (sus.glT sn), sus.vib sent titreşim (gecikmeli, ney gibi)
+  if (sus && sus.gl) { src.playbackRate.setValueAtTime(rate * Math.pow(2, -sus.gl / 12), t); src.playbackRate.exponentialRampToValueAtTime(rate, t + (sus.glT || 0.09)); }
+  if (sus && sus.vib && src.detune) {
+    const lf = ctx.createOscillator(), lg = ctx.createGain(); lf.frequency.value = 5.2 + rnd(0.4);
+    lg.gain.setValueAtTime(0, t); lg.gain.setValueAtTime(0, t + 0.22); lg.gain.linearRampToValueAtTime(sus.vib, t + 0.5);
+    lf.connect(lg); lg.connect(src.detune); lf.start(t); lf.stop(t + Math.max(0.6, hold + rel + 0.1));
+  }
   const nat = Math.max(0.05, (smp.b.duration - smp.off) / rate);
   const g = ctx.createGain();
   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + atk);
@@ -596,7 +607,8 @@ function vLead(t, m, len, vel, sd) { if (SESSIZ.has('flut')) return;
     const long = len >= 3, dur = Math.max(0.17, len * sd * 0.92), mm = fold(m, 68, 95);
     const menu = mode === 'menu';
     const P = menu ? ((long && pick('recLA', mm)) || pick('recSA', mm)) : ((long && pick('recL', mm)) || pick('recS', mm));
-    if (P && sPlay(P, t, vel * G.rec * (menu ? REC_MENU_K : 1), long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, menu && recBus ? recBus : fade, menu ? 0.26 : 0)) return;
+    const sus = CPL() && len >= 2 ? { gl: long ? 1.6 : 0.9, glT: long ? 0.11 : 0.06, vib: long ? 22 : 0 } : null;
+    if (P && sPlay(P, t, vel * G.rec * (menu ? REC_MENU_K : 1), long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, menu && recBus ? recBus : fade, menu ? 0.26 : 0, false, sus)) return;
   }
   aulos(t, m, len * sd * 0.9, vel);
 }
@@ -730,6 +742,13 @@ function scheduleStep(t, s, b) {
   // Çerçeve davulu + darbuka ritmi (menüde yalnızca çok hafif çerçeve davulu)
   if (menu) {
     const fm = ML.fd[mb], tk = ML.tek[mb], tbm = ML.tamb[mb], shm = ML.shk[mb];
+    if (VIP_MUZ && useSamp && mb >= 2) {   // v139: Constantinopolis: darbukada maksum (düm tek . tek düm . tek .) + hafif ka'lar; ilk iki ölçü sessiz giriş
+      const dv = 0.34 + 0.2 * fm;
+      if (s === 0 || s === 8) vDar(t, 'doum', dv);
+      else if (s === 2 || s === 6 || s === 12) vDar(tt0, 'tek', dv * 0.62);
+      else if ((s === 10 || s === 14) && mb % 2 === 1) vDar(tt0, 'ka', dv * 0.35);
+      if (mb % 4 === 3 && s >= 13) vDar(t, s === 14 ? 'ka' : 'tek', 0.3 + 0.08 * (s - 13));
+    } else
     if (s === 0 || (s === 8 && fm > 0.5)) vDoum(t, 0.38 * fm);
     if (s === 12 && tk > 0) vTek(t, 0.2 * tk);
     if (s === 4 && tk > 0.6) vTek(t, 0.11 * tk);
@@ -800,6 +819,16 @@ function scheduleStep(t, s, b) {
     if (ls !== s) continue;
     if (menu) {
       const rc = ML.rec[mb], hcm = ML.hc[mb];
+      if (CPL()) {   // v139: Constantinopolis: ney gibi kayan/titreşen flüt + uzun notada üstten çarpma; harp cevaplarında kanun gibi tekrar (tremolo)
+        if (who === 'a' && useSamp && rc > 0.15) {
+          if (len >= 3) vLead(tt - sd * 0.45, ustBasamak(m + key), 1, 0.32 * rc, sd);
+          vLead(tt, m + key, len, 0.55 * rc, sd); vLyre(tt + 0.003, m + key, 0.22, 1.0);
+        } else if (len >= 2) {
+          const n = len * 2;
+          for (let k = 0; k < n; k++) vLyre(tt + k * sd * 0.5, m + key, 0.7 * (k === 0 ? 1 : 0.62 - 0.03 * k), 0.5, k > 0);
+        } else vLyre(tt, m + key, 0.72, 1.0);
+        continue;
+      }
       if (who === 'a' && useSamp && rc > 0.15) { vLead(tt, m + key, len, 0.5 * rc, sd); vLyre(tt + 0.003, m + key, 0.3, 1.0); }
       else vLyre(tt, m + key, 0.72, 1.3);
       if (hcm > 0.05 && len >= 2) vHc(tt + 0.012, m + key - 12, 0.5 * hcm, 0.9);   // klavsen uzun nota vurgularını bir oktav altından tınlatır

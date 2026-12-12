@@ -78,6 +78,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v139 (13 Ara 01:25, web) — Constantinopolis menü müziği 2. deneme
+- Kullanıcı ilk denemede (yalnız dizi + kısık ison) fark duymadı. Eklenenler (yalnız `CPL()` = tema + menü): flütte alttan kayarak giriş + gecikmeli titreşim (`sPlay` yeni `sus` parametresi: gl/glT/vib), 3+ adımlık notalarda Hicaz'da bir üst basamaktan çarpma (`ustBasamak`), harp cevaplarında kanun gibi 8'lik tekrar (tremolo), darbukada maksum (düm 0/8, tek 2/6/12, ka) 3. ölçüden itibaren, ison 0,035 → 0,05. Kayıt: ortalama −23 dB (klasik −25).
+
 ## v138 (13 Ara 01:20) — Boğaz dalgası kapatıldı
 - Kullanıcı: v137 dalgası abartılı, vazgeçti. `deniz()` çağrısı kaldırıldı (işlev menucanli.js'te duruyor; v135'in sönük hâli görünmüyordu, v137'ninki fazlaydı). Meşale alevi duruyor.
 
