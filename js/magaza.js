@@ -215,6 +215,9 @@ function deneSatinAl() {
 }
 
 // ---- Aç / kapat ----
+// v125 Temyiz: oyun sonu kartından da ödüllü reklam (aureus vermez, günlük sınıra sayılmaz). null = reklam yok
+export function reklamSaglayici() { return window.__lsReklam || (denemeAcik() ? sahteReklam : null); }
+export const reklamYokMetni = () => t(uygulama() ? 'mg.yakinda' : 'mg.uygulamada');
 export function magazaAc(s, opener) {
   if (dn.id) deneBitir(false);
   if (opener) acan = opener;

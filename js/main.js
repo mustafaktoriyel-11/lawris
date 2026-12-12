@@ -16,7 +16,7 @@ import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, mas
 import * as gunluk from './gunluk.js';
 import * as lib from './liberti.js';
 import * as den from './denarius.js';
-import { initMagaza, magazaAc, magazaYenile, deneBitir } from './magaza.js';
+import { initMagaza, magazaAc, magazaYenile, deneBitir, reklamSaglayici, reklamYokMetni } from './magaza.js';
 import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle, atrium } from './album.js';
 import './menuyigin.js';
 import './menusoz.js';
@@ -128,7 +128,7 @@ function place(p) {
   acc = 0; lockMs = 0; resets = 0; lowestY = 0;
   drawQueue();
   deneme.spawn(piece);
-  if (board.collides(piece)) gameOver();
+  if (board.collides(piece)) olum();
 }
 function spawn() {
   refill();
@@ -394,12 +394,12 @@ function startGame(d) {
   music.start();
   music.setTension(0);
   board.reset();
-  score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0;
+  score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0; temyizOldu = false;
   if (level) rows = level * PLACE_ROWS;
   prevStage = stageIdx(rows);
   setLevelColors(sc(level), true); renderer.setFrameTier(level, true); resetReveal();
   queue = []; held = null; holdUsed = false; piece = null;
-  for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album', 'azat']) $(id).hidden = true;
+  for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album', 'azat', 'temyiz']) $(id).hidden = true;
   atrium(false);
   state = 'play';
   deneme.start();
@@ -581,6 +581,62 @@ function kediLib() {
   $('over').classList.toggle('kedisiz', lb && !kutla);
   if (kutla) $('overBubble').textContent = t('lib.kedi');
 }
+// v125 Temyiz: normal oyunda yanınca bir kez devam (◎15 ya da ödüllü reklam). Alttaki 5 satır silinir, 3 sn yavaşlama.
+// Günlük Dava / Liberati'de yok (aynı parçalar herkes için; Liberati'de puan denemeler boyunca birikir). Ölçümde yok.
+let temyizOldu = false, tmReklamSuruyor = false;
+function olum() {
+  if (daily || temyizOldu || OLCUM_ADRES || state !== 'play') { gameOver(); return; }
+  state = 'temyiz';
+  music.pause();
+  haptic.drop();
+  maskotReset();
+  temyizCiz();
+  $('temyiz').hidden = false;
+  $('tmOde').focus({ preventScroll: true });
+}
+function temyizCiz() {
+  const bal = den.bakiye(), yeter = bal >= den.TEMYIZ;
+  $('tmBakiye').innerHTML = den.SIKKE + ' ' + t('tm.bakiye', { n: gunluk.fmtNum(bal, getLang()) });
+  $('tmOde').innerHTML = t('tm.ode') + ' <span class="dn-fiyat">' + den.SIKKE + den.TEMYIZ + '</span>';
+  $('tmOde').disabled = !yeter;
+  const rb = $('tmReklam'), sag = reklamSaglayici();
+  rb.hidden = yeter;   // reklam yalnız aureus yetmezken
+  if (!tmReklamSuruyor) { rb.disabled = !sag; rb.textContent = sag ? t('tm.reklam') : reklamYokMetni(); }
+}
+function temyizEt() {
+  temyizOldu = true;
+  $('temyiz').hidden = true;
+  // alttaki 5 satır (gerekirse parça sığana dek daha fazlası) silinir
+  let n = 5;
+  const sil = () => { const rs = []; for (let y = ROWS - 1; y >= ROWS - n; y--) rs.push(y); return rs; };
+  while (n < ROWS && (() => { const g = board.grid.map((r) => r.slice()); const rs = sil(); const tmp = new Board(); tmp.grid = g.filter((_, y) => !rs.includes(y)); while (tmp.grid.length < ROWS) tmp.grid.unshift(Array(COLS).fill(null)); return tmp.collides(piece); })()) n++;
+  const rs = sil();
+  burst({ rows: rs, gold: true, kind: 'kanun', clear: true, cells: rs.map((y) => board.grid[y].slice()) });
+  board.removeRows(rs);
+  slowMs = 3000;
+  state = 'play'; last = performance.now(); acc = 0; lockMs = 0;
+  music.resume();
+  sfx.lineClear(4, level, 'kanun', COLS / 2); haptic.lines(4);
+  flash(t('tm.flash'));
+  updateTension(); hud();
+}
+$('tmOde').addEventListener('click', () => {
+  if (state !== 'temyiz') return;
+  if (!den.harca(den.TEMYIZ)) { temyizCiz(); return; }
+  sfx.sikke(); haptic.sikke && haptic.sikke(); magazaYenile();
+  temyizEt();
+});
+$('tmReklam').addEventListener('click', async () => {
+  const sag = reklamSaglayici();
+  if (state !== 'temyiz' || !sag || tmReklamSuruyor) return;
+  tmReklamSuruyor = true; $('tmReklam').disabled = true;
+  let ok = false;
+  try { ok = await sag($('tmReklam')); } catch (_) { ok = false; }
+  tmReklamSuruyor = false;
+  if (ok && state === 'temyiz') temyizEt(); else temyizCiz();
+});
+$('tmVazgec').addEventListener('click', () => { if (state !== 'temyiz') return; $('temyiz').hidden = true; state = 'play'; gameOver(); });
+
 function gameOver() {
   if (state === 'over') return;
   state = 'over';
@@ -782,7 +838,7 @@ function toMenu() {
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
   dailyMenu();
   deneBitir(false);
-  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat', 'magaza']) { const el = $(id); if (el) el.hidden = true; }
+  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat', 'magaza', 'temyiz']) { const el = $(id); if (el) el.hidden = true; }
   atrium(false);
   board.reset(); setLevelColors(0, true); renderer.setFrameTier(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();

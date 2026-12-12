@@ -65,6 +65,7 @@
       else if(acik('magaza'))tikla('magazaKapat');
       else if(acik('deneBar')&&!document.getElementById('deneVaz').hidden)tikla('deneVaz');
       else if(acik('mmSettings'))tikla('mmSetX');
+      else if(acik('temyiz'))tikla('tmVazgec');
       else if(acik('pause'))tikla('pauseMenu');
       else if(acik('over'))tikla('overMenu');
       else if(acik('menu'))APP.exitApp();
