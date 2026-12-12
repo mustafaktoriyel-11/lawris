@@ -17,7 +17,8 @@ export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'yilbasi', fiyat: 30 }
 export const temaFiyat = (k) => (TEMALAR.find((x) => x.id === k) || { fiyat: 0 }).fiyat;
 // Ödüllü reklam: izleme başına +5, günde en çok 5 (AdMob Play'den sonra; şimdilik yalnız Deneme modunda sahte reklam)
 export const REKLAM = 5, REKLAM_GUN = 5;
-export const TEMYIZ = 15;          // v125: yanınca bir kez devam (normal oyun)
+// v127 kanun yolları (yanınca sırayla, oyun başına): istinaf ve temyiz reklamla da alınır, yenileme yalnız aureus
+export const HAKLAR = [{ id: 'istinaf', fiyat: 10, reklam: true }, { id: 'temyiz', fiyat: 20, reklam: true }, { id: 'yenileme', fiyat: 30, reklam: false }];
 // Paketler (Play Faturalandırma gelince; TL fiyatı Play Console'da)
 export const PAKETLER = [{ id: 'aureus_100', n: 100 }, { id: 'aureus_300', n: 300 }, { id: 'aureus_750', n: 750 }];
 // Seviye (mekân) eşiği -> hediye. Eşiği ilk kez geçince verilir; rekor seviyesi saklanır.

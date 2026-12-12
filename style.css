@@ -1377,6 +1377,10 @@ html[class*="ui-"] #flash { text-shadow: -2px -2px 0 #2a1206, 2px -2px 0 #2a1206
 #temyiz #tmOde .dn-fiyat { margin-left: .35em; white-space: nowrap; }
 #temyiz #tmOde:disabled { opacity: .45; filter: grayscale(.5); }
 #temyiz .tm-reklam { margin-top: .7em; }
+#temyiz .tm-asama { margin: 0 0 .1em; font-size: .78em; letter-spacing: .14em; text-transform: uppercase; opacity: .7; }
+#temyiz .tm-rekor { margin: .1em 0 .2em; font-weight: 700; color: #F6D77A; }
+#temyiz .tm-rekor.rekor { color: #FFE9A0; text-shadow: 0 0 10px rgba(240,200,110,.55); }
+#temyiz .tm-not { margin: .35em 0 0; font-size: .82em; font-style: italic; opacity: .8; }
 /* v122 çabukluk puanı: satır silen düşürmenin "+n"i, silinen satırların altında küçük, yükselip söner */
 #bonus { position: absolute; left: var(--bx, 0px); width: var(--bw, 100%); text-align: center; translate: 0 -50%; opacity: 0; pointer-events: none; z-index: 3;
   font: italic 700 clamp(.95rem, 4.4vw, 1.25rem)/1 Georgia, 'Times New Roman', serif; color: #F6D77A; letter-spacing: .03em;

@@ -394,7 +394,7 @@ function startGame(d) {
   music.start();
   music.setTension(0);
   board.reset();
-  score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0; temyizOldu = false;
+  score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0; hakNo = 0;
   if (level) rows = level * PLACE_ROWS;
   prevStage = stageIdx(rows);
   setLevelColors(sc(level), true); renderer.setFrameTier(level, true); resetReveal();
@@ -581,33 +581,45 @@ function kediLib() {
   $('over').classList.toggle('kedisiz', lb && !kutla);
   if (kutla) $('overBubble').textContent = t('lib.kedi');
 }
-// v125 Temyiz: normal oyunda yanınca bir kez devam (◎15 ya da ödüllü reklam).
-// v126 (kullanıcı: alttan 5 satır hızda işe yaramadı): yığının üst kısmı silinir, en çok TM_KALAN satır kalır; TM_YAVAS ms yavaşlama.
-// Günlük Dava / Liberati'de yok (aynı parçalar herkes için; Liberati'de puan denemeler boyunca birikir). Ölçümde yok.
-let temyizOldu = false, tmReklamSuruyor = false;
-const TM_KALAN = 6, TM_YAVAS = 10000;
+// v125 Temyiz → v127 üç kanun yolu: yanınca sırayla İstinaf (◎10 ya da reklam), Temyiz (◎20 ya da reklam),
+// Yargılamanın yenilenmesi (◎30, yalnız aureus). Etki hep aynı (v126): yığının üstü silinir, en çok TM_KALAN satır kalır, TM_YAVAS ms yavaş.
+// İlk kart yalnız oyun değdiyse (TM_ESIK_MS ya da Tabularium'a ulaşıldıysa); oyuncunun hayatındaki ilk istinaf ücretsiz.
+// Reklamla devamda günlük sınır yok (oyun başına en çok 2). Günlük Dava / Liberati / ölçümde yok.
+let hakNo = 0, tmReklamSuruyor = false;
+const TM_KALAN = 6, TM_YAVAS = 10000, TM_ESIK_MS = 90000, TM_ESIK_LV = 3, TM_HEDIYE = 'lexstack.istinafHediye';
+const hakAl = () => den.HAKLAR[hakNo];
+const hediyeVar = () => { if (hakNo !== 0) return false; try { return !localStorage.getItem(TM_HEDIYE); } catch (_) { return false; } };
 function olum() {
-  if (daily || temyizOldu || OLCUM_ADRES || state !== 'play') { gameOver(); return; }
+  const deger = hakNo > 0 || playMs >= TM_ESIK_MS || level >= TM_ESIK_LV;
+  if (daily || OLCUM_ADRES || state !== 'play' || hakNo >= den.HAKLAR.length || !deger) { gameOver(); return; }
   state = 'temyiz';
   music.pause();
   haptic.drop();
   maskotReset();
   temyizCiz();
-  deneme.temyiz('red');
+  deneme.temyiz(hakAl().id, 'red');
   $('temyiz').hidden = false;
   $('tmOde').focus({ preventScroll: true });
 }
 function temyizCiz() {
-  const bal = den.bakiye(), yeter = bal >= den.TEMYIZ;
-  $('tmBakiye').innerHTML = den.SIKKE + ' ' + t('tm.bakiye', { n: gunluk.fmtNum(bal, getLang()) });
-  $('tmOde').innerHTML = t('tm.ode') + ' <span class="dn-fiyat">' + den.SIKKE + den.TEMYIZ + '</span>';
+  const h = hakAl(), bal = den.bakiye(), hediye = hediyeVar(), yeter = hediye || bal >= h.fiyat, f = (n) => gunluk.fmtNum(n, getLang());
+  $('tmBaslik').textContent = t('tm.' + h.id);
+  $('tmAsama').textContent = t('tm.asama', { n: hakNo + 1, m: den.HAKLAR.length });
+  $('tmNeden').textContent = t('tm.' + h.id + '.tx');
+  $('tmEtki').textContent = t('tm.etki');
+  $('tmRekor').textContent = best > 0 && score > best ? t('tm.yeniRekor', { n: f(score) }) : best > 0 ? t('tm.rekorKalan', { n: f(best - score) }) : t('tm.puan', { n: f(score) });
+  $('tmRekor').classList.toggle('rekor', best > 0 && score > best);
+  $('tmBakiye').innerHTML = den.SIKKE + ' ' + t('tm.bakiye', { n: f(bal) });
+  $('tmOde').innerHTML = hediye ? t('tm.hediye') : t('tm.ode') + ' <span class="dn-fiyat">' + den.SIKKE + h.fiyat + '</span>';
   $('tmOde').disabled = !yeter;
+  $('tmHediyeNot').hidden = !hediye;
   const rb = $('tmReklam'), sag = reklamSaglayici();
-  rb.hidden = yeter;   // reklam yalnız aureus yetmezken
+  rb.hidden = !h.reklam || hediye;
   if (!tmReklamSuruyor) { rb.disabled = !sag; rb.textContent = sag ? t('tm.reklam') : reklamYokMetni(); }
 }
 function temyizEt() {
-  temyizOldu = true;
+  const h = hakAl();
+  hakNo++;
   $('temyiz').hidden = true;
   // yığının alttaki TM_KALAN satırı kalır, üstündeki dolu satırlar (yanmaya yol açan karışık kısım) silinir
   const rs = []; for (let y = 0; y < ROWS - TM_KALAN; y++) if (board.grid[y].some(Boolean)) rs.push(y);
@@ -616,24 +628,30 @@ function temyizEt() {
   state = 'play'; last = performance.now(); acc = 0; lockMs = 0;
   music.resume();
   sfx.lineClear(4, level, 'kanun', COLS / 2); haptic.lines(4);
-  flash(t('tm.flash'));
+  flash(t('tm.' + h.id + '.flash'));
   updateTension(); hud();
 }
 $('tmOde').addEventListener('click', () => {
   if (state !== 'temyiz') return;
-  if (!den.harca(den.TEMYIZ)) { temyizCiz(); return; }
-  deneme.temyiz('aureus');
-  sfx.sikke(); haptic.sikke && haptic.sikke(); magazaYenile();
+  const h = hakAl();
+  if (hediyeVar()) {
+    try { localStorage.setItem(TM_HEDIYE, '1'); } catch (_) { /* yoksay */ }
+    deneme.temyiz(h.id, 'hediye');
+  } else {
+    if (!den.harca(h.fiyat)) { temyizCiz(); return; }
+    deneme.temyiz(h.id, 'aureus');
+    sfx.sikke(); haptic.sikke && haptic.sikke(); magazaYenile();
+  }
   temyizEt();
 });
 $('tmReklam').addEventListener('click', async () => {
-  const sag = reklamSaglayici();
-  if (state !== 'temyiz' || !sag || tmReklamSuruyor) return;
+  const sag = reklamSaglayici(), h = hakAl();
+  if (state !== 'temyiz' || !sag || !h.reklam || tmReklamSuruyor) return;
   tmReklamSuruyor = true; $('tmReklam').disabled = true;
   let ok = false;
   try { ok = await sag($('tmReklam')); } catch (_) { ok = false; }
   tmReklamSuruyor = false;
-  if (ok && state === 'temyiz') { deneme.temyiz('reklam'); temyizEt(); } else temyizCiz();
+  if (ok && state === 'temyiz') { deneme.temyiz(h.id, 'reklam'); temyizEt(); } else temyizCiz();
 });
 $('tmVazgec').addEventListener('click', () => { if (state !== 'temyiz') return; $('temyiz').hidden = true; state = 'play'; gameOver(); });
 

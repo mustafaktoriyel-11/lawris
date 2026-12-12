@@ -98,12 +98,13 @@ export const deneme = {
   },
   hold(old, copy) { if (!on || !cur) return; cur.hl++; keep = true; if (old && old._dn && copy) copy._dn = 1; },
   soft() { if (on && cur) cur.sd++; },
-  // v126 Temyiz: kart açıldığı andaki durum + seçim (aureus / reklam / red); oyun sonunda kaç sn daha yaşadığı hesaplanır
-  temyiz(secim) {
+  // v126/v127 kanun yolları: her kart açılışında durum + seçim (hediye / aureus / reklam / red); oyun sonunda kaç sn daha yaşadığı hesaplanır
+  temyiz(hak, secim) {
     if (!on || !cur) return;
-    if (cur.tm) { cur.tm.s = secim; return; }
+    const tl = cur.tm || (cur.tm = []), son = tl[tl.length - 1];
+    if (son && son.h === hak && secim !== 'red') { son.s = secim; return; }
     const s = snap();
-    cur.tm = { t: Math.round(pt / 1000), pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes, s: secim };
+    tl.push({ h: hak, t: Math.round(pt / 1000), pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes, s: secim });
   },
   lock(hard, gold, n) {
     if (!on || !cur) return;
@@ -235,6 +236,7 @@ function imgInfo() {
     return `Görseller: ${r.length} dosya, toplam yükleme ${Math.round(tot)} ms, en yavaş ${Math.round(mx.duration)} ms (${mx.name.split('/').pop().split('?')[0]})`;
   } catch (_) { return ''; }
 }
+const tmList = (g) => (!g.tm ? [] : Array.isArray(g.tm) ? g.tm : [g.tm]);   // v126 tek nesne, v127 dizi
 function gameLine(g, i) {
   const d = new Date(g.t0), hh = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
   const rpm = g.d > 0 ? (g.r / (g.d / 60)).toFixed(1) : '0';
@@ -244,7 +246,8 @@ function gameLine(g, i) {
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}`;
-  if (g.tm) s += ` | temyiz ${mmss(g.tm.t)} ${pStage(g.tm.pl, g.tm.st)} ${g.tm.sp}ms yığın ${g.tm.sk} boşluk ${g.tm.ho} → ${g.tm.s}${g.tm.s !== 'red' ? ', sonra ' + mmss(Math.max(0, g.d - g.tm.t)) + ' yaşadı' : ''}`;
+  const tl = tmList(g);
+  tl.forEach((m, k) => { const sonraki = tl[k + 1]; s += ` | ${m.h || 'temyiz'} ${mmss(m.t)} ${pStage(m.pl, m.st)} ${m.sp}ms yığın ${m.sk} boşluk ${m.ho} → ${m.s}${m.s !== 'red' ? ', sonra ' + mmss(Math.max(0, (sonraki ? sonraki.t : g.d) - m.t)) + ' yaşadı' : ''}`; });
   if (g.mk && g.mk.length) s += ` | ⚑ ` + g.mk.map((k) => `${mmss(k[0])} ${pStage(k[1], k[2])} ${k[3]}ms yığın ${k[4]} boşluk ${k[5]} ${k[6]}p`).join('; ');
   return s;
 }
@@ -276,8 +279,8 @@ export function buildReport() {
   L.push('Ölümler: ' + Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', '));
   const sp = games.map((g) => g.ov.sp);
   L.push(`Ölüm hızı ortanca ${Math.round(median(sp))} ms/satır · ölümde ort. yığın ${(games.reduce((a, g) => a + g.ov.sk, 0) / games.length).toFixed(1)}/18 · ort. karar ${(games.reduce((a, g) => a + g.dv, 0) / games.length / 1000).toFixed(1)} s`);
-  const tms = games.filter((g) => g.tm);
-  if (tms.length) { const sec = {}; tms.forEach((g) => { sec[g.tm.s] = (sec[g.tm.s] || 0) + 1; }); const ys = tms.filter((g) => g.tm.s !== 'red').map((g) => g.d - g.tm.t); L.push(`Temyiz: ${tms.length} kez · ` + Object.entries(sec).map(([k, v]) => `${k} x${v}`).join(', ') + (ys.length ? ` · sonra ortanca ${mmss(Math.round(median(ys)))} yaşadı` : '')); }
+  const kart = []; games.forEach((g) => tmList(g).forEach((m) => kart.push(m)));
+  if (kart.length) { const sec = {}; kart.forEach((m) => { const k = (m.h || 'temyiz') + ' ' + m.s; sec[k] = (sec[k] || 0) + 1; }); L.push(`Kanun yolları: ${kart.length} kart · ` + Object.entries(sec).map(([k, v]) => `${k} x${v}`).join(', ')); }
   const mks = games.reduce((a, g) => a + (g.mk ? g.mk.length : 0), 0);
   if (mks) { const mc = {}; games.forEach((g) => (g.mk || []).forEach((k) => { const q = pStage(k[1], k[2]); mc[q] = (mc[q] || 0) + 1; })); L.push(`⚑ Zorlandım: ${mks} işaret · ` + Object.entries(mc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')); }
   const pf = games.filter((g) => g.pf);
