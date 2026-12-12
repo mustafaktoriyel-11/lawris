@@ -135,7 +135,7 @@ const RAMPED = ['fd', 'dar', 'clap', 'fcym', 'psal', 'tamb', 'shk', 'lyre', 'rec
 const G = { hc: 0.42, harp: 0.5, rec: 0.44, bass: 0.5, psal: 0.3, pad: 0.32, doum: 0.34, tek: 0.2, dar: 0.27, tamb: 0.13, clap: 0.18, shk: 0.14, fc: 0.1 };
 
 let ctx = null, fade = null, bus = null, master = null;
-let isonNodes = [];
+let isonNodes = [], isonG = null;
 let timer = null, nextT = 0, step = 0, bar = 0, loopN = 0;
 let level = 0;       // istenen (bekleyen) seviye - setLevel yazar
 let curLevel = 0;    // çalan seviye - yalnızca ölçü başında güncellenir
@@ -314,8 +314,9 @@ function newSession(target, inDur) {
   // v136: ison (Constantinopolis menüsü): sürekli pes Re (D3 + yumuşak D2), testere -> alçak geçiren (insan sesi / ney gövdesi gibi), yavaş titreşim; oturumla solar
   for (const o of isonNodes) try { o.stop(t + inDur + 0.2); } catch (_) { /* yoksay */ }
   isonNodes = [];
-  if (VIP_MUZ && mode === 'menu') {
-    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(0.05, t + 2.5);
+  isonG = null;
+  if (VIP_MUZ) {
+    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(mode === 'menu' ? 0.05 : 0.04, t + 2.5); isonG = ig;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.7;
     const fm = ctx.createBiquadFilter(); fm.type = 'peaking'; fm.frequency.value = 420; fm.Q.value = 1.2; fm.gain.value = 4;   // "o" sesli harfi gibi gövde
     lp.connect(fm); fm.connect(ig); ig.connect(fade);
@@ -621,7 +622,8 @@ function vLead(t, m, len, vel, sd) { if (SESSIZ.has('flut')) return;
     const long = len >= 3, dur = Math.max(0.17, len * sd * 0.92), mm = fold(m, 68, 95);
     const menu = mode === 'menu';
     const P = menu ? ((long && pick('recLA', mm)) || pick('recSA', mm)) : ((long && pick('recL', mm)) || pick('recS', mm));
-    const sus = CPL() && len >= 2 ? { gl: long ? 1.6 : 0.9, glT: long ? 0.11 : 0.06, vib: long ? 22 : 0 } : null;
+    // oyunda (hızlı) yalnız uzun notalarda, daha hafif kayma/titreşim
+    const sus = CPL() && len >= 2 ? { gl: long ? 1.6 : 0.9, glT: long ? 0.11 : 0.06, vib: long ? 22 : 0 } : VIP_MUZ && !menu && long ? { gl: 1.1, glT: 0.06, vib: 12 } : null;
     if (P && sPlay(P, t, vel * G.rec * (menu ? REC_MENU_K : 1), long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, menu && recBus ? recBus : fade, menu ? 0.26 : 0, false, sus)) return;
   }
   aulos(t, m, len * sd * 0.9, vel);
@@ -718,9 +720,10 @@ function menuLevel(pos, s) {
 
 function scheduleStep(t, s, b) {
   let lvUp = false;
-  if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; }
+  if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(curLevel <= 2 ? 0.04 : 0.0001, t, 1.5); }   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
-  const sec = (VIP_MUZ && mode === 'menu' ? SEC_HICAZ[si < 2 ? 1 - si : si] : SECTIONS[si]), bi = b - SEC_START[si];
+  // v143: tema Hicaz'ı oyunda da çalar (sıra B, A, A', C: asıl Hicaz bölümü önce)
+  const sec = (VIP_MUZ ? SEC_HICAZ[si < 2 ? 1 - si : si] : SECTIONS[si]), bi = b - SEC_START[si];
   const c = sec.chords[bi], tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur(), menu = mode === 'menu';
   const hot = clamp01((tens - 0.3) / 0.7);
   const tt0 = t + (s % 2 ? sd * 0.1 : 0);   // hafif swing: tek 16'lıklar biraz geç (zıplama)
@@ -786,6 +789,7 @@ function scheduleStep(t, s, b) {
       if (s === 4 || s === 12) vTek(t, 0.85 * fdK);
       if (sec.march && useSamp && (s === 8 || s === 2) && fdK > 0.5) { if (s === 8) vDoum(t, 0.45 * fdK); else vTak(tt, 0.4 * fdK); }
     }
+    if (VIP_MUZ && darK > 0.02 && (s === 2 || s === 6) && !(fanOn && s < 8)) vDar(tt, 'tek', 0.4 * darK);   // v143: maksum hissi (düm . tek . . . tek .)
     if (darK > 0.02) {   // darbuka: hayalet vuruşlar (ka / tek) senkop doldurur
       if (s === 3 || s === 11) vDar(tt, 'ka', 0.5 * darK);
       else if (s === 7 || s === 15) vDar(tt, 'tek', 0.55 * darK);
@@ -849,6 +853,10 @@ function scheduleStep(t, s, b) {
       continue;
     }
     if (fanOn && s < 8) continue;
+    if (VIP_MUZ && who !== 'a' && len >= 3 && useSamp) {   // v143: oyunda kanun tekrarı yalnız uzun cevap notalarında (4 vuruş)
+      for (let k = 0; k < 4; k++) vLyre(tt + k * sd * 0.5, m + key, 0.9 * Math.max(lyK, 0.7) * (k ? 0.55 : 1), 0.5, k > 0);
+      continue;
+    }
     if (who === 'a') {
       vLead(tt, m + key, len, auK, sd);
       vLyre(tt + 0.003, m + key, tier === 0 ? 0.45 : 0.28, 0.9);
