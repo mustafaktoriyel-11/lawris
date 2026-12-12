@@ -9,6 +9,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Sürüm kuralı (önemli):** `index.html` içindeki tüm `?v=N` (style.css, 00-android.js, main.js) ve importmap'teki her `./js/*.js?v=N` ile `sw.js` içindeki `CACHE = 'lexstack-vN'` hep birlikte artırılır. Yeni JS modülü → importmap'e ve `sw.js` CORE listesine eklenir; yeni görsel/ses → CORE/AUDIO listesine. (Eski sayfa + yeni dosya karışması bu yüzden yaşanmıştı.)
 - **Push öncesi derleme kontrolü:** `gh api repos/mustafaktoriyel-11/lawris/actions/runs?per_page=3` ile çalışan iş var mı bak; depoda **zamanlanmış (schedule) APK derlemesi** de var (12 Ara 18:43'te v123 push'u süren zamanlanmış v122 derlemesini iptal ettirdi). Kontrol çıktısı "in_progress" ise push etme.
 - **Oto mod:** kullanıcının bu turda açıkça "gönder" demediği push engelleniyor; her push için ayrı onay al.
+- **13 Ara 01:15 kullanıcı talimatı:** "Bundan sonra verdiğim talimatları göndereyim mi diye sorma, direkt web'e gönder." → İstenen değişiklik bitince APK etiketi olmadan web'e gönder; APK ([apk]) yine yalnız "derle" denince. Süren APK derlemesi varken push yok (bitmesini bekle).
 - Test: `python3 -m http.server 8765` (bulut oturumunda arka plandaki sunucu tur aralarında kapanabiliyor; ekran görüntüsünden önce `curl` ile kontrol et, kapandıysa yeniden başlat), Playwright + `/usr/bin/google-chrome`; rehberi atlamak için `localStorage['lexstack.rehber']='1'`. Geliştirici kancaları: `window.__lexstack` (setLevel/setRows…), `window.__menuCanli.birds(n)`, adres parametreleri `?saat=sabah|gun|aksam|gece`, `?mevsim=kis|yaz`, `?gun=YYYYMMDD` (Günlük Dava).
 
 ## Şu anki durum (hepsi yayında)
@@ -76,6 +77,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v138 (13 Ara 01:20) — Boğaz dalgası kapatıldı
+- Kullanıcı: v137 dalgası abartılı, vazgeçti. `deniz()` çağrısı kaldırıldı (işlev menucanli.js'te duruyor; v135'in sönük hâli görünmüyordu, v137'ninki fazlaydı). Meşale alevi duruyor.
 
 ## v137 (13 Ara 01:15, web) — Boğaz dalgası görünür oldu
 - Kullanıcı: deniz dalgalanmıyor. Sebep: çizgiler görsel ölçüsüyle ~4 px / 0,8 px'ti. Artık ekran pikselinde (7–16 px, 1,4 px kalınlık, kavisli), 26 tane, daha hızlı yanıp söner ve kayar (`deniz()`).

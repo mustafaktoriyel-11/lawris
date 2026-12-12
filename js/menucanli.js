@@ -361,8 +361,7 @@ function ciz(dt) {
     if (m.v > 0.55 && m.v < 0.72 && hk < 1) c.globalAlpha *= hk * hk;
     c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R);
   }
-  deniz(dt);
-  ates(dt);
+  ates(dt);   // v138: Boğaz dalgası (deniz) kullanıcı isteğiyle kapalı: abartılı bulundu; işlev saklı
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   // Kuşlar
   if (!flock && geceH) nextBird = Math.max(nextBird, 3);
