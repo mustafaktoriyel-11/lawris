@@ -77,6 +77,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v137 (13 Ara 01:15, web) — Boğaz dalgası görünür oldu
+- Kullanıcı: deniz dalgalanmıyor. Sebep: çizgiler görsel ölçüsüyle ~4 px / 0,8 px'ti. Artık ekran pikselinde (7–16 px, 1,4 px kalınlık, kavisli), 26 tane, daha hızlı yanıp söner ve kayar (`deniz()`).
+- v136 APK derlendi (13 Ara ~01:15, c3535d8): v134 LEX dönmez + v135 meşale/deniz (eski, sönük dalga) + v136 Hicaz/ison müzik denemesi. Müzik ikinci deneme (kayma/süsleme/kanun tekrarı/darbuka) **yarım kaldı**, başlanmadı.
+
 ## v136 (13 Ara 01:10, yerelde) — Constantinopolis menü müziği (deneme): Re Hicaz + ison
 - Kullanıcı: temada eksik kalan müzik; tını güzel, "İstanbul havası" verilsin mi? Karar: Bizans yönü (Bizans kromatik dizisi ≈ Hicaz, ison = sürekli pes ses), mehter/göbek havası kalıpları yok. Önce yalnız **menü** müziği; beğenilirse oyun içi.
 - `music.js`: `VIP_MUZ` (window.__lsVip), `SEC_HICAZ` = SECTIONS'ın ezgileri perde sınıfı eşlemesiyle (Mi→Mib, Fa→Fa#, Si→Sib, Do#→Do, Sol#→Sol), akorlar `HIC_CH` (Dm→D, C→Cm, G→Gm, A→Eb, Bb→Gm); yalnız `mode === 'menu'`da kullanılır. Ison `newSession` içinde (D3 iki testere + D2 sinüs → alçak geçiren 620 Hz + 420 Hz "o" vurgusu, 0,21 Hz titreşim, kazanç 0,035 (ilk 0,085 kayıtta ezgi kadar yüksekti), oturumla solar). Kulakla denenmedi (oturumda ses dinlenemiyor): seviye/renk kullanıcıya göre ayarlanacak.

@@ -183,18 +183,20 @@ const MANGAL = {
 // Ucuz: ~14 kısa ışık çizgisi, deniz çokgenine kırpılır; azaltılmış harekette yok.
 const DENIZ = VIPM === 'constantinopolis' ? [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]].map(([x, y]) => [x / 1080, y / 1935]) : null;
 let dalga = null;
+// v137: ilk sürüm telefonda görünmüyordu (çizgiler ~4 px, 0,8 px kalınlık). Ekran pikseliyle boyutlanır, sayısı ve hareketi arttı.
 function deniz(dt) {
   if (!DENIZ || azHareket) return;
-  if (!dalga) dalga = Array.from({ length: 14 }, () => ({ u: rnd(55, 240) / 1080, v: rnd(1046, 1093) / 1935, l: rnd(0.45, 1), ph: rnd(0, TAU), sp: rnd(0.8, 1.8), vx: rnd(0.0012, 0.0035) }));
-  const gun = 1 - geceA, q = iw / 1080;
+  if (!dalga) dalga = Array.from({ length: 26 }, () => ({ u: rnd(55, 240) / 1080, v: rnd(1044, 1093) / 1935, l: rnd(3.5, 8), ph: rnd(0, TAU), sp: rnd(1.6, 3.2), vx: rnd(2.5, 7) }));
+  const gun = 1 - geceA;
   c.save(); c.beginPath(); DENIZ.forEach(([u, v], i) => (i ? c.lineTo(PX(u), PY(v)) : c.moveTo(PX(u), PY(v)))); c.closePath(); c.clip();
-  c.lineCap = 'round'; c.lineWidth = Math.max(0.8, 1.6 * q);
+  c.lineCap = 'round'; c.lineWidth = 1.4;
+  const u0 = 52 / 1080, u1 = 244 / 1080;
   for (const d of dalga) {
-    d.u += d.vx * dt * 0.1; if (d.u > 244 / 1080) d.u = 52 / 1080;
-    const tw = Math.max(0, Math.sin(T * d.sp + d.ph)), x = PX(d.u), y = PY(d.v), L = d.l * 9 * q * (0.6 + 0.4 * tw);
-    c.globalAlpha = tw * (0.7 * gun + 0.55 * geceA);
-    c.strokeStyle = geceA > 0.5 ? '#cfe0ff' : '#fff6e0';
-    c.beginPath(); c.moveTo(x - L, y); c.quadraticCurveTo(x, y - 1.2 * q, x + L, y); c.stroke();
+    d.u += d.vx * dt / iw; if (d.u > u1) { d.u = u0; d.v = rnd(1044, 1093) / 1935; }
+    const tw = Math.max(0, Math.sin(T * d.sp + d.ph)), x = PX(d.u), y = PY(d.v), L = d.l * (0.55 + 0.45 * tw);
+    c.globalAlpha = tw * (0.85 * gun + 0.8 * geceA);
+    c.strokeStyle = geceA > 0.5 ? '#d8e6ff' : '#ffffff';
+    c.beginPath(); c.moveTo(x - L, y + 0.6); c.quadraticCurveTo(x, y - 1.6, x + L, y + 0.6); c.stroke();
   }
   c.restore();
 }
