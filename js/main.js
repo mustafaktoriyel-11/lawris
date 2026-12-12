@@ -581,9 +581,11 @@ function kediLib() {
   $('over').classList.toggle('kedisiz', lb && !kutla);
   if (kutla) $('overBubble').textContent = t('lib.kedi');
 }
-// v125 Temyiz: normal oyunda yanınca bir kez devam (◎15 ya da ödüllü reklam). Alttaki 5 satır silinir, 3 sn yavaşlama.
+// v125 Temyiz: normal oyunda yanınca bir kez devam (◎15 ya da ödüllü reklam).
+// v126 (kullanıcı: alttan 5 satır hızda işe yaramadı): yığının üst kısmı silinir, en çok TM_KALAN satır kalır; TM_YAVAS ms yavaşlama.
 // Günlük Dava / Liberati'de yok (aynı parçalar herkes için; Liberati'de puan denemeler boyunca birikir). Ölçümde yok.
 let temyizOldu = false, tmReklamSuruyor = false;
+const TM_KALAN = 6, TM_YAVAS = 10000;
 function olum() {
   if (daily || temyizOldu || OLCUM_ADRES || state !== 'play') { gameOver(); return; }
   state = 'temyiz';
@@ -591,6 +593,7 @@ function olum() {
   haptic.drop();
   maskotReset();
   temyizCiz();
+  deneme.temyiz('red');
   $('temyiz').hidden = false;
   $('tmOde').focus({ preventScroll: true });
 }
@@ -606,14 +609,10 @@ function temyizCiz() {
 function temyizEt() {
   temyizOldu = true;
   $('temyiz').hidden = true;
-  // alttaki 5 satır (gerekirse parça sığana dek daha fazlası) silinir
-  let n = 5;
-  const sil = () => { const rs = []; for (let y = ROWS - 1; y >= ROWS - n; y--) rs.push(y); return rs; };
-  while (n < ROWS && (() => { const g = board.grid.map((r) => r.slice()); const rs = sil(); const tmp = new Board(); tmp.grid = g.filter((_, y) => !rs.includes(y)); while (tmp.grid.length < ROWS) tmp.grid.unshift(Array(COLS).fill(null)); return tmp.collides(piece); })()) n++;
-  const rs = sil();
-  burst({ rows: rs, gold: true, kind: 'kanun', clear: true, cells: rs.map((y) => board.grid[y].slice()) });
-  board.removeRows(rs);
-  slowMs = 3000;
+  // yığının alttaki TM_KALAN satırı kalır, üstündeki dolu satırlar (yanmaya yol açan karışık kısım) silinir
+  const rs = []; for (let y = 0; y < ROWS - TM_KALAN; y++) if (board.grid[y].some(Boolean)) rs.push(y);
+  if (rs.length) { burst({ rows: rs, gold: true, kind: 'kanun', clear: true, cells: rs.map((y) => board.grid[y].slice()) }); board.removeRows(rs); }
+  slowMs = TM_YAVAS;
   state = 'play'; last = performance.now(); acc = 0; lockMs = 0;
   music.resume();
   sfx.lineClear(4, level, 'kanun', COLS / 2); haptic.lines(4);
@@ -623,6 +622,7 @@ function temyizEt() {
 $('tmOde').addEventListener('click', () => {
   if (state !== 'temyiz') return;
   if (!den.harca(den.TEMYIZ)) { temyizCiz(); return; }
+  deneme.temyiz('aureus');
   sfx.sikke(); haptic.sikke && haptic.sikke(); magazaYenile();
   temyizEt();
 });
@@ -633,7 +633,7 @@ $('tmReklam').addEventListener('click', async () => {
   let ok = false;
   try { ok = await sag($('tmReklam')); } catch (_) { ok = false; }
   tmReklamSuruyor = false;
-  if (ok && state === 'temyiz') temyizEt(); else temyizCiz();
+  if (ok && state === 'temyiz') { deneme.temyiz('reklam'); temyizEt(); } else temyizCiz();
 });
 $('tmVazgec').addEventListener('click', () => { if (state !== 'temyiz') return; $('temyiz').hidden = true; state = 'play'; gameOver(); });
 

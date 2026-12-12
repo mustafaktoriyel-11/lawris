@@ -67,7 +67,7 @@ function finish(cause) {
     go: c.go, gu: c.gu, hl: c.hl, hd: c.hd, sd: c.sd,
     dv: dec.length ? Math.round(dec.reduce((a, b) => a + b, 0) / dec.length) : 0, d9: Math.round(pctl(dec, 0.9)),
     hm: c.hmax, hi: Math.round(c.hi / 1000), hh: c.hs ? +(c.hsum / c.hs).toFixed(1) : 0, hx: c.hmx,
-    ch: c.ch, mk: c.mk, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
+    ch: c.ch, mk: c.mk, tm: c.tm, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
   };
   if (perf.n > 30) {
     g.pf = { fps: Math.round(1000 / (perf.sum / perf.n)), p5: Math.round(1000 / Math.max(1, histP(0.95))), lg: perf.long, w: Math.round(perf.worst), hp: perf.heapMax ? Math.round(perf.heapMax / 1048576) : 0 };
@@ -98,6 +98,13 @@ export const deneme = {
   },
   hold(old, copy) { if (!on || !cur) return; cur.hl++; keep = true; if (old && old._dn && copy) copy._dn = 1; },
   soft() { if (on && cur) cur.sd++; },
+  // v126 Temyiz: kart açıldığı andaki durum + seçim (aureus / reklam / red); oyun sonunda kaç sn daha yaşadığı hesaplanır
+  temyiz(secim) {
+    if (!on || !cur) return;
+    if (cur.tm) { cur.tm.s = secim; return; }
+    const s = snap();
+    cur.tm = { t: Math.round(pt / 1000), pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes, s: secim };
+  },
   lock(hard, gold, n) {
     if (!on || !cur) return;
     cur.dec.push(Math.min(60000, Math.round(pt - spawnPt)));
@@ -237,34 +244,40 @@ function gameLine(g, i) {
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}`;
+  if (g.tm) s += ` | temyiz ${mmss(g.tm.t)} ${pStage(g.tm.pl, g.tm.st)} ${g.tm.sp}ms yığın ${g.tm.sk} boşluk ${g.tm.ho} → ${g.tm.s}${g.tm.s !== 'red' ? ', sonra ' + mmss(Math.max(0, g.d - g.tm.t)) + ' yaşadı' : ''}`;
   if (g.mk && g.mk.length) s += ` | ⚑ ` + g.mk.map((k) => `${mmss(k[0])} ${pStage(k[1], k[2])} ${k[3]}ms yığın ${k[4]} boşluk ${k[5]} ${k[6]}p`).join('; ');
   return s;
 }
 export function buildReport() {
-  const games = [...log];
+  const hepsi = [...log];
   const L = [];
   const dt = new Date();
   L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
   L.push('Cihaz: ' + deviceInfo());
   const img = imgInfo(); if (img) L.push(img);
   if (cur) L.push('(devam eden oyun rapora dahil değil)');
-  if (!games.length) { L.push('Kayıtlı oyun yok.'); return L.join('\n'); }
-  const full = games.slice(-6), old = games.slice(0, -6);
+  if (!hepsi.length) { L.push('Kayıtlı oyun yok.'); return L.join('\n'); }
+  const full = hepsi.slice(-6), old = hepsi.slice(0, -6);
   L.push('', `Oyunlar (son ${full.length}, ayrıntılı):`);
   full.forEach((g, i) => L.push(gameLine(g, old.length + i + 1)));
   if (old.length) {
     L.push('', `Eski ${old.length} oyun (özet):`);
     old.forEach((g, i) => L.push(`#${i + 1} ${g.m === 'g' ? 'G' : 'N'} ${mmss(g.d)} ${g.sc}p ${pStage(g.ov.pl, g.ov.st)} ${g.r}sat ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk}${g.mk && g.mk.length ? ' ⚑' + g.mk.length : ''}`));
   }
-  // toplu
+  // toplu: v126 menüye çıkışla biten ve 15 sn'den kısa oyunlar (eski ölçüm oyunları dahil) özete katılmaz
+  const games = hepsi.filter((g) => g.ov.c !== 'çıkış' && g.d >= 15);
+  const disari = hepsi.length - games.length;
+  if (!games.length) { L.push('', 'Toplu: özete uygun oyun yok (' + disari + ' kısa/çıkış oyun dışarıda).'); return L.join('\n'); }
   const idx = games.map((g) => g.ov.pl * 3 + g.ov.st), avgI = idx.reduce((a, b) => a + b, 0) / idx.length;
   const av = Math.floor(avgI / 3), avSt = Math.round(avgI - av * 3);
-  L.push('', 'Toplu:');
+  L.push('', 'Toplu:' + (disari ? ` (${disari} kısa/çıkış oyun dışarıda)` : ''));
   L.push(`${games.length} oyun · ort. ulaşılan yer ${pStage(av, Math.min(2, avSt))} (${(avgI / 3 + 1).toFixed(1)}. mekân) · ortanca süre ${mmss(Math.round(median(games.map((g) => g.d))))} · ort. puan ${Math.round(games.reduce((a, g) => a + g.sc, 0) / games.length)} · ort. satır/dk ${(games.reduce((a, g) => a + (g.d ? g.r / (g.d / 60) : 0), 0) / games.length).toFixed(1)}`);
   const cnt = {}; games.forEach((g) => { const k = pStage(g.ov.pl, g.ov.st); cnt[k] = (cnt[k] || 0) + 1; });
   L.push('Ölümler: ' + Object.entries(cnt).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', '));
   const sp = games.map((g) => g.ov.sp);
   L.push(`Ölüm hızı ortanca ${Math.round(median(sp))} ms/satır · ölümde ort. yığın ${(games.reduce((a, g) => a + g.ov.sk, 0) / games.length).toFixed(1)}/18 · ort. karar ${(games.reduce((a, g) => a + g.dv, 0) / games.length / 1000).toFixed(1)} s`);
+  const tms = games.filter((g) => g.tm);
+  if (tms.length) { const sec = {}; tms.forEach((g) => { sec[g.tm.s] = (sec[g.tm.s] || 0) + 1; }); const ys = tms.filter((g) => g.tm.s !== 'red').map((g) => g.d - g.tm.t); L.push(`Temyiz: ${tms.length} kez · ` + Object.entries(sec).map(([k, v]) => `${k} x${v}`).join(', ') + (ys.length ? ` · sonra ortanca ${mmss(Math.round(median(ys)))} yaşadı` : '')); }
   const mks = games.reduce((a, g) => a + (g.mk ? g.mk.length : 0), 0);
   if (mks) { const mc = {}; games.forEach((g) => (g.mk || []).forEach((k) => { const q = pStage(k[1], k[2]); mc[q] = (mc[q] || 0) + 1; })); L.push(`⚑ Zorlandım: ${mks} işaret · ` + Object.entries(mc).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} x${v}`).join(', ')); }
   const pf = games.filter((g) => g.pf);
