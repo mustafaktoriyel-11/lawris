@@ -286,7 +286,8 @@ export class Renderer {
   resize(wCss, hCss) {
     // v102: çözünürlük en çok 2x. DPR 2,6 telefonda tahta tuvali 1034×1899 (2 M piksel) her kare yeniden çiziliyordu (45 fps, p5 20);
     // 2x'te 781×1434 (%43 daha az piksel), görsel fark gözle seçilmiyor.
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    // v115: düşük bellekli cihazda (J8, DPR 1,75) en çok 1,25x: boyanan piksel ~%49 az (J8 ölçümü: takılma dolgu kaynaklı), görüntü biraz yumuşar
+    this.dpr = Math.min(AZ ? 1.25 : 2, window.devicePixelRatio || 1);
     const aw = wCss * this.dpr, ah = hCss * this.dpr;
     this.s = Math.max(8, Math.floor(Math.min(aw / (COLS + 2 * COLW), ah / (ROWS + TOP + BOTTOM))));
     this.cv.width = Math.round(this.s * (COLS + 2 * COLW));
