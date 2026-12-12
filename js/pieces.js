@@ -477,7 +477,7 @@ function veins(cv, seed, s) {
   }
 }
 // Renkli sprite'tan bir kez türetilen mermer kabartma: sembol oyulmuş, dış kenar net gri çizgi + iç pah
-function buildMarble(src, seed, s) {
+function buildMarble(src, seed, s, type) {
   const w = src.width, h = src.height, out = mk(w, h), x = out.getContext('2d');
   x.drawImage(src, 0, 0);
   const img = x.getImageData(0, 0, w, h), a = img.data, N = w * h;
@@ -498,8 +498,12 @@ function buildMarble(src, seed, s) {
   let base = 128, acc = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= cnt / 2) { base = v; break; } }
   // oyma derinliği (0..1): taban tondan sapma (koyu ya da açık), hafif yumuşatılır
   const raw = new Float32Array(N), carve = new Float32Array(N);
-  for (let i = 0; i < N; i++) { if (a[i * 4 + 3] < 8) continue; raw[i] = dist[i] <= t * 1.6 ? 0 : Math.min(1, Math.abs(lum[i] - base) / 90); }
-  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
+  // v145: kalemde tüy parçanın neredeyse tamamını kaplıyor: oyma sığ tutulur (eskiden gövde diğer taşlardan koyu, tüy gri leke gibiydi)
+  const derin = type === 'kalem' ? 0.62 : 1;
+  for (let i = 0; i < N; i++) { if (a[i * 4 + 3] < 8) continue; raw[i] = dist[i] <= t * 1.6 ? 0 : Math.min(1, Math.abs(lum[i] - base) / 90) * derin; }
+  // v145: kanunda (LEX) küçük yazı yumuşatmayla bulanıyordu: yumuşatma yok
+  if (type === 'kanun') carve.set(raw);
+  else for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
     let sum = 0, wt = 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
       const X = px + dx, Y = py + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
@@ -516,7 +520,8 @@ function buildMarble(src, seed, s) {
     T -= 0.66 * Math.min(1, c0 * 2.1) + 0.75 * e;
     let r = mramp(T, 0, 0), g = mramp(T, 0, 1), b = mramp(T, 0, 2);
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
-    if (c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) { const k = Math.min(0.35, (c0 - 0.45) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }   // oluklarda çok ince altın
+    // oluklarda çok ince altın; v145: kalemin tüyü de diğer sembollerdeki gibi sıcak (altın) oyma tonu alır
+    if ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && c0 > 0.28)) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
     const d = dist[i];
     if (d <= t) { if (VIP) { r = VIP.edge[0]; g = VIP.edge[1]; b = VIP.edge[2]; } else { r = 0x70; g = 0x74; b = 0x72; } }
     else if (d <= t + 1.2) { r = r * 0.55 + 0xF6 * 0.45; g = g * 0.55 + 0xF8 * 0.45; b = b * 0.55 + 0xF6 * 0.45; }
@@ -533,7 +538,7 @@ const mcache = new Map();
 export function getMarbleSprite(type, rot, s) {
   const key = type + '|' + (rot & 3) + '|' + s;
   let cv = mcache.get(key);
-  if (!cv) { cv = buildMarble(getSprite(type, rot, false, s), hashStr(type) + 17 * (rot & 3), s); mcache.set(key, cv); }
+  if (!cv) { cv = buildMarble(getSprite(type, rot, false, s), hashStr(type) + 17 * (rot & 3), s, type); mcache.set(key, cv); }
   return cv;
 }
 // Sembolsüz düz mermer hücre (altın sütun etkisiyle oluşan dolgu)
