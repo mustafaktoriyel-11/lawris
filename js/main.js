@@ -38,6 +38,7 @@ const stageIdx = (r) => levelOf(r) * 3 + stageOf(r);
 const baseMs = (r) => { const i = stageIdx(r); return i < STAGE_MS.length ? STAGE_MS[i] : Math.max(GRAV_FLOOR, Math.round(STAGE_MS[STAGE_MS.length - 1] * Math.pow(ENDLESS_MUL, i - STAGE_MS.length + 1))); };
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LINE_SCORE = [0, 100, 300, 500, 800, 1200, 1800];
+const HIZ_K = 2;   // çabukluk puanı katsayısı
 const GOLD_TYPES = ['sutun', 'kanun'];   // yalnız Sütun ve Kanun altın olabilir
 const GOLD_CHANCE = 0.4;     // bu iki türden gelen parçanın altın olma şansı
 const GOLD_GUARANTEE = 6;    // 6 parçadır altın yoksa sıradaki Sütun/Kanun altın olur
@@ -268,8 +269,9 @@ function lockPiece(hard) {
     board.removeRows(full);
     const n = full.length;
     let pts = (LINE_SCORE[Math.min(n, LINE_SCORE.length - 1)]) * (level + 1);
-    // v122 çabukluk: düşürme tek başına puan getirmez; satır silen parçanın düşürüldüğü satırlar (yumuşak 1, sert 2) x (seviye + 1)
-    const hiz = (piece.dp || 0) * (level + 1);
+    // v122 çabukluk: düşürme tek başına puan getirmez; satır silen parçanın düşürüldüğü satırlar (yumuşak 1, sert 2) x (seviye + 1) x HIZ_K
+    // v123: HIZ_K 2 (bot ölçümü: en hızlı oyuncuda çabukluk, satır puanının ~%40'ı; Concilium'da toplam ~%+20)
+    const hiz = (piece.dp || 0) * (level + 1) * HIZ_K;
     if (hiz > 0) { pts += hiz; bonusYaz(hiz, full); }
     score += pts;
     if (n >= 3) flash(t(n >= 4 ? 'lion.4' : 'flash.verdict'), full);   // v99: 3 satır Hüküm!, 4 satır Emsal karar!; 1–2 satırda yazı yok
