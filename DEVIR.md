@@ -75,7 +75,8 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 ## v114 (12 Ara 03:05) — sade silme (kullanıcı seçti)
 - Düşük bellek kipinde (tarayıcının bildirdiği bellek ≤ 2 GB: pratikte 2–3 GB RAM'li Android'ler; iPhone'da Safari bildirmez, kip açılmaz) **kırıntı yok** (`render.js` drawBursts) ve **imza ışıması yok** (`fx.js` drawBurst `gl`; imza çizgisi, sarsıntı, parlama, Hüküm yazısı kalır). Kullanıcıya "hafif" (yarı kırıntı) seçeneği de sunuldu, "sade"yi seçti.
-- Sonraki: J8'de `?olcum=1` (imza/kırıntı adımları artık fark göstermemeli; aşamalı ≈ sabit) ve gerçek oyunda 3+ satırda ses kesilmesi kaldı mı.
+- **J8 v114 ölçümü (03:15):** hepsi açık %36 / (2) %18 (ölçüm gürültüsü ±10, ilk adım ısınma), imza/kırıntı adımları artık ~0 fark (zaten kapalı), silme −10 (önce −21/−24), hepsi kapalı %7. Aşamalı %36/%42/%48 (silme kapalı olan da aynı → fark silmeden değil). Aşamalı adımlarda ~14 satır/8 sn → adım başına ~2 mekân değişimi (yeni 1080×1920 görsel çözme + GPU'ya yükleme); gerçek oyunda mekân 1–2 dk'da bir değişir → ölçüm bunu ~10 kat abartıyor. 150 ms+ kare yalnız bir (mekân değişimi ön pişirmeden önce geldi, ölçüm yapaylığı). Ölçüm sonda olduğu için ısınma/ısıl kısma da olabilir.
+- Sonraki: kullanıcı gerçek oyunda 3+ satırda ses kesilmesini denemeli (asıl belirti). Kalan genel takılma (~%20–35) dolgu kaynaklı görünüyor (sahne −8, ızgara −6) → öneri: düşük bellek kipinde tahta tuvali DPR 1,75 → 1,25 (piksel %49 az, görüntü biraz yumuşar; `render.js` resize DPR sınırı).
 
 ## v113 (12 Ara 02:35) — J8 aşama geçişi
 - **J8 v112 ölçümü (02:09):** dnm yine 0. Sabit seviyede %32–43 takılma; **aşamalı adımlarda %62–67 (+25…+30), silme kapalıyken de aynı (+28)** → 3+ satır silmedeki tıkanma silme efektlerinden değil aşama geçişinden. 150 ms+ karelerde: `sahneRengi95–107` (aşama renk derecesi pişirme J8'de ~100 ms) ve `geçişBaşla` (1,8 sn çapraz solma: her kare birkaç tam boy sahne çizimi).
