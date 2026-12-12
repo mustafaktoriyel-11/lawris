@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v116** (v116 yerelde, gönderilmedi). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v117** (yerelde, gönderilmedi). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -72,6 +72,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v117 (12 Ara 03:50, yerelde) — Ayarlar > Grafik
+- Ayarlar panelinde **Grafik: Otomatik / Yüksek / Düşük** (Titreşim'in altında; etiket yanında Otomatik'te "(şu an düşük|yüksek)"; i18n `set.gfx*` 4 dil; CSS `.gf-sw`). Kayıt `lexstack.grafik`.
+- `00-android.js`: `__lsGrafikHesap/__lsGrafikAyarla`, `window.__lsGrafikSecim`, `__lsGrafikDusuk` (canlı okunur), `html.grafik-dusuk`, olay `lex-grafik`; test `?grafik=dusuk|yuksek|oto`.
+- Grafiğe bağlı (Düşük): tahta 1,25x çözünürlük, kırıntı yok, imza ışıması yok, aşama geçişi anlık (+ ön pişirme). **Bellek korumaları ayara bağlı değil** (`__lsAzBellek`: 24 kHz ses, oyunda menü tuvallerini bırakma, ön pişirme).
+- Otomatik: düşük bellekli cihazda Düşük; ayrıca oyunda (`main.js` `grafikIzle`) 40 sn oynanınca karelerin %30'undan fazlası 25 ms'yi aştıysa bir kez Düşük'e geçer (`lexstack.grafikOto=dusuk`, Yüksek'e kendiliğinden dönmez, ölçüm adresinde çalışmaz). Çözünürlük değişimi oyun sırasında değil, oyun bitince/duraklatınca uygulanır; Ayarlar'dan değişince hemen. Eşik (%30) J8 Yüksek ~%35–45, J8 Düşük ~%20–25, A35 ~%9 ölçümlerine göre; gerçek cihazda denenmedi.
+- iPhone deviceMemory vermez → Otomatik orada yalnız takılma ölçümüne bakar.
 
 ## v116 (yerelde) + J8 gerçek oyun sonucu (12 Ara 03:33)
 - **Kullanıcı J8'de v115 ile oynadı: ses hiç kesilmedi, takılma yok.** J8 işi büyük ölçüde çözüldü.

@@ -4,6 +4,28 @@
   try{var m=/[?&]azbellek=([01])(&|$)/.exec(location.search);window.__lsAzBellek=m?m[1]==='1':(navigator.deviceMemory>0&&navigator.deviceMemory<=2);
     if(window.__lsAzBellek)document.documentElement.classList.add('az-bellek');}catch(e){window.__lsAzBellek=false;}
 })();
+/* v117: grafik ayarı (Ayarlar > Grafik): 'oto' (varsayılan) / 'yuksek' / 'dusuk' → window.__lsGrafikDusuk (canlı okunur).
+   Oto: düşük bellekli cihazda ya da oyun ilk oyunlarda sürekli takıldıysa (main.js, kayıt lexstack.grafikOto) Düşük.
+   Bellek korumaları (24 kHz ses, oyunda menü tuvallerini bırakma) bu ayara bağlı DEĞİL: hep __lsAzBellek.
+   Test: ?grafik=dusuk|yuksek (kalıcı değil). Değişince 'lex-grafik' olayı. */
+(function(){
+  var ls=null;try{ls=window.localStorage}catch(e){}
+  var get=function(k){try{return ls?ls.getItem(k):null}catch(e){return null}};
+  var q=null;try{var m=/[?&]grafik=(dusuk|yuksek|oto)(&|$)/.exec(location.search);if(m)q=m[1]}catch(e){}
+  window.__lsGrafikHesap=function(){
+    var sec=q||get('lexstack.grafik')||'oto';if(sec!=='yuksek'&&sec!=='dusuk')sec='oto';
+    var oto=!!window.__lsAzBellek||get('lexstack.grafikOto')==='dusuk';
+    window.__lsGrafikSecim=sec;window.__lsGrafikOtoDusuk=oto;
+    window.__lsGrafikDusuk=sec==='dusuk'||(sec==='oto'&&oto);
+    try{document.documentElement.classList.toggle('grafik-dusuk',window.__lsGrafikDusuk)}catch(e){}
+  };
+  window.__lsGrafikAyarla=function(sec,otoKayit){
+    try{if(sec)ls.setItem('lexstack.grafik',sec);if(otoKayit)ls.setItem('lexstack.grafikOto',otoKayit)}catch(e){}
+    q=null;var eski=window.__lsGrafikDusuk;window.__lsGrafikHesap();
+    try{window.dispatchEvent(new CustomEvent('lex-grafik',{detail:{degisti:eski!==window.__lsGrafikDusuk}}))}catch(e){}
+  };
+  window.__lsGrafikHesap();
+})();
 /* Tek seferlik depolama göçü: eski 'lawris.*' anahtarlarını 'lexstack.*' adına taşır (modüllerden önce çalışır). */
 (function(){
   try{

@@ -70,6 +70,7 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 // v104 performans testi: oyun ekranı katmanlarını kapatma (yalnız adreste ?oyunkapat=… ya da ?olcum=1 otomatik ölçümü verirse; oyuncu görmez)
 // sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı; ayrı ayrı: parlama, imza, kirinti), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
 const AZ = !!window.__lsAzBellek;   // v111: düşük bellekli cihaz (00-android.js)
+const DUSUK = () => !!window.__lsGrafikDusuk;   // v117: Ayarlar > Grafik (Düşük ya da Otomatik→Düşük)
 export const KAPAT = new Set();
 export const OYUN_KATMAN = ['sahne', 'izgara', 'golge', 'parca', 'silme', 'cerceve', 'zemin', 'hud'];
 export function oyunKapat(list) {
@@ -128,12 +129,12 @@ export class Renderer {
     let T = td[lv];
     if (!T) T = td[lv] = { cur: stg, from: stg, t0: -1e9 };
     // v113: düşük bellekli cihazda (J8) aşama geçişi anında: 1,8 sn çapraz solma her karede birkaç tam boy sahne çizimi demekti (ölçüm: takılma %30 → %65)
-    else if (T.cur !== stg) { T.from = T.cur; T.cur = stg; T.t0 = REDUCED.matches || AZ ? -1e9 : now; }
+    else if (T.cur !== stg) { T.from = T.cur; T.cur = stg; T.t0 = REDUCED.matches || DUSUK() ? -1e9 : now; }
     const tk = Math.min(1, Math.max(0, (now - T.t0) / TOD_MS)), fading = tk < 1 && T.from !== T.cur;
     let sv = ss === 'ok' ? sahne.variants(lv, bw, bh, T.cur, fading ? [T.from] : null) : null;
     // v113: düşük bellekli cihazda sıradaki aşamanın rengi (J8'de ~100 ms) aşama değiştikten 1,5 sn sonra, silmeden önce pişirilir;
     // son aşamada sıradaki mekânın ilk aşaması. Böylece 3+ satır silmeyle aynı karede pişirme olmaz (ses kesiliyordu).
-    if (AZ && sv && !fading && T.pis !== T.cur) {
+    if ((AZ || DUSUK()) && sv && !fading && T.pis !== T.cur) {
       T.pis = T.cur; const cur = T.cur;
       clearTimeout(this._onPis);
       this._onPis = setTimeout(() => {
@@ -287,7 +288,7 @@ export class Renderer {
     // v102: çözünürlük en çok 2x. DPR 2,6 telefonda tahta tuvali 1034×1899 (2 M piksel) her kare yeniden çiziliyordu (45 fps, p5 20);
     // 2x'te 781×1434 (%43 daha az piksel), görsel fark gözle seçilmiyor.
     // v115: düşük bellekli cihazda (J8, DPR 1,75) en çok 1,25x: boyanan piksel ~%49 az (J8 ölçümü: takılma dolgu kaynaklı), görüntü biraz yumuşar
-    this.dpr = Math.min(AZ ? 1.25 : 2, window.devicePixelRatio || 1);
+    this.dpr = Math.min(DUSUK() ? 1.25 : 2, window.devicePixelRatio || 1);
     const aw = wCss * this.dpr, ah = hCss * this.dpr;
     this.s = Math.max(8, Math.floor(Math.min(aw / (COLS + 2 * COLW), ah / (ROWS + TOP + BOTTOM))));
     this.cv.width = Math.round(this.s * (COLS + 2 * COLW));
@@ -516,7 +517,7 @@ export class Renderer {
     for (let i = list.length - 1; i >= 0; i--) {
       const b = list[i], age = now - b.t0;
       if (age >= BURST_MS) { list.splice(i, 1); continue; }
-      if (b.cells && !REDUCED.matches && !AZ && !KAPAT.has('kirinti')) this.drawDebris(c, b, age);   // v114: düşük bellekli cihazda kırıntı yok
+      if (b.cells && !REDUCED.matches && !DUSUK() && !KAPAT.has('kirinti')) this.drawDebris(c, b, age);   // v114: düşük bellekli cihazda kırıntı yok
       if (!KAPAT.has('imza')) drawBurst(c, b, geo, age, !KAPAT.has('eskiimza'));
     }
   }
@@ -536,7 +537,7 @@ export class Renderer {
         if (!cell) return;
         const dx = (x + 0.5 - COLS / 2) / (COLS / 2);   // -1..1, tahta ortasına göre
         // v111: düşük bellekli cihazda (J8) hücre bölünmez: 4 kat az dönen parça
-        const pcs = AZ ? [[0, 0, 1, 1]] : kind === 'kilic' ? [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
+        const pcs = DUSUK() ? [[0, 0, 1, 1]] : kind === 'kilic' ? [[0, 0, 1, 0.5], [0, 0.5, 1, 0.5]] : [[0, 0, 0.5, 0.5], [0.5, 0, 0.5, 0.5], [0, 0.5, 0.5, 0.5], [0.5, 0.5, 0.5, 0.5]];
         for (const [u, v, w, h] of pcs) {
           let vx, vy, vr;
           if (kind === 'kilic') { const up = v === 0; vx = (up ? -1 : 1) * s * (2.2 + R() * 1.2); vy = (up ? -1.4 : 0.6) * s * (1 + R() * 0.5); vr = (up ? -1 : 1) * (0.6 + R() * 0.8); }

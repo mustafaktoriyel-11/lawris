@@ -283,7 +283,6 @@ function glowCiz(c, b, g, age, sig, gl) {
 }
 
 // hizli: imza gölgeleri her şekil için ayrı bulanıklaştırılmaz; tek düşük çözünürlüklü ışıma katmanı altına eklenir (oyun tahtası)
-const AZ = typeof window !== 'undefined' && !!window.__lsAzBellek;   // v114: düşük bellekli cihaz (00-android.js)
 export function drawBurst(c, b, g, age, hizli) {
   const s = g.s, a = clamp01(age / STRIP_MS), k = 1 - a, col = b.gold ? '255,214,110' : '255,244,214';
   const red = REDUCED.matches, sig = b.kind === 'sutun' && !b.cols ? sigSutunRow : b.kind && SIG[b.kind];
@@ -300,7 +299,7 @@ export function drawBurst(c, b, g, age, hizli) {
   }
   c.restore();
   if (!red && sig) {
-    const gl = hizli && !AZ && sig !== sigSutunRow && GLOW[b.kind];   // v114: düşük bellekli cihazda imza ışıması yok (çizgisi kalır)
+    const gl = hizli && !window.__lsGrafikDusuk && sig !== sigSutunRow && GLOW[b.kind];   // v114: düşük bellekli cihazda imza ışıması yok (çizgisi kalır)
     if (gl) glowCiz(c, b, g, age, sig, gl);
     c.save(); if (hizli) SH = 0; try { sig(c, b, g, age); } finally { SH = 1; } c.restore();
   }

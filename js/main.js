@@ -588,8 +588,34 @@ function gameOver() {
 }
 
 const menuEl = document.getElementById('menu');
+// v117: grafik ayarı. Otomatik'te, oyun en az 40 sn oynanınca karelerin %30'undan fazlası geç geldiyse bir kez Düşük'e geçer
+// (kayıt lexstack.grafikOto; Yüksek'e kendiliğinden dönmez). Çözünürlük değişikliği oyun sırasında değil, oyun bitince uygulanır.
+const OLCUM_ADRES = /[?&]olcum=1(&|$)/.test(location.search);
+const grf = { n: 0, gec: 0, bekle: false };
+function grafikIzle(dt) {
+  if (OLCUM_ADRES || window.__lsGrafikSecim !== 'oto' || window.__lsGrafikOtoDusuk || dt >= 100) return;
+  grf.n++; if (dt > 25) grf.gec++;
+  if (grf.n >= 2400) {   // ~40 sn oyun (60 Hz)
+    if (grf.gec / grf.n > 0.3) window.__lsGrafikAyarla(null, 'dusuk');
+    grf.n = 0; grf.gec = 0;
+  }
+}
+// Ayarlar > Grafik satırı
+function grafikGoster() {
+  const sec = window.__lsGrafikSecim || 'oto';
+  for (const b of document.querySelectorAll('[data-gf]')) b.setAttribute('aria-checked', String(b.dataset.gf === sec));
+  const not = $('grafikNot');
+  if (not) not.textContent = sec === 'oto' ? t('set.gfxNow', { v: t(window.__lsGrafikDusuk ? 'set.gfxLow' : 'set.gfxHigh').toLocaleLowerCase(document.documentElement.lang || undefined) }) : '';
+}
+for (const b of document.querySelectorAll('[data-gf]')) b.addEventListener('click', () => { window.__lsGrafikAyarla(b.dataset.gf); haptic.lock(); });
+window.addEventListener('lex-grafik', grafikGoster);
+onLang(grafikGoster);
+grafikGoster();
+window.addEventListener('lex-grafik', (e) => { if (e.detail && e.detail.degisti) { if (state === 'play') grf.bekle = true; else layoutSoon(); } });
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
+  if (state === 'play' && piece) grafikIzle(dt);
+  else if (grf.bekle) { grf.bekle = false; layoutSoon(); }
   tickColors(dt);
   deneme.frame(t, state === 'play' && !!piece);
   if (state === 'play' && piece) {
