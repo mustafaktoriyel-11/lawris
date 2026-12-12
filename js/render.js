@@ -1,7 +1,7 @@
 // Lex Stack - çizim
 import { COLS, ROWS } from './board.js';
 import { THEME as TH, levelFade, ZEMIN } from './theme.js';
-import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C } from './pieces.js';
+import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR } from './pieces.js';
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
@@ -611,7 +611,7 @@ export class Renderer {
       else if (d === 3) c.fillRect(x + o, y, th, s); else c.fillRect(x + s - o - th, y, th, s);
     };
     c.save(); c.beginPath(); c.rect(x, y, s, s); c.clip();
-    if (m) { c.fillStyle = 'rgba(250,247,238,0.5)'; strip(t, 1.2); c.fillStyle = '#7A7263'; strip(0, t); }
+    if (m) { c.fillStyle = 'rgba(250,247,238,0.5)'; strip(t, 1.2); c.fillStyle = TAS_KENAR; strip(0, t); }
     else { c.fillStyle = 'rgba(6,8,22,0.85)'; strip(0, t); }
     c.restore();
   }
@@ -670,8 +670,20 @@ export class Renderer {
     const colH = H - this.by - BOTTOM * s;
     // taş tonları: tema rengi biraz sıcak mermere çekilir; ışık beyaza, gölge sıcak kahveye karışır.
     // m: mermer → bronz (mat, parlak altın parçalardan ayrı dursun), g: başlık/kaide halkalarına yaldız
-    const base = mix(mix(TH.f, '#DCCBA8', 0.3), '#9C7742', m);
-    const L0 = mix('#FFFBF0', '#FFE3A0', m), D0 = mix('#3B2C1C', '#23150A', m);
+    const F = VIP && VIP.frame;   // VIP tema malzemesi (ör. çini); yoksa mermer → bronz
+    const base = F ? mix(F.base, F.mBase, m) : mix(mix(TH.f, '#DCCBA8', 0.3), '#9C7742', m);
+    const L0 = F ? mix(F.L0, F.mL0, m) : mix('#FFFBF0', '#FFE3A0', m), D0 = F ? mix(F.D0, F.mD0, m) : mix('#3B2C1C', '#23150A', m);
+    const mot = F ? mix(F.motif, F.mMotif, m) : null;
+    // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
+    const karo = (x, y, w, h) => {
+      c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
+      const cx0 = x + w / 2, cy0 = y + h / 2, r = Math.min(w, h) * 0.3;
+      c.fillStyle = mot; c.beginPath(); c.moveTo(cx0, cy0 - r); c.lineTo(cx0 + r * 0.8, cy0); c.lineTo(cx0, cy0 + r); c.lineTo(cx0 - r * 0.8, cy0); c.closePath(); c.fill();
+      if (g > 0) { c.strokeStyle = 'rgba(226,186,84,' + (0.9 * g).toFixed(3) + ')'; c.lineWidth = px; c.stroke(); }
+      c.fillStyle = F.dot; c.beginPath(); c.arc(cx0, cy0, r * 0.32, 0, Math.PI * 2); c.fill();
+      c.fillStyle = mot; const q = Math.min(w, h) * 0.2;
+      for (const [qx, qy, a0] of [[x, y, 0], [x + w, y, 0.5], [x + w, y + h, 1], [x, y + h, 1.5]]) { c.beginPath(); c.moveTo(qx, qy); c.arc(qx, qy, q, a0 * Math.PI, (a0 + 0.5) * Math.PI); c.closePath(); c.fill(); }
+    };
     const lt = (k) => mix(base, L0, k), dk = (k) => mix(base, D0, k);
     const gl = (k) => mix(lt(k), '#F2CF72', 0.75 * g), gk = (k) => mix(dk(k), '#8A6414', 0.75 * g), gb = mix(base, '#D4AC45', 0.75 * g);
     const vgrad = (y0, y1, stops) => { const gr = c.createLinearGradient(0, y0, 0, y1); for (const [o, col] of stops) gr.addColorStop(o, col); return gr; };
@@ -711,7 +723,10 @@ export class Renderer {
     }
     const fy = eY + 0.27 * s, fh = eH - 0.27 * s;   // arşitrav
     c.fillStyle = vgrad(fy, fy + fh, [[0, base], [0.5, lt(0.15)], [1, dk(0.18)]]); c.fillRect(0, fy, W, fh);
-    line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
+    if (F) { // arşitravda küçük kobalt-firuze dörtgen dizisi
+      const yy = fy + fh * 0.5, r = fh * 0.28, st = r * 3.2;
+      for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
+    } else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
     if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
     c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
 
@@ -738,8 +753,16 @@ export class Renderer {
       // gövde: soldan ışık alan silindir
       c.fillStyle = hgrad(L, R, [[0, dk(0.35)], [0.22, lt(0.35)], [0.42, lt(0.15)], [0.75, dk(0.12)], [1, dk(0.45)]]);
       c.fillRect(L, sy0, R - L, sy1 - sy0);
+      if (F) { // çini kaplı gövde: kare karolar, üstüne silindir gölgesi
+        const tw = R - L, n = Math.max(1, Math.round((sy1 - sy0) / tw)), th = (sy1 - sy0) / n;
+        c.save(); c.beginPath(); c.rect(L, sy0, tw, sy1 - sy0); c.clip();
+        for (let i = 0; i < n; i++) karo(L, sy0 + i * th, tw, th);
+        c.fillStyle = hgrad(L, R, [[0, 'rgba(' + F.shade + ',0.42)'], [0.22, 'rgba(255,255,255,0.18)'], [0.45, 'rgba(255,255,255,0)'], [0.78, 'rgba(' + F.shade + ',0.12)'], [1, 'rgba(' + F.shade + ',0.48)']]);
+        c.fillRect(L, sy0, tw, sy1 - sy0);
+        c.restore();
+      }
       // oluklar: her oluğun solunda gölge, sağında ışık; kenarlara doğru daralır
-      const n = 5;
+      const n = F ? 0 : 5;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
         const fw = Math.max(1, s * 0.055 * edge);
@@ -775,6 +798,10 @@ export class Renderer {
     // taş derzleri
     c.strokeStyle = 'rgba(40,25,10,0.25)'; c.lineWidth = px;
     for (let x = s * 1.5, i = 0; x < W; x += s * 1.8, i++) { line(x, ky + 0.05 * s, x, ky + kh * 0.45, 'rgba(40,25,10,0.22)', px); line(x + s * 0.9, ky + kh * 0.45 + px, x + s * 0.9, ky + kh, 'rgba(40,25,10,0.22)', px); }
+    if (F) { // stilobat üst basamağında karo şeridi
+      const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
+      for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);
+    }
     c.fillStyle = C.goldD; c.fillRect(this.bx, this.by - 0.05 * s, COLS * s, 0.05 * s);
   }
 

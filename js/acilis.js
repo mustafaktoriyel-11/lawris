@@ -9,7 +9,7 @@ import { haptic } from './haptic.js';
 const root = document.documentElement;
 const ov = document.getElementById('acilis');
 const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 5000;   // ms
+const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 6500;   // ms
 
 function kapat() {
   root.classList.remove('acilis', 'ac-net');
@@ -33,15 +33,32 @@ else {
   const sinir = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
   // (2) Başlat: açılış ekranı kalktı + logo katmanları çözüldü
+  const carp = () => {
+    logo.classList.add('sars');
+    try { sfx.hardDrop('kanun', 6); } catch (_) { /* ses hazır değil */ }
+    try { haptic.lock(); } catch (_) { /* yoksay */ }
+  };
   const basla = () => {
     if (basladi || bitiyor) return;
     basladi = true; t0 = performance.now();
     root.classList.add('ac-basla');
-    if (!az) sesTm = setTimeout(() => {
-      logo.classList.add('sars');
-      try { sfx.hardDrop('kanun', 6); } catch (_) { /* ses hazır değil */ }
-      try { haptic.lock(); } catch (_) { /* yoksay */ }
-    }, CARPMA);
+    if (!az) sesTm = setTimeout(carp, CARPMA);
+    // v130: J8'de A'nın düşüşü görünmüyordu: animasyon başlar başlamaz ana iş parçacığı tıkanınca ilk görünen kare inmiş hâl oluyordu.
+    // Çarpmadan önce 150 ms'den uzun bir kare boşluğu olursa animasyon ve çarpma sesi baştan başlar (en çok 2 kez).
+    if (!az) {
+      let son = performance.now(), yeniden = 0;
+      const izle = () => {
+        if (bitiyor) return;
+        const now = performance.now();
+        if (now - son > 150 && now - t0 < CARPMA && yeniden < 2) {
+          yeniden++; t0 = now; clearTimeout(sesTm); sesTm = setTimeout(carp, CARPMA);
+          for (const an of logo.getAnimations ? logo.getAnimations({ subtree: true }) : []) try { an.currentTime = 0; } catch (_) { /* yoksay */ }
+        }
+        son = now;
+        if (now - t0 < CARPMA) requestAnimationFrame(izle);
+      };
+      requestAnimationFrame(izle);
+    }
     // (3) menü hazır ve animasyon bitmiş olunca
     sinir(Promise.all([gorsel(), yukle((document.querySelector('.mm-title img') || {}).src || 'img/logo-lexstack.svg'), document.fonts ? document.fonts.ready : null]), 3000)
       .then(() => setTimeout(() => bitir(false), az ? 200 : Math.max(0, A_SON + BEKLE - gecen())));
@@ -49,8 +66,14 @@ else {
   // Sayfa açılırken ana iş parçacığı meşgul (modüller, ses, sprite'lar): perde + logolar hazır olunca bir de boş anı bekle ki ilk kareler takılmasın
   const bos = () => new Promise((r) => { const ri = window.requestIdleCallback; if (ri) ri(() => r(), { timeout: 450 }); else setTimeout(r, 120); });
   const kare = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+  // v130: üst üste 3 akıcı kare (< 50 ms) görmeden başlama (en çok 1,5 sn bekler): yavaş telefonda açılış işleri sürerken düşüş kaçmasın
+  const akici = () => new Promise((r) => {
+    const bas = performance.now(); let son = bas, iyi = 0;
+    const f = () => { const now = performance.now(); iyi = now - son < 50 ? iyi + 1 : 0; son = now; if (iyi >= 3 || now - bas > 1500) r(); else requestAnimationFrame(f); };
+    requestAnimationFrame(f);
+  });
   sinir(Promise.all([window.__lsSplash || null, ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null))]), 2500)
-    .then(bos).then(kare).then(basla);
+    .then(bos).then(kare).then(akici).then(basla);
 
   // (3) logo yerine çıkar (zemin bordo kalır) -> (4) zemin söner, menü netleşir
   const bitir = (hizli) => {

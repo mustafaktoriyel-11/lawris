@@ -61,6 +61,36 @@ if (ISLEM === 'pirinc') {
 }
 const GOLDEN = { main: C.gold, dark: C.goldD, acc: C.ink, accD: '#A89C74', grip: C.goldD, gripD: '#5E4A0C', gem: C.bordo };
 
+// ---------- VIP temalar (taslak, 12 Ara): parça renkleri + kilitli taş malzemesi ----------
+// Kurallar: semboller değişmez; her parça ayırt edilebilir renkte kalır; altın parçalar (GOLDEN) her temada altın.
+// ramp: kilitli taşın koyu→orta→açık tonu (oyulan sembol koyu uca düşer); edge: taş dış hattı; ring: düşen parçanın [dış, iç] kenarı.
+const VIP_TEMA = {
+  // Constantinopolis: İznik çinisi. Mercan kırmızısı, firuze, sırlı beyaz, kum, zümrüt, kobalt, patlıcan moru.
+  // Kilitli taşlar sırlı beyaz çini, semboller kobalt mavisi; düşen parça altın kenarlı.
+  constantinopolis: {
+    pal: {
+      tokmak: { main: '#A3352C', dark: '#45100C', acc: '#E8C25A' },
+      terazi: { main: '#2E9FA2', dark: '#0E4547', acc: '#123A66', pivot: C.gold },
+      sutun: { main: '#EEF1EE', dark: '#8C9AAC', acc: '#2A4B9B' },
+      kanun: { main: '#D9C89D', dark: '#85734B', acc: '#2A4B9B', accD: '#14265A' },
+      paragraf: { main: '#2E7B4B', dark: '#0E3820', acc: C.gold },
+      kilic: { main: '#2747A0', dark: '#0D1B48', acc: '#F1F3F5', hilt: C.gold },
+      kalem: { main: '#6B3A79', dark: '#291133', acc: '#F4ECD6', ring: '#D9A93A' },
+    },
+    ramp: [[0x1B, 0x33, 0x7C], [0x93, 0xAC, 0xD6], [0xF2, 0xF4, 0xEF]],
+    edge: [0x1A, 0x2B, 0x60], hi: [0xFF, 0xFF, 0xFF], veins: false, tint: {},
+    ring: ['rgba(8,18,52,0.9)', '#E8C25A'],
+    plain: ['#F3F5F1', '#D9E1EA'],
+    // oyun çerçevesi (render.js _paintFrame): sırlı beyaz çini, kobalt desen, firuze nokta; m (8+ kademe) zemini kobalta, deseni altına çeker
+    frame: { base: '#E6ECF1', L0: '#FFFFFF', D0: '#14234C', mBase: '#22408C', mL0: '#B9CBEF', mD0: '#0A1230',
+      motif: '#2447A0', mMotif: '#D9B04A', dot: '#33A8A5', shade: '12,22,58' },
+  },
+};
+export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
+if (VIP) for (const k in VIP.pal) Object.assign(PAL[k], VIP.pal[k]);
+// kilitli taş dış hattı (render.js cutEdge de kullanır)
+export const TAS_KENAR = VIP ? '#' + VIP.edge.map((v) => v.toString(16).padStart(2, '0')).join('') : '#7A7263';
+
 function rr(c, x, y, w, h, r) {
   c.beginPath();
   c.moveTo(x + r, y);
@@ -425,7 +455,7 @@ export function clearSpriteCache() { cache.clear(); mcache.clear(); acache.clear
 
 // ---------- Mermer kabartma (kilitli parçalar) ----------
 export const MERMER = typeof location === 'undefined' || !/[?&]mermer=0/.test(location.search);
-const MRAMP = [[0x84, 0x86, 0x84], [0xC4, 0xC8, 0xC6], [0xE6, 0xE9, 0xE8]];   // serin, hafif soguk mermer: aktif (sicak bronz) parcadan ayrisir
+const MRAMP = VIP ? VIP.ramp : [[0x84, 0x86, 0x84], [0xC4, 0xC8, 0xC6], [0xE6, 0xE9, 0xE8]];   // serin, hafif soguk mermer: aktif (sicak bronz) parcadan ayrisir
 function mramp(t, o, i) {
   t = t < 0 ? 0 : t > 1 ? 1 : t;
   const k = t < 0.5 ? 0 : 1, f = t < 0.5 ? t * 2 : (t - 0.5) * 2, A = MRAMP[k], B = MRAMP[k + 1];
@@ -488,12 +518,13 @@ function buildMarble(src, seed, s) {
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
     if (c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) { const k = Math.min(0.35, (c0 - 0.45) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }   // oluklarda çok ince altın
     const d = dist[i];
-    if (d <= t) { const k = 1; r = 0x70 * k; g = 0x74 * k; b = 0x72 * k; }
+    if (d <= t) { if (VIP) { r = VIP.edge[0]; g = VIP.edge[1]; b = VIP.edge[2]; } else { r = 0x70; g = 0x74; b = 0x72; } }
     else if (d <= t + 1.2) { r = r * 0.55 + 0xF6 * 0.45; g = g * 0.55 + 0xF8 * 0.45; b = b * 0.55 + 0xF6 * 0.45; }
     else if (d <= t + 2.4) { r *= 0.96; g *= 0.96; b *= 0.96; }
     a[o] = r; a[o + 1] = g; a[o + 2] = b;
   }
   x.putImageData(img, 0, 0);
+  if (VIP && VIP.veins === false) return out;
   const vn = mk(w, h); veins(vn, seed, s);
   x.globalCompositeOperation = 'source-atop'; x.drawImage(vn, 0, 0); x.globalCompositeOperation = 'source-over';
   return out;
@@ -511,12 +542,12 @@ export function getPlainMarble(s, k) {
   let cv = mcache.get(key);
   if (cv) return cv;
   cv = mk(s, s); const c = cv.getContext('2d'), t = Math.max(1, s * 0.055);
-  const g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, '#E9ECEA'); g.addColorStop(1, '#D0D4D1');
+  const g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, VIP ? VIP.plain[0] : '#E9ECEA'); g.addColorStop(1, VIP ? VIP.plain[1] : '#D0D4D1');
   c.fillStyle = g; c.fillRect(0, 0, s, s);
-  veins(cv, 91 + (k & 3) * 13, s);
+  if (!(VIP && VIP.veins === false)) veins(cv, 91 + (k & 3) * 13, s);
   c.fillStyle = 'rgba(255,252,244,0.55)'; c.fillRect(t, t, s - 2 * t, t * 0.9); c.fillRect(t, t, t * 0.9, s - 2 * t);
   c.fillStyle = 'rgba(120,112,96,0.28)'; c.fillRect(t, s - t * 1.9, s - 2 * t, t * 0.9); c.fillRect(s - t * 1.9, t, t * 0.9, s - 2 * t);
-  c.strokeStyle = '#7A7263'; c.lineWidth = t * 1.1; c.strokeRect(t * 0.55, t * 0.55, s - t * 1.1, s - t * 1.1);
+  c.strokeStyle = TAS_KENAR; c.lineWidth = t * 1.1; c.strokeRect(t * 0.55, t * 0.55, s - t * 1.1, s - t * 1.1);
   mcache.set(key, cv); return cv;
 }
 
@@ -524,7 +555,7 @@ export const COLORS = C;
 
 // ---------- Aktif (dusen) parca: sicak bronz ton + net bronz dis hat ----------
 const acache = new Map();
-const TINT = { kanun: 'rgba(196,112,34,0.42)', terazi: 'rgba(190,118,44,0.58)' };
+const TINT = VIP ? VIP.tint : { kanun: 'rgba(196,112,34,0.42)', terazi: 'rgba(190,118,44,0.58)' };
 export function activeSprite(type, rot, golden, s) {
   const key = type + '|' + (rot & 3) + '|' + (golden ? 1 : 0) + '|' + s;
   let o = acache.get(key); if (o) return o;
@@ -538,7 +569,7 @@ export function activeSprite(type, rot, golden, s) {
     for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; tc.drawImage(base, pad + Math.cos(a) * r, pad + Math.sin(a) * r); }
     tc.globalCompositeOperation = 'source-in'; tc.fillStyle = col; tc.fillRect(0, 0, tmp.width, tmp.height); return tmp;
   };
-  rc.drawImage(dil(ow, 'rgba(70,38,6,0.9)'), 0, 0);                    // koyu bronz dis kenar
-  rc.drawImage(dil(Math.max(1, ow * 0.62), golden ? '#FFF2B0' : '#F0B445'), 0, 0);   // parlak bronz/altin serit
+  rc.drawImage(dil(ow, VIP ? VIP.ring[0] : 'rgba(70,38,6,0.9)'), 0, 0);                    // koyu bronz dis kenar
+  rc.drawImage(dil(Math.max(1, ow * 0.62), golden ? '#FFF2B0' : VIP ? VIP.ring[1] : '#F0B445'), 0, 0);   // parlak bronz/altin serit
   o = { body, ring, pad }; acache.set(key, o); return o;
 }

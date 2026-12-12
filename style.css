@@ -1411,3 +1411,50 @@ html.ok-silme #flash { display: none; }
 .gf-sw { display: flex; width: 100%; padding: 3px; gap: 3px; border-radius: 999px; background: rgba(0,0,0,.22); border: 1px solid rgba(240,196,106,.3); box-sizing: border-box; }
 .gf-sw button { flex: 1 1 0; min-height: 34px; padding: 0 4px; border: 0; border-radius: 999px; background: none; color: #e8d3ae; font: 400 .8em Georgia, serif; letter-spacing: .02em; cursor: pointer; }
 .gf-sw button[aria-checked="true"] { color: #2a1606; background: linear-gradient(#f6dc8e, #d9a93f); box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 1px 2px rgba(0,0,0,.4); }
+
+/* =====================================================================
+   VIP tema: Constantinopolis (taslak, 12 Ara) — html.vip-constantinopolis (?vip=constantinopolis)
+   İznik çinisi: lacivert/kobalt sırlı levhalar, firuze iç hat, altın kenar ve köşebentler aynı kalır (ana eylem düğmesi altın).
+   ===================================================================== */
+html.vip-constantinopolis.ui-mix .overlay:not(#menu) {
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(190,225,255,.16), transparent 65%),
+    var(--noise),
+    linear-gradient(172deg, #24448f 0%, #18306c 45%, #0c1838 100%);
+  box-shadow: 0 0 0 100vmax rgba(3,6,18,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(5,10,30,.6), inset 0 0 0 5px rgba(64,184,180,.7), inset 0 1px 0 6px rgba(200,230,255,.05);
+}
+html.vip-constantinopolis.ui-mix #azat.overlay, html.vip-constantinopolis.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(3,6,18,.18), 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 4px rgba(5,10,30,.6), inset 0 0 0 5px rgba(64,184,180,.7);
+}
+html.vip-constantinopolis.ui-mix .overlay:not(#menu) button.big { color: #0e1a44; text-shadow: 0 1px 0 rgba(255,244,210,.55); box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(5,10,30,.6), 0 0 0 4px rgba(64,184,180,.45), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-constantinopolis.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(64,184,180,.10); box-shadow: inset 0 0 12px rgba(64,184,180,.18); }
+html.vip-constantinopolis.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(190,225,255,.14), transparent 65%), linear-gradient(172deg, #24448f 0%, #18306c 45%, #0c1838 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(5,10,30,.6), inset 0 0 0 5px rgba(64,184,180,.65);
+}
+/* üst şerit: sırlı lacivert levha, firuze iç hat, altın kenar */
+html.vip-constantinopolis.ui-mix {
+  --plate: linear-gradient(180deg, rgba(200,230,255,.12), rgba(200,230,255,0) 45%), linear-gradient(180deg, #213e84 0%, #172e66 55%, #0e1d45 100%);
+  --plate-sh: inset 0 0 0 3px rgba(5,10,30,.55), inset 0 0 0 4px rgba(64,184,180,.6), 0 0 0 2px rgba(2,4,12,.6), 0 6px 16px rgba(0,0,0,.55);
+}
+html.vip-constantinopolis.ui-mix:not(.rails) #hud .box { border-left-color: rgba(3,8,24,.6); box-shadow: inset 1px 0 0 rgba(150,210,230,.16); }
+html.vip-constantinopolis.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+html.vip-constantinopolis.ui-mix #hud .lbl, html.vip-constantinopolis.ui-mix #hud .sub { color: #bfe3e2; }
+html.vip-constantinopolis.ui-mix #hold, html.vip-constantinopolis.ui-mix #next, html.vip-constantinopolis.ui-mix #next2, html.vip-constantinopolis.ui-mix #next3,
+html.vip-constantinopolis.ui-mix #holdBox.empty canvas {
+  border-color: rgba(64,184,180,.45); background: radial-gradient(120% 120% at 50% 35%, #142650 0%, #0a1430 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(150,210,230,.12), 0 1px 0 rgba(150,210,230,.14);
+}
+/* oyun düğmeleri: kobalt çini sikke, firuze iç halka; döndür altın kalır */
+html.vip-constantinopolis.ui-mix #pad button:not(.rot), html.vip-constantinopolis.ui-mix #hud button {
+  color: #f3e3a6; background: radial-gradient(circle at 50% 28%, #3f62b8 0%, #233f86 48%, #0f1d47 100%);
+  box-shadow: inset 0 2px 0 rgba(200,230,255,.4), inset 0 -4px 7px rgba(0,0,0,.45), 0 0 0 3px rgba(2,4,12,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-constantinopolis.ui-mix #pad button:not(.rot)::before { border-color: rgba(64,184,180,.6); }
+html.vip-constantinopolis.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #34529c 0%, #1c3470 50%, #0b1638 100%); }
+html.vip-constantinopolis.ui-mix #pad button.rot { color: #0e1a44; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(2,4,12,.55), 0 0 0 4px rgba(64,184,180,.5), 0 6px 14px rgba(0,0,0,.55); }

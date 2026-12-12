@@ -3,7 +3,7 @@
   "appName": "Lex Stack",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#190A0E"
+    "backgroundColor": "#46191E"
   },
   "plugins": {
     "SystemBars": {

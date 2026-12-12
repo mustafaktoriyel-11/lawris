@@ -96,6 +96,16 @@
   };
   window.__lsMevsim();
 })();
+/* VIP tema (taslak, 12 Ara): arayüz + parça renkleri + çerçeve malzemesi. Şimdilik yalnız test adresiyle: ?vip=constantinopolis (kalıcı; ?vip=0 kapatır).
+   <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur. Satın alma/Hazine bağlantısı onaydan sonra. */
+(function(){
+  var V=['constantinopolis'],v='';
+  try{var q=/[?&]vip=([a-z0-9]+)/.exec(location.search);
+    if(q){v=V.indexOf(q[1])>=0?q[1]:'';localStorage.setItem('lexstack.vipTest',v);}else v=localStorage.getItem('lexstack.vipTest')||'';
+    if(V.indexOf(v)<0)v='';}catch(e){}
+  window.__lsVip=v;
+  if(v){try{document.documentElement.classList.add('vip','vip-'+v);}catch(e){}}
+})();
 
 /* Günün saati: ana menü resminin ışığı cihazın yerel saatine uyar (html.saat-sabah|gun|aksam|gece).
    06:00-10:00 sabah, 10:00-16:30 gün, 16:30-19:30 akşam (resmin kendi gün batımı), 19:30-06:00 gece; kışın (html.kis) 07-10 / 10-16 / 16-18 / 18-07. Test: ?saat=sabah|gun|aksam|gece.

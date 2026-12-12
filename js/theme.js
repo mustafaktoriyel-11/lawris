@@ -41,6 +41,9 @@ export function setLevelColors(level, instant) {
   if (THEME.name !== 'b') return;
   const target = (isNight() && EXTRA_NIGHT[level]) || EXTRA_COLORS[level] || LEVEL_COLORS[sceneOf(level)];
   fromLv = toLv; toLv = sceneOf(level); if (instant) fromLv = toLv;
+  // v130: düşük bellekli cihazda / Orta grafikte zemin rengi anında değişir. 1,5 sn'lik geçişte --bg her karede değişince
+  // bütün sayfanın stili yeniden hesaplanıyor, gövde zemini yeniden boyanıyor ve çerçeve (alınlık rengi) her karede yeniden çiziliyordu (J8 mekân geçişi takılması).
+  if (!instant) try { if (window.__lsAzBellek || window.__lsGrafikDusuk) instant = true; } catch (_) { /* yoksay */ }
   from = { bg: THEME.bg, grid: THEME.grid }; to = target; t = instant ? 1 : 0;
   if (instant) apply(target.bg, target.grid);
 }

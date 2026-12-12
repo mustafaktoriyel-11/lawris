@@ -11,6 +11,16 @@ let on = false, cfg = null, cur = null, log = [];
 const OLCUM = typeof location !== 'undefined' && /[?&]olcum=1(&|$)/.test(location.search);
 let pt = 0, spawnPt = 0, keep = false, lastRaf = 0, wasPlaying = false, sampAcc = 0;
 let hist = null, perf = null;
+// v130: uzun karelerin (100 ms+) nedeni: kareden önceki 1,2 sn içindeki son olay işareti (main/render/sahne'nin ?fps=1 işaretleri)
+// öncelik: sahne pişirme (300 ms içinde) > satır silme (1,2 sn) > diğer işaretler (1,2 sn) > olaysız
+const sonOlay = { pis: null, sil: null, diger: null };
+{ const eski = window.__lsOlay; window.__lsOlay = (a) => { a = String(a); const k = /^(sil\d)/.test(a) ? 'sil' : /^(önPişirme|sahneRengi|sahneTaban)/.test(a) ? 'pis' : 'diger'; sonOlay[k] = [performance.now(), a]; if (eski) eski(a); }; }
+const olayEtiket = (a) => (a.startsWith('sil') ? a.split(' ')[0] + (a.includes('seviye') ? ' mekân' : a.includes('aşama') ? ' aşama' : '') : a.replace(/\d+$/, ''));
+function olayBul(now) {
+  const o = sonOlay, yakin = (e, ms) => e && now - e[0] < ms;
+  const e = yakin(o.pis, 300) ? o.pis : yakin(o.sil, 1200) ? o.sil : yakin(o.diger, 1200) ? o.diger : null;
+  return e ? olayEtiket(e[1]) : 'olaysız';
+}
 
 const ls = {
   get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -69,6 +79,7 @@ function finish(cause) {
     hm: c.hmax, hi: Math.round(c.hi / 1000), hh: c.hs ? +(c.hsum / c.hs).toFixed(1) : 0, hx: c.hmx,
     ch: c.ch, mk: c.mk, tm: c.tm, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
   };
+  if (c.uk) g.uk = c.uk;
   if (perf.n > 30) {
     g.pf = { fps: Math.round(1000 / (perf.sum / perf.n)), p5: Math.round(1000 / Math.max(1, histP(0.95))), lg: perf.long, w: Math.round(perf.worst), hp: perf.heapMax ? Math.round(perf.heapMax / 1048576) : 0 };
   }
@@ -130,6 +141,10 @@ export const deneme = {
     if (dt > 1000) return;
     pt += Math.min(100, dt);
     perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
+    if (dt > 100) {
+      const k = olayBul(performance.now());
+      const u = (cur.uk || (cur.uk = {}))[k] || (cur.uk[k] = [0, 0]); u[0]++; u[1] = Math.max(u[1], Math.round(dt));
+    }
     hist[Math.min(200, Math.round(dt))]++;
     sampAcc += dt;
     if (sampAcc >= SAMPLE_MS) { sampAcc -= SAMPLE_MS; sample(); }
@@ -246,6 +261,7 @@ function gameLine(g, i) {
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}`;
+  if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]})`).join(', ');
   const tl = tmList(g);
   tl.forEach((m, k) => { const sonraki = tl[k + 1]; s += ` | ${m.h || 'temyiz'} ${mmss(m.t)} ${pStage(m.pl, m.st)} ${m.sp}ms yığın ${m.sk} boşluk ${m.ho} → ${m.s}${m.s !== 'red' ? ', sonra ' + mmss(Math.max(0, (sonraki ? sonraki.t : g.d) - m.t)) + ' yaşadı' : ''}`; });
   if (g.mk && g.mk.length) s += ` | ⚑ ` + g.mk.map((k) => `${mmss(k[0])} ${pStage(k[1], k[2])} ${k[3]}ms yığın ${k[4]} boşluk ${k[5]} ${k[6]}p`).join('; ');
