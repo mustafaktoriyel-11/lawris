@@ -74,7 +74,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
 
 ## v117 (12 Ara 03:50, yerelde) — Ayarlar > Grafik
-- Ayarlar panelinde **Grafik: Otomatik / Yüksek / Düşük** (Titreşim'in altında; etiket yanında Otomatik'te "(şu an düşük|yüksek)"; i18n `set.gfx*` 4 dil; CSS `.gf-sw`). Kayıt `lexstack.grafik`.
+- Ayarlar panelinde **Grafik: Otomatik / Yüksek / Orta** (kullanıcı: "Düşük" yazmasın, "Orta" yazsın; kod adı yine `dusuk`, i18n `set.gfxLow` = Orta/Medium/Medios/Médios) (Titreşim'in altında; etiket yanında Otomatik'te "(şu an düşük|yüksek)"; i18n `set.gfx*` 4 dil; CSS `.gf-sw`). Kayıt `lexstack.grafik`.
 - `00-android.js`: `__lsGrafikHesap/__lsGrafikAyarla`, `window.__lsGrafikSecim`, `__lsGrafikDusuk` (canlı okunur), `html.grafik-dusuk`, olay `lex-grafik`; test `?grafik=dusuk|yuksek|oto`.
 - Grafiğe bağlı (Düşük): tahta 1,25x çözünürlük, kırıntı yok, imza ışıması yok, aşama geçişi anlık (+ ön pişirme). **Bellek korumaları ayara bağlı değil** (`__lsAzBellek`: 24 kHz ses, oyunda menü tuvallerini bırakma, ön pişirme).
 - Otomatik: düşük bellekli cihazda Düşük; ayrıca oyunda (`main.js` `grafikIzle`) 40 sn oynanınca karelerin %30'undan fazlası 25 ms'yi aştıysa bir kez Düşük'e geçer (`lexstack.grafikOto=dusuk`, Yüksek'e kendiliğinden dönmez, ölçüm adresinde çalışmaz). Çözünürlük değişimi oyun sırasında değil, oyun bitince/duraklatınca uygulanır; Ayarlar'dan değişince hemen. Eşik (%30) J8 Yüksek ~%35–45, J8 Düşük ~%20–25, A35 ~%9 ölçümlerine göre; gerçek cihazda denenmedi.

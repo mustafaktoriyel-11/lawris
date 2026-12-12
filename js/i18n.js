@@ -39,7 +39,7 @@ const tr = {
   'set.gfx': 'Grafik',
   'set.gfxAuto': 'Otomatik',
   'set.gfxHigh': 'Yüksek',
-  'set.gfxLow': 'Düşük',
+  'set.gfxLow': 'Orta',
   'set.gfxNow': '(şu an {v})',
   // --- Günlük Dava ---
   'daily.btn': 'Günlük Dava #{n}',
@@ -262,7 +262,7 @@ const en = {
   'set.gfx': 'Graphics',
   'set.gfxAuto': 'Auto',
   'set.gfxHigh': 'High',
-  'set.gfxLow': 'Low',
+  'set.gfxLow': 'Medium',
   'set.gfxNow': '(now {v})',
   // --- Daily Case ---
   'daily.btn': 'Daily Case #{n}',
@@ -485,7 +485,7 @@ const es = {
   'set.gfx': 'Gráficos',
   'set.gfxAuto': 'Auto',
   'set.gfxHigh': 'Altos',
-  'set.gfxLow': 'Bajos',
+  'set.gfxLow': 'Medios',
   'set.gfxNow': '(ahora {v})',
   // --- Caso del día ---
   'daily.btn': 'Caso del día #{n}',
@@ -677,7 +677,7 @@ const pt = {
   'set.gfx': 'Gráficos',
   'set.gfxAuto': 'Auto',
   'set.gfxHigh': 'Altos',
-  'set.gfxLow': 'Baixos',
+  'set.gfxLow': 'Médios',
   'set.gfxNow': '(agora {v})',
   // --- Caso do dia ---
   'daily.btn': 'Caso do dia #{n}',
