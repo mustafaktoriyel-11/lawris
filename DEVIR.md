@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v117** (yerelde, gönderilmedi). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v117** (yayında; v117 APK 12 Ara 03:42'de derlendi, eae33fb). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -62,6 +62,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
 ## İLK İŞ (yeni oturum)
+00. **v117 APK geri bildirimi (12 Ara 03:42 derlendi, v110–v117'nin hepsi içinde):** J8'de uygulamada ses/takılma, Ayarlar > Grafik (J8 "Otomatik (şu an orta)", A35 "(şu an yüksek)"), Orta'da görüntü yumuşaklığı. Otomatik'in takılma ölçerek Orta'ya geçmesi gerçek cihazda denenmedi.
 0. **v110 (12 Ara 01:40, yerelde commit, push için "gönder" bekleniyor):** J8 bellek azaltma a+b+d yapıldı. Sonraki adım: J8'de normal oyun (ölçüm değil) + `?olcum=1` donma listesi; rapordaki yeni "Bellek:" satırında "düşük bellek kipi AÇIK" görünmeli (görünmezse cihaz `deviceMemory` 2'den büyük bildiriyor → `?azbellek=1` ile dene). Takılma sürerse (c) sahne görselleri.
 1. **J8 (2 GB) bellek azaltma — kullanıcı onayladı, başlanacak.** Teşhis (v104–v109 ölçümleri, ayrıntı aşağıda): J8'de ~her 30 sn'de 2–5 sn süren takılma dalgaları; katmandan, sesten (ses kapalı adımları kısa), JS GC'den (26 MB sabit), SW indirmesinden ve tuval kaybından bağımsız; ters sıra testiyle süreye bağlı olduğu kesinleşti. Kullanıcı oyunda ses kesilmesi de yaşamış. En güçlü aday: Android bellek baskısı (çözülmüş görseller + ses örnekleri + tuvaller). Plan, yalnız `navigator.deviceMemory <= 2` cihazlarda:
    a. Ses örneklerini düşük örnekleme hızında tut (ör. AudioContext `sampleRate: 22050` ya da örnekleri yeniden örnekleyip mono'ya indir; ~130 örnek, tahminen 60–90 MB PCM). Önce gerçek PCM boyutunu ölç (decode edilen AudioBuffer'ların length × kanal × 4).
@@ -73,7 +74,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
 
-## v117 (12 Ara 03:50, yerelde) — Ayarlar > Grafik
+## v117 (12 Ara 03:40, yayında + APK) — Ayarlar > Grafik
 - Ayarlar panelinde **Grafik: Otomatik / Yüksek / Orta** (kullanıcı: "Düşük" yazmasın, "Orta" yazsın; kod adı yine `dusuk`, i18n `set.gfxLow` = Orta/Medium/Medios/Médios) (Titreşim'in altında; etiket yanında Otomatik'te "(şu an düşük|yüksek)"; i18n `set.gfx*` 4 dil; CSS `.gf-sw`). Kayıt `lexstack.grafik`.
 - `00-android.js`: `__lsGrafikHesap/__lsGrafikAyarla`, `window.__lsGrafikSecim`, `__lsGrafikDusuk` (canlı okunur), `html.grafik-dusuk`, olay `lex-grafik`; test `?grafik=dusuk|yuksek|oto`.
 - Grafiğe bağlı (Düşük): tahta 1,25x çözünürlük, kırıntı yok, imza ışıması yok, aşama geçişi anlık (+ ön pişirme). **Bellek korumaları ayara bağlı değil** (`__lsAzBellek`: 24 kHz ses, oyunda menü tuvallerini bırakma, ön pişirme).
