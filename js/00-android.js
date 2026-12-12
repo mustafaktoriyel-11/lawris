@@ -101,10 +101,16 @@
    <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur (sayfa yüklenirken; değişince sayfa yenilenir). */
 window.__lsVipler=['constantinopolis'];
 (function(){
-  var V=window.__lsVipler,v='';
+  /* v150 sıra: adres ?vip= (test) > Deneme modundaki "Tema dene" (vipTest: 'klasik' ya da tema adı) > Vestiarium'daki 15 sn önizleme (sessionStorage)
+     > satın alınmış ve seçilmiş tema (lexstack.tema + sahiplik, __lsTema) */
+  var V=window.__lsVipler,v='',test=null;
   try{var q=/[?&]vip=([a-z0-9]+)/.exec(location.search);
-    if(q){v=V.indexOf(q[1])>=0?q[1]:'';localStorage.setItem('lexstack.vipTest',v);}
-    else v=localStorage.getItem('lexstack.deneme')==='1'?(localStorage.getItem('lexstack.vipTest')||''):'';
+    if(q){test=V.indexOf(q[1])>=0?q[1]:'klasik';localStorage.setItem('lexstack.vipTest',test);}
+    else if(localStorage.getItem('lexstack.deneme')==='1'){test=localStorage.getItem('lexstack.vipTest')||null;}
+    if(test!==null)v=test==='klasik'?'':test;
+    else{var d=null;try{d=JSON.parse(sessionStorage.getItem('lexstack.vipDene')||'null');}catch(e){d=null;}
+      if(d&&V.indexOf(d.id)>=0&&Date.now()-d.t<120000)v=d.id;
+      else{var tm=window.__lsTema?window.__lsTema():'';if(V.indexOf(tm)>=0)v=tm;}}
     if(V.indexOf(v)<0)v='';}catch(e){}
   window.__lsVip=v;
   if(v){try{document.documentElement.classList.add('vip','vip-'+v);}catch(e){}}

@@ -1,0 +1,35 @@
+import asyncio
+from playwright.async_api import async_playwright
+O='/home/claude/test/vip/'
+async def run():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        ctx = await b.new_context(viewport={'width':411,'height':891}, device_scale_factor=2)
+        pg = await ctx.new_page()
+        err=[]; pg.on('pageerror', lambda e: err.append(str(e)))
+        await pg.add_init_script("if(!localStorage.getItem('lexstack.rehber')) localStorage.setItem('lexstack.rehber','1')")
+        await pg.goto('http://localhost:8765/index.html?saat=gun&muzik=0'); await pg.wait_for_timeout(6000)
+        await pg.evaluate('window.__lexstack.denarius.ekle(500)')
+        await pg.click('#mmVest'); await pg.wait_for_timeout(1500)
+        await pg.screenshot(path=O+'vs1-liste.png')
+        # Dene Constantinopolis
+        await pg.evaluate("[...document.querySelectorAll('#mgTema .mg-tema')].find(c=>c.textContent.includes('Constantinopolis')).querySelector('.mg-dene').click()")
+        await pg.wait_for_timeout(7000)
+        print('önizleme vip:', await pg.evaluate('window.__lsVip'), 'bar gizli:', await pg.evaluate("document.getElementById('deneBar').hidden"))
+        await pg.screenshot(path=O+'vs2-onizleme.png')
+        await pg.click('#deneAl'); await pg.wait_for_timeout(2500)
+        print('bakiye:', await pg.evaluate('window.__lexstack.denarius.bakiye()'), 'tema:', await pg.evaluate("localStorage.getItem('lexstack.tema')"))
+        await pg.reload(); await pg.wait_for_timeout(6000)
+        print('yenileme sonrası vip:', await pg.evaluate('window.__lsVip'))
+        await pg.click('#mmVest'); await pg.wait_for_timeout(1200)
+        await pg.screenshot(path=O+'vs3-sahip.png')
+        await pg.evaluate("[...document.querySelectorAll('#mgTema .mg-tema')].find(c=>c.textContent.includes('Klasik') || c.textContent.includes('Classic')).querySelector('button').click()")
+        await pg.wait_for_timeout(7000)
+        print('klasiğe dönüş vip:', repr(await pg.evaluate('window.__lsVip')), 'vestiarium açık:', not await pg.evaluate("document.getElementById('vestiarium').hidden"))
+        p2 = await (await b.new_context(viewport={'width':360,'height':740}, device_scale_factor=2)).new_page()
+        await p2.add_init_script("localStorage.setItem('lexstack.rehber','1')")
+        await p2.goto('http://localhost:8765/index.html?saat=gun&muzik=0'); await p2.wait_for_timeout(6000)
+        await p2.screenshot(path=O+'vs4-360.png', clip={'x':0,'y':0,'width':360,'height':120})
+        print('hatalar', err)
+        await b.close()
+asyncio.run(run())

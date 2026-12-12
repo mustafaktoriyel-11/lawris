@@ -16,7 +16,7 @@ import { aslanHukum, aslanSeviye, aslanSoyle, kediSoyle, kediMenu, kediOver, mas
 import * as gunluk from './gunluk.js';
 import * as lib from './liberti.js';
 import * as den from './denarius.js';
-import { initMagaza, magazaAc, magazaYenile, deneBitir, reklamSaglayici, reklamYokMetni } from './magaza.js';
+import { initMagaza, magazaAc, magazaYenile, deneBitir, reklamSaglayici, reklamYokMetni, vsAc } from './magaza.js';
 import { magKart, sonucBlok, azatKart, albumAc, albumYenile, initAlbum, onYukle, atrium } from './album.js';
 import './menuyigin.js';
 import './menusoz.js';
@@ -835,6 +835,7 @@ $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('mmDenIc').innerHTML = den.SIKKE;
 $('mmDen').addEventListener('click', (e) => magazaAc('kazan', e.currentTarget));
+$('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   // v150 Vestiarium
 // Deneme modu test cüzdanı: aç = yedekle + 5000 denarius; kapat = denarius ve Liberati kaydı birebir geri gelir
 // v131: Deneme modunda VIP tema anahtarı (Klasik → Constantinopolis → …); parça ve çerçeve malzemesi yüklenirken okunduğu için sayfa yenilenir
 {
@@ -844,7 +845,7 @@ $('mmDen').addEventListener('click', (e) => magazaAc('kazan', e.currentTarget));
     b.textContent = AD[v] || v; b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
     b.addEventListener('click', () => {
       const liste = ['', ...V], yeni = liste[(liste.indexOf(window.__lsVip || '') + 1) % liste.length];
-      try { localStorage.setItem('lexstack.vipTest', yeni); } catch (_) { /* yoksay */ }
+      try { localStorage.setItem('lexstack.vipTest', yeni || 'klasik'); } catch (_) { /* yoksay */ }
       location.replace(location.pathname + location.search.replace(/([?&])vip=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
     });
   }
@@ -873,7 +874,7 @@ function toMenu() {
   if (daily) { daily = null; rng = Math.random; document.documentElement.classList.remove('daily-mode'); $('sure').classList.remove('tl'); }
   dailyMenu();
   deneBitir(false);
-  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat', 'magaza', 'temyiz']) { const el = $(id); if (el) el.hidden = true; }
+  for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat', 'magaza', 'vestiarium', 'temyiz']) { const el = $(id); if (el) el.hidden = true; }
   atrium(false);
   board.reset(); setLevelColors(0, true); renderer.setFrameTier(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();

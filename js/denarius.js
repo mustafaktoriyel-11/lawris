@@ -13,7 +13,8 @@ export const acmaFiyati = (bekleyen) => Math.min(FIYAT_TAVAN, FIYAT * (Math.max(
 export const EKSTRA = 20;         // günde bir kişi sınırını aşma: 'bugün bir dava daha'
 export const HOSGELDIN = 10;      // ilk açılışta bir kez
 // Menü temaları (v71): klasik ücretsiz; diğerleri tek seferlik satın alınır. Eski 'kis' sahipliği 'yilbasi' sayılır.
-export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'yilbasi', fiyat: 30 }];
+// v150: Constantinopolis (VIP: menü + arayüz + parçalar + çerçeve + müzik) ◎300 = orta paket; reklamla ~2 hafta
+export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'yilbasi', fiyat: 30 }, { id: 'constantinopolis', fiyat: 300, vip: true }];
 export const temaFiyat = (k) => (TEMALAR.find((x) => x.id === k) || { fiyat: 0 }).fiyat;
 // Ödüllü reklam: izleme başına +5, günde en çok 5 (AdMob Play'den sonra; şimdilik yalnız Deneme modunda sahte reklam)
 export const REKLAM = 5, REKLAM_GUN = 5;

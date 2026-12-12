@@ -78,6 +78,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v150 (13 Ara 03:00, web) — Vestiarium + Constantinopolis satışta
+- Kullanıcı kararı: kozmetikler için Hazine'den ayrı yer. **Vestiarium** (`#vestiarium`, menü sağ levhasında tişört simgeli düğme `#mmVest`; levhalar çakışmasın diye sağdaki "Liberati" yazısı gizli): sekmeler Temalar / Karakterler (yakında: Liberati'de kurtarılanlar yol arkadaşı olacak — kullanıcıya önerildi: kurtarılan kişiler satılmaz, kazanılır; satılanlar tema/kıyafet; kadın karakterler güçlü ve cinselleştirilmeden). Hazine artık yalnız aureus kazanma (sekme çubuğu gizli).
+- `den.TEMALAR` + `{ id: 'constantinopolis', fiyat: 300, vip: true }` (kullanıcı: 30'un çok ötesinde değer; 300 = orta paket, reklamla ~2 hafta). Küçük resim `menu-cpl.webp` Ayasofya kısmı.
+- VIP tema seçimi (`00-android.js`): ?vip= > Deneme "Tema dene" (vipTest 'klasik'|id) > 15 sn önizleme (`sessionStorage lexstack.vipDene`, 2 dk geçerli) > satın alınmış + seçili (`lexstack.tema`, `__lsTema`). VIP'e geçiş/çıkış ve önizleme sayfayı yeniler ("Tema uygulanıyor…", `lexstack.vsAc` ile Vestiarium yeniden açılır). Önizlemede oyun açıkken süre işlemez. Satın alınca 4 menü görseli arka planda iner (`onYukle`). i18n `tema.constantinopolis`, `mg.tema.constantinopolis`, `vs.*` 4 dil.
+- Akış testi (Playwright, `/home/claude/test/vip/vest.py`): liste → Dene (yenilenir, şerit) → Satın al (510 → 210) → yenileme sonrası tema kalıcı → Klasik'e dön (yenilenir, Vestiarium açık). Hata yok.
+
 ## v149 (13 Ara 02:45, web) — tema dış zemini lacivert + rapor işaretleri
 - `theme.js` `VIP_ZEMIN`: Constantinopolis'te 8 mekânın dış zemini lacivert ailesinde (gün sırası tonda korunur). Concilium/Satürn ek renkleri aynı.
 - A35 raporu (web, v14x, Constantinopolis'li oyun #6): 59 fps, p5 59, uzun 20; tek büyük takılma **olaysız 784 ms (ana iş %71)**; #5'te sahneRengi 300 ms (Yüksek grafikte sabah/ikindi pişirme). Nedeni bilinmeyen takılma için yeni işaretler: `ısıtma` (30 ms+ süren kilitli taş ön üretimi), `kanunYolu` (kart), `maskot` (balon kuyruğu).

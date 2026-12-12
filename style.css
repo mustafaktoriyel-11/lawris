@@ -1470,3 +1470,14 @@ html.vip-constantinopolis { --gece-img: url("img/menu-cpl-gece.webp"); --gece-uz
 html.grafik-dusuk .pop { animation-name: popSoluk !important; will-change: opacity; }
 html.grafik-dusuk .pop.aslan-big { transform: translateX(-50%); }
 html.grafik-dusuk .pop .mascot-badge, html.grafik-dusuk .pop .bubble { box-shadow: none; }
+/* v150 Vestiarium (temalar + yakında karakterler): Hazine ile aynı pencere; Hazine'de tek bölüm kaldığı için sekme çubuğu gizli */
+#vestiarium { z-index: 30; }
+html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px); height: fit-content; max-height: calc(100% - 16px); padding: 16px 16px 8px; gap: 8px; overflow-y: auto; }
+@media (min-width: 700px) { html.ui-mix #vestiarium { position: fixed; width: min(92vw, 25rem); max-height: calc(100dvh - 24px); } }
+#magaza .mg-sek { display: none; }
+.vs-yakinda { padding: 18px 8px; line-height: 1.5; }
+#menu .mm-ust .mm-vest svg { width: 58%; height: 58%; }
+#vsUyg { position: fixed; inset: 0; z-index: 60; display: grid; place-items: center; background: rgba(8,10,24,.72); color: #f3dc92; font: 600 1.05rem Georgia, serif; letter-spacing: .08em; }
+/* v150: sağ levhaya Vestiarium düğmesi girdi; levhalar çakışmasın diye "Liberati" yazısı gizli (kurdele simgesi + sayı kalır, ekran okuyucu etiketi duruyor) */
+#menu .mm-ust-sag #casesBox .mm-lb { display: none; }
+#menu .mm-ust-sag .mm-ay { margin: 0 2px; }

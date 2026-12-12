@@ -24,7 +24,8 @@ let acan = null, sek = 'kazan', reklamSuruyor = false, odeKur = { id: '', tm: 0 
 function menuBakiye(pop) {
   const m = $('menuDen'); if (m) m.textContent = f(den.bakiye());
   const b = $('mgBak'); if (b) b.textContent = f(den.bakiye());
-  if (pop) for (const e of [$('mmDen'), $('mgBak')]) { if (!e) continue; e.classList.remove('dn-pop'); void e.offsetWidth; e.classList.add('dn-pop'); }
+  const v = $('vsBak'); if (v) v.textContent = f(den.bakiye());
+  if (pop) for (const e of [$('mmDen'), $('mgBak'), $('vsBak')]) { if (!e) continue; e.classList.remove('dn-pop'); void e.offsetWidth; e.classList.add('dn-pop'); }
 }
 function kazanAni() { sfx.sikke(); haptic.sikke(); menuBakiye(true); }
 
@@ -35,10 +36,26 @@ function temaYenile() {
   if (window.__lsSaat) window.__lsSaat();
   dispatchEvent(new Event('lex-tema'));
 }
-function temaSec(id) { try { localStorage.setItem(TEMA_KEY, id); } catch (_) { /* yoksay */ } temaYenile(); }
+// v150: VIP temalar (parça, çerçeve, arayüz, müzik) sayfa açılırken okunur: VIP'e geçiş/çıkışta sayfa yenilenir
+const vipMi = (id) => !!(den.TEMALAR.find((x) => x.id === id) || {}).vip;
+function uygula() {
+  const o = document.createElement('div'); o.id = 'vsUyg'; o.textContent = t('vs.uyg'); document.body.appendChild(o);
+  try { sessionStorage.setItem('lexstack.vsAc', '1'); } catch (_) { /* yoksay */ }
+  setTimeout(() => location.reload(), 350);
+}
+function temaSec(id) {
+  try { localStorage.setItem(TEMA_KEY, id); localStorage.removeItem('lexstack.vipTest'); } catch (_) { /* yoksay */ }
+  if ((vipMi(id) ? id : '') !== (window.__lsVip || '')) { uygula(); return; }
+  temaYenile();
+}
+// satın alınan VIP temanın görselleri arka planda iner (önbellek-önce): ilk açılışta beklenmesin
+function onYukle(id) {
+  const K = { constantinopolis: ['img/menu-cpl.webp', 'img/menu-cpl-uzak.webp', 'img/menu-cpl-gece.webp', 'img/menu-cpl-gece-uzak.webp'] }[id] || [];
+  for (const u of K) try { fetch(u).catch(() => {}); } catch (_) { /* yoksay */ }
+}
 const temaAd = (id) => t('tema.' + id);
 // Küçük resim: temanın menü görseli (üst kısım: gök + tapınak)
-const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp' };
+const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp', constantinopolis: 'img/menu-cpl.webp' };
 
 // ---- Panel çizimi ----
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -89,6 +106,7 @@ function temaCiz() {
     const c = el('div', 'mg-tema' + (secili === th.id ? ' secili' : ''));
     const r = el('span', 'mg-tema-resim'); r.style.backgroundImage = 'url("' + KUCUK[th.id] + '")'; r.setAttribute('aria-hidden', 'true');
     if (th.id === 'yilbasi') r.appendChild(el('i', 'mg-tema-yil', 'MMXXVII'));
+    if (th.id === 'constantinopolis') { r.style.backgroundSize = '330% auto'; r.style.backgroundPosition = '97% 47%'; }   // küçük resimde Ayasofya görünsün
     c.appendChild(r);
     const tx = el('div', 'mg-tx');
     tx.appendChild(el('b', null, temaAd(th.id)));
@@ -119,8 +137,8 @@ function temaCiz() {
 function sekGoster(s) {
   sek = s;
   for (const b of document.querySelectorAll('#magaza .mg-sek button')) b.setAttribute('aria-selected', String(b.dataset.sek === s));
-  $('mgKazan').hidden = s !== 'kazan'; $('mgTema').hidden = s !== 'tema';
-  if (s === 'kazan') kazanCiz(); else temaCiz();
+  $('mgKazan').hidden = false;
+  kazanCiz();
 }
 
 // ---- Ödüllü reklam ----
@@ -158,16 +176,16 @@ function temaSatinAl(id, btn) {
   if (den.bakiye() < fiyat) { yetersiz(); return; }
   if (odeKur.id !== id) {
     clearTimeout(odeKur.tm);
-    odeKur = { id, tm: setTimeout(() => { odeKur = { id: '', tm: 0 }; if (!$('magaza').hidden && sek === 'tema') temaCiz(); }, 3000) };
+    odeKur = { id, tm: setTimeout(() => { odeKur = { id: '', tm: 0 }; if (!$('vestiarium').hidden) temaCiz(); }, 3000) };
     temaCiz(); return;
   }
   clearTimeout(odeKur.tm); odeKur = { id: '', tm: 0 };
   if (!den.temaAl(id, fiyat)) { yetersiz(); return; }
-  kazanAni(); temaSec(id); temaCiz();
+  kazanAni(); onYukle(id); temaSec(id); temaCiz();
   const n = $('mgTemaNot'); if (n) n.textContent = t('mg.senin', { ad: temaAd(id) });
 }
 function yetersiz() {
-  sekGoster('kazan');
+  vsKapat(true); magazaAc('kazan');
   const m = el('p', 'mg-uyari', t('mg.az'));
   $('mgKazan').prepend(m);
 }
@@ -175,7 +193,11 @@ function yetersiz() {
 // ---- Canlı önizleme: menü 15 sn o temada görünür, altta Satın al / Vazgeç ----
 let dn = { id: '', kalan: 0, iv: 0 };
 function dene(id) {
-  magazaKapat(true);
+  if (vipMi(id) || window.__lsVip) {   // v150: VIP önizleme sayfayı o temayla yeniden açar (15 sn), bitince geri döner
+    try { sessionStorage.setItem('lexstack.vipDene', JSON.stringify({ id, t: Date.now() })); } catch (_) { /* yoksay */ }
+    uygula(); return;
+  }
+  vsKapat(true);
   dn = { id, kalan: ONIZLEME, iv: 0 };
   window.__lsDene = id; temaYenile();
   root.classList.add('dene');
@@ -191,17 +213,32 @@ function deneSn() { $('deneSn').textContent = t('mg.onizleme', { n: dn.kalan });
 function deneAlYaz() { $('deneAl').innerHTML = esc(t('mg.al')) + ' ' + fiyatHtml(den.temaFiyat(dn.id)); }
 export function deneBitir(dukkanaDon) {
   if (!dn.id) return;
+  if (dn.vip) {   // VIP önizleme: oturum kaydı silinir, sayfa önceki temayla yeniden açılır (Vestiarium açık gelir)
+    clearInterval(dn.iv); dn = { id: '', kalan: 0, iv: 0 };
+    try { sessionStorage.removeItem('lexstack.vipDene'); } catch (_) { /* yoksay */ }
+    if (dukkanaDon) uygula(); else { try { sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { /* yoksay */ } location.reload(); }
+    return;
+  }
   clearInterval(dn.iv);
   dn = { id: '', kalan: 0, iv: 0 };
   window.__lsDene = null; temaYenile();
   root.classList.remove('dene');
   $('deneBar').hidden = true;
-  if (dukkanaDon) magazaAc('tema');
+  if (dukkanaDon) vsAc('tema');
 }
 function deneSatinAl() {
   const id = dn.id; if (!id) return;
   if (!den.temaAl(id, den.temaFiyat(id))) {   // yetersiz: önizleme kapanır, Hazine'nin kazanma bölümü açılır
-    deneBitir(false); magazaAc('kazan'); yetersiz(); return;
+    if (dn.vip) { deneBitir(false); return; }
+    deneBitir(false); yetersiz(); return;
+  }
+  if (dn.vip) {   // VIP: sayfa zaten bu temada; seçim kaydedilir, önizleme kaydı silinir
+    clearInterval(dn.iv); kazanAni(); onYukle(id);
+    try { localStorage.setItem(TEMA_KEY, id); localStorage.removeItem('lexstack.vipTest'); sessionStorage.removeItem('lexstack.vipDene'); } catch (_) { /* yoksay */ }
+    $('deneSn').textContent = ''; $('deneNot').textContent = t('mg.senin', { ad: temaAd(id) }); $('deneNot').hidden = false;
+    $('deneAl').hidden = true; $('deneVaz').hidden = true; dn = { id: '', kalan: 0, iv: 0 };
+    setTimeout(() => { root.classList.remove('dene'); $('deneBar').hidden = true; $('deneAl').hidden = false; $('deneVaz').hidden = false; }, 1800);
+    return;
   }
   clearInterval(dn.iv);
   kazanAni();
@@ -227,22 +264,58 @@ export function magazaAc(s, opener) {
   sekGoster(s || 'kazan');
   $('magazaKapat').focus({ preventScroll: true });
 }
+// ---- Vestiarium (v150): temalar + (yakında) karakterler ----
+let vsAcan = null, vsS = 'tema';
+export function vsAc(s, opener) {
+  if (dn.id && !dn.vip) deneBitir(false);
+  if (opener) vsAcan = opener;
+  $('vsBakIc').innerHTML = den.SIKKE; menuBakiye();
+  $('vestiarium').hidden = false; vsSek(s || vsS);
+  $('vsKapat').focus({ preventScroll: true });
+}
+function vsSek(s) {
+  vsS = s;
+  for (const b of document.querySelectorAll('#vestiarium .mg-sek button')) b.setAttribute('aria-selected', String(b.dataset.vs === s));
+  $('mgTema').hidden = s !== 'tema'; $('vsKar').hidden = s !== 'kar';
+  if (s === 'tema') temaCiz();
+}
+export function vsKapat(sessiz) {
+  $('vestiarium').hidden = true;
+  clearTimeout(odeKur.tm); odeKur = { id: '', tm: 0 };
+  if (!sessiz && vsAcan && !vsAcan.closest('[hidden]')) vsAcan.focus({ preventScroll: true });
+  if (!sessiz) vsAcan = null;
+}
 export function magazaKapat(sessiz) {
   $('magaza').hidden = true;
   clearTimeout(odeKur.tm); odeKur = { id: '', tm: 0 };
   if (!sessiz && acan && !acan.closest('[hidden]')) acan.focus({ preventScroll: true });
   if (!sessiz) acan = null;
 }
-export function magazaYenile() { menuBakiye(); if (!$('magaza').hidden) sekGoster(sek); if (dn.id) { $('deneAd').textContent = temaAd(dn.id); deneSn(); deneAlYaz(); } }
+export function magazaYenile() { menuBakiye(); if (!$('magaza').hidden) sekGoster(sek); if (!$('vestiarium').hidden) vsSek(vsS); if (dn.id) { $('deneAd').textContent = temaAd(dn.id); deneSn(); deneAlYaz(); } }
 export function initMagaza() {
   $('magazaKapat').addEventListener('click', () => magazaKapat());
   for (const b of document.querySelectorAll('#magaza .mg-sek button')) b.addEventListener('click', () => sekGoster(b.dataset.sek));
+  $('vsKapat').addEventListener('click', () => vsKapat());
+  for (const b of document.querySelectorAll('#vestiarium .mg-sek button')) b.addEventListener('click', () => vsSek(b.dataset.vs));
   $('deneAl').addEventListener('click', deneSatinAl);
   $('deneVaz').addEventListener('click', () => deneBitir(true));
   window.addEventListener('keydown', (e) => {
     if (e.key !== 'Escape') return;
-    if (!$('magaza').hidden) magazaKapat(); else if (dn.id) deneBitir(true);
+    if (!$('magaza').hidden) magazaKapat(); else if (!$('vestiarium').hidden) vsKapat(); else if (dn.id) deneBitir(true);
   });
+  // v150: sayfa yenilendikten sonra: VIP önizleme sürüyorsa alt şerit + geri sayım; tema uygulandıysa Vestiarium yeniden açılır
+  let vd = null; try { vd = JSON.parse(sessionStorage.getItem('lexstack.vipDene') || 'null'); } catch (_) { vd = null; }
+  if (vd && vd.id && window.__lsVip === vd.id) {
+    try { sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { /* yoksay */ }
+    dn = { id: vd.id, kalan: ONIZLEME, iv: 0, vip: true };
+    root.classList.add('dene'); $('deneAd').textContent = temaAd(vd.id); $('deneNot').hidden = true; deneAlYaz(); $('deneBar').hidden = false; deneSn();
+    // oyun açıksa (menü gizli) süre işlemez: önizleme oyunun ortasında sayfayı yenilemesin
+    dn.iv = setInterval(() => { const m = $('menu'); if (m && m.hidden) return; dn.kalan--; if (dn.kalan <= 0) deneBitir(true); else deneSn(); }, 1000);
+  } else {
+    if (vd) try { sessionStorage.removeItem('lexstack.vipDene'); } catch (_) { /* yoksay */ }
+    let ac = false; try { ac = sessionStorage.getItem('lexstack.vsAc') === '1'; sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { ac = false; }
+    if (ac) setTimeout(() => vsAc('tema'), 400);
+  }
   // Deneme modu açılıp kapanınca reklam düğmesi değişir
   let dm = denemeAcik();
   new MutationObserver(() => { if (denemeAcik() === dm) return; dm = denemeAcik(); if (!$('magaza').hidden && sek === 'kazan') kazanCiz(); })
