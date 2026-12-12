@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 20:55)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v128** (yayında, APK'sı yok; son APK v126, 12 Ara 20:20, 1076a44; v127'nin APK'sı yok). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v129** (yayında, APK'sı yok; son APK v126, 12 Ara 20:20, 1076a44; v127'nin APK'sı yok). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -69,6 +69,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 2. **Yeni zorluk için Deneme raporu:** kullanıcıya "Kayıtları sil" ile raporu sıfırlaması önerildi (özette eski kolay eğrinin 2 oyunu vardı). Yeni eğriyle 2 oyun: 4:55 / 6:16, ikisi de Concilium I'de öldü (hedef). Başka oyuncuların raporlarıyla Liberati borçlarına (ORTALAMA 30000) yeniden bakılacak.
 3. **Sıradaki konu (kullanıcı seçecek):** Satürn VIP menü teması, Yılbaşı teması yeniden tasarımı, AdMob bağlantısı (Hazine reklamı + Temyiz reklamı hazır bekliyor). Talik hâlâ hiç kullanılmıyor (raporlarda 0).
 4. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v129 (12 Ara 22:45, yayında, APK yok) — Concilium sonrası yumuşatıldı
+- Kullanıcı (Deneme raporu, 7:36 / 133 bin, 3 kanun yolu): son seviyeye çok çabuk varılıyor, orada yapabileceğin bir şey kalmıyor. Kanun yolları ve çabukluk katsayısı (HIZ_K 2) **olduğu gibi kalsın** dedi.
+- Bot ölçümü (`araclar/bot/insanbot2.py`, önceki oturum depoya koydu; v128'de sonuca `gec` = mekâna varış saniyeleri eklendi), 3'er oyun, Concilium'da kalınan sn: Z0 (v128) orta 21/24/33, deneyimli 51/55/60 · Z1 (×0,95) orta –/13/52, deneyimli 39/71/115 · **Z2 (×0,95 + kilit Concilium'da hep 400/8)** orta 39/47/56, deneyimli 34/80/139. Concilium öncesi değişmedi. Bot (orta 18 satır/dk) kullanıcıdan (~14) hızlı; kullanıcının Concilium'daki 30–45 sn'si ~1,5 dk olmalı.
+- Uygulanan Z2: `ENDLESS_MUL` 0,90 → 0,95, `KILIT` lv ≥ 11'deki 300/6 kalktı. Tur başı hızlar: Concilium I 67, II 57, III 49, IV 42, V 36, VII 26, IX 19, XI 17 ms (taban artık Concilium XI'de; eskiden V).
 
 ## v128 (12 Ara 21:30, yerelde) — okunaklı logo
 - Kullanıcı: LEX STACK gece bile net okunmuyor, gündüz daha zor (açık altın harf krem taşa karışıyordu). Denenen: krem/bordo/koyu/oyma → bordo seçildi; objektif değerlendirmede bordo Oyna düğmesiyle yarışıyordu, gündüz sertti, bordo A taşı parça benzerliğini yitirmişti → **şarap** (koyu, az doygun bordo levha `#5e2329→#2e0f13`, kenar `#b8904a`) + **A taşı oyun parçası gibi** (bronz çerçeve, açık mermer iç, koyu bronz A). Kullanıcı onayladı.

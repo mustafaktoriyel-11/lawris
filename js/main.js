@@ -31,8 +31,8 @@ const PLACES = 8, PLACE_ROWS = 8;
 // Acemi oyuncular için ilk mekânlar daha yavaş (kullanıcı geri bildirimi: oyun zor)
 // v124 (12 Ara, insan benzeri bot ölçümü, kullanıcı: oyun kolay): eski tablo x 0,96^aşama; Forum aynı, Curia 435 → 267, Pantheon sonu 180 → 70 ms
 const STAGE_MS = [1000, 902, 811, 725, 654, 587, 524, 470, 422, 377, 336, 300, 267, 238, 212, 187, 167, 147, 129, 115, 102, 89, 79, 70];
-// Sonsuzda her aşamada x0,90 (v124; v101'de 0,92, önce 0,96); alt sınır 17 ms (≈ her karede bir satır).
-let ENDLESS_MUL = 0.90, GRAV_FLOOR = 17, STAGE_K = 1;   // test: __lexstack.zorluk({...})
+// Sonsuzda her aşamada x0,95 (v129, kullanıcı: Concilium'da yapabileceğin bir şey kalmıyordu; v124'te 0,90, v101'de 0,92, önce 0,96); alt sınır 17 ms (≈ her karede bir satır, artık ~Concilium X'da).
+let ENDLESS_MUL = 0.95, GRAV_FLOOR = 17, STAGE_K = 1;   // test: __lexstack.zorluk({...})
 const levelOf = (r) => Math.floor(r / PLACE_ROWS);
 const stageOf = (r) => { const w = r % PLACE_ROWS; return w < 3 ? 0 : w < 6 ? 1 : 2; };
 const stageIdx = (r) => levelOf(r) * 3 + stageOf(r);
@@ -45,7 +45,7 @@ const GOLD_CHANCE = 0.4;     // bu iki türden gelen parçanın altın olma şan
 const GOLD_GUARANTEE = 6;    // 6 parçadır altın yoksa sıradaki Sütun/Kanun altın olur
 // v124 kilit süresi seviyeye göre kısalır (erken mekânlar dokunmatik için cömert kalır; v101 kararı yalnız ileri mekânlarda değişti):
 // Forum–Tabularium 700 ms/15 hak, Curia–Kapitol 600/12, Palatium–Pantheon 500/10, Concilium I–III 400/8, sonrası 300/6
-const KILIT = (lv) => (lv <= 3 ? { ms: 700, hak: 15 } : lv <= 5 ? { ms: 600, hak: 12 } : lv <= 7 ? { ms: 500, hak: 10 } : lv <= 10 ? { ms: 400, hak: 8 } : { ms: 300, hak: 6 });
+const KILIT = (lv) => (lv <= 3 ? { ms: 700, hak: 15 } : lv <= 5 ? { ms: 600, hak: 12 } : lv <= 7 ? { ms: 500, hak: 10 } : { ms: 400, hak: 8 });   // v129: Concilium IV+ 300/6 kalktı, hep 400/8
 let LOCK_FN = KILIT;   // test: __lexstack.zorluk({ kilit })   // yere değdikten sonra kayma/döndürme süresi (ms)
 const $ = (id) => document.getElementById(id);
 

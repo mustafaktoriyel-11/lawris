@@ -1,3 +1,4 @@
+# (v128: sonuçta 'gec' = [seviye, saniye] mekâna varış zamanları)
 # Kullanım: sunucu 8765'te açıkken `python3 -I araclar/bot/insanbot2.py <yeni|orta|deneyimli> <oyun sayısı> <ad> '<zorluk JS nesnesi>'` (adaylar zor.txt'de; `{}` = oyunun kendi ayarı) — __lexstack.zorluk() ile ayar denenir, sonuç z-<ad>-<profil>.json.
 import asyncio, json, sys, time
 from playwright.async_api import async_playwright
@@ -17,7 +18,8 @@ async (P) => {
   }
   let rnd = P.seed >>> 0; const rand = () => { rnd = (rnd * 1664525 + 1013904223) >>> 0; return rnd / 4294967296; };
   const wait = (ms) => new Promise(r => setTimeout(r, ms));
-  window.__bot = { olum: null, adet: 0 };
+  window.__bot = { olum: null, adet: 0, gec: [] };
+  let sonLv = -1; const izle = setInterval(() => { if (L.level !== sonLv) { sonLv = L.level; window.__bot.gec.push([L.level, Math.round(L.playMs / 1000)]); } if (L.state !== 'play') clearInterval(izle); }, 50);
   L.start();
   let lastId = -1;
   (async function dongu() {
@@ -44,7 +46,7 @@ async (P) => {
       if (ayni()) L.act.drop();
       await wait(16);
     }
-    window.__bot.olum = { rows: L.rows, level: L.level, ms: L.playMs, score: L.score, adet: window.__bot.adet };
+    window.__bot.olum = { rows: L.rows, level: L.level, ms: L.playMs, score: L.score, adet: window.__bot.adet, gec: window.__bot.gec };
   })();
 }
 """

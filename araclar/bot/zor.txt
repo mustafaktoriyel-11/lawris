@@ -3,3 +3,6 @@ O1 {k:0.975, mul:0.90, kilit:(lv)=>lv<=3?{ms:700,hak:15}:lv<=5?{ms:600,hak:12}:l
 O2 {k:0.975, mul:0.88}
 O3 {k:0.96, mul:0.90, kilit:(lv)=>lv<=3?{ms:700,hak:15}:lv<=5?{ms:600,hak:12}:lv<=7?{ms:500,hak:10}:lv<=10?{ms:400,hak:8}:{ms:300,hak:6}}
 O4 {k:0.96, mul:0.90}
+Z1 {mul:0.95}
+Z2 {mul:0.95, kilit:(lv)=>lv<=3?{ms:700,hak:15}:lv<=5?{ms:600,hak:12}:lv<=7?{ms:500,hak:10}:{ms:400,hak:8}}
+# v129'da Z2 uygulandı; artık '{}' = Z2. v128 ölçümü (3'er oyun, Concilium'da kalınan sn): Z0 orta 21/24/33, deneyimli 51/55/60; Z1 orta -/13/52, deneyimli 39/71/115; Z2 orta 39/47/56, deneyimli 34/80/139.
