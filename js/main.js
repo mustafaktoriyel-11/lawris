@@ -29,21 +29,24 @@ const DEBUG_LV = (() => { try { const v = +new URLSearchParams(location.search).
 // Her mekân 8 satır; 3 aşama (I: 0-2, II: 3-5, III: 6-7 satır). Yerçekimi: aşama başına açık tablo (ms/satır).
 const PLACES = 8, PLACE_ROWS = 8;
 // Acemi oyuncular için ilk mekânlar daha yavaş (kullanıcı geri bildirimi: oyun zor)
-const STAGE_MS = [1000, 940, 880, 820, 770, 720, 670, 625, 585, 545, 505, 470, 435, 405, 375, 345, 320, 295, 270, 250, 230, 210, 195, 180];
-// Sonsuzda her aşamada x0,92; alt sınır 17 ms (≈ her karede bir satır). v101: eskiden x0,96 / 110 ms, oyuncu ölmeden sonsuz oynayabiliyordu.
-const ENDLESS_MUL = 0.92, GRAV_FLOOR = 17;
+// v124 (12 Ara, insan benzeri bot ölçümü, kullanıcı: oyun kolay): eski tablo x 0,96^aşama; Forum aynı, Curia 435 → 267, Pantheon sonu 180 → 70 ms
+const STAGE_MS = [1000, 902, 811, 725, 654, 587, 524, 470, 422, 377, 336, 300, 267, 238, 212, 187, 167, 147, 129, 115, 102, 89, 79, 70];
+// Sonsuzda her aşamada x0,90 (v124; v101'de 0,92, önce 0,96); alt sınır 17 ms (≈ her karede bir satır).
+let ENDLESS_MUL = 0.90, GRAV_FLOOR = 17, STAGE_K = 1;   // test: __lexstack.zorluk({...})
 const levelOf = (r) => Math.floor(r / PLACE_ROWS);
 const stageOf = (r) => { const w = r % PLACE_ROWS; return w < 3 ? 0 : w < 6 ? 1 : 2; };
 const stageIdx = (r) => levelOf(r) * 3 + stageOf(r);
-const baseMs = (r) => { const i = stageIdx(r); return i < STAGE_MS.length ? STAGE_MS[i] : Math.max(GRAV_FLOOR, Math.round(STAGE_MS[STAGE_MS.length - 1] * Math.pow(ENDLESS_MUL, i - STAGE_MS.length + 1))); };
+const baseMs = (r) => { const i = stageIdx(r); return i < STAGE_MS.length ? Math.round(STAGE_MS[i] * Math.pow(STAGE_K, i)) : Math.max(GRAV_FLOOR, Math.round(STAGE_MS[STAGE_MS.length - 1] * Math.pow(STAGE_K, STAGE_MS.length - 1) * Math.pow(ENDLESS_MUL, i - STAGE_MS.length + 1))); };
 const REDUCED_MOTION = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 const LINE_SCORE = [0, 100, 300, 500, 800, 1200, 1800];
 const HIZ_K = 2;   // çabukluk puanı katsayısı
 const GOLD_TYPES = ['sutun', 'kanun'];   // yalnız Sütun ve Kanun altın olabilir
 const GOLD_CHANCE = 0.4;     // bu iki türden gelen parçanın altın olma şansı
 const GOLD_GUARANTEE = 6;    // 6 parçadır altın yoksa sıradaki Sütun/Kanun altın olur
-const LOCK_DELAY = 700;   // yere değdikten sonra kayma/döndürme süresi (ms)
-const MAX_RESETS = 15;    // aynı yükseklikte süreyi en fazla kaç kez yenileyebilir
+// v124 kilit süresi seviyeye göre kısalır (erken mekânlar dokunmatik için cömert kalır; v101 kararı yalnız ileri mekânlarda değişti):
+// Forum–Tabularium 700 ms/15 hak, Curia–Kapitol 600/12, Palatium–Pantheon 500/10, Concilium I–III 400/8, sonrası 300/6
+const KILIT = (lv) => (lv <= 3 ? { ms: 700, hak: 15 } : lv <= 5 ? { ms: 600, hak: 12 } : lv <= 7 ? { ms: 500, hak: 10 } : lv <= 10 ? { ms: 400, hak: 8 } : { ms: 300, hak: 6 });
+let LOCK_FN = KILIT;   // test: __lexstack.zorluk({ kilit })   // yere değdikten sonra kayma/döndürme süresi (ms)
 const $ = (id) => document.getElementById(id);
 
 const board = new Board();
@@ -309,7 +312,7 @@ function stepDown() {
 }
 // Yerdeyken yapılan başarılı hareket kilit süresini yeniler (sınırlı sayıda; havadaki hareket hak harcamaz)
 function moved() {
-  if (grounded() && resets < MAX_RESETS) { lockMs = 0; resets++; }
+  if (grounded() && resets < LOCK_FN(level).hak) { lockMs = 0; resets++; }
 }
 
 const act = {
@@ -648,7 +651,7 @@ function frame(t) {
     if (slowMs > 0) { slowMs = Math.max(0, slowMs - dt); }
     if (grounded()) {
       acc = 0; lockMs += dt;
-      if (lockMs >= LOCK_DELAY) lockPiece();
+      if (lockMs >= LOCK_FN(level).ms) lockPiece();
     } else {
       // Döndürme parçayı bir anlığına zeminden kaldırsa bile kilit süresi sıfırlanmaz (sonsuz döndürme olmasın)
       acc += dt;
@@ -893,7 +896,7 @@ function olcumSil(n, kind, ilerlet) {
   sfx.lineClear(n, level, kind, COLS / 2);
   if (ilerlet) { ilerle(n); hud(); }   // v112: gerçek oyundaki gibi aşama/seviye geçişi
 }
-window.__lexstack = { start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(sc(n)); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(sc(level)); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(scK(visLevel), n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
+window.__lexstack = { zorluk(o) { if ('mul' in o) ENDLESS_MUL = o.mul; if ('k' in o) STAGE_K = o.k; if ('taban' in o) GRAV_FLOOR = o.taban; if ('kilit' in o) LOCK_FN = o.kilit; }, start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(sc(n)); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(sc(level)); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(scK(visLevel), n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
 
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez
