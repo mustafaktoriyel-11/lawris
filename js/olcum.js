@@ -145,7 +145,7 @@ function tablo(sonuc) {
   const taban = R.filter((r, k) => r && tabanMi(k)), tk0 = taban.reduce((a, r) => a + r.tk, 0) / Math.max(1, taban.length);
   const pad = (v, w) => String(v).padStart(w);
   const pm = performance.memory, yanVar = sonuc.some((x) => x.yan);
-  const L2 = ['Lex Stack ölçüm v113 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
+  const L2 = ['Lex Stack ölçüm v114 · ' + new Date().toLocaleString('tr-TR'), 'Cihaz: ' + cihaz() + ' · ekran ~' + Math.round(1000 / hz) + ' Hz' +
     (pm ? ' · JS bellek sınırı ' + Math.round(pm.jsHeapSizeLimit / 1048576) + ' MB' : '')];
   if (TERS) L2.push('Sıra: TERS');
   if (yanVar) L2.push('UYARI: ölçüm sırasında telefon yan tutuldu (Y işaretli adımlar karşılaştırılamaz)');

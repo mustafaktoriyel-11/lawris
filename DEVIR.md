@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (12 Aralık 2026, 01:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v113**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v114**. **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -72,6 +72,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. **v103 APK geri bildirimi** hâlâ bekliyor: Oyna titreşimi, aslana dokunma, oyun içi tomarlar, Hüküm yazısı, yeni satır silme sesleri, menü akıcılığı, Liberati kapalı dosya kartı.
 4. Sonra: Satürn VIP menü teması (görseller kullanıcıda), Yılbaşı teması yeniden tasarımı. Ayrıntı: "Sıradaki işler".
 5. Push ve derleme için kullanıcının açık onayı ("gönder"/"derle") gerekir. APK derlenirken push yok. Kullanıcı APK'yı toplu ister.
+
+## v114 (12 Ara 03:05) — sade silme (kullanıcı seçti)
+- Düşük bellek kipinde (tarayıcının bildirdiği bellek ≤ 2 GB: pratikte 2–3 GB RAM'li Android'ler; iPhone'da Safari bildirmez, kip açılmaz) **kırıntı yok** (`render.js` drawBursts) ve **imza ışıması yok** (`fx.js` drawBurst `gl`; imza çizgisi, sarsıntı, parlama, Hüküm yazısı kalır). Kullanıcıya "hafif" (yarı kırıntı) seçeneği de sunuldu, "sade"yi seçti.
+- Sonraki: J8'de `?olcum=1` (imza/kırıntı adımları artık fark göstermemeli; aşamalı ≈ sabit) ve gerçek oyunda 3+ satırda ses kesilmesi kaldı mı.
 
 ## v113 (12 Ara 02:35) — J8 aşama geçişi
 - **J8 v112 ölçümü (02:09):** dnm yine 0. Sabit seviyede %32–43 takılma; **aşamalı adımlarda %62–67 (+25…+30), silme kapalıyken de aynı (+28)** → 3+ satır silmedeki tıkanma silme efektlerinden değil aşama geçişinden. 150 ms+ karelerde: `sahneRengi95–107` (aşama renk derecesi pişirme J8'de ~100 ms) ve `geçişBaşla` (1,8 sn çapraz solma: her kare birkaç tam boy sahne çizimi).

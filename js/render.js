@@ -515,7 +515,7 @@ export class Renderer {
     for (let i = list.length - 1; i >= 0; i--) {
       const b = list[i], age = now - b.t0;
       if (age >= BURST_MS) { list.splice(i, 1); continue; }
-      if (b.cells && !REDUCED.matches && !KAPAT.has('kirinti')) this.drawDebris(c, b, age);
+      if (b.cells && !REDUCED.matches && !AZ && !KAPAT.has('kirinti')) this.drawDebris(c, b, age);   // v114: düşük bellekli cihazda kırıntı yok
       if (!KAPAT.has('imza')) drawBurst(c, b, geo, age, !KAPAT.has('eskiimza'));
     }
   }
