@@ -832,6 +832,19 @@ $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('mmDenIc').innerHTML = den.SIKKE;
 $('mmDen').addEventListener('click', (e) => magazaAc('kazan', e.currentTarget));
 // Deneme modu test cüzdanı: aç = yedekle + 5000 denarius; kapat = denarius ve Liberati kaydı birebir geri gelir
+// v131: Deneme modunda VIP tema anahtarı (Klasik → Constantinopolis → …); parça ve çerçeve malzemesi yüklenirken okunduğu için sayfa yenilenir
+{
+  const b = $('dnVipBtn'), V = window.__lsVipler || [], AD = { '': 'Klasik', constantinopolis: 'Constantinopolis' };
+  if (b) {
+    const v = window.__lsVip || '';
+    b.textContent = AD[v] || v; b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      const liste = ['', ...V], yeni = liste[(liste.indexOf(window.__lsVip || '') + 1) % liste.length];
+      try { localStorage.setItem('lexstack.vipTest', yeni); } catch (_) { /* yoksay */ }
+      location.replace(location.pathname + location.search.replace(/([?&])vip=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+    });
+  }
+}
 function dnTestSync() { const b = $('dnTestBtn'), on = den.testAcik(); b.textContent = t(on ? 'den.testKapat' : 'den.testAc', { n: gunluk.fmtNum(den.TEST_BAKIYE, getLang()) }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 $('dnTestBtn').addEventListener('click', () => {
   if (den.testAcik()) den.testKapat(); else { den.testAc(); sfx.sikke(); }

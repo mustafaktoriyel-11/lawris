@@ -96,12 +96,15 @@
   };
   window.__lsMevsim();
 })();
-/* VIP tema (taslak, 12 Ara): arayüz + parça renkleri + çerçeve malzemesi. Şimdilik yalnız test adresiyle: ?vip=constantinopolis (kalıcı; ?vip=0 kapatır).
-   <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur. Satın alma/Hazine bağlantısı onaydan sonra. */
+/* VIP tema (taslak, 12 Ara): arayüz + parça renkleri + çerçeve malzemesi. Satın alma/Hazine bağlantısı onaydan sonra.
+   Deneme: Ayarlar > "Tema dene" anahtarı (yalnız Deneme modu açıkken geçerli; v131) ya da adres ?vip=constantinopolis (?vip=0 kapatır).
+   <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur (sayfa yüklenirken; değişince sayfa yenilenir). */
+window.__lsVipler=['constantinopolis'];
 (function(){
-  var V=['constantinopolis'],v='';
+  var V=window.__lsVipler,v='';
   try{var q=/[?&]vip=([a-z0-9]+)/.exec(location.search);
-    if(q){v=V.indexOf(q[1])>=0?q[1]:'';localStorage.setItem('lexstack.vipTest',v);}else v=localStorage.getItem('lexstack.vipTest')||'';
+    if(q){v=V.indexOf(q[1])>=0?q[1]:'';localStorage.setItem('lexstack.vipTest',v);}
+    else v=localStorage.getItem('lexstack.deneme')==='1'?(localStorage.getItem('lexstack.vipTest')||''):'';
     if(V.indexOf(v)<0)v='';}catch(e){}
   window.__lsVip=v;
   if(v){try{document.documentElement.classList.add('vip','vip-'+v);}catch(e){}}
