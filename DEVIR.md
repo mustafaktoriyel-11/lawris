@@ -78,6 +78,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v140 (13 Ara 01:35, web) — J8: yerleşim ('kilit') takılmaları
+- J8 raporu (v136 APK, 5:42, 49 fps): 100ms+ kareler **kilit x20 (en kötü 301, ana iş %71)**, sil1 x9 (%22 → GPU), önPişirme x4 (133), mekân geçişleri artık küçük (ana iş %0). Açılış/mekân/altın sütun hakkında kullanıcı yorumu gelmedi.
+- Düzeltmeler: kilitli taş sprite'ları (`buildMarble`, piksel döngüsü) boşta önceden üretilir (`render._isit`, resize'da; tür × 4 yön, kanun 1); Orta grafikte hale gölgesi yarım çözünürlükte bulanıklaştırılır (`_shadowLayers` `hk` 0,5). Gerçek cihazda denenmedi.
+- Müzik: kullanıcı ücretli araç (AIVA/Suno) istemiyor ("yeni gider çıkmasın"); Constantinopolis 2. deneme sıkıcı geldi; asıl müzikte de beğenmediği şeyler var ama tarif edemiyor → önce ana müziği düzelt. Öneri: tek tek susturulmuş/değiştirilmiş kısa kayıtlarla kulak testi.
+
 ## v139 (13 Ara 01:25, web) — Constantinopolis menü müziği 2. deneme
 - Kullanıcı ilk denemede (yalnız dizi + kısık ison) fark duymadı. Eklenenler (yalnız `CPL()` = tema + menü): flütte alttan kayarak giriş + gecikmeli titreşim (`sPlay` yeni `sus` parametresi: gl/glT/vib), 3+ adımlık notalarda Hicaz'da bir üst basamaktan çarpma (`ustBasamak`), harp cevaplarında kanun gibi 8'lik tekrar (tremolo), darbukada maksum (düm 0/8, tek 2/6/12, ka) 3. ölçüden itibaren, ison 0,035 → 0,05. Kayıt: ortalama −23 dB (klasik −25).
 

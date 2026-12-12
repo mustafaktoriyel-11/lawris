@@ -1,7 +1,7 @@
 // Lex Stack - çizim
 import { COLS, ROWS } from './board.js';
 import { THEME as TH, levelFade, ZEMIN } from './theme.js';
-import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR } from './pieces.js';
+import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR, TYPES } from './pieces.js';
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
@@ -241,6 +241,14 @@ export class Renderer {
   }
 
   // Kilitli hücrelerin silüetinden halo + gölge katmanları (tahta değişince bir kez kurulur)
+  // v140: kilitli taşların mermer/çini görüntüsü (buildMarble: piksel döngüsü, J8'de parça başına onlarca ms) boşta önceden hazırlanır;
+  // eskiden her tür/yön ilk kez yerleşince o karede üretiliyordu (Deneme raporu: 'kilit' kareleri).
+  _isit(s) {
+    const is = []; for (const t of TYPES) for (let r = 0; r < (t === 'kanun' ? 1 : 4); r++) is.push([t, r]);
+    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 150);
+    const adim = () => { if (this.s !== s || !is.length) return; const [t, r] = is.shift(); try { getMarbleSprite(t, r, s); } catch (_) { /* yoksay */ } bos(adim); };
+    bos(adim);
+  }
   _shadowLayers(board, s) {
     let h = s | 0, n = 0;
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const cl = board.grid[r][q]; if (cl) { n++; h = (Math.imul(h, 31) + cl.id * 7 + q * 3 + r * 5 + cl.lx * 11 + cl.ly * 13 + (cl.type.charCodeAt(0) | 0)) | 0; } }
@@ -248,9 +256,11 @@ export class Renderer {
     if (!n) { if (this._seen) this._seen.clear(); return null; }
     let L = this._sh;
     if (L && L.h === h && L.bw === bw) return L;
-    if (!L || L.bw !== bw || L.bh !== bh) {
-      const mk = () => Object.assign(document.createElement('canvas'), { width: bw, height: bh });
-      L = this._sh = { halo: mk(), drop: mk(), bw, bh, h: 0 };
+    // v140: Orta grafikte hale yarım çözünürlükte bulanıklaştırılır (J8: her yerleşimde 'kilit' kareleri 300 ms'ye varıyordu, ana iş %71)
+    const hk = DUSUK() ? 0.5 : 1;
+    if (!L || L.bw !== bw || L.bh !== bh || L.hk !== hk) {
+      const mk = (k) => Object.assign(document.createElement('canvas'), { width: Math.round(bw * k), height: Math.round(bh * k) });
+      L = this._sh = { halo: mk(hk), drop: mk(1), bw, bh, h: 0, hk };
     }
     L.h = h;
     // v106: siluet bir kez ayrı tuvale çizilir, her katman tek bulanıklaştırmayla (eskiden her hücre için ayrı shadowBlur: 162 × 2 çağrı → yerleşimde 200–300 ms'lik kareler)
@@ -263,9 +273,9 @@ export class Renderer {
         else t.drawImage(getSprite(cl.type, cl.rot, cl.golden, s), cl.lx * s, cl.ly * s, s, s, q * s, r * s, s, s);
       }
       const OFF2 = bw + 200, tek = (cv, blur, dx, dy, col) => {
-        const x = cv.getContext('2d'); x.clearRect(0, 0, bw, bh);
-        x.shadowColor = col; x.shadowBlur = blur; x.shadowOffsetX = OFF2 + dx; x.shadowOffsetY = dy;
-        x.drawImage(sil, -OFF2, 0);
+        const x = cv.getContext('2d'), k = cv.width / bw; x.clearRect(0, 0, cv.width, cv.height);
+        x.shadowColor = col; x.shadowBlur = blur * k; x.shadowOffsetX = (OFF2 + dx) * k; x.shadowOffsetY = dy * k;
+        x.drawImage(sil, -OFF2 * k, 0, bw * k, bh * k);
         x.shadowColor = 'rgba(0,0,0,0)'; x.shadowBlur = 0; x.shadowOffsetX = 0; x.shadowOffsetY = 0;
       };
       tek(L.halo, s * 0.7, 0, s * 0.08, 'rgba(6,10,28,0.85)');
@@ -293,6 +303,7 @@ export class Renderer {
     this.dpr = Math.min(DUSUK() ? 1.25 : 2, window.devicePixelRatio || 1);
     const aw = wCss * this.dpr, ah = hCss * this.dpr;
     this.s = Math.max(8, Math.floor(Math.min(aw / (COLS + 2 * COLW), ah / (ROWS + TOP + BOTTOM))));
+    if (MERMER && this._isitS !== this.s) { this._isitS = this.s; this._isit(this.s); }
     this.cv.width = Math.round(this.s * (COLS + 2 * COLW));
     this.cv.height = Math.round(this.s * (ROWS + TOP + BOTTOM));
     this.cv.style.width = this.cv.width / this.dpr + 'px';
@@ -371,13 +382,13 @@ export class Renderer {
           const cv = sh.comb && sh.comb.width === sh.bw && sh.comb.height === sh.bh ? sh.comb : Object.assign(document.createElement('canvas'), { width: sh.bw, height: sh.bh });
           const x = cv.getContext('2d'); x.clearRect(0, 0, sh.bw, sh.bh);
           x.save(); x.translate(-this.bx, -this.by); this.drawFrameShade(x, s); x.restore();
-          x.globalAlpha = HALO_A; x.drawImage(sh.halo, 0, 0); x.globalAlpha = 1; x.drawImage(sh.drop, 0, 0);
+          x.globalAlpha = HALO_A; x.drawImage(sh.halo, 0, 0, sh.bw, sh.bh); x.globalAlpha = 1; x.drawImage(sh.drop, 0, 0);
           sh.comb = cv; sh.combH = sh.h;
         }
         c.drawImage(sh.comb, this.bx, this.by);
       } else {
         if (!kG) this.drawFrameShade(c, s);
-        if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
+        if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by, sh.bw, sh.bh); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
       }
     }
     // ızgara
