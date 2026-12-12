@@ -28,7 +28,8 @@ const CH = {
 const TRI = { M: [0, 4, 7], m: [0, 3, 7] };
 // v136: Constantinopolis teması (Deneme): menü müziği Re Hicaz'da (Bizans kromatik dizisine yakın: Re Mib Fa# Sol La Sib Do) + ison (sürekli pes Re).
 // Ezgiler aynı; perde sınıfları diziye taşınır (Mi->Mib, Fa->Fa#, Si->Sib, Do#->Do), akorlar Hicaz'ın akorlarına (Dm->D, C->Cm, G->Gm, A/Bb->Eb/Gm).
-const VIP_MUZ = false;   // v141: Constantinopolis Hicaz denemesi kapalı (kullanıcı: sıkıcı; bu rengi sevmiyor). Kod saklı.
+// v142: Constantinopolis Hicaz denemesi yeniden açık (kullanıcı isteği): menüde Hicaz'a çevrilmiş eski B bölümüyle (asıl Hicaz ezgisi) başlar, sonra A.
+const VIP_MUZ = (() => { try { return window.__lsVip === 'constantinopolis'; } catch (_) { return false; } })();
 const CPL = () => VIP_MUZ && mode === 'menu';
 // Hicaz dizisinde bir üst basamak (çarpma süslemesi için): Re Mib Fa# Sol La Sib Do
 const HIC_DIZI = [2, 3, 6, 7, 9, 10, 0];
@@ -719,7 +720,7 @@ function scheduleStep(t, s, b) {
   let lvUp = false;
   if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; }
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
-  const sec = (VIP_MUZ && mode === 'menu' ? SEC_HICAZ : SECTIONS)[si], bi = b - SEC_START[si];
+  const sec = (VIP_MUZ && mode === 'menu' ? SEC_HICAZ[si < 2 ? 1 - si : si] : SECTIONS[si]), bi = b - SEC_START[si];
   const c = sec.chords[bi], tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur(), menu = mode === 'menu';
   const hot = clamp01((tens - 0.3) / 0.7);
   const tt0 = t + (s % 2 ? sd * 0.1 : 0);   // hafif swing: tek 16'lıklar biraz geç (zıplama)

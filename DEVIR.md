@@ -78,6 +78,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v142 (13 Ara 01:55, web) — Constantinopolis Hicaz menü müziği yeniden açık
+- Kullanıcı: "bu hâliyle Hicaz denemesini yapalım, eski Hicaz'dan da faydalanabilirsin". `VIP_MUZ` yeniden tema ile açık; menüde `SEC_HICAZ` sırası B, A (eski Frig-dominant B bölümü = asıl Hicaz ezgisi önce). v139 süslemeleri (kayma/titreşim/çarpma/kanun tekrarı/darbuka/ison) aynen. Ana (Klasik) müzik v141'deki aydınlık hâlde.
+
 ## v141 (13 Ara 01:50, web) — müzikte B bölümü aydınlatıldı
 - Kullanıcı: kulak testinde (6 kayıt, `?sessiz=` ile çalgı susturma; yeni `davul` anahtarı) çalgı değil "12–16. saniyedeki geçiş" rahatsız ediyordu. Analiz: B bölümünün Frig-dominant rengi (bII akoru, Sib b9). Düzeltme (`music.js`, SECTIONS üstünde): Mib→Mi, Sib→Si (Sib akorlu ölçüler hariç), Eb→Em, B'de Bb→Bm. Ezgiler aynı; menü de aynı bölümleri yavaş çaldığı için menüde de geçerli. Kullanıcı: "aradan çıkması iyi olmuş".
 - Constantinopolis Hicaz müziği kapatıldı (`VIP_MUZ = false`, kod saklı); tema Klasik müziği çalar.
