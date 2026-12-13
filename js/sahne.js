@@ -59,6 +59,7 @@ function olcekle(e) {
     .then((bm) => { if (e.bmYap !== key) { bm.close && bm.close(); return; } if (e.bm && e.bm.close) e.bm.close(); e.bm = bm; e.bmKey = key; e.bmYap = null; },
       () => { e.bmYap = null; });
 }
+export function hedefAyarla(w, h) { if (hedef && hedef.w === w && hedef.h === h) return; hedef = { w, h }; for (const k in st) olcekle(st[k]); }
 function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 // "cover" yerleşim: yatay ortalı, dikeyde yapı (orta) görünür kalacak şekilde ay = 0.4
 function cover(c, img, w, h) {

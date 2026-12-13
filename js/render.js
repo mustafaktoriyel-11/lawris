@@ -1,7 +1,7 @@
 // Lex Stack - çizim
 import { COLS, ROWS } from './board.js';
 import { THEME as TH, levelFade, ZEMIN } from './theme.js';
-import { getSprite, activeSprite, getMarbleSprite, marbleHazirla, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR, TYPES } from './pieces.js';
+import { getSprite, activeSprite, getMarbleSprite, marbleHazirla, marbleVarsa, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR, TYPES } from './pieces.js';
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
@@ -246,11 +246,12 @@ export class Renderer {
   _isit(s) {
     const is = []; for (const t of TYPES) for (let r = 0; r < (t === 'kanun' ? 1 : 4); r++) is.push([t, r]);
     // v198: zorlamalı zaman aşımı yok: yalnız gerçek boş anda ve en az 12 ms boş süre varsa (J8'de oyun ortasında 'ısıtma' 667 ms takılma)
-    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 150);
+    // v200: piksel işi işçide olduğundan ana iş payı küçük: yine zaman aşımlı (J8 oyunda hiç boş kalmıyor, ısıtma yetişmiyordu)
+    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 150);
     // v199: piksel hesabı işçide (pieces.js marbleHazirla): ana iş parçacığında yalnız okuma/yazma kalır; sırayla, biri bitince sıradaki
     const adim = (dl) => {
       if (this.s !== s || !is.length) return;
-      if (dl && dl.timeRemaining && dl.timeRemaining() < 12 && !dl.didTimeout) { bos(adim); return; }
+      
       const [t, r] = is.shift(); const t0 = performance.now();
       let p; try { p = marbleHazirla(t, r, s); } catch (_) { p = Promise.resolve(); }
       if (window.__lsOlay && performance.now() - t0 > 30) window.__lsOlay('ısıtma');
@@ -313,6 +314,7 @@ export class Renderer {
     const aw = wCss * this.dpr, ah = hCss * this.dpr;
     this.s = Math.max(8, Math.floor(Math.min(aw / (COLS + 2 * COLW), ah / (ROWS + TOP + BOTTOM))));
     if (MERMER && this._isitS !== this.s) { this._isitS = this.s; this._isit(this.s); }
+    sahne.hedefAyarla(COLS * this.s, ROWS * this.s);   // v200: mekân görselleri ilk çizimden önce arka planda tahta boyuna hazırlansın
     this.cv.width = Math.round(this.s * (COLS + 2 * COLW));
     this.cv.height = Math.round(this.s * (ROWS + TOP + BOTTOM));
     this.cv.style.width = this.cv.width / this.dpr + 'px';
@@ -584,7 +586,7 @@ export class Renderer {
   cellImg(cell) {
     const s = this.s;
     if (cell.type === 'plain') return { img: getPlainMarble(s, cell.id), sx: 0, sy: 0 };
-    const img = MERMER ? getMarbleSprite(cell.type, cell.rot, s) : getSprite(cell.type, cell.rot, cell.golden, s);
+    const img = MERMER ? (marbleVarsa(cell.type, cell.rot, s) || getSprite(cell.type, cell.rot, cell.golden, s)) : getSprite(cell.type, cell.rot, cell.golden, s);
     return { img, sx: cell.lx * s, sy: cell.ly * s };
   }
 
@@ -604,8 +606,11 @@ export class Renderer {
       // kilitlenince renkli -> mermer çapraz geçiş (~250 ms)
       const seen = this._seen || (this._seen = new Map()), now = performance.now();
       let t0 = seen.get(cell.id); if (t0 === undefined) { t0 = now; seen.set(cell.id, t0); if (seen.size > 300) for (const k of seen.keys()) { seen.delete(k); if (seen.size < 150) break; } }
-      const k = Math.min(1, (now - t0) / 250), m = getMarbleSprite(cell.type, cell.rot, s);
-      if (k < 1 && !REDUCED.matches) {
+      // v200: mermer henüz hazır değilse (işçide) taş renkli kalır; hazır olunca geçiş o andan başlar
+      const m = marbleVarsa(cell.type, cell.rot, s);
+      const k = m ? Math.min(1, (now - t0) / 250) : 0;
+      if (!m) { seen.set(cell.id, now); c.drawImage(col, cell.lx * s, cell.ly * s, s, s, x, y, s, s); }
+      else if (k < 1 && !REDUCED.matches) {
         c.drawImage(col, cell.lx * s, cell.ly * s, s, s, x, y, s, s);
         c.globalAlpha = k * k * (3 - 2 * k); c.drawImage(m, cell.lx * s, cell.ly * s, s, s, x, y, s, s); c.globalAlpha = 1;
       } else c.drawImage(m, cell.lx * s, cell.ly * s, s, s, x, y, s, s);

@@ -626,6 +626,16 @@ export function marbleHazirla(type, rot, s) {
     W.postMessage({ id, buf, w: B.w, h: B.h, s, type, seed, V: VIP }, [buf]);
   });
 }
+// v200: önbellekte varsa mermer görüntüsü, yoksa null + işçiye iş (yerleşme anında ana iş parçacığında üretme yok; J8 'kilit' %54)
+export function marbleVarsa(type, rot, s) {
+  const cv = mcache.get(type + '|' + (rot & 3) + '|' + s);
+  if (cv) return cv;
+  if (!isciAl()) return getMarbleSprite(type, rot, s);   // işçi yoksa eski yol
+  const k = 'i|' + type + '|' + (rot & 3) + '|' + s;
+  if (!istek.has(k)) { istek.add(k); marbleHazirla(type, rot, s).then(() => istek.delete(k), () => istek.delete(k)); }
+  return null;
+}
+const istek = new Set();
 export function getMarbleSprite(type, rot, s) {
   const key = type + '|' + (rot & 3) + '|' + s;
   let cv = mcache.get(key);
