@@ -178,7 +178,7 @@ function gokyuzu() {
 const MANGAL = {
   yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
-  cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35 },   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
+  cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', duman: 2.2 },   // v153: kullanıcı tek dili seçti + hafif duman   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
 // v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
 // Ucuz: ~14 kısa ışık çizgisi, deniz çokgenine kırpılır; azaltılmış harekette yok.
@@ -264,11 +264,11 @@ function ates(dt) {
     c.globalCompositeOperation = 'source-over';
     // -- duman: çok soluk, koyu yarı saydam öbekler
     if (!azHareket) {
-      b.dum -= dt; if (b.dum <= 0 && b.dumanlar.length < 5) { b.dum = rnd(0.9, 1.6); b.dumanlar.push({ x: X + rnd(-0.2, 0.2) * hw, y: tepeY, t: 0, m: rnd(3.2, 4.8), ph: rnd(0, TAU), r: rnd(0.55, 0.8) }); }
+      b.dum -= dt; if (b.dum <= 0 && b.dumanlar.length < 5) { b.dum = P.duman ? (Math.random() < 0.4 ? rnd(0.5, 0.9) : rnd(4, 9)) : rnd(0.9, 1.6); /* v153: meşalede duman ara sıra, bir iki öbek */ b.dumanlar.push({ x: X + rnd(-0.2, 0.2) * hw, y: tepeY, t: 0, m: rnd(3.2, 4.8), ph: rnd(0, TAU), r: rnd(0.55, 0.8) }); }
       for (let i = b.dumanlar.length - 1; i >= 0; i--) {
         const d = b.dumanlar[i]; d.t += dt; if (d.t > d.m) { b.dumanlar.splice(i, 1); continue; }
-        const p = d.t / d.m; d.y -= 20 * So * dt * (1 + p); d.x += (Math.sin(T * 0.7 + d.ph) * 9 + wind * 8) * So * dt;
-        const R = (22 + 46 * p) * So * d.r * 1.5; c.globalAlpha = ga * 0.34 * Math.min(1, p * 6) * (1 - p) * (1 - p); c.drawImage(smokeS, d.x - R, d.y - R, 2 * R, 2 * R);
+        const p = d.t / d.m, dk = P.duman ? P.duman * 0.8 : 1; d.y -= 20 * So * dk * dt * (1 + p); d.x += (Math.sin(T * 0.7 + d.ph) * 9 + wind * 8) * So * dk * dt;
+        const R = (22 + 46 * p) * So * d.r * 1.5 * (P.duman || 1); c.globalAlpha = ga * 0.34 * (P.duman ? 1.5 : 1) * Math.min(1, p * 6) * (1 - p) * (1 - p); c.drawImage(smokeS, d.x - R, d.y - R, 2 * R, 2 * R);
       }
     }
     // v152 alev biçimi (MANGAL.*.stil ya da deneme için ?alev=): 'coklu' = çok dilli (klasik mangallar), 'damla' = tek, uzun ve yumuşak dil,
