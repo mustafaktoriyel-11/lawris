@@ -49,13 +49,18 @@ function temaSec(id) {
   temaYenile();
 }
 // satın alınan VIP temanın görselleri arka planda iner (önbellek-önce): ilk açılışta beklenmesin
+// Tema tablosu: VIP tema kodu -> menü görseli öneki (menupisir.js GORSEL ile aynı) + Vestiarium küçük resminin kırpımı
+const VIP_GORSEL = {
+  constantinopolis: { onek: 'ays', boyut: '170% auto', konum: '50% 44%' },   // küçük resimde Ayasofya'nın kubbesi
+};
 function onYukle(id) {
-  const K = { constantinopolis: ['img/menu-ays.webp', 'img/menu-ays-uzak.webp', 'img/menu-ays-gece.webp', 'img/menu-ays-gece-uzak.webp'] }[id] || [];
+  const g = VIP_GORSEL[id], K = g ? ['', '-uzak', '-gece', '-gece-uzak'].map((e) => 'img/menu-' + g.onek + e + '.webp') : [];
   for (const u of K) try { fetch(u).catch(() => {}); } catch (_) { /* yoksay */ }
 }
 const temaAd = (id) => t('tema.' + id);
 // Küçük resim: temanın menü görseli (üst kısım: gök + tapınak)
-const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp', constantinopolis: 'img/menu-ays.webp' };
+const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp' };
+for (const id in VIP_GORSEL) KUCUK[id] = 'img/menu-' + VIP_GORSEL[id].onek + '.webp';
 
 // ---- Panel çizimi ----
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
@@ -106,7 +111,7 @@ function temaCiz() {
     const c = el('div', 'mg-tema' + (secili === th.id ? ' secili' : ''));
     const r = el('span', 'mg-tema-resim'); r.style.backgroundImage = 'url("' + KUCUK[th.id] + '")'; r.setAttribute('aria-hidden', 'true');
     if (th.id === 'yilbasi') r.appendChild(el('i', 'mg-tema-yil', 'MMXXVII'));
-    if (th.id === 'constantinopolis') { r.style.backgroundSize = '170% auto'; r.style.backgroundPosition = '50% 44%'; }   // küçük resimde Ayasofya'nın kubbesi
+    const vg = VIP_GORSEL[th.id]; if (vg) { r.style.backgroundSize = vg.boyut; r.style.backgroundPosition = vg.konum; }
     c.appendChild(r);
     const tx = el('div', 'mg-tx');
     tx.appendChild(el('b', null, temaAd(th.id)));

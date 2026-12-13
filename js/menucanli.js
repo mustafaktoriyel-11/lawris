@@ -106,7 +106,15 @@ const PX = (u) => ix + u * iw, PY = (v) => v * H;
 const boyaliGece = () => true;   // yaz ve kış gecesi elle boyanmış görsel
 // v132: VIP tema görselinin kendi ayı ve mangalları (Constantinopolis: ay sol üstte, duvarlarda mangal yok)
 const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''; } })();
-const AY = VIPM === 'constantinopolis' ? { u: 0.188, v: 0.291, r: 0.043 } : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+// Tema tablosu: VIP tema kodu -> gece menüsünün canlı öğeleri.
+//   ay: resimdeki boyalı ay (merkez u,v; yarıçap = resim genişliği oranı; yıldızlar ondan kaçar)
+//   mangal: MANGAL içindeki alev yeri anahtarı; deniz: dalga ışıltısı çokgeni (1080x1935 çerçeve, piksel) ya da null
+const GECE = {
+  constantinopolis: { ay: { u: 0.188, v: 0.291, r: 0.043 }, mangal: 'cpl',
+    deniz: [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]] },
+};
+const VG = GECE[VIPM] || null;
+const AY = VG ? VG.ay : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
 // v135: Constantinopolis gecesinde duvar mangalı yok; kapının iki yanındaki boyalı meşalelere küçük canlı alev (MANGAL.cpl, ol = ışık/duman/kıvılcım ölçeği)
 const MANGALSIZ = false;
 const ALEV_Q = (() => { try { return new URLSearchParams(location.search).get('alev'); } catch (_) { return null; } })();
@@ -203,7 +211,7 @@ const MANGAL = {
 };
 // v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
 // Ucuz: ~14 kısa ışık çizgisi, deniz çokgenine kırpılır; azaltılmış harekette yok.
-const DENIZ = VIPM === 'constantinopolis' ? [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]].map(([x, y]) => [x / 1080, y / 1935]) : null;
+const DENIZ = VG && VG.deniz ? VG.deniz.map(([x, y]) => [x / 1080, y / 1935]) : null;
 let dalga = null;
 // v137: ilk sürüm telefonda görünmüyordu (çizgiler ~4 px, 0,8 px kalınlık). Ekran pikseliyle boyutlanır, sayısı ve hareketi arttı.
 function deniz(dt) {
@@ -256,7 +264,7 @@ const ALEV_RENK = ['#c8301a', '#f2711c', '#ffc13a', '#fff1b8'];
 
 function ates(dt) {
   if (geceA < 0.01 || MANGALSIZ) return;
-  const P = VIPM === 'constantinopolis' ? MANGAL.cpl : MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024) * (P.ol ? 0.6 : 1), hw = P.hw * S, ol = P.ol || 1, So = S * ol;
+  const P = VG ? MANGAL[VG.mangal] : MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024) * (P.ol ? 0.6 : 1), hw = P.hw * S, ol = P.ol || 1, So = S * ol;
   const wind = azHareket ? 0 : Math.sin(T * 0.37) * 0.5 + Math.sin(T * 0.13 + 2) * 0.5;
   for (const b of bra) {
     const X = PX(P.cx[b.i] / 1438), Y0 = P.y0 / 2576 * H, YK = P.kok / 2576 * H, sag = P.sag * S;

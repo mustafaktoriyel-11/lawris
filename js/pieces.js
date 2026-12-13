@@ -82,7 +82,8 @@ const VIP_TEMA = {
     ring: ['rgba(8,18,52,0.9)', '#E8C25A'],
     plain: ['#F3F5F1', '#D9E1EA'],
     // oyun çerçevesi (render.js _paintFrame): sırlı beyaz çini, kobalt desen, firuze nokta; m (8+ kademe) zemini kobalta, deseni altına çeker
-    frame: { base: '#E6ECF1', L0: '#FFFFFF', D0: '#14234C', mBase: '#22408C', mL0: '#B9CBEF', mD0: '#0A1230',
+    // desen: render.js'teki çerçeve deseni ('karo' = çini karolar; yoksa klasik oluklu mermer biçimi, yalnız renkler temadan)
+    frame: { desen: 'karo', base: '#E6ECF1', L0: '#FFFFFF', D0: '#14234C', mBase: '#22408C', mL0: '#B9CBEF', mD0: '#0A1230',
       motif: '#2447A0', mMotif: '#D9B04A', dot: '#33A8A5', shade: '12,22,58' },
   },
 };

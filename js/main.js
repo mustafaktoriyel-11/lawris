@@ -839,10 +839,10 @@ $('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   /
 // Deneme modu test cüzdanı: aç = yedekle + 5000 denarius; kapat = denarius ve Liberati kaydı birebir geri gelir
 // v131: Deneme modunda VIP tema anahtarı (Klasik → Constantinopolis → …); parça ve çerçeve malzemesi yüklenirken okunduğu için sayfa yenilenir
 {
-  const b = $('dnVipBtn'), V = window.__lsVipler || [], AD = { '': 'Klasik', constantinopolis: 'Constantinopolis' };
+  const b = $('dnVipBtn'), V = window.__lsVipler || [], AD = (v) => t('tema.' + (v || 'klasik'));
   if (b) {
     const v = window.__lsVip || '';
-    b.textContent = AD[v] || v; b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
+    b.textContent = AD(v); b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', v ? 'true' : 'false');
     b.addEventListener('click', () => {
       const liste = ['', ...V], yeni = liste[(liste.indexOf(window.__lsVip || '') + 1) % liste.length];
       try { localStorage.setItem('lexstack.vipTest', yeni || 'klasik'); } catch (_) { /* yoksay */ }

@@ -53,7 +53,7 @@
 | `js/main.js` | Deneme "Tema dene" adları (`AD`) | |
 | `js/i18n.js` | `tema.<id>`, `mg.tema.<id>` (tr/en/es/pt) | |
 
-**İkinci temadan önce yapılacak temizlik:** yukarıdaki yerlerin çoğu `=== 'constantinopolis'` diye sabit yazıldı (theme.js, music.js, menupisir.js, menucanli.js, magaza.js). İkinci tema gelince bunları tema koduna göre tablolara çevir (ör. `ZEMINLER[id]`, `MUZIK[id]`, `GORSEL[id]`, `AYLAR[id]`). `pieces.js`'teki kalem çizgi oyması (`cizgi`) ve LEX oyma ayarı (`KO/KE`) "VIP ise" diye genel; yeni malzemede yeniden bak.
+**Temizlik yapıldı (v156):** sabitler tablolara çevrildi; yeni tema için satır eklenecek yerler: `theme.js` `ZEMINLER`, `menupisir.js` `GORSEL`, `menucanli.js` `GECE` (+ `MANGAL.<kısa>`), `magaza.js` `VIP_GORSEL`, `music.js` `MUZIK`, `pieces.js` `VIP_TEMA[id].frame.desen` (yeni desen = `render.js` `_paintFrame`'de yeni dal). `pieces.js`'teki kalem çizgi oyması (`cizgi`) ve LEX oyma ayarı (`KO/KE`) "VIP ise" diye genel; yeni malzemede yeniden bak.
 
 ## 5. Renk ve malzeme kuralları (deneyerek bulunanlar)
 

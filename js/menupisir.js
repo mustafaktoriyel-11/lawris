@@ -69,9 +69,11 @@ function birlestir() {
   root.classList.add('pis', 'pis2');
   if (AZ) { kaynak = null; sonK = kaynakK; kaynakK = ''; }   // v110: tam boy ara görseller (~10 MB) tutulmaz; ekran boyu değişirse yeniden yüklenir
 }
+// Tema tablosu: VIP tema kodu -> menü görseli öneki (img/menu-<önek>*.webp). v151: Constantinopolis = Ayasofya'lı görseller (ays).
+const GORSEL = { constantinopolis: 'ays' };
 async function pisir() {
   if (!destek || !img) return;
-  const vip = window.__lsVip === 'constantinopolis' ? 'ays' : '';   // v151: Ayasofya'lı görseller (img/menu-ays*)   // v132: VIP tema menü görseli (img/menu-<vip>[-gece])
+  const vip = GORSEL[window.__lsVip] || '';   // v132: VIP tema menü görseli (img/menu-<önek>[-gece][-uzak].webp)
   const saat = saatAl(), kis = !vip && root.classList.contains('kis'), k = saat + (kis ? '-kis' : '') + (vip ? '-' + vip : '');
   if (k === kaynakK) { birlestir(); return; }
   if (AZ && k === sonK && cv && anahtar.endsWith('|' + boyut())) return;   // v110: zaten bu saat/temada pişmiş

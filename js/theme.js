@@ -26,10 +26,14 @@ const LEVEL_COLORS = [
 ];
 // v149: Constantinopolis teması: dış zemin lacivert ailesinde kalır (Senato/Kapitol'ün kızıl-kahvesi çini çerçeveyle sıcak kaçıyordu);
 // günün saati sırası tonda korunur (şafak çelik mavisi -> deniz -> serülen -> gün batımı menekşesi -> gece)
-const VIP_ZEMIN = (() => { try { return window.__lsVip === 'constantinopolis'; } catch (_) { return false; } })() ? [
-  { bg: '#16233F', grid: '#22355C' }, { bg: '#122A40', grid: '#1D3D59' }, { bg: '#122A48', grid: '#1C3E63' }, { bg: '#18253F', grid: '#253757' },
-  { bg: '#221F3F', grid: '#332E59' }, { bg: '#1C2140', grid: '#2B3159' }, { bg: '#1D1C40', grid: '#2C2A5C' }, { bg: '#10162E', grid: '#1B2445' },
-] : null;
+// Tema tablosu: VIP tema kodu -> 8 mekânın dış zemini (LEVEL_COLORS sırasıyla). Tabloda olmayan tema klasik diziyi kullanır.
+const ZEMINLER = {
+  constantinopolis: [
+    { bg: '#16233F', grid: '#22355C' }, { bg: '#122A40', grid: '#1D3D59' }, { bg: '#122A48', grid: '#1C3E63' }, { bg: '#18253F', grid: '#253757' },
+    { bg: '#221F3F', grid: '#332E59' }, { bg: '#1C2140', grid: '#2B3159' }, { bg: '#1D1C40', grid: '#2C2A5C' }, { bg: '#10162E', grid: '#1B2445' },
+  ],
+};
+const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
 // Satürn: gündüz sahnenin gök rengine uyan arduvaz mavisi, gece lacivert (gece görseliyle aynı saat)
 // 101 Concilium Deorum: göksel, koyu lacivert-mor (altın ışıklı bulut sahnesinin çevresi)

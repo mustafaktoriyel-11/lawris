@@ -687,6 +687,7 @@ export class Renderer {
     const base = F ? mix(F.base, F.mBase, m) : mix(mix(TH.f, '#DCCBA8', 0.3), '#9C7742', m);
     const L0 = F ? mix(F.L0, F.mL0, m) : mix('#FFFBF0', '#FFE3A0', m), D0 = F ? mix(F.D0, F.mD0, m) : mix('#3B2C1C', '#23150A', m);
     const mot = F ? mix(F.motif, F.mMotif, m) : null;
+    const KARO = !!F && F.desen === 'karo';   // çerçeve deseni temadan (F.desen); yeni malzeme = yeni desen dalı
     // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
     const karo = (x, y, w, h) => {
       c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
@@ -736,7 +737,7 @@ export class Renderer {
     }
     const fy = eY + 0.27 * s, fh = eH - 0.27 * s;   // arşitrav
     c.fillStyle = vgrad(fy, fy + fh, [[0, base], [0.5, lt(0.15)], [1, dk(0.18)]]); c.fillRect(0, fy, W, fh);
-    if (F) { // arşitravda küçük kobalt-firuze dörtgen dizisi
+    if (KARO) { // arşitravda küçük kobalt-firuze dörtgen dizisi
       const yy = fy + fh * 0.5, r = fh * 0.28, st = r * 3.2;
       for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
     } else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
@@ -766,7 +767,7 @@ export class Renderer {
       // gövde: soldan ışık alan silindir
       c.fillStyle = hgrad(L, R, [[0, dk(0.35)], [0.22, lt(0.35)], [0.42, lt(0.15)], [0.75, dk(0.12)], [1, dk(0.45)]]);
       c.fillRect(L, sy0, R - L, sy1 - sy0);
-      if (F) { // çini kaplı gövde: kare karolar, üstüne silindir gölgesi
+      if (KARO) { // çini kaplı gövde: kare karolar, üstüne silindir gölgesi
         const tw = R - L, n = Math.max(1, Math.round((sy1 - sy0) / tw)), th = (sy1 - sy0) / n;
         c.save(); c.beginPath(); c.rect(L, sy0, tw, sy1 - sy0); c.clip();
         for (let i = 0; i < n; i++) karo(L, sy0 + i * th, tw, th);
@@ -775,7 +776,7 @@ export class Renderer {
         c.restore();
       }
       // oluklar: her oluğun solunda gölge, sağında ışık; kenarlara doğru daralır
-      const n = F ? 0 : 5;
+      const n = KARO ? 0 : 5;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
         const fw = Math.max(1, s * 0.055 * edge);
@@ -811,7 +812,7 @@ export class Renderer {
     // taş derzleri
     c.strokeStyle = 'rgba(40,25,10,0.25)'; c.lineWidth = px;
     for (let x = s * 1.5, i = 0; x < W; x += s * 1.8, i++) { line(x, ky + 0.05 * s, x, ky + kh * 0.45, 'rgba(40,25,10,0.22)', px); line(x + s * 0.9, ky + kh * 0.45 + px, x + s * 0.9, ky + kh, 'rgba(40,25,10,0.22)', px); }
-    if (F) { // stilobat üst basamağında karo şeridi
+    if (KARO) { // stilobat üst basamağında karo şeridi
       const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
       for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);
     }
