@@ -43,7 +43,7 @@ export function want(lv, keep) {
   load(lv); if (nx >= 0) load(nx);
   const keepSet = new Set([lv, nx >= 0 ? nx : lv, ...(keep || []).map(mod)]);
   for (const k in cache) if (!keepSet.has(+k)) delete cache[k];
-  for (const k in st) if (!keepSet.has(+k) && st[k].s === 'ok') delete st[k];
+  for (const k in st) if (!keepSet.has(+k) && st[k].s === 'ok') { if (st[k].bm && st[k].bm.close) st[k].bm.close(); delete st[k]; }
 }
 // v199: mekân görseli tahta boyuna tarayıcının arka plan iş parçacığında ölçeklenir (createImageBitmap); ana iş parçacığında yalnız kopya.
 // J8: yeni mekânda 'önPişirme'/'sahneRengi' 150–300 ms (büyük görseli ana iş parçacığında küçültmek). Boy ilk variants çağrısında öğrenilir.
@@ -55,7 +55,10 @@ function olcekle(e) {
   const nw = e.img.naturalWidth, nh = e.img.naturalHeight, k = Math.max(W / nw, H / nh);
   const sx = -((W - nw * k) / 2) / k, sy = -((H - nh * k) * 0.4) / k;
   e.bmYap = key;
-  createImageBitmap(e.img, sx, sy, W / k, H / k, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' })
+  // v203: kaynak <img> değil blob: <img>'den createImageBitmap Chrome'da ana iş parçacığında çözüp küçültüyor (J8 benzetimi: 169 ms, mekân değişimine denk);
+  // blob kaynağında çözme + küçültme arka planda. Blob alınamazsa ölçekleme yapılmaz, variants eski yolla (cover) çizer.
+  const blob = e.blob ? Promise.resolve(e.blob) : fetch(e.url).then((r) => (r.ok ? r.blob() : Promise.reject(new Error('blob')))).then((b) => (e.blob = b));
+  blob.then((b) => createImageBitmap(b, sx, sy, W / k, H / k, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' }))
     .then((bm) => { if (e.bmYap !== key) { bm.close && bm.close(); return; } if (e.bm && e.bm.close) e.bm.close(); e.bm = bm; e.bmKey = key; e.bmYap = null; },
       () => { e.bmYap = null; });
 }
