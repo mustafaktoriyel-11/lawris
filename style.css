@@ -1463,6 +1463,10 @@ html.vip-constantinopolis.ui-mix #pad button.rot { color: #0e1a44; box-shadow: i
 html.vip-constantinopolis .mm-img:not(.mm-nimg) { background-image: url("img/menu-ays.webp"); }
 html.vip-constantinopolis .mm-far:not(.mm-nfar) { background-image: url("img/menu-ays-uzak.webp"); }
 html.vip-constantinopolis { --gece-img: url("img/menu-ays-gece.webp"); --gece-uzak: url("img/menu-ays-gece-uzak.webp"); }
+/* VIP tema: Ephesus (yapım aşamasında, v157) — menü görselleri; arayüz/parça/çerçeve sonra */
+html.vip-ephesus .mm-img:not(.mm-nimg) { background-image: url("img/menu-efs.webp"); }
+html.vip-ephesus .mm-far:not(.mm-nfar) { background-image: url("img/menu-efs-uzak.webp"); }
+html.vip-ephesus { --gece-img: url("img/menu-efs-gece.webp"); --gece-uzak: url("img/menu-efs-gece-uzak.webp"); }
 
 /* v133: Orta grafikte (J8 gibi; Otomatik düşük bellekte Orta seçer) maskot balonları yalnız saydamlıkla belirir:
    ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */

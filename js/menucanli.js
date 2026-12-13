@@ -112,6 +112,8 @@ const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''
 const GECE = {
   constantinopolis: { ay: { u: 0.188, v: 0.291, r: 0.043 }, mangal: 'cpl',
     deniz: [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]] },
+  // v157 Efes: ay solda denizin üstünde alçakta (yakamozlu), Celsus kapısının önünde iki alçak meşale
+  ephesus: { ay: { u: 0.1177, v: 0.4905, r: 0.058 }, mangal: 'efs', deniz: null },
 };
 const VG = GECE[VIPM] || null;
 const AY = VG ? VG.ay : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
@@ -207,6 +209,7 @@ function gokyuzu() {
 const MANGAL = {
   yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
+  efs: { cx: [601.1, 839.9], y0: 1506, kok: 1510, hw: 19, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v157: Celsus kapısı önündeki meşale kâseleri
   cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', dumansiz: true },   // v153: kullanıcı tek dili seçti; v154: duman yok (küçük boyutta leke gibi duruyordu)   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
 // v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).

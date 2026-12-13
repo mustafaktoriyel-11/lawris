@@ -71,7 +71,7 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 **13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
 **Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
 
-**Şu an nerede:** 1–2 bitti (v156 web'de). 3 kısmen bitti; **sıradaki: Gemini görselleri (kullanıcı üretiyor) + parça paleti taslağı.**
+**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). **Sıradaki: parça paleti + pembe damarlı mermer taş taslağı (ekran görüntüsüyle kullanıcıya).**
 
 **Efes kararları (13 Ara 03:49, kullanıcı):**
 - Arka plan: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) Ege + antik liman (ticaret gemileri), (B) solda Ege, sağda zeytinlikli Bülbül Dağı. Referans: `img/menu-ays.webp` (Ayasofya gündüz, klasikle piksel hizalı).
@@ -113,6 +113,12 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v157 (13 Ara 04:20, web) — Efes menü görselleri (tema henüz satışta değil)
+- Tema kodu **`ephesus`**, görsel öneki **`efs`**. `__lsVipler`'de var (deneme: `?vip=ephesus` ya da Deneme "Tema dene"); **`den.TEMALAR`'a henüz eklenmedi** (Vestiarium'da görünmez, satın alınamaz) — parça/çerçeve/arayüz/müzik bitince eklenecek (◎300).
+- Görseller: gündüz `gunduz-oglen.jpg` + gece `gece-ay-deniz.jpg` (ay solda alçakta, denizde yakamoz; Samanyolu yok: kullanıcı Constantinopolis gecesine benzetti). Üçü de (gün batımı dahil) piksel hizalı. İşlem: terazi gün batımı görselinden taşındı (`/home/claude/test/efes/terazi.py`: kutu 130,1560–300,1705, LAB histogram eşleme, yumuşak kenar), yüz `menu-bas-tasi.py` ile (OX −4, OY −7), 1080 çerçeveye ters dönüşüm, webp 82, uzak 180×322 Gauss 3. Gündüz görselinde önceden telafi: parlaklık ×0,88, kontrast ×1,08, doygunluk ×1,15 (menünün 'gun' filtresi öğle görselini soluklaştırıyordu).
+- Tablolar: `GORSEL.ephesus = 'efs'`, `VIP_GORSEL.ephesus` (küçük resim 170% / 50% 50%), `GECE.ephesus` (ay u .1177 v .4905 r .058; `MANGAL.efs` cx 601,1 / 839,9, y0 1506, hw 19, h 46, ol .32, damla, dumansız), style.css `html.vip-ephesus` menü görselleri, i18n `tema.ephesus`.
+- Kalan: parça paleti + pembe damarlı mermer taş (`VIP_TEMA.ephesus`), İon + meander çerçeve (`frame.desen`), arayüz CSS, dış zemin `ZEMINLER.ephesus`, müzik `MUZIK.ephesus`, `mg.tema.ephesus` açıklaması, TEMALAR.
 
 ## v156 (13 Ara 03:50, web, 81570c2) — tema tabloları (Efes'ten önce kod temizliği)
 - `=== 'constantinopolis'` sabitleri kalktı; yeni tema = tablolara bir satır: `theme.js` `ZEMINLER[id]` (8 mekân dış zemini), `menupisir.js` `GORSEL[id]` (menü görseli öneki), `menucanli.js` `GECE[id]` (`ay`, `mangal` = MANGAL anahtarı, `deniz` çokgeni ya da yok), `magaza.js` `VIP_GORSEL[id]` (`onek`, küçük resim `boyut`/`konum`; `onYukle` ve `KUCUK` bundan üretilir), `music.js` `MUZIK[id]` (`dizi`, `pc`, `ch`, `sira`, süsleme anahtarları `sus/carpma/kanun/darbuka`, `ison` Hz), `pieces.js` `VIP_TEMA[id].frame.desen` ('karo' = çini; başka değer/yok = klasik oluklu biçim, renkler temadan; yeni malzeme için `render.js` `_paintFrame`'e `KARO` gibi yeni dal). Deneme "Tema dene" adı `t('tema.<id>')`.
