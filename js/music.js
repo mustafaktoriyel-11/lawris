@@ -40,6 +40,11 @@ const MUZIK = {
     dizi: [2, 3, 6, 7, 9, 10, 0], pc: { 4: 3, 5: 6, 11: 10, 1: 0, 8: 7 }, ch: { Dm: 'D', C: 'Cm', G: 'Gm', A: 'Eb', Bb: 'Gm' },
     sira: [1, 0, 2, 3], sus: true, carpma: true, kanun: true, darbuka: true, ison: 146.83,
   },
+  // v160 Ephesus: Re İon (majör: Re Mi Fa# Sol La Si Do#), aydınlık ve sakin; Dm-C-G-Dm -> D-A(7)-G-D. Süsleme yok, biraz yavaş (tempo).
+  ephesus: {
+    dizi: [2, 4, 6, 7, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1 }, ch: { Dm: 'D', C: 'A', Eb: 'Em', Bb: 'G' },
+    sira: [0, 1, 2, 3], tempo: 0.94, ison: 0,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -101,12 +106,12 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Dm', 'C', 'Bb', 'A'), lead: HA2, who: 'llaallaa', dbl: true, march: true },
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
+CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
 const SEC_VIP = MZ ? SECTIONS.map((sec) => ({ ...sec,
   chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[MZ.ch[ad] || ad]; }),
   lead: sec.lead.map((bar) => bar.map(([st, m, l]) => [st, diziye(m), l])) })) : null;
 // v141: kullanıcı B bölümündeki Frig-dominant geçişi (bII akoru Mib, yükseltilmiş 3., Sib b9) sevmedi ("12–16. saniye").
 // Ezgiler aynı kalır; Mib -> Mi, Sib -> Si (Sib akorlu ölçüler hariç), akorlar Eb -> Em, B bölümünde Bb -> Bm. Böylece müzik baştan sona aydınlık Dorian/Miksolidyen.
-CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' };
 {
   const ad = (c) => Object.keys(CH).find((k) => CH[k] === c);
   SECTIONS.forEach((sec, si) => {
@@ -716,7 +721,7 @@ function applyLevel(t) {
   return true;
 }
 
-const tempoK = () => (bpmOf(curLevel) / BASE_BPM) * (1 + 0.06 * tens) * (mode === 'menu' ? 0.85 : 1);   // tehlike: +%0..6 tempo (yumuşak)
+const tempoK = () => (bpmOf(curLevel) / BASE_BPM) * (1 + 0.06 * tens) * (mode === 'menu' ? 0.85 : 1) * ((MZ && MZ.tempo) || 1);   // tehlike: +%0..6 tempo (yumuşak)
 const stepDur = () => 60 / (BASE_BPM * tempoK()) / 4;
 
 // Menü genlik yayı: büyük yay (ARC, doğrusal ara değer) x 4 ölçülük cümle nefesi (ortada hafif kabarır, sonda yumuşar) x vuruş vurgusu
@@ -845,7 +850,7 @@ function scheduleStep(t, s, b) {
     if (ls !== s) continue;
     if (menu) {
       const rc = ML.rec[mb], hcm = ML.hc[mb];
-      if (CPL()) {   // v139: Constantinopolis: ney gibi kayan/titreşen flüt + uzun notada üstten çarpma; harp cevaplarında kanun gibi tekrar (tremolo)
+      if (CPL() && MZ.kanun) {   // v139: Constantinopolis: ney gibi kayan/titreşen flüt + uzun notada üstten çarpma; harp cevaplarında kanun gibi tekrar (tremolo)
         if (who === 'a' && useSamp && rc > 0.15) {
           if (len >= 3 && MZ.carpma) vLead(tt - sd * 0.45, ustBasamak(m + key), 1, 0.32 * rc, sd);
           vLead(tt, m + key, len, 0.55 * rc, sd); vLyre(tt + 0.003, m + key, 0.22, 1.0);

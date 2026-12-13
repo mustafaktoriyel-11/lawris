@@ -114,6 +114,10 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v160 (13 Ara 04:50, web) — Efes müziği (deneme, kulak testi bekliyor)
+- `MUZIK.ephesus`: Re İon/majör (pc Mib→Mi, Sib→Si, Fa→Fa#, Do→Do#), akorlar Dm→D, C→A(7), Eb→Em, Bb→G; bölüm sırası normal; `tempo: 0.94` (yeni genel ayar, `tempoK`); süsleme yok, ison 0. Menüde Constantinopolis süsleme dalı artık yalnız `MZ.kanun` varsa (Efes klasik menü çalışını kullanır: flüt + lir + klavsen vurgusu). `CH.Em/Bm` SEC_VIP'ten önce tanımlanıyor.
+- Kulak testi kayıtları (`/home/claude/test/efes/kayit.py`, MediaRecorder kancası): 1 klasik menü, 2 Efes menü, 3 Efes menü + ison (Re, `ison: 146.83`), 4 Efes oyun. Kroma ölçümü: Efes'te Do/Fa yok, Do#/Fa# var (doğru dizi). Seviye klasikle aynı (−25 dB).
+
 ## v159 (13 Ara 04:45, web) — Efes arayüzü
 - Kullanıcı kararı (04:33): üst şerit, Talik/Sıradaki yuvaları ve oyun sikkeleri **yeşillenmiş bronz** (turkuaz pas, alacalı lekeler, altın iç hat); pencereler (duraklatma, oyun sonu, kartlar, ayarlar paneli) **koyu Ege turkuazı** (#17707a→#072f37, altın iç hat). Döndür altın, köşebentler aynı. `style.css` `html.vip-ephesus.ui-mix` bloğu (Constantinopolis bloğunun eşi).
 
