@@ -116,6 +116,9 @@ const GECE = {
   ephesus: { ay: { u: 0.1177, v: 0.4905, r: 0.058 }, mangal: 'efs', deniz: null },
 };
 const VG = GECE[VIPM] || null;
+// v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
+const GUNDUZ = { ephesus: { kus: 'leylek' } };
+const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
 const AY = VG ? VG.ay : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
 // v135: Constantinopolis gecesinde duvar mangalı yok; kapının iki yanındaki boyalı meşalelere küçük canlı alev (MANGAL.cpl, ol = ışık/duman/kıvılcım ölçeği)
 const MANGALSIZ = false;
@@ -156,6 +159,12 @@ function kur() {
 }
 
 function birds(n) {
+  if (LEYLEK) {   // 2–3 leylek, ağır ve seyrek kanat çırpışı, aralarda süzülme; daha yavaş ve biraz daha alçakta
+    const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 2) | 0);
+    flock = { leylek: true, dir: sol ? 1 : -1, t: 0, sure: rnd(17, 23), y0: rnd(0.28, 0.33), amp: rnd(0.006, 0.012), f: rnd(0.4, 0.7), ph: rnd(0, TAU), sz: rnd(0.95, 1.15),
+      b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.07, 0.11), oy: (i % 2 ? 1 : -1) * rnd(0.01, 0.03) + rnd(-0.005, 0.005), s: rnd(0.85, 1.1), fph: rnd(0, TAU), ff: rnd(2.2, 2.8), gph: rnd(0, TAU) })) };
+    return;
+  }
   const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 4) | 0), sure = rnd(9, 14), y0 = rnd(0.12, 0.25);
   flock = { dir: sol ? 1 : -1, t: 0, sure, y0, amp: rnd(0.008, 0.016), f: rnd(0.6, 1.1), ph: rnd(0, TAU), sz: rnd(0.9, 1.2),
     b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.035, 0.06), oy: (i % 2 ? 1 : -1) * rnd(0.004, 0.02) * (i + 1) * 0.6 + rnd(-0.004, 0.004), s: rnd(0.75, 1.15), fph: rnd(0, TAU), ff: rnd(4.2, 6) })) };
@@ -166,6 +175,32 @@ function kus(x, y, s, flap) {
   const w = 7 * s, h = 4.2 * s * flap;
   c.beginPath(); c.moveTo(x - w, y - h); c.quadraticCurveTo(x - w * 0.45, y - h * 0.9 - 1.2 * s, x, y);
   c.quadraticCurveTo(x + w * 0.45, y - h * 0.9 - 1.2 * s, x + w, y - h); c.stroke();
+}
+
+// v166 leylek (yandan, uçarken): beyaz gövde, öne uzanan boyun, kırmızı-turuncu gaga ve geriye uzanan bacaklar; kanatlar beyaz, uçları (birincil tüyler) siyah.
+// flap -1..1 kanat ucunun yüksekliği; yon +1 sağa, -1 sola uçuş
+function leylek(x, y, s, flap, yon) {
+  c.save(); c.translate(x, y); c.scale(yon, 1);
+  const B = '#F4F1EA', K = '#1E1A1A', G = '#D4552C';
+  c.strokeStyle = G; c.lineWidth = Math.max(1, s * 0.55); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(-3.5 * s, 0.4 * s); c.lineTo(-10.5 * s, 1.3 * s); c.stroke();   // bacaklar (geride)
+  c.beginPath(); c.moveTo(9.2 * s, -1.2 * s); c.lineTo(12.6 * s, -0.6 * s); c.stroke();   // gaga
+  c.fillStyle = B; c.strokeStyle = B; c.lineWidth = Math.max(1, s * 1.1);
+  c.beginPath(); c.moveTo(3 * s, -0.4 * s); c.lineTo(9 * s, -1.2 * s); c.stroke();        // boyun
+  c.beginPath(); c.arc(9.1 * s, -1.25 * s, 0.95 * s, 0, TAU); c.fill();                    // baş
+  c.beginPath(); c.ellipse(0, 0, 4.4 * s, 1.5 * s, -0.05, 0, TAU); c.fill();               // gövde
+  // kanat: omuzdan uca uzun ve geniş; ön yarı beyaz örtü tüyleri, arka yarı ve uç siyah uçuş tüyleri (leyleğin tanıdık deseni)
+  const kanat = (ofs, a) => {
+    const h = 13 * s * flap, tx = -0.8 * s + ofs, ty = -h, kx = 0.6 * s + ofs;
+    c.globalAlpha *= a;
+    c.fillStyle = K; c.beginPath(); c.moveTo(kx, -0.5 * s); c.lineTo(kx - 3.4 * s, -0.3 * s);
+    c.lineTo(tx - 2.2 * s, ty * 0.92); c.lineTo(tx + 0.2 * s, ty * 1.04); c.lineTo(tx + 1.4 * s, ty * 0.9); c.closePath(); c.fill();
+    c.fillStyle = B; c.beginPath(); c.moveTo(kx + 3.2 * s, -0.6 * s); c.lineTo(kx - 0.4 * s, -0.5 * s);
+    c.lineTo(tx - 0.2 * s, ty * 0.62); c.lineTo(tx + 1.5 * s, ty * 0.6); c.closePath(); c.fill();
+    c.globalAlpha /= a;
+  };
+  kanat(0.9 * s, 0.75); kanat(0, 1);
+  c.restore();
 }
 
 let lastDt = 0;
@@ -413,6 +448,18 @@ function ciz(dt) {
     const f = flock; f.t += dt; const p = f.t / f.sure;
     if (p > 1.15) { flock = null; nextBird = rnd(15, 35); return; }
     c.lineWidth = Math.max(1, iw * 0.0028); c.lineCap = 'round'; c.strokeStyle = 'rgba(58,42,40,0.62)';
+    if (f.leylek) {
+      for (const b of f.b) {
+        const pp = (f.dir > 0 ? p * 1.1 - 0.05 + b.ox : 1 - (p * 1.1 - 0.05) - b.ox);
+        if (pp < -0.08 || pp > 1.08) continue;
+        const u = pp, v = f.y0 + b.oy + Math.sin(p * TAU * f.f + f.ph) * f.amp;
+        // çırpış ile süzülme sırayla: süzülürken kanatlar hafif yukarıda açık
+        const cirp = Math.sin(T * 0.55 + b.gph) > -0.2, fl = cirp ? Math.sin(T * b.ff + b.fph) : 0.2 + 0.05 * Math.sin(T * 1.3 + b.fph);
+        const edge = Math.min(1, (1.08 - pp) * 12, (pp + 0.08) * 12);
+        c.globalAlpha = Math.max(0, edge) * gd * 0.95; leylek(PX(u), PY(v), f.sz * b.s * (iw / 330), fl, f.dir);
+      }
+      c.globalAlpha = 1; return;
+    }
     for (const b of f.b) {
       const pp = (f.dir > 0 ? p * 1.1 - 0.05 + b.ox : 1 - (p * 1.1 - 0.05) - b.ox);
       if (pp < -0.05 || pp > 1.05) continue;
