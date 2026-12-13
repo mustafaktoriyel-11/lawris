@@ -1765,3 +1765,19 @@ html[class*="ui-"] #vestiarium, html[class*="ui-"] #magaza { overflow: hidden; j
 #gecis.gidiyor .gc-yazi { opacity: 0; }
 @keyframes gcGel { from { opacity: 0; transform: translateY(10px) scale(.94); } }
 @keyframes gcYedek { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+
+/* v204: Nasıl oynanır > mekân görseli tam ekran; yazı altta ince şeritte (görseli az örter); 9. mekân bulanık */
+#rhGor { position: fixed; inset: 0; z-index: 45; background: #0b0a10; display: block; cursor: zoom-out; animation: rgGel .25s ease-out; }
+#rhGor[hidden] { display: none; }
+#rhGor img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; }
+#rhGor.gizli img { filter: blur(16px) saturate(1.1) brightness(.7); transform: scale(1.08); }
+#rhGor .rg-alt { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 16px calc(14px + env(safe-area-inset-bottom)); color: #fff3d6;
+  background: linear-gradient(180deg, rgba(8,8,16,0) 0%, rgba(8,8,16,.62) 38%, rgba(8,8,16,.78) 100%); text-shadow: 0 1px 3px rgba(0,0,0,.85); }
+#rhGor .rg-alt b { display: block; font: 600 1.15rem/1.2 Georgia, serif; color: #f0d98a; letter-spacing: .03em; margin-bottom: 3px; }
+#rhGor.gizli .rg-alt b { font-size: 1.8rem; text-shadow: 0 0 12px rgba(240,200,110,.85), 0 1px 2px #000; }
+#rhGor .rg-alt span { display: block; font: .88rem/1.35 Georgia, serif; max-width: 34rem; }
+#rhGor .rg-x { position: absolute; top: calc(8px + env(safe-area-inset-top)); right: 10px; width: 42px; height: 42px; border: 0; border-radius: 50%;
+  background: rgba(8,8,16,.45); color: #f0d98a; font: 400 1.7rem/1 Georgia, serif; cursor: pointer; }
+.rh-courts li { cursor: zoom-in; }
+@keyframes rgGel { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { #rhGor { animation: none; } }

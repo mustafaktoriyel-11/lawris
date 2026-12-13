@@ -16,7 +16,7 @@ const root = document.documentElement;
 const uygulama = () => !!window.Capacitor;
 const denemeAcik = () => root.classList.contains('deneme-on');
 const TEMA_KEY = 'lexstack.tema';
-const ONIZLEME = 15;   // sn
+const ONIZLEME = 30;   // sn (v204: 15 → 30, kullanıcı: "10–15 sn az")
 
 let acan = null, sek = 'kazan', reklamSuruyor = false, odeKur = { id: '', tm: 0 };
 

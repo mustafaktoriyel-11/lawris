@@ -99,6 +99,34 @@ export function initRehber({ onStart }) {
 
   $('rehberBtn').addEventListener('click', (e) => open(e.currentTarget));
 
+  // v204: mekân kartına dokununca görsel tam ekran açılır, adı ve açıklaması altta ince bir şeritte; 9. (gizli) mekân bulanık ve sırrı vermeden
+  const GORSEL = ['1-forum', '2-bazilika', '3-rostra', '4-tabularium', '5-curia', '6-capitolium', '7-palatium', '8-pantheon'];
+  const gor = document.createElement('div');
+  gor.id = 'rhGor'; gor.hidden = true; gor.setAttribute('role', 'dialog'); gor.setAttribute('aria-modal', 'true');
+  gor.innerHTML = '<img alt=""><div class="rg-alt"><b></b><span></span></div><button type="button" class="rg-x">&times;</button>';
+  document.body.appendChild(gor);
+  const gImg = gor.querySelector('img'), gAd = gor.querySelector('b'), gMetin = gor.querySelector('span'), gX = gor.querySelector('.rg-x');
+  let gOnce = null;
+  const gorKapat = () => { if (gor.hidden) return; gor.hidden = true; gImg.removeAttribute('src'); if (gOnce) gOnce.focus({ preventScroll: true }); };
+  const gorAc = (li) => {
+    const lis = [...li.parentElement.children], i = lis.indexOf(li), gizli = li.classList.contains('rh-gizli');
+    gImg.src = 'img/sahne/' + (gizli ? '11-concilium' : GORSEL[i]) + '.webp';
+    gor.classList.toggle('gizli', gizli);
+    gAd.textContent = gizli ? '?' : t('court.' + i + '.full');
+    gMetin.textContent = gizli ? t('rh.c3.p2') : t('court.' + i + '.fact');
+    gX.setAttribute('aria-label', t('aria.close'));
+    gOnce = li; gor.hidden = false; gX.focus({ preventScroll: true });
+  };
+  const liler = [...root.querySelectorAll('.rh-courts li')];
+  for (const li of liler) {
+    li.tabIndex = 0; li.setAttribute('role', 'button');
+    li.addEventListener('click', () => gorAc(li));
+    li.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); gorAc(li); } });
+  }
+  gor.addEventListener('click', gorKapat);
+  window.addEventListener('keydown', (e) => { if (!gor.hidden && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); gorKapat(); } }, true);
+  new MutationObserver(() => { if (root.hidden) gorKapat(); }).observe(root, { attributes: true, attributeFilter: ['hidden'] });
+
   // v202 (kullanıcı kararı): ilk açılışta rehber kendiliğinden açılmaz; menüdeki düğmeden açılır
   return { open, close, isOpen };
 }
