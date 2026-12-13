@@ -706,6 +706,9 @@ window.addEventListener('lex-grafik', grafikGoster);
 onLang(grafikGoster);
 grafikGoster();
 window.addEventListener('lex-grafik', (e) => { if (e.detail && e.detail.degisti) { if (state === 'play') grf.bekle = true; else layoutSoon(); } });
+let cizMs = 0;
+const KARE_Q = new URLSearchParams(location.search).get('kare');
+const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk);
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
   if (state === 'play' && piece) grafikIzle(dt);
@@ -740,6 +743,11 @@ function frame(t) {
   }
   // v81: ana menü açıkken tahta tamamen örtülü; her karede sahne + çerçeve çizmek tablette menüyü ~15 fps'e düşürüyordu
   if (state === 'menu' && menuEl && !menuEl.hidden) { requestAnimationFrame(frame); return; }
+  // v197: Orta grafikte (J8 vb.) çizim sabit ~30 kare: oyun mantığı/girdi her karede, tahta iki karede bir çizilir.
+  // J8'de takılmaların kaynağı JS değil ekran kartı (her kare tam tahta); yük yarıya iner, ani yükler (yerleşme, silme) payın içinde kalır.
+  // Test: ?kare=60 sınırı kapatır, ?kare=30 her cihazda açar.
+  if (KARE30() && t - cizMs < 28) { requestAnimationFrame(frame); return; }
+  cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }
   renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0,
     clock: playMs, f: piece && state !== 'menu' && !grounded() ? Math.min(1, acc / gravityMs()) : 0 });

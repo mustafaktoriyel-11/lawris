@@ -8,7 +8,8 @@ import { haptic } from './haptic.js';
 
 const root = document.documentElement;
 const ov = document.getElementById('acilis');
-const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// v197: hareket azaltma açık olsa da düşüş oynar (J8'de 'animasyonları kaldır' açıkken A hiç düşmüyordu; kısa, tek seferlik bir düşüş)
+const az = false;
 const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 6500;   // ms
 
 function kapat() {
@@ -43,22 +44,8 @@ else {
     basladi = true; t0 = performance.now();
     root.classList.add('ac-basla');
     if (!az) sesTm = setTimeout(carp, CARPMA);
-    // v130: J8'de A'nın düşüşü görünmüyordu: animasyon başlar başlamaz ana iş parçacığı tıkanınca ilk görünen kare inmiş hâl oluyordu.
-    // Çarpmadan önce 150 ms'den uzun bir kare boşluğu olursa animasyon ve çarpma sesi baştan başlar (en çok 2 kez).
-    if (!az) {
-      let son = performance.now(), yeniden = 0;
-      const izle = () => {
-        if (bitiyor) return;
-        const now = performance.now();
-        if (now - son > 150 && now - t0 < CARPMA && yeniden < 2) {
-          yeniden++; t0 = now; clearTimeout(sesTm); sesTm = setTimeout(carp, CARPMA);
-          for (const an of logo.getAnimations ? logo.getAnimations({ subtree: true }) : []) try { an.currentTime = 0; } catch (_) { /* yoksay */ }
-        }
-        son = now;
-        if (now - t0 < CARPMA) requestAnimationFrame(izle);
-      };
-      requestAnimationFrame(izle);
-    }
+    // v197: v130'daki 'takılırsa baştan başlat' kaldırıldı: düşüş ekran kartında (compositor) oynar, ana iş parçacığının takılması
+    // animasyonu durdurmaz; geri sarma J8'de düzgün oynayan düşüşü ortasından başa alıyordu.
     // (3) menü hazır ve animasyon bitmiş olunca
     sinir(Promise.all([gorsel(), yukle((document.querySelector('.mm-title img') || {}).src || 'img/logo-lexstack.svg'), document.fonts ? document.fonts.ready : null]), 3000)
       .then(() => setTimeout(() => bitir(false), az ? 200 : Math.max(0, A_SON + BEKLE - gecen())));

@@ -1230,7 +1230,7 @@ html.acilis #menu .mm-title { visibility: hidden; }
   100% { transform: none; } }
 @keyframes acSars { 0% { transform: translateY(0); } 25% { transform: translateY(1.6%); } 55% { transform: translateY(-.6%); } 100% { transform: none; } }
 @keyframes acYedek { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-@media (prefers-reduced-motion: reduce) { .ac-tas, .ac-a { animation: acTas .3s ease-out both; } }
+/* v197: hareket azaltma açıkken de A düşer (eskiden yalnız soluyordu) */
 /* v77: animasyon Android açılış ekranı kalkıp logolar yüklenince başlar (html.ac-basla); o zamana dek ilk kare bekler */
 html:not(.ac-basla) .ac-tas, html:not(.ac-basla) .ac-a { animation-play-state: paused; }
 /* Bitiş: önce logo bordo zeminde yerine çıkar, sonra menü soluk/bulanık hâlden netleşir (html.ac-net) */
