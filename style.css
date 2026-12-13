@@ -1659,3 +1659,18 @@ html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px);
 /* v150: sağ levhaya Vestiarium düğmesi girdi; levhalar çakışmasın diye "Liberati" yazısı gizli (kurdele simgesi + sayı kalır, ekran okuyucu etiketi duruyor) */
 #menu .mm-ust-sag #casesBox .mm-lb { display: none; }
 #menu .mm-ust-sag .mm-ay { margin: 0 2px; }
+
+/* v191: üst levhalar büyük sayılarda birbirine biniyordu (kullanıcı ekranı: 4.480 + 14433, 411 px). Simge/yazı/aralık sıkıştırıldı;
+   en uç durum 44.480 · 203.433 · 30/30 360 px'te de binmiyor (araç: /home/claude/test/ust/olc.py). Dükkân simgesi tişörtün yerine. */
+#menu .mm-ust .mm-den-ic { width: calc(var(--sh) * .6); height: calc(var(--sh) * .6); }
+#menu .mm-ust .mm-si { width: calc(var(--sh) * .54); height: calc(var(--sh) * .54); flex: none; }
+#menu .mm-ust .mm-den { font-size: calc(var(--sh) * .32); gap: 3px; }
+#menu .mm-ust .mm-stat b { font-size: calc(var(--sh) * .34); }
+#menu .mm-ust .mm-lb { font-size: calc(var(--sh) * .21); }
+#menu .mm-ust .mm-stat { gap: 3px; padding: 0 2px; }
+#menu .mm-ay { margin: 9px 5px; }
+#menu .mm-ust-sag .mm-ay { margin: 0 1px; }
+#menu .mm-ust-sol { padding: 0 8px 0 2px; }
+#menu .mm-ust-sag { padding: 0 2px 0 6px; }
+#menu .mm-ust .mm-gear { width: calc(var(--sh) * .8); height: calc(var(--sh) * .8); }
+#menu .mm-ust .mm-vest svg { width: 62%; height: 62%; stroke-width: 1.4; stroke-linecap: round; }
