@@ -297,9 +297,13 @@ function ilerle(n) {
     if (nl > level) {
       level = nl; music.setLevel(level); if (!daily) { placeToast(level); if (level === PLACES) setTimeout(() => { if (state === 'play') flash(t('court.end.full')); }, REDUCED_MOTION ? 0 : 750); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
-      const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
       clearTimeout(levelTimer);
-      levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
+      // v201 (kullanıcı seçimi): 2 GB telefonlarda (J8) mekân geçiş efekti yok: eski mekânın renklenip parlaması ve 0,7 sn bekleme atlanır, yeni mekân doğrudan gelir
+      if (window.__lsAzBellek) { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }
+      else {
+        const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
+        levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
+      }
     } else { syncProg(); if (stageUp) stagePop(); }
 }
 
