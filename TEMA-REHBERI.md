@@ -80,7 +80,7 @@
 
 1. Kod tabloları genelleştir (§4 temizlik) → 2. konu + yapı + palet kararı (kullanıcıyla) → 3. Gemini gündüz/gece → 4. yüz + webp → 5. `VIP_TEMA` paleti, CSS, zemin → 6. çerçeve malzemesi (gerekirse yeni desen) → 7. ay/meşale konumları → 8. müzik (kulak testiyle) → 9. tarama + Vestiarium akışı → 10. web'e gönder, kullanıcı telefonda bakar → 11. APK.
 
-## 9. Aday temalar (13 Ara 03:30 konuşması, kullanıcı seçecek)
+## 9. Aday temalar (13 Ara 03:31 karar: **hepsi yapılacak**; sıra Efes → Atlantis → diğerleri; ayrıntılı ilk adımlar DEVIR.md "SIRADAKİ BÜYÜK İŞ")
 
 Önceki plandan (DEVIR "İLK İŞ" 12 Ara): "Roma'nın izinde şehirler" (bugünkü ad + Roma adı) + evrensel temalar; uzak durulacaklar: neon, siberpunk, çizgi film.
 
