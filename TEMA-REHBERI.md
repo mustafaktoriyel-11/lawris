@@ -1,0 +1,81 @@
+# Lex Stack — VIP tema rehberi (Constantinopolis'ten çıkan yöntem)
+
+İlk VIP tema **Constantinopolis** 12–13 Aralık 2026'da (v130–v154) yapıldı. Bu dosya bir sonraki temayı aynı yoldan, daha az denemeyle yapmak için yazıldı. Ayrıntılı tarihçe `DEVIR.md`'de v130–v154 bölümlerinde.
+
+## 1. VIP tema neleri değiştirir, neleri değiştirmez
+
+**Değişir (temanın "ruhu"):**
+- Menü görseli gündüz + gece (ortadaki yapı **mutlaka klasik tapınaktan farklı** olmalı; ilk denemede aynı tapınak kaldı, kullanıcı "çok benzeşiyor" dedi)
+- Düşen parçaların renkleri (`pieces.js` palet)
+- Yerleşmiş taşların malzemesi (klasikte mermer kabartma; çinide sırlı beyaz + kobalt sembol)
+- Oyun çerçevesi (sütun/alınlık/kaide malzemesi ve deseni)
+- Pencereler, üst şerit, Talik/Sıradaki yuvaları, oyun düğmeleri (CSS)
+- Tahta dışındaki zemin renkleri (8 mekân dizisi)
+- Müzik (menü + oyun; dizi/süsleme/ritim)
+- Gece menüsünün canlı öğeleri: ay konumu, meşale/mangal alevleri
+
+**Değişmez (kullanıcı kararları):**
+- Parça **sembolleri** (oyuncu parçayı sembolden tanır); § her zaman dik kalır (13 Ara kararı), LEX dönmez
+- **Altın parçalar her temada altın** (oynanış işareti) → temada sarı/safran parça rengi kullanma, altınla karışır
+- LEX STACK logosu (şarap levha), Oyna düğmesi (bordo), menü sikke düğmeleri, üst levhalar: her temada aynı ("Oyna'yı değiştirirsek bütün düğmeleri düşünmek gerekir")
+- Seviye geçiş sesi: ezgisiz timpani + zil (tonla çatışmasın)
+
+## 2. Görseller (Gemini)
+
+1. **Referans:** bir önceki temanın gündüz menü görselini ver (kürsü, iki heykel ve gök birebir aynı yerde kalsın diye). Gemini bu düzeni korursa kod hiç değişmez; Constantinopolis'in iki nesli de klasikle piksel hizalı çıktı.
+2. **Gündüz tarifi (şablon):**
+   > Same image, same composition and painting style. Replace the central building with **<YENİ YAPI>**. Keep exactly: the open sky in the upper third (empty, for a logo), the marble tribunal with <tema süsü> in the lower center, the Iustitia statue on the left and the magistrate statue on the right, the stone plaza. No people, no text, no frame.
+3. **Gece tarifi:** aynı sohbette gündüzü referans ver:
+   > Same scene at night, keep everything identical: deep navy sky with a soft Milky Way and a full moon in the upper left, warm light from the windows and the entrance. Two tall bronze torch stands flanking the main entrance with small flames. Keep the top quarter of the sky calm. No other fires or braziers.
+4. **Seçim ölçütleri:** üst çeyrek gök sakin (logo + levhalar orada); ay logoya binmesin; duvarlarda boyalı ateş yok (canlı alev kodla çizilir, boyalı ateş kıpırdamaz); büyük dini sembollerden kaçın (Ayasofya'da büyük haçlı seçenek bu yüzden elendi); şehri tanıtan ikinci bir ipucu iyi (Boğaz).
+5. **Hizalama kontrolü:** yeni görselde heykeller/kürsü eski görselle aynı yerde mi? (`/home/claude/test/vip` oturumunda kenar korelasyonuyla ±10 px tarandı; 0,0 çıktı.) Kayarsa `araclar/menu-bas-tasi.py`'deki S/OX/OY'yi gövde kaydıyla yeniden ölç.
+
+## 3. Yüz ve dosyalar
+
+- **Magistrat yüzü (kullanıcının yüzü):** Gemini her seferinde başka yüz çizer. `python3 -I araclar/menu-bas-tasi.py` klasik görseldeki başı (baş + boyun, yakaya kadar) yeni görsele taşır: yeni ≈ klasik × 1,338 + (3, −8); Gemini başı TELEA ile silinir; renk LAB histogram eşlemesiyle gövde tonuna uydurulur. Dosyanın sonundaki `isle(kaynak, hedef, ORNEK)` satırlarını yeni görsellere göre değiştir. Iustitia'ya genelde dokunma (Constantinopolis'te iki görselde de düzgündü).
+- **Menü dosyaları:** yüz taşınmış görseli klasik çerçeveye (1080×1935) ters dönüşümle getir, `img/menu-<kod>.webp`, `-uzak` (180×322, Gauss 3), `-gece`, `-gece-uzak` üret (DEVIR v151'deki betik: `warpAffine(1/S, -OX/S, -OY/S)`, webp kalite 82). Böylece kürsü/aslan/yıldız/ay konumları klasik koordinatlarda kalır.
+- Görseller `sw.js` CORE'a girmez (yalnız temayı alanlar indirir); `magaza.js onYukle` satın alınca indirir.
+
+## 4. Kodda dokunulacak yerler (Constantinopolis'in hepsi)
+
+| Dosya | Ne | Constantinopolis'teki adı |
+|---|---|---|
+| `js/00-android.js` | `window.__lsVipler` listesine kod | `'constantinopolis'` |
+| `js/denarius.js` | `TEMALAR`'a `{ id, fiyat, vip: true }` | ◎300 |
+| `js/pieces.js` | `VIP_TEMA[id]`: `pal` (7 parça), `ramp`/`edge`/`plain` (kilitli taş), `veins`, `tint`, `ring` (düşen parça kenarı), `frame` (çerçeve) | İznik çinisi |
+| `js/render.js` | `_paintFrame` içinde `F = VIP.frame` → `karo()` deseni (çini). Başka malzeme için yeni desen işlevi gerekir | karo/kobalt |
+| `style.css` | `html.vip-<id>` bloğu (kartlar, levha `--plate`, yuvalar, sikkeler) + `.mm-img/.mm-far` ve `--gece-img/--gece-uzak` | lacivert/firuze |
+| `js/theme.js` | `VIP_ZEMIN` (8 mekân dış zemini) | lacivert dizi |
+| `js/menupisir.js` | menü pişirme görsel öneki | `'ays'` |
+| `js/menucanli.js` | `AY` (ay konumu, yıldızlar ondan kaçar), `MANGAL.<kısa>` (meşale yeri, `stil: 'damla'`, `dumansiz`), | `MANGAL.cpl` |
+| `js/music.js` | `VIP_MUZ` + dizi eşlemesi (`HIC_PC`, `HIC_CH`, `SEC_HICAZ`), süslemeler (`sus` kayma/titreşim, kanun tekrarı, darbuka, ison) | Re Hicaz |
+| `js/magaza.js` | `KUCUK` küçük resim, `onYukle` dosya listesi, küçük resim konumu | kubbe |
+| `js/main.js` | Deneme "Tema dene" adları (`AD`) | |
+| `js/i18n.js` | `tema.<id>`, `mg.tema.<id>` (tr/en/es/pt) | |
+
+**İkinci temadan önce yapılacak temizlik:** yukarıdaki yerlerin çoğu `=== 'constantinopolis'` diye sabit yazıldı (theme.js, music.js, menupisir.js, menucanli.js, magaza.js). İkinci tema gelince bunları tema koduna göre tablolara çevir (ör. `ZEMINLER[id]`, `MUZIK[id]`, `GORSEL[id]`, `AYLAR[id]`). `pieces.js`'teki kalem çizgi oyması (`cizgi`) ve LEX oyma ayarı (`KO/KE`) "VIP ise" diye genel; yeni malzemede yeniden bak.
+
+## 5. Renk ve malzeme kuralları (deneyerek bulunanlar)
+
+- 7 parça birbirinden açıkça ayrılmalı; ilk palet klasikle fazla benzerdi (kullanıcı: "bazıları aynı") → belirgin tonlara geçildi. Constantinopolis: tokmak mercan #B8322A, terazi firuze #2EA6A8, sütun sırlı beyaz, kanun seladon #AFC6B0 (yazı #2F4A3B), § İznik yeşili #1E6E3C, kılıç kobalt #1F3FA6, kalem manganez kahvesi #6A3B24.
+- Kilitli taşta geniş dolu sembol (kalemin tüyü) koyu leke gibi durur → kenar çizgisiyle oy (`cizgi`). LEX'te küçük yazı yumuşatmada bulanır → LEX yalnız büyük "LEX" + iki oyma çizgi (düstur kaldırıldı).
+- Tahta dışı zemin temanın ana rengiyle aynı ailede olmalı (klasik Senato/Kapitol kızılı çiniyle sıcak kaçtı).
+- Her renk değişikliğinden sonra kontrol: `araclar/olcum/tema-tarama.py` (menü + 9 mekân gündüz/gece + kartlar + Hazine/Ayarlar/albüm, ~33 ekran).
+
+## 6. Müzik
+
+- Kullanıcı müzikten anlamadığını, tarif edemediğini söyledi → **kulak testi**: aynı yerden kısa kayıtlar, birer çalgı susturulmuş (`?sessiz=flut,harp,klavsen,isilti,davul,tef,zil,shaker,bas`) ya da A/B. Kayıt yöntemi: Playwright + `AudioNode.connect` kancası + `MediaRecorder` (`/home/claude/test/vip/kayit-muzik.py`, `kulak.py`), ffmpeg ile m4a, `volumedetect` ile seviye.
+- Yalnız dizi değiştirmek fark ettirmiyor; fark ettiren çalış biçimi: alttan kayarak giriş + titreşim (ney), çarpma süsü, kanun tekrarı, darbuka. Oyunda (uzun dinlenir) süslemeler seyrek, ison yalnız ilk mekânlarda.
+- Kullanıcı klasik müzikteki Frig-dominant (Hicaz'a yakın) geçişi sevmedi → klasikten çıkarıldı; Hicaz yalnız temada.
+- Ücretli AI müzik araçları istenmedi ("yeni gider çıkmasın"). Not: ElevenLabs bireysel planları birden çok platformda para kazanan oyunları ("Studio Games") dışlıyor; Udio indirme vermiyor; AIVA Pro MIDI + telif verir; Suno ücretli planda ticari lisans (dava riski).
+
+## 7. Satış ve önizleme
+
+- Temalar **Vestiarium**'da (menü sağ levhası, tişört simgesi); Hazine yalnız aureus kazanma. Karakterler sekmesi "yakında".
+- VIP tema sayfa açılırken okunur: seçim/önizleme sayfayı yeniler ("Tema uygulanıyor…"). 15 sn önizleme `sessionStorage lexstack.vipDene`; oyundayken süre işlemez.
+- Deneme modunda Ayarlar > "Tema dene" anahtarı satın almayı atlar (test). Adres: `?vip=<id>` / `?vip=0`.
+- Akış testi: `araclar/olcum/vestiarium-akis.py`.
+
+## 8. Önerilen sıra (bir sonraki tema)
+
+1. Kod tabloları genelleştir (§4 temizlik) → 2. konu + yapı + palet kararı (kullanıcıyla) → 3. Gemini gündüz/gece → 4. yüz + webp → 5. `VIP_TEMA` paleti, CSS, zemin → 6. çerçeve malzemesi (gerekirse yeni desen) → 7. ay/meşale konumları → 8. müzik (kulak testiyle) → 9. tarama + Vestiarium akışı → 10. web'e gönder, kullanıcı telefonda bakar → 11. APK.
