@@ -1,4 +1,4 @@
-# Lex Stack — Devir notu (13 Aralık 2026, 11:00)
+# Lex Stack — Devir notu (13 Aralık 2026, 12:45)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v165** (yayında; **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
@@ -129,6 +129,12 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v176 (13 Ara 12:45, web) — Atlantis satışta (◎300)
+- Kullanıcı müziği onayladı ("bu iyi olmuş"). Fiyat: "daha sonra değişecek, şimdilik 300".
+- `den.TEMALAR` + `{ id: 'atlantis', fiyat: 300, vip: true }`; i18n `mg.tema.atlantis` 4 dil ("Neptün'ün batık sarayı, yosunlu mermer taşlar, harp ve su sesi"). Vestiarium akışı (`/home/claude/test/atlantis/vs-akis.py`): Dene → önizleme → Satın al (510 → 210) → yenileme sonrası kalıcı → Klasik'e dönüş, hata yok. Tam tarama (`tarama.py`, vipTest atlantis; 30 ekran) hatasız.
+- Deneme modundaki `#mmAtl` düğmesi duruyor (kullanıcı telefonda bakana kadar); Efes'teki gibi istenince kaldırılacak.
+- **Atlantis bitti sayılır; kullanıcı telefonda bakacak, "derle" derse APK.** Sıradaki tema: TEMA-REHBERI §9 (Petra, Alexandria, Pompeii, …); kullanıcıya sorulacak. Not: v170'ten beri parça renkleri sabit, yeni tema yalnız taş/çerçeve/arayüz/zemin/menü/müzik.
 
 ## v175 (13 Ara 12:35, web) — Atlantis nabzı seyreldi
 - Kullanıcı: "nabız ses seviyesi iyi fakat fazla seri ve sık" → ölçüde 4 olay yerine 2: 1. vuruşta kısık çerçeve davulu (0,24), 3. vuruşta damla tıkı (0,03); seviyeler aynı. Kayıt `ses/7-atlantis-menu-seyrek.m4a` (−24,1 dB).
