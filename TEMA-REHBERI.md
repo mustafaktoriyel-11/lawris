@@ -79,3 +79,23 @@
 ## 8. Önerilen sıra (bir sonraki tema)
 
 1. Kod tabloları genelleştir (§4 temizlik) → 2. konu + yapı + palet kararı (kullanıcıyla) → 3. Gemini gündüz/gece → 4. yüz + webp → 5. `VIP_TEMA` paleti, CSS, zemin → 6. çerçeve malzemesi (gerekirse yeni desen) → 7. ay/meşale konumları → 8. müzik (kulak testiyle) → 9. tarama + Vestiarium akışı → 10. web'e gönder, kullanıcı telefonda bakar → 11. APK.
+
+## 9. Aday temalar (13 Ara 03:30 konuşması, kullanıcı seçecek)
+
+Önceki plandan (DEVIR "İLK İŞ" 12 Ara): "Roma'nın izinde şehirler" (bugünkü ad + Roma adı) + evrensel temalar; uzak durulacaklar: neon, siberpunk, çizgi film.
+
+**Tarihe uygun:**
+- **Ephesus · Efes** — Celsus Kütüphanesi ortada; mermer + Ege turkuazı/zeytin; Türk oyuncuya yakın.
+- **Alexandria · İskenderiye** — Pharos feneri + kütüphane; papirüs, lacivert, altın; Nil/Mısır havası.
+- **Petra** — Hazine binası (Al-Khazneh), pembe kaya; çok güçlü siluet.
+- **Pompeii** — Vezüv'lü dramatik gök (gece kızıl parıltı).
+- **Barcino · Barselona / Olisipo · Lizbon** — es/pt dil pazarları için.
+- **Londinium · Londra** — Thames, sis, kırmızı tuğla.
+- **Lutetia · Paris** — Roma hamamı / Île de la Cité (Eyfel'in gece ışıklandırması telifli, kullanma).
+
+**Fantastik:**
+- **Atlantis / Sular altındaki Roma** — batık tapınak, ışık hüzmeleri, canlı balık/kabarcık; parçalar sedef/mercan; müzik su sesi + yumuşak arp.
+- **Yıldızlı gök / Caelum** — gezegenler Roma tanrı adlarıyla; takımyıldız parçalar (Concilium'la çakışmamasına dikkat).
+- **Sakura bahçesi** — Roma tapınağı Japon bahçesinde; Asya pazarı.
+- **Hades / Yeraltı** — Styx, mor-kızıl; Cadılar Bayramı dönemi için.
+- **Saturnalia** (mevsimsel, aralık) — mumlar, ziyafet, hediye; Yılbaşı temasının yerine düşünülebilir.
