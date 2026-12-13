@@ -100,3 +100,5 @@
 - **Sakura bahçesi** — Roma tapınağı Japon bahçesinde; Asya pazarı.
 - **Hades / Yeraltı** — Styx, mor-kızıl; Cadılar Bayramı dönemi için.
 - **Saturnalia** (mevsimsel, aralık) — mumlar, ziyafet, hediye; Yılbaşı temasının yerine düşünülebilir.
+
+**Kilitli taş sembol tonu (v162–163):** `buildMarble` klasikte oyuklara altın ton katar; renkli malzemede (pembe mermer, kobalt çini) bu bazı sembolleri (tokmak başı, kılıç kabzası, §, kalem tüyü) ayrı renkte leke gibi gösterir. Yeni temada `oyma: { altin: false }` ile başla; `kenarIsik` (kenar parlak bandı) ve `golge` (düz taş gölgesi) malzemenin rengine çekilsin.

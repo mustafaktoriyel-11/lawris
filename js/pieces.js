@@ -86,7 +86,8 @@ const VIP_TEMA = {
     frame: { desen: 'karo', base: '#E6ECF1', L0: '#FFFFFF', D0: '#14234C', mBase: '#22408C', mL0: '#B9CBEF', mD0: '#0A1230',
       motif: '#2447A0', mMotif: '#D9B04A', dot: '#33A8A5', shade: '12,22,58' },
     // kilitli taş oyma ayarları (çiniye özgü): kalemin tüyü kenar çizgisiyle (v146), LEX'te hafif oyma/kabartma (v147)
-    oyma: { kalemCizgi: true, lexHafif: true },
+    // v163: altın oyma tonu kobalt çinide gri leke gibiydi (tokmağın başı, kılıcın kabzası, §): kapalı, semboller tek tonda kobalt; düz taş gölgesi mavimsi
+    oyma: { kalemCizgi: true, lexHafif: true, altin: false, golge: 'rgba(30,52,120,0.26)' },
   },
   // Ephesus (v158 taslak): Ege renkleri. Parçalar: terakota, Ege turkuazı, krem mermer, açık Ege mavisi (LEX laciverti), zeytin, Ege laciverti, menekşe.
   // Kilitli taşlar pembe damarlı mermer (Efes'in renkli mermerleri), semboller koyu gül-kahve oyma. Pembe/gül tonlu parça yok (taşla karışır), sarı yok (altınla karışır).
