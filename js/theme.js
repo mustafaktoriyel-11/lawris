@@ -41,6 +41,10 @@ const ZEMINLER = {
   atlantis: [
     { bg: '#102A36', grid: '#1A3F4E' }, { bg: '#0E3133', grid: '#18494B' }, { bg: '#0D2E40', grid: '#17455C' }, { bg: '#142A28', grid: '#213F3B' },
     { bg: '#18223A', grid: '#263353' }, { bg: '#152624', grid: '#223A36' }, { bg: '#141C38', grid: '#222C52' }, { bg: '#0A1426', grid: '#14213C' },
+  ],  // v179 Petra: kayanın bantlarından (mürdüm, gölgede toprak, kök boya kızılı) çöl gecesi laciverdine; kumtaşı taşlarla karışmasın diye koyu ve az doygun
+  petra: [
+    { bg: '#2A1C2A', grid: '#3E2A3E' }, { bg: '#2B1D1C', grid: '#422D2A' }, { bg: '#2C2017', grid: '#423123' }, { bg: '#262216', grid: '#3A3422' },
+    { bg: '#301A1C', grid: '#48292B' }, { bg: '#2A1D16', grid: '#402C21' }, { bg: '#251A31', grid: '#382848' }, { bg: '#131530', grid: '#1F2247' },
   ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
