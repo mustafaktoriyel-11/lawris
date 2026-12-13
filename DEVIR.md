@@ -130,6 +130,10 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v177 (13 Ara 12:55, web) — menü levhaları temaya uydu
+- Kullanıcı önerisi (12:40): menüdeki üst levhalar ve skor kutuları oyundaki şerit/düğmelerle aynı renkte olsun mu? Karar (12:41): **altın sikkeler ve Oyna'ya dokunma; üst levhalar ve sikkelerin altındaki küçük yazı kutuları temaya uysun.**
+- `style.css` (genel `html.vip.ui-mix`): `#menu .mm-ust` ve `#menu .mm-plate` → `var(--plate)` / `var(--plate-sh)`; levhadaki Vestiarium/ayarlar düğmeleri temanın HUD düğmesi (kobalt / yeşil pas / sedef); Atlantis'te levha yazıları koyu mürdüm, ayraç mürdüm. Klasik ve Yılbaşı değişmedi. Ekran: `/home/claude/test/atlantis/ekran/menu-levha.jpg` (4 tema × gündüz/gece).
+
 ## v176 (13 Ara 12:45, web) — Atlantis satışta (◎300)
 - Kullanıcı müziği onayladı ("bu iyi olmuş"). Fiyat: "daha sonra değişecek, şimdilik 300".
 - `den.TEMALAR` + `{ id: 'atlantis', fiyat: 300, vip: true }`; i18n `mg.tema.atlantis` 4 dil ("Neptün'ün batık sarayı, yosunlu mermer taşlar, harp ve su sesi"). Vestiarium akışı (`/home/claude/test/atlantis/vs-akis.py`): Dene → önizleme → Satın al (510 → 210) → yenileme sonrası kalıcı → Klasik'e dönüş, hata yok. Tam tarama (`tarama.py`, vipTest atlantis; 30 ekran) hatasız.

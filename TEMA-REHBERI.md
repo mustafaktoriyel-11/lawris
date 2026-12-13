@@ -17,7 +17,7 @@
 - **Parça renkleri (v170, 13 Ara 11:31 kullanıcı kararı): bütün temalarda (Klasik dahil) sabit tek palet** (`pieces.js` `PAL`): Constantinopolis'in İznik paleti + sıcak ceviz tokmak #6E4128 + Tyros moru kalem #7A2E58. VIP tema `pal` vermez; tema yalnız kilitli taş, çerçeve, arayüz, zemin, menü, müzikle ayrışır. Yeni taş malzemesi bu 7 renkle karışmamalı.
 - Parça **sembolleri** (oyuncu parçayı sembolden tanır); § her zaman dik kalır (13 Ara kararı), LEX dönmez
 - **Altın parçalar her temada altın** (oynanış işareti) → temada sarı/safran parça rengi kullanma, altınla karışır
-- LEX STACK logosu (şarap levha), Oyna düğmesi (bordo), menü sikke düğmeleri, üst levhalar: her temada aynı ("Oyna'yı değiştirirsek bütün düğmeleri düşünmek gerekir")
+- LEX STACK logosu (şarap levha), Oyna düğmesi (bordo), menü altın sikke düğmeleri: her temada aynı. **v177:** menünün üst iki levhası ve sikkelerin altındaki yazı kutuları temanın şerit malzemesini (`--plate`) alır; levhadaki yuvarlak düğmeler temanın HUD düğmesi gibi (yeni temada `html.vip-<id>.ui-mix #menu .mm-ust .mm-gear` satırı; açık malzemede yazı rengi de) ("Oyna'yı değiştirirsek bütün düğmeleri düşünmek gerekir")
 - Seviye geçiş sesi: ezgisiz timpani + zil (tonla çatışmasın)
 
 ## 2. Görseller (Gemini)
