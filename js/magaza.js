@@ -193,7 +193,7 @@ function temaSatinAl(id, btn) {
   const n = $('mgTemaNot'); if (n) n.textContent = t('mg.senin', { ad: temaAd(id) });
 }
 // ---- v192 Adsessores: aslanın görünümü (satın al, seç; seçimde sayfa yenilenir, katmanlı menü aslanı yeniden kurulur) ----
-const YRD_KEY = 'lexstack.adsessor', YRD_SEMBOL = { sacerdos: 'mf-aslan-sacerdos', iudex: 'mf-aslan-cubbe' };
+const YRD_KEY = 'lexstack.adsessor', YRD_SEMBOL = { sacerdos: 'mf-aslan-sacerdos', iudex: 'mf-aslan-cubbe', liberator: 'mf-aslan-liberator' };
 export const yrdSecili = () => { let v = null; try { v = localStorage.getItem(YRD_KEY); } catch (_) { v = null; } return den.ADSESSORES.some((x) => x.id === v) && den.yrdVar(v) ? v : 'sacerdos'; };
 function yrdSec(id) {
   if (id === yrdSecili()) return;
@@ -220,6 +220,9 @@ function yrdCiz() {
       b.textContent = t(secili === y.id ? 'mg.secili' : 'mg.sec'); b.disabled = secili === y.id;
       b.addEventListener('click', () => { sfx.ui && sfx.ui(); yrdSec(y.id); });
       dg.appendChild(b);
+    } else if (y.kazan) {   // v193: satılmaz; ilerleme
+      c.classList.add('kilitli');
+      dg.appendChild(el('span', 'mg-kazan-not', t('yrd.kilit', { n: Math.min(den.kurtarilanSay(), y.kazan), top: y.kazan })));
     } else {
       const a = el('button', 'mini mg-btn dn-al'); a.type = 'button';
       a.innerHTML = esc(t(odeKur.id === y.id ? 'mg.ode' : 'mg.al')) + ' ' + fiyatHtml(y.fiyat);

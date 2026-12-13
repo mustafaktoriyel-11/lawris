@@ -1678,3 +1678,8 @@ html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px);
 /* v192 Adsessores: kartta aslan çizimi (göğüs portresi) */
 .mg-yrd-resim { display: grid; place-items: end center; overflow: hidden; background: radial-gradient(circle at 50% 38%, #5a3a22 0%, #2a1d12 70%); }
 .mg-yrd-resim svg { width: 118%; height: auto; margin-bottom: -6%; }
+
+/* v193 Liberator: kazanılmamışken kart soluk, ilerleme yazısı; azat kartında kazanıldı haberi */
+.mg-yrd.kilitli .mg-yrd-resim svg { filter: grayscale(.85) brightness(.75); }
+.mg-kazan-not { font-size: .82em; color: #e9d29a; letter-spacing: .02em; text-align: right; }
+.lb-liberator { margin-top: 6px; color: #f3dc92; font-weight: 700; }

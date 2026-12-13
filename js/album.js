@@ -96,6 +96,7 @@ export function azatKart(idx, comp) {
   box.appendChild(el('p', 'lb-sonra', m.sonra));
   box.appendChild(el('p', 'lb-comp', comp > 0 ? t('lib.azatComp', { n: f(comp) }) : ''));
   box.appendChild(el('p', 'lb-not', t('lib.azatDevam', { name: k.ad })));
+  if (idx === lib.SAYI - 1) box.appendChild(el('p', 'lb-liberator', t('yrd.kazandin')));   // v193: 30. kişi → Liberator kazanıldı
   setTimeout(() => kir(fig), 500);
 }
 

@@ -144,6 +144,7 @@ window.__lsAslan=function(){
   try{var k=s.cloneNode(true);k.id='mf-aslan-sacerdos';s.parentNode.appendChild(k);
     var sec=localStorage.getItem('lexstack.adsessor')||'',o=null;try{o=JSON.parse(localStorage.getItem('lexstack.denarius')||'null');}catch(e){o=null;}
     var sahip=o&&Array.isArray(o.yrd)&&o.yrd.indexOf(sec)>=0;
-    var T={iudex:'mf-aslan-cubbe'},y=sahip&&T[sec]&&document.getElementById(T[sec]);
+    if(sec==='liberator'){var L=null;try{L=JSON.parse(localStorage.getItem('lexstack.liberti')||'null');}catch(e){L=null;}sahip=!!(L&&L.i>=30);}   /* v193: satılmaz, Liberati 30/30 ile kazanılır */
+    var T={iudex:'mf-aslan-cubbe',liberator:'mf-aslan-liberator'},y=sahip&&T[sec]&&document.getElementById(T[sec]);
     if(y){s.innerHTML=y.innerHTML;document.documentElement.classList.add('aslan-'+sec);}}catch(e){}
 };

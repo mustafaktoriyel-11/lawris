@@ -16,7 +16,9 @@ export const HOSGELDIN = 10;      // ilk açılışta bir kez
 // v150: Constantinopolis (VIP: menü + arayüz + parçalar + çerçeve + müzik) ◎300 = orta paket; reklamla ~2 hafta
 export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'yilbasi', fiyat: 30 }, { id: 'constantinopolis', fiyat: 300, vip: true }, { id: 'ephesus', fiyat: 300, vip: true }, { id: 'atlantis', fiyat: 300, vip: true }, { id: 'petra', fiyat: 300, vip: true }];
 // v192 Adsessores (Taberna): aslanın görünümü. Sacerdos Iustitiae ücretsiz (varsayılan), Iudex = Lex Odak'ın cübbeli aslanı ◎200.
-export const ADSESSORES = [{ id: 'sacerdos', fiyat: 0 }, { id: 'iudex', fiyat: 200 }];
+// v193 Liberator: Hukukun Ufku'nun Iurisconsultus giydirmesi + kırık zincir; satılmaz, Liberati'de 30 kişiyi kurtaran kazanır.
+export const ADSESSORES = [{ id: 'sacerdos', fiyat: 0 }, { id: 'iudex', fiyat: 200 }, { id: 'liberator', fiyat: 0, kazan: 30 }];
+export const kurtarilanSay = () => { let o = null; try { o = JSON.parse(localStorage.getItem('lexstack.liberti') || 'null'); } catch (_) { o = null; } return o && Number.isFinite(+o.i) ? +o.i : 0; };
 export const temaFiyat = (k) => (TEMALAR.find((x) => x.id === k) || { fiyat: 0 }).fiyat;
 // Ödüllü reklam: izleme başına +5, günde en çok 5 (AdMob Play'den sonra; şimdilik yalnız Deneme modunda sahte reklam)
 export const REKLAM = 5, REKLAM_GUN = 5;
@@ -95,7 +97,7 @@ export function temaAl(k, n) {
   return true;
 }
 export const yrdFiyat = (k) => (ADSESSORES.find((x) => x.id === k) || { fiyat: 0 }).fiyat;
-export const yrdVar = (k) => k === 'sacerdos' || read().yrd.includes(k);
+export const yrdVar = (k) => k === 'sacerdos' || (k === 'liberator' ? kurtarilanSay() >= 30 : read().yrd.includes(k));
 export function yrdAl(k, n) {
   const o = read();
   if (o.yrd.includes(k)) return true;
