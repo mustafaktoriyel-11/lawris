@@ -108,7 +108,10 @@ const VIP_TEMA = {
     // çerçeve: sıcak krem mermer, İon başlık, meander friz (turkuaz); 8+ kademede zemin Ege turkuazı, desen altın
     frame: { desen: 'meander', base: '#E9DCC6', L0: '#FFFBF2', D0: '#4A2E22', mBase: '#1E6F73', mL0: '#B6E2DE', mD0: '#082A2E',
       motif: '#2A8A8E', mMotif: '#D9B04A', dot: '#B65A2E', shade: '60,34,26' },
-    oyma: {},
+    // v162: kilitli taşta sembol tonu (kullanıcı: "blokların sabitlendiğindeki tonu"): klasiğin altın oyma tonu pembe mermerde
+    // turuncu-kahve leke gibi duruyordu (kalemin tüyü, kılıcın kabzası, § yaldızı) → altın yok, tüm semboller koyu gül-kahve (ramp);
+    // kenar parlaklığı ve düz taşın gölgesi de soğuk gri yerine pembe-sıcak
+    oyma: { altin: false, kenarIsik: [0xFF, 0xF3, 0xEF], golge: 'rgba(118,62,64,0.30)' },
   },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
@@ -523,6 +526,7 @@ function buildMarble(src, seed, s, type) {
   const cizgi = !!(VIP && VIP.oyma && VIP.oyma.kalemCizgi) && type === 'kalem';
   // v147: çinide LEX yazısı kalın ve dağınık çıkıyordu (koyu kobalt uç + kabartma gölgesi harfleri şişiriyordu): yazıda oyma ve kabartma hafif
   const lexH = !!(VIP && VIP.oyma && VIP.oyma.lexHafif) && type === 'kanun', KO = lexH ? 0.5 : 0.66, KE = lexH ? 0.25 : 0.75;
+  const OY = (VIP && VIP.oyma) || {}, ALTIN = OY.altin !== false, KI = OY.kenarIsik || [0xF6, 0xF8, 0xF6];   // tema oyma ayarları
   const L = (x, y) => lum[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   for (let i = 0; i < N; i++) {
     if (a[i * 4 + 3] < 8) continue;
@@ -550,10 +554,10 @@ function buildMarble(src, seed, s, type) {
     let r = mramp(T, 0, 0), g = mramp(T, 0, 1), b = mramp(T, 0, 2);
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
     // oluklarda çok ince altın; v145: kalemin tüyü de diğer sembollerdeki gibi sıcak (altın) oyma tonu alır
-    if ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && !cizgi && c0 > 0.28)) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
+    if (ALTIN && ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && !cizgi && c0 > 0.28))) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
     const d = dist[i];
     if (d <= t) { if (VIP) { r = VIP.edge[0]; g = VIP.edge[1]; b = VIP.edge[2]; } else { r = 0x70; g = 0x74; b = 0x72; } }
-    else if (d <= t + 1.2) { r = r * 0.55 + 0xF6 * 0.45; g = g * 0.55 + 0xF8 * 0.45; b = b * 0.55 + 0xF6 * 0.45; }
+    else if (d <= t + 1.2) { r = r * 0.55 + KI[0] * 0.45; g = g * 0.55 + KI[1] * 0.45; b = b * 0.55 + KI[2] * 0.45; }
     else if (d <= t + 2.4) { r *= 0.96; g *= 0.96; b *= 0.96; }
     a[o] = r; a[o + 1] = g; a[o + 2] = b;
   }
@@ -580,7 +584,7 @@ export function getPlainMarble(s, k) {
   c.fillStyle = g; c.fillRect(0, 0, s, s);
   if (!(VIP && VIP.veins === false)) veins(cv, 91 + (k & 3) * 13, s);
   c.fillStyle = 'rgba(255,252,244,0.55)'; c.fillRect(t, t, s - 2 * t, t * 0.9); c.fillRect(t, t, t * 0.9, s - 2 * t);
-  c.fillStyle = 'rgba(120,112,96,0.28)'; c.fillRect(t, s - t * 1.9, s - 2 * t, t * 0.9); c.fillRect(s - t * 1.9, t, t * 0.9, s - 2 * t);
+  c.fillStyle = (VIP && VIP.oyma && VIP.oyma.golge) || 'rgba(120,112,96,0.28)'; c.fillRect(t, s - t * 1.9, s - 2 * t, t * 0.9); c.fillRect(s - t * 1.9, t, t * 0.9, s - 2 * t);
   c.strokeStyle = TAS_KENAR; c.lineWidth = t * 1.1; c.strokeRect(t * 0.55, t * 0.55, s - t * 1.1, s - t * 1.1);
   mcache.set(key, cv); return cv;
 }

@@ -114,6 +114,10 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v162 (13 Ara 10:15, web) — Efes kilitli taş tonu
+- Kullanıcı: "blokların sabitlendiğindeki tonunu kontrol et". Bulgu: klasiğin altın oyma tonu (`buildMarble`, (150,118,42)) pembe mermerde turuncu-kahve leke gibiydi (tokmağın başı, kılıcın kabzası, kalemin tüyü, § yaldızı); semboller iki ayrı tonda. Ayrıca kenar parlaklığı ve düz taş gölgesi soğuk griydi.
+- Çözüm (genel ayar): `VIP.oyma.altin === false` → altın oyma yok, tüm semboller ramp'in koyu gül-kahvesi; `oyma.kenarIsik` (kenar parlak bandı, Efes FFF3EF), `oyma.golge` (düz taş alt/sağ gölgesi, Efes pembe-kahve). Klasik ve Constantinopolis'te değişiklik yok (varsayılanlar eski değerler).
+
 ## v161 (13 Ara 04:55, web) — Efes satışta (◎300)
 - Kullanıcı kulak testinde **2'yi seçti** (Re İon, ison yok) → v160 müziği kalıyor.
 - `den.TEMALAR` + `{ id: 'ephesus', fiyat: 300, vip: true }`; i18n `mg.tema.ephesus` 4 dil. Vestiarium akışı (`araclar/olcum/vestiarium-akis.py`, Ephesus ile): liste → Dene (önizleme, şerit) → Satın al (510 → 210) → yenileme sonrası kalıcı → Klasik'e dön; hata yok. Tam tarama (menü, 9 mekân gündüz/gece, duraklatma, oyun sonu, Günlük Dava/Satürn, Hazine, Ayarlar, albüm) hatasız.
