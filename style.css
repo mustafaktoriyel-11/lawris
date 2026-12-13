@@ -1589,6 +1589,62 @@ html.vip-atlantis.ui-mix #menu .mm-ay { background: linear-gradient(180deg, tran
 html.vip-atlantis .mm-img:not(.mm-nimg) { background-image: url("img/menu-atl.webp"); }
 html.vip-atlantis .mm-far:not(.mm-nfar) { background-image: url("img/menu-atl-uzak.webp"); }
 html.vip-atlantis { --gece-img: url("img/menu-atl-gece.webp"); --gece-uzak: url("img/menu-atl-gece-uzak.webp"); }
+/* v184 Petra arayüzü: AÇIK KUMTAŞI (kullanıcı: bakır+kızıl klasiğe benzer). Levhalar ve sikkeler açık kum-gül, üstünde ince kızıl/mor/aşı tabakalar,
+   yazı ve simgeler koyu kahve; pencereler koyu sepya (gölgedeki kaya). Ayrışır: bordo (klasik), lacivert (Constantinopolis), yeşil bronz (Efes), sedef+mürdüm (Atlantis). */
+html.vip-petra.ui-mix .overlay:not(#menu) {
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(255,226,200,.12), transparent 65%),
+    linear-gradient(176deg, transparent 0 22%, rgba(150,70,50,.10) 24% 30%, transparent 32% 58%, rgba(120,70,110,.08) 60% 64%, transparent 66%),
+    var(--noise),
+    linear-gradient(172deg, #4a3428 0%, #33231b 45%, #1a110c 100%);
+  box-shadow: 0 0 0 100vmax rgba(10,6,4,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(14,8,5,.6), inset 0 0 0 5px rgba(232,196,170,.62), inset 0 1px 0 6px rgba(255,226,200,.05);
+}
+html.vip-petra.ui-mix #azat.overlay, html.vip-petra.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(10,6,4,.18), 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 4px rgba(14,8,5,.6), inset 0 0 0 5px rgba(232,196,170,.62);
+}
+html.vip-petra.ui-mix .overlay:not(#menu) button.big { color: #3a1a0e; text-shadow: 0 1px 0 rgba(255,244,210,.55); box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(14,8,5,.6), 0 0 0 4px rgba(232,196,170,.45), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-petra.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(240,210,190,.10); box-shadow: inset 0 0 12px rgba(240,210,190,.16); }
+html.vip-petra.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(255,226,200,.12), transparent 65%), linear-gradient(172deg, #4a3428 0%, #33231b 45%, #1a110c 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(14,8,5,.6), inset 0 0 0 5px rgba(232,196,170,.6);
+}
+/* üst şerit: açık kumtaşı levha, dalgalı kızıl/mor/aşı tabakalar, koyu kızıl-kahve iç hat */
+html.vip-petra.ui-mix {
+  --plate: linear-gradient(177deg, transparent 0 14%, rgba(176,70,54,.20) 17% 27%, transparent 30% 44%, rgba(128,72,118,.16) 47% 54%, transparent 57% 70%, rgba(212,150,76,.22) 73% 82%, transparent 85%),
+    linear-gradient(180deg, rgba(255,250,244,.5), rgba(255,250,244,0) 45%), linear-gradient(180deg, #f2dccb 0%, #e0bba2 55%, #c39176 100%);
+  --plate-sh: inset 0 0 0 3px rgba(255,246,238,.35), inset 0 0 0 4px rgba(106,50,38,.45), 0 0 0 2px rgba(30,12,6,.6), 0 6px 16px rgba(0,0,0,.55);
+}
+html.vip-petra.ui-mix:not(.rails) #hud .box { border-left-color: rgba(106,50,38,.35); box-shadow: inset 1px 0 0 rgba(255,246,238,.5); }
+html.vip-petra.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+html.vip-petra.ui-mix #hud .lbl, html.vip-petra.ui-mix #hud .sub { color: #7a4a38; text-shadow: 0 1px 0 rgba(255,246,238,.5); }
+html.vip-petra.ui-mix #hud b, html.vip-petra.ui-mix #hud .box b { color: #4a2216; text-shadow: 0 1px 0 rgba(255,246,238,.55); }
+html.vip-petra.ui-mix #hold, html.vip-petra.ui-mix #next, html.vip-petra.ui-mix #next2, html.vip-petra.ui-mix #next3,
+html.vip-petra.ui-mix #holdBox.empty canvas {
+  border-color: rgba(106,50,38,.45); background: radial-gradient(120% 120% at 50% 35%, #3c2a22 0%, #1a110c 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,226,200,.14), 0 1px 0 rgba(255,246,238,.55);
+}
+/* oyun düğmeleri: kumtaşı sikke (ince tabakalı), koyu kahve simge, kızıl-kahve iç halka; döndür altın kalır */
+html.vip-petra.ui-mix #pad button:not(.rot), html.vip-petra.ui-mix #hud button {
+  color: #4a2216; background: radial-gradient(circle at 28% 22%, rgba(255,250,244,.75), transparent 35%),
+    linear-gradient(170deg, transparent 0 30%, rgba(176,70,54,.18) 33% 42%, transparent 45% 62%, rgba(128,72,118,.14) 65% 72%, transparent 75%),
+    radial-gradient(circle at 50% 30%, #f2dccb 0%, #ddb399 55%, #a87258 100%);
+  box-shadow: inset 0 2px 0 rgba(255,250,244,.7), inset 0 -4px 7px rgba(90,40,24,.35), 0 0 0 3px rgba(30,12,6,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-petra.ui-mix #pad button:not(.rot)::before { border-color: rgba(106,50,38,.45); }
+html.vip-petra.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #e2c6b2 0%, #c99c82 55%, #8f5c44 100%); }
+html.vip-petra.ui-mix #pad button.rot { color: #3a1a0e; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(30,12,6,.55), 0 0 0 4px rgba(232,196,170,.55), 0 6px 14px rgba(0,0,0,.55); }
+html.vip-petra.ui-mix #menu .mm-ust .mm-gear { color: #4a2216; border-color: rgba(106,50,38,.5);
+  background: radial-gradient(circle at 28% 22%, rgba(255,250,244,.75), transparent 35%), radial-gradient(circle at 50% 30%, #f2dccb 0%, #ddb399 55%, #a87258 100%);
+  box-shadow: inset 0 2px 0 rgba(255,250,244,.7), inset 0 -3px 6px rgba(90,40,24,.3); }
+/* açık kumtaşı → menü levhalarındaki yazılar koyu kahve */
+html.vip-petra.ui-mix #menu .mm-ust .mm-den, html.vip-petra.ui-mix #menu .mm-ust .mm-stat b, html.vip-petra.ui-mix #menu .mm-plate { color: #4a2216; text-shadow: 0 1px 0 rgba(255,246,238,.55); }
+html.vip-petra.ui-mix #menu .mm-ust .mm-lb { color: #7a4a38; text-shadow: 0 1px 0 rgba(255,246,238,.5); }
+html.vip-petra.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(106,50,38,.5), transparent); }
 /* v178 Petra (taslak, satışta değil: ?vip=petra) */
 html.vip-petra .mm-img:not(.mm-nimg) { background-image: url("img/menu-ptr.webp"); }
 html.vip-petra .mm-far:not(.mm-nfar) { background-image: url("img/menu-ptr-uzak.webp"); }
