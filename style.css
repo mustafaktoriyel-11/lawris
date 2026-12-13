@@ -1468,7 +1468,52 @@ html.vip-constantinopolis { --gece-img: url("img/menu-ays-gece.webp"); --gece-uz
   padding: 6px 14px; border-radius: 999px; font: 700 14px/1 Georgia, serif; letter-spacing: .06em; color: #f7e6b8; cursor: pointer;
   background: linear-gradient(#2a8a8e, #145457); border: 1px solid #d3a852; box-shadow: 0 0 0 2px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
 html.vip-ephesus .mm-efes { background: linear-gradient(#8a2a32, #4e1119); }
-/* VIP tema: Ephesus (yapım aşamasında, v157) — menü görselleri; arayüz/parça/çerçeve sonra */
+/* VIP tema: Ephesus (v159) — kullanıcı kararı: şerit/yuvalar/sikkeler YEŞİLLENMİŞ BRONZ (deniz tuzuyla turkuaz pas, altın kenar),
+   pencereler KOYU EGE TURKUAZI (altın iç hat). Köşebentler, altın ana düğme, logo, Oyna aynı kalır. */
+html.vip-ephesus.ui-mix .overlay:not(#menu) {
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(200,245,240,.15), transparent 65%),
+    var(--noise),
+    linear-gradient(172deg, #17707a 0%, #0f5560 45%, #072f37 100%);
+  box-shadow: 0 0 0 100vmax rgba(2,12,14,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(2,18,20,.6), inset 0 0 0 5px rgba(217,176,74,.7), inset 0 1px 0 6px rgba(200,245,240,.05);
+}
+html.vip-ephesus.ui-mix #azat.overlay, html.vip-ephesus.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(2,12,14,.18), 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 4px rgba(2,18,20,.6), inset 0 0 0 5px rgba(217,176,74,.7);
+}
+html.vip-ephesus.ui-mix .overlay:not(#menu) button.big { color: #072c2c; text-shadow: 0 1px 0 rgba(255,244,210,.55); box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(2,18,20,.6), 0 0 0 4px rgba(217,176,74,.45), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-ephesus.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(120,210,200,.10); box-shadow: inset 0 0 12px rgba(120,210,200,.16); }
+html.vip-ephesus.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(200,245,240,.14), transparent 65%), linear-gradient(172deg, #17707a 0%, #0f5560 45%, #072f37 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(2,18,20,.6), inset 0 0 0 5px rgba(217,176,74,.65);
+}
+/* üst şerit: yeşillenmiş bronz levha (alacalı pas lekeleri), altın iç hat */
+html.vip-ephesus.ui-mix {
+  --plate: radial-gradient(40% 90% at 18% 30%, rgba(150,220,195,.16), transparent 70%), radial-gradient(35% 80% at 72% 70%, rgba(20,60,50,.35), transparent 70%),
+    linear-gradient(180deg, rgba(220,255,240,.12), rgba(220,255,240,0) 45%), linear-gradient(180deg, #3e8a7a 0%, #2b6a5e 55%, #173f38 100%);
+  --plate-sh: inset 0 0 0 3px rgba(4,20,18,.55), inset 0 0 0 4px rgba(217,176,74,.55), 0 0 0 2px rgba(2,8,8,.6), 0 6px 16px rgba(0,0,0,.55);
+}
+html.vip-ephesus.ui-mix:not(.rails) #hud .box { border-left-color: rgba(3,18,16,.6); box-shadow: inset 1px 0 0 rgba(170,230,210,.16); }
+html.vip-ephesus.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+html.vip-ephesus.ui-mix #hud .lbl, html.vip-ephesus.ui-mix #hud .sub { color: #cdebdf; }
+html.vip-ephesus.ui-mix #hold, html.vip-ephesus.ui-mix #next, html.vip-ephesus.ui-mix #next2, html.vip-ephesus.ui-mix #next3,
+html.vip-ephesus.ui-mix #holdBox.empty canvas {
+  border-color: rgba(217,176,74,.4); background: radial-gradient(120% 120% at 50% 35%, #153a34 0%, #081c1a 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(170,230,210,.12), 0 1px 0 rgba(170,230,210,.14);
+}
+/* oyun düğmeleri: yeşillenmiş bronz sikke, altın iç halka; döndür altın kalır */
+html.vip-ephesus.ui-mix #pad button:not(.rot), html.vip-ephesus.ui-mix #hud button {
+  color: #f3e3a6; background: radial-gradient(circle at 30% 25%, rgba(170,235,210,.35), transparent 40%), radial-gradient(circle at 50% 28%, #4f9c8a 0%, #2d6c60 48%, #133a33 100%);
+  box-shadow: inset 0 2px 0 rgba(210,255,235,.35), inset 0 -4px 7px rgba(0,0,0,.45), 0 0 0 3px rgba(2,8,8,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-ephesus.ui-mix #pad button:not(.rot)::before { border-color: rgba(217,176,74,.55); }
+html.vip-ephesus.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #3f8676 0%, #235a50 50%, #0e2e29 100%); }
+html.vip-ephesus.ui-mix #pad button.rot { color: #072c2c; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(2,8,8,.55), 0 0 0 4px rgba(80,170,150,.5), 0 6px 14px rgba(0,0,0,.55); }
+/* Ephesus menü görselleri (v157) */
 html.vip-ephesus .mm-img:not(.mm-nimg) { background-image: url("img/menu-efs.webp"); }
 html.vip-ephesus .mm-far:not(.mm-nfar) { background-image: url("img/menu-efs-uzak.webp"); }
 html.vip-ephesus { --gece-img: url("img/menu-efs-gece.webp"); --gece-uzak: url("img/menu-efs-gece-uzak.webp"); }

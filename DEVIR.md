@@ -71,7 +71,7 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 **13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
 **Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
 
-**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). **Sıradaki: arayüz CSS, sonra müzik.**
+**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). Arayüz v159'da. **Sıradaki: müzik (Hicaz değil; İon/Lidya, lir + aulos, aydınlık; kulak testi), sonra `mg.tema.ephesus`, tam tarama, TEMALAR (◎300), Deneme düğmesini kaldır.**
 
 **Efes kararları (13 Ara 03:49, kullanıcı):**
 - Arka plan: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) Ege + antik liman (ticaret gemileri), (B) solda Ege, sağda zeytinlikli Bülbül Dağı. Referans: `img/menu-ays.webp` (Ayasofya gündüz, klasikle piksel hizalı).
@@ -113,6 +113,9 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v159 (13 Ara 04:45, web) — Efes arayüzü
+- Kullanıcı kararı (04:33): üst şerit, Talik/Sıradaki yuvaları ve oyun sikkeleri **yeşillenmiş bronz** (turkuaz pas, alacalı lekeler, altın iç hat); pencereler (duraklatma, oyun sonu, kartlar, ayarlar paneli) **koyu Ege turkuazı** (#17707a→#072f37, altın iç hat). Döndür altın, köşebentler aynı. `style.css` `html.vip-ephesus.ui-mix` bloğu (Constantinopolis bloğunun eşi).
 
 ## v158 (13 Ara 04:35, web) — Efes parçaları, pembe mermer, İon çerçeve, zemin, Deneme düğmesi
 - Kullanıcı isteği: web'de Efes'e doğrudan geçiş düğmesi → menüde sol levhanın altında **`#mmEfes`** (yalnız **Deneme modunda**, `.deneme-only`): Klasik'te "Efes", Efes'te "Klasik"; `?vip=ephesus` / `?vip=0` ile yeniden yükler. Tema satışa çıkınca kaldırılacak.
