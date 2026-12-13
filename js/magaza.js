@@ -38,9 +38,9 @@ function temaYenile() {
 }
 // v150: VIP temalar (parça, çerçeve, arayüz, müzik) sayfa açılırken okunur: VIP'e geçiş/çıkışta sayfa yenilenir
 const vipMi = (id) => !!(den.TEMALAR.find((x) => x.id === id) || {}).vip;
-function uygula() {
-  const o = document.createElement('div'); o.id = 'vsUyg'; o.textContent = t('vs.uyg'); document.body.appendChild(o);
-  try { sessionStorage.setItem('lexstack.vsAc', '1'); } catch (_) { /* yoksay */ }
+function uygula(sek = 'tema', yazi = 'vs.uyg') {
+  const o = document.createElement('div'); o.id = 'vsUyg'; o.textContent = t(yazi); document.body.appendChild(o);
+  try { sessionStorage.setItem('lexstack.vsAc', sek); } catch (_) { /* yoksay */ }
   setTimeout(() => location.reload(), 350);
 }
 function temaSec(id) {
@@ -192,6 +192,59 @@ function temaSatinAl(id, btn) {
   kazanAni(); onYukle(id); temaSec(id); temaCiz();
   const n = $('mgTemaNot'); if (n) n.textContent = t('mg.senin', { ad: temaAd(id) });
 }
+// ---- v192 Adsessores: aslanın görünümü (satın al, seç; seçimde sayfa yenilenir, katmanlı menü aslanı yeniden kurulur) ----
+const YRD_KEY = 'lexstack.adsessor', YRD_SEMBOL = { sacerdos: 'mf-aslan-sacerdos', iudex: 'mf-aslan-cubbe' };
+export const yrdSecili = () => { let v = null; try { v = localStorage.getItem(YRD_KEY); } catch (_) { v = null; } return den.ADSESSORES.some((x) => x.id === v) && den.yrdVar(v) ? v : 'sacerdos'; };
+function yrdSec(id) {
+  if (id === yrdSecili()) return;
+  try { localStorage.setItem(YRD_KEY, id); } catch (_) { /* yoksay */ }
+  uygula('yrd', 'yrd.uyg');
+}
+function yrdCiz() {
+  if (window.__lsAslan) window.__lsAslan();
+  const p = $('vsYrd'); p.textContent = '';
+  const secili = yrdSecili();
+  for (const y of den.ADSESSORES) {
+    const sahip = den.yrdVar(y.id);
+    const c = el('div', 'mg-tema mg-yrd' + (secili === y.id ? ' secili' : ''));
+    const r = el('span', 'mg-tema-resim mg-yrd-resim'); r.setAttribute('aria-hidden', 'true');
+    r.innerHTML = '<svg viewBox="0 0 240 240"><use href="#' + YRD_SEMBOL[y.id] + '"/></svg>';
+    c.appendChild(r);
+    const tx = el('div', 'mg-tx');
+    tx.appendChild(el('b', null, t('yrd.' + y.id)));
+    tx.appendChild(el('span', null, t('mg.yrd.' + y.id)));
+    c.appendChild(tx);
+    const dg = el('div', 'mg-tema-dg'); tx.appendChild(dg);
+    if (sahip) {
+      const b = el('button', secili === y.id ? 'alt mg-secili' : 'mini mg-btn'); b.type = 'button';
+      b.textContent = t(secili === y.id ? 'mg.secili' : 'mg.sec'); b.disabled = secili === y.id;
+      b.addEventListener('click', () => { sfx.ui && sfx.ui(); yrdSec(y.id); });
+      dg.appendChild(b);
+    } else {
+      const a = el('button', 'mini mg-btn dn-al'); a.type = 'button';
+      a.innerHTML = esc(t(odeKur.id === y.id ? 'mg.ode' : 'mg.al')) + ' ' + fiyatHtml(y.fiyat);
+      if (odeKur.id === y.id) a.classList.add('kur');
+      a.addEventListener('click', () => yrdSatinAl(y.id));
+      dg.appendChild(a);
+    }
+    p.appendChild(c);
+  }
+  const n = el('p', 'mg-not', ''); n.id = 'mgYrdNot'; p.appendChild(n);
+}
+function yrdSatinAl(id) {
+  const fiyat = den.yrdFiyat(id);
+  if (den.bakiye() < fiyat) { yetersiz(); return; }
+  if (odeKur.id !== id) {   // iki dokunuş: önce "Öde" onayı (temalarla aynı)
+    clearTimeout(odeKur.tm);
+    odeKur = { id, tm: setTimeout(() => { odeKur = { id: '', tm: 0 }; if (!$('vestiarium').hidden && vsS === 'yrd') yrdCiz(); }, 3000) };
+    yrdCiz(); return;
+  }
+  clearTimeout(odeKur.tm); odeKur = { id: '', tm: 0 };
+  if (!den.yrdAl(id, fiyat)) { yetersiz(); return; }
+  kazanAni(); yrdCiz();
+  const n = $('mgYrdNot'); if (n) n.textContent = t('mg.senin', { ad: t('yrd.' + id) });
+  setTimeout(() => yrdSec(id), 900);
+}
 function yetersiz() {
   vsKapat(true); magazaAc('kazan');
   const m = el('p', 'mg-uyari', t('mg.az'));
@@ -284,8 +337,8 @@ export function vsAc(s, opener) {
 function vsSek(s) {
   vsS = s;
   for (const b of document.querySelectorAll('#vestiarium .mg-sek button')) b.setAttribute('aria-selected', String(b.dataset.vs === s));
-  $('mgTema').hidden = s !== 'tema'; $('vsKar').hidden = s !== 'kar';
-  if (s === 'tema') temaCiz();
+  $('mgTema').hidden = s !== 'tema'; $('vsYrd').hidden = s !== 'yrd'; $('vsKar').hidden = s !== 'kar';
+  if (s === 'tema') temaCiz(); else if (s === 'yrd') yrdCiz();
 }
 export function vsKapat(sessiz) {
   $('vestiarium').hidden = true;
@@ -321,8 +374,8 @@ export function initMagaza() {
     dn.iv = setInterval(() => { const m = $('menu'); if (m && m.hidden) return; dn.kalan--; if (dn.kalan <= 0) deneBitir(true); else deneSn(); }, 1000);
   } else {
     if (vd) try { sessionStorage.removeItem('lexstack.vipDene'); } catch (_) { /* yoksay */ }
-    let ac = false; try { ac = sessionStorage.getItem('lexstack.vsAc') === '1'; sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { ac = false; }
-    if (ac) setTimeout(() => vsAc('tema'), 400);
+    let ac = ''; try { ac = sessionStorage.getItem('lexstack.vsAc') || ''; sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { ac = ''; }
+    if (ac) setTimeout(() => vsAc(ac === 'yrd' ? 'yrd' : 'tema'), 400);
   }
   // Deneme modu açılıp kapanınca reklam düğmesi değişir
   let dm = denemeAcik();

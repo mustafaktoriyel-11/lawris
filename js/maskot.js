@@ -1,6 +1,8 @@
-// Lex Stack maskotları: aslan (Adaletin Hizmetkârı, Sacerdos Iustitiae) ve kedi (stajyer). Semboller index.html içindeki gizli SVG'de.
+// Lex Stack maskotu: aslan. v192: kedinin (stajyer) görevleri de aslanda; 'kedi' adlı işlevler ve sınıflar konum/rol adı olarak kaldı.
+// Taberna'da seçilen adsessor (00-android.js __lsAslan) #mf-aslan sembolünün içeriğini değiştirir; her yer aynı sembolü kullanır.
 import { t } from './i18n.js';
 const $ = (id) => document.getElementById(id);
+if (window.__lsAslan) window.__lsAslan();
 const reduce = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let overIdx = -1;
@@ -12,7 +14,7 @@ function build(who, text, cls, head) {
   const el = document.createElement('div');
   el.className = 'pop ' + cls;
   // v96: balon yerine menüdeki aslanın tomarı gibi parşömen (iki bronz makara); açılır, süre sonunda sarılır (CSS .tomar)
-  el.innerHTML = '<div class="mascot-badge"><svg viewBox="0 0 120 120"><use href="#' + (who === 'aslan' ? 'mf-aslan' : 'mf-kedi') + '"/></svg></div>'
+  el.innerHTML = '<div class="mascot-badge"><svg viewBox="0 0 120 120"><use href="#mf-aslan"/></svg></div>'
     + '<div class="bubble tomar"><span class="tm-k"></span><i class="tm-r tm-r1" aria-hidden="true"><b></b></i><i class="tm-r tm-r2" aria-hidden="true"><b></b></i></div>';
   const bb = el.querySelector('.bubble'), kg = bb.querySelector('.tm-k');
   if (head) {   // tam ad (kalın) + kısa bilgi

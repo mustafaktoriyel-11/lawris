@@ -692,6 +692,7 @@ addEventListener('resize', () => { clearTimeout(guncelle.t); guncelle.t = setTim
 // opaklık animasyonu (birleştiricide, yeniden boyama yok); göz kırpma ön katmanın SVG'sinde kalır (5 sn'de bir, kısa).
 // Eskiden üçü SVG içinde animasyondu ve aslan her karede baştan boyanıyordu (tablette blok düşerken takılmanın yarısı).
 (function aslanKatman() {
+  if (window.__lsAslan) window.__lsAslan();   // v192: seçilen adsessor görünümü (katmanlar kopyalanmadan önce)
   const kap = menu.querySelector('.mm-lion'), sym = document.getElementById('mf-aslan');
   const br = sym && sym.querySelector('.ls-br'); const eski = kap && kap.querySelector('svg');
   if (!kap || !br || !eski) return;

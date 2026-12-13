@@ -135,3 +135,15 @@ window.__lsVipler=['constantinopolis','ephesus','atlantis','petra'];
   };
   window.__lsSaat();
 })();
+
+/* v192 Adsessores: seçilen aslan görünümü. #mf-aslan sembolünün içeriği satın alınıp seçilmiş görünümle değiştirilir
+   (menü, oyun içi ve sonuç kartı aynı sembolü <use> ile çizer; menucanli.js katmanları bundan sonra kopyalar).
+   Özgün Sacerdos çizimi #mf-aslan-sacerdos olarak saklanır (Taberna kartı). Seçim değişince sayfa yenilenir. */
+window.__lsAslan=function(){
+  if(window.__lsAslan.ok)return;var s=document.getElementById('mf-aslan');if(!s)return;window.__lsAslan.ok=1;
+  try{var k=s.cloneNode(true);k.id='mf-aslan-sacerdos';s.parentNode.appendChild(k);
+    var sec=localStorage.getItem('lexstack.adsessor')||'',o=null;try{o=JSON.parse(localStorage.getItem('lexstack.denarius')||'null');}catch(e){o=null;}
+    var sahip=o&&Array.isArray(o.yrd)&&o.yrd.indexOf(sec)>=0;
+    var T={iudex:'mf-aslan-cubbe'},y=sahip&&T[sec]&&document.getElementById(T[sec]);
+    if(y){s.innerHTML=y.innerHTML;document.documentElement.classList.add('aslan-'+sec);}}catch(e){}
+};

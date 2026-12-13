@@ -1674,3 +1674,7 @@ html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px);
 #menu .mm-ust-sag { padding: 0 2px 0 6px; }
 #menu .mm-ust .mm-gear { width: calc(var(--sh) * .8); height: calc(var(--sh) * .8); }
 #menu .mm-ust .mm-vest svg { width: 62%; height: 62%; stroke-width: 1.4; stroke-linecap: round; }
+
+/* v192 Adsessores: kartta aslan çizimi (göğüs portresi) */
+.mg-yrd-resim { display: grid; place-items: end center; overflow: hidden; background: radial-gradient(circle at 50% 38%, #5a3a22 0%, #2a1d12 70%); }
+.mg-yrd-resim svg { width: 118%; height: auto; margin-bottom: -6%; }
