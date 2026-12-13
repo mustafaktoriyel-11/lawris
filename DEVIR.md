@@ -68,6 +68,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 ## SIRADAKİ BÜYÜK İŞ: yeni temalar (13 Ara 03:31 kullanıcı kararı)
 Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. Sıra: **1) Ephesus · Efes**, **2) Atlantis**, sonra diğerleri (Petra, Alexandria, Pompeii, Barcino/Olisipo, Londinium, Lutetia, Caelum, Sakura, Hades, Saturnalia). Yeni sohbette başlanacak.
 
+**13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
+**Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
+
+**Şu an nerede:** 1–2 bitti (v156 web'de). **Sıradaki: 3 (Efes kararları kullanıcıyla).**
+
 **Yeni oturumun ilk adımları (Efes):**
 1. `TEMA-REHBERI.md`'yi baştan sona oku (yöntem, dosya tablosu, kurallar).
 2. ✅ **(v156'da yapıldı, bkz. v156 bölümü)** **Kod temizliği (temadan önce):** `=== 'constantinopolis'` sabitlerini tema tablolarına çevir: `theme.js` VIP_ZEMIN → `ZEMINLER[id]`; `music.js` VIP_MUZ/HIC_* → `MUZIK[id]` (dizi eşlemesi + süsleme ayarları); `menupisir.js` önek → `GORSEL[id]`; `menucanli.js` AY/MANGAL/DENIZ → `GECE[id]`; `magaza.js` KUCUK/onYukle/küçük resim konumu → tema tablosu; `main.js` "Tema dene" adları i18n'den. `render.js` çerçeve deseni `F.desen` ile seçilsin ('karo' = çini; Efes için 'mermer-oyma' gibi yeni bir desen). Sonra Constantinopolis'in hâlâ birebir aynı göründüğünü `araclar/olcum/tema-tarama.py` ile doğrula.
@@ -98,7 +103,7 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
-## v156 (13 Ara 03:50) — tema tabloları (Efes'ten önce kod temizliği)
+## v156 (13 Ara 03:50, web, 81570c2) — tema tabloları (Efes'ten önce kod temizliği)
 - `=== 'constantinopolis'` sabitleri kalktı; yeni tema = tablolara bir satır: `theme.js` `ZEMINLER[id]` (8 mekân dış zemini), `menupisir.js` `GORSEL[id]` (menü görseli öneki), `menucanli.js` `GECE[id]` (`ay`, `mangal` = MANGAL anahtarı, `deniz` çokgeni ya da yok), `magaza.js` `VIP_GORSEL[id]` (`onek`, küçük resim `boyut`/`konum`; `onYukle` ve `KUCUK` bundan üretilir), `music.js` `MUZIK[id]` (`dizi`, `pc`, `ch`, `sira`, süsleme anahtarları `sus/carpma/kanun/darbuka`, `ison` Hz), `pieces.js` `VIP_TEMA[id].frame.desen` ('karo' = çini; başka değer/yok = klasik oluklu biçim, renkler temadan; yeni malzeme için `render.js` `_paintFrame`'e `KARO` gibi yeni dal). Deneme "Tema dene" adı `t('tema.<id>')`.
 - Doğrulama (`/home/claude/test/temiz/karsilastir.py`, depoda değil): v155 ve v156 Klasik + Constantinopolis'te çerçeve çizimi (5 kademe, piksel özeti), 9 mekân dış zemini, indirilen menü görselleri, Vestiarium küçük resimleri birebir aynı; müzik açık menü + oyun hatasız; gece menüsü (ay, meşale alevleri) aynı. Tek fark: Deneme düğmesi İngilizcede "Classic".
 
