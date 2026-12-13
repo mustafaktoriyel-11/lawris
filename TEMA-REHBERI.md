@@ -81,6 +81,15 @@
 
 1. Kod tabloları genelleştir (§4 temizlik) → 2. konu + yapı + palet kararı (kullanıcıyla) → 3. Gemini gündüz/gece → 4. yüz + webp → 5. `VIP_TEMA` paleti, CSS, zemin → 6. çerçeve malzemesi (gerekirse yeni desen) → 7. ay/meşale konumları → 8. müzik (kulak testiyle) → 9. tarama + Vestiarium akışı → 10. web'e gönder, kullanıcı telefonda bakar → 11. APK.
 
+## 8b. Atlantis'ten çıkanlar (13 Ara, v167–v177)
+- Gemini'de iki orta yapı seçeneği ayrı sohbetlerde üret; referans olarak **klasik** görseli ver (`img/menu-tapinak.webp` jpg'e çevrilip gönderilir), tema süsü taşımaz. Gece tarifinde "No other fires"; canlı öğeleri (balık, kabarcık, denizanası) tarifte yasakla, kodla çiz.
+- Hiza dört görselde de ±7 px çıktı; `hiza.py` (kenar korelasyonu) ile ölç, `menu-bas-tasi.py`'deki OX/OY'yi buna göre ayarla.
+- Su altı gibi "gök yok" temalarda `menucanli.js`: `GUNDUZ[id].sualti` (yıldız/yıldız kayması kapalı), `GECE[id].ay: null`, `kus: 'balik'`; alevin rengi `MANGAL.<k>.renk` ('mavi').
+- Yeni taş malzemesi ayarı: `VIP.yosun` (alt kenarda öbekler). Yeni çerçeve: `desen: 'mercan'` (dalga frizi, sütunda mercan, başlıkta kabuk).
+- Arayüzde açık malzeme (sedef) mümkün: HUD yazıları ve levha yazıları koyu renge çekilir (`#hud b`, `.lbl`, menü `.mm-ust` içi).
+- Müzik anahtarları: `menuDavul: false`, `menuFlut: false`, `su: true`, `yanki`, `tempo` (yalnız menü). Davulsuz menü yavaş hissettirir → ölçüde iki hafif vuruş yeterli (kullanıcı 4 vuruşu "seri ve sık" buldu).
+- Kulak testi kaydı: `AudioNode.prototype.connect` kancasıyla `MediaStreamDestination` + `MediaRecorder`, ffmpeg m4a, `volumedetect`; dizi kontrolü FFT kroma ile.
+
 ## 9. Aday temalar (13 Ara 03:31 karar: **hepsi yapılacak**; sıra Efes → Atlantis → diğerleri; ayrıntılı ilk adımlar DEVIR.md "SIRADAKİ BÜYÜK İŞ")
 
 Önceki plandan (DEVIR "İLK İŞ" 12 Ara): "Roma'nın izinde şehirler" (bugünkü ad + Roma adı) + evrensel temalar; uzak durulacaklar: neon, siberpunk, çizgi film.
