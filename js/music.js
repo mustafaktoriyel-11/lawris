@@ -52,21 +52,14 @@ const MUZIK = {
     dizi: [2, 4, 6, 8, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1, 7: 8 }, ch: { Dm: 'D', C: 'A', G: 'E', Eb: 'Bm', Bb: 'Bm' },
     sira: [0, 1, 2, 3], tempo: 0.94, ison: 0, menuDavul: false, menuFlut: false, su: true, yanki: 0.52,
   },
-  // v187 Petra (kulak testi A): Re Kürdi (Frig: Re Mib Fa Sol La Sib Do), Nebati/Arap çölü; Hicaz'ın artık ikilisi yok (Constantinopolis'ten ayrı).
-  // Akorlar Dm / C / Gm, cevap sonu Eb -> Dm (bII-i, Kürdi kalışı). Flütte ney gibi kayarak giriş + titreşim; pes ison; menüde hafif çerçeve davulu; çöl rüzgârı.
+  // v188 Petra: Re Buselik (doğal minör: Re Mi Fa Sol La Sib Do), sakin ve hüzünlü (kullanıcı kulak testinde Kürdi'ye karşı seçti).
+  // Akorlar Dm / C / Gm / Bb, cevap sonu C -> Dm. Menüde davul ve flüt yok, ezgi harpte; çöl rüzgârı (ruzgar). Oyunda yalnız dizi/akor değişir.
   petra: {
-    dizi: [2, 3, 5, 7, 9, 10, 0], pc: { 4: 3, 11: 10, 6: 5, 1: 0 }, ch: { G: 'Gm', A: 'Eb', D: 'Dm' },
-    sira: [0, 1, 2, 3], tempo: 0.9, ison: 146.83, sus: true, ruzgar: true, yanki: 0.42,
-  },
-  // v187 Petra (kulak testi B, ?muz=b): Re Buselik (doğal minör: Re Mi Fa Sol La Sib Do), sakin ve hüzünlü; menüde davul ve flüt yok, ezgi harpte; çöl rüzgârı.
-  petraB: {
     dizi: [2, 4, 5, 7, 9, 10, 0], pc: { 3: 4, 11: 10, 6: 5, 1: 0 }, ch: { G: 'Gm', A: 'C', D: 'Dm', Eb: 'Bb' },
     sira: [0, 1, 2, 3], tempo: 0.88, ison: 0, menuDavul: false, menuFlut: false, ruzgar: true, yanki: 0.45,
   },
 };
-const MZ = (() => { try {
-  const v = window.__lsVip; if (v === 'petra' && /[?&]muz=b/.test(location.search)) return MUZIK.petraB;   // kulak testi: B adayı
-  return MUZIK[v] || null; } catch (_) { return null; } })();
+const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
 const CPL = () => VIP_MUZ && mode === 'menu';
 const ustBasamak = (m) => { for (let k = 1; k <= 4; k++) if (MZ.dizi.includes(((m + k) % 12 + 12) % 12)) return m + k; return m + 2; };
