@@ -1076,6 +1076,10 @@ button.dn-ekstra-btn:disabled { opacity: .55; filter: grayscale(.6); cursor: def
   background: linear-gradient(180deg, rgba(255,226,165,.10), rgba(255,226,165,0) 45%), linear-gradient(180deg, #4d3720 0%, #3a2815 55%, #2a1c0d 100%);
   border: 1px solid #d3a852; box-shadow: inset 0 0 0 3px rgba(15,9,3,.5), inset 0 0 0 4px rgba(224,184,96,.42), 0 0 0 2px rgba(5,3,1,.5), 0 4px 12px rgba(0,0,0,.5); }
 #menu .mm-ust-sol { left: max(10px, calc((100% - var(--u)) / 2 + 10px)); padding: 0 10px 0 2px; }
+/* v168 Deneme modunda Atlantis ⇄ Klasik geçiş düğmesi (sol levhanın altında; tema satışa çıkınca kaldırılacak) */
+#menu .mm-dn-tema { position: absolute; z-index: 5; top: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) + 8px); left: max(10px, calc((100% - var(--u)) / 2 + 10px));
+  padding: 5px 14px; border-radius: 999px; border: 1px solid #d3a852; background: linear-gradient(180deg, #4d3720, #2a1c0d); color: #f3dfa8; font-family: inherit; font-weight: 600; font-size: 13px; line-height: 1.2; letter-spacing: .04em;
+  box-shadow: inset 0 0 0 2px rgba(15,9,3,.5), 0 2px 8px rgba(0,0,0,.45); }
 #menu .mm-ust-sag { right: max(10px, calc((100% - var(--u)) / 2 + 10px)); padding: 0 3px 0 10px; }
 #menu .mm-ust .mm-den, #menu .mm-ust .mm-stat, #menu .mm-ust .mm-gear { position: static; background: none; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 #menu .mm-ust .mm-den { height: auto; padding: 0 2px 0 0; font-size: calc(var(--sh) * .36); }

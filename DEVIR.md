@@ -130,7 +130,11 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
-## v167 (13 Ara 11:00, yerelde) — Atlantis menü görselleri + su altı canlı katmanı (tema henüz satışta değil)
+## v168 (13 Ara 11:05, web) — Deneme'de Atlantis düğmesi
+- Kullanıcı (11:01): "Deneme moduna anahtar koy ve web'e gönder. Bundan sonra web'e göndereceğim için sorma. APK beklesin." → menüde sol levhanın altında **`#mmAtl`** (yalnız Deneme modunda, `.deneme-only`, `.mm-dn-tema`): Klasik'te "Atlantis", Atlantis'te "Klasik"; `lexstack.vipTest`'i yazıp sayfayı yeniler (Ayarlar > Tema dene ile aynı kayıt). Tema satışa çıkınca kaldırılacak (Efes'teki `#mmEfes` gibi).
+- **Gönderme kuralı yeniden teyit (11:01):** biten değişiklik sormadan web'e; APK yalnız "derle" denince (şimdilik bekliyor).
+
+## v167 (13 Ara 11:00, web v168 ile) — Atlantis menü görselleri + su altı canlı katmanı (tema henüz satışta değil)
 - Kullanıcı seçimi: gündüz **C2** (Neptün sarayı: dev deniz kabuğu, kemerli kapı, sedef kubbeler, mercan, yan kayalıklar), gece **N1** (3 boyalı denizanası, üst sakin; N2'de üstte dalga, N3'te denizanaları logoya yakın). Kaynaklar `/home/claude/test/atlantis/kaynak/` (A1/A2 tholos, C1/C2 saray, N1–N3 gece; depoda değil).
 - Hiza klasikle 3–7 px; terazi dördünde de düzgün (taşıma gerekmedi). Yüz `menu-bas-tasi.py` ile **OX −6, OY −9** (`/home/claude/test/atlantis/yuz.py`); webp aynı dönüşümle 1080 çerçeveye (`webp.py`), gündüze Efes'teki telafi (parlaklık ×0,88, kontrast ×1,08, doygunluk ×1,15). Dosyalar `img/menu-atl(-uzak|-gece|-gece-uzak).webp`.
 - Tablolar: tema kodu **`atlantis`**, önek **`atl`**: `__lsVipler`, `GORSEL`, `VIP_GORSEL` (170% / 50% 50%), style.css menü görselleri, i18n `tema.atlantis`. `den.TEMALAR`'a eklenmedi (Vestiarium'da yok). Deneme: `?vip=atlantis`.

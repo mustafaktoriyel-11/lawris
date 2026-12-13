@@ -850,6 +850,18 @@ $('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   /
     });
   }
 }
+// v168 Deneme: menüde doğrudan Atlantis ⇄ Klasik (Tema dene anahtarıyla aynı kayıt)
+{
+  const b = $('mmAtl');
+  if (b) {
+    const on = window.__lsVip === 'atlantis';
+    b.textContent = on ? t('tema.klasik') : t('tema.atlantis');
+    b.addEventListener('click', () => {
+      try { localStorage.setItem('lexstack.vipTest', on ? 'klasik' : 'atlantis'); } catch (_) { /* yoksay */ }
+      location.replace(location.pathname + location.search.replace(/([?&])vip=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+    });
+  }
+}
 function dnTestSync() { const b = $('dnTestBtn'), on = den.testAcik(); b.textContent = t(on ? 'den.testKapat' : 'den.testAc', { n: gunluk.fmtNum(den.TEST_BAKIYE, getLang()) }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 $('dnTestBtn').addEventListener('click', () => {
   if (den.testAcik()) den.testKapat(); else { den.testAc(); sfx.sikke(); }
