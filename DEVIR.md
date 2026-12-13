@@ -71,7 +71,7 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 **13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
 **Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
 
-**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). Arayüz v159'da. **Sıradaki: müzik (Hicaz değil; İon/Lidya, lir + aulos, aydınlık; kulak testi), sonra `mg.tema.ephesus`, tam tarama, TEMALAR (◎300), Deneme düğmesini kaldır.**
+**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). **Efes v161'de satışta (◎300).** Kullanıcı telefonda bakacak; düzeltmeler sonra APK ("derle"). Ardından Atlantis.
 
 **Efes kararları (13 Ara 03:49, kullanıcı):**
 - Arka plan: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) Ege + antik liman (ticaret gemileri), (B) solda Ege, sağda zeytinlikli Bülbül Dağı. Referans: `img/menu-ays.webp` (Ayasofya gündüz, klasikle piksel hizalı).
@@ -113,6 +113,12 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v161 (13 Ara 04:55, web) — Efes satışta (◎300)
+- Kullanıcı kulak testinde **2'yi seçti** (Re İon, ison yok) → v160 müziği kalıyor.
+- `den.TEMALAR` + `{ id: 'ephesus', fiyat: 300, vip: true }`; i18n `mg.tema.ephesus` 4 dil. Vestiarium akışı (`araclar/olcum/vestiarium-akis.py`, Ephesus ile): liste → Dene (önizleme, şerit) → Satın al (510 → 210) → yenileme sonrası kalıcı → Klasik'e dön; hata yok. Tam tarama (menü, 9 mekân gündüz/gece, duraklatma, oyun sonu, Günlük Dava/Satürn, Hazine, Ayarlar, albüm) hatasız.
+- Deneme modundaki menü `#mmEfes` düğmesi şimdilik duruyor (kullanıcı telefonda bakana kadar); istenirse kaldır.
+- **Efes bitti sayılır; kullanıcı telefonda bakacak, "derle" derse APK.** Sonra sıradaki tema: Atlantis (notlar "SIRADAKİ BÜYÜK İŞ"te).
 
 ## v160 (13 Ara 04:50, web) — Efes müziği (deneme, kulak testi bekliyor)
 - `MUZIK.ephesus`: Re İon/majör (pc Mib→Mi, Sib→Si, Fa→Fa#, Do→Do#), akorlar Dm→D, C→A(7), Eb→Em, Bb→G; bölüm sırası normal; `tempo: 0.94` (yeni genel ayar, `tempoK`); süsleme yok, ison 0. Menüde Constantinopolis süsleme dalı artık yalnız `MZ.kanun` varsa (Efes klasik menü çalışını kullanır: flüt + lir + klavsen vurgusu). `CH.Em/Bm` SEC_VIP'ten önce tanımlanıyor.
