@@ -109,6 +109,7 @@ const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''
 const AY = VIPM === 'constantinopolis' ? { u: 0.188, v: 0.291, r: 0.043 } : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
 // v135: Constantinopolis gecesinde duvar mangalı yok; kapının iki yanındaki boyalı meşalelere küçük canlı alev (MANGAL.cpl, ol = ışık/duman/kıvılcım ölçeği)
 const MANGALSIZ = false;
+const ALEV_Q = (() => { try { return new URLSearchParams(location.search).get('alev'); } catch (_) { return null; } })();
 
 function kur() {
   const r = menu.getBoundingClientRect();
@@ -270,7 +271,16 @@ function ates(dt) {
         const R = (22 + 46 * p) * So * d.r * 1.5; c.globalAlpha = ga * 0.34 * Math.min(1, p * 6) * (1 - p) * (1 - p); c.drawImage(smokeS, d.x - R, d.y - R, 2 * R, 2 * R);
       }
     }
-    // -- alevler: ağız çizgisinin arkasından (kırpma) yükselir
+    // v152 alev biçimi (MANGAL.*.stil ya da deneme için ?alev=): 'coklu' = çok dilli (klasik mangallar), 'damla' = tek, uzun ve yumuşak dil,
+    // 'isik' = alev çizilmez; resimdeki boyalı alevin üstünde titreşen ışık + kıvılcım
+    const STIL = ALEV_Q || P.stil || 'coklu';
+    if (STIL === 'isik') {
+      c.globalCompositeOperation = 'lighter';
+      const fl = 0.75 + 0.25 * Math.sin(T * 9.1 + b.i * 2) * Math.sin(T * 5.3 + b.i) + 0.1 * Math.sin(T * 17 + b.i * 3);
+      c.globalAlpha = ga * 0.55 * fl; { const R = hw * 2.2; c.drawImage(fireG, X - R, YK - fh * 0.45 - R * 1.2, 2 * R, 2.4 * R); }
+      c.globalAlpha = ga * 0.35 * fl; { const R = hw * 1.1; c.drawImage(fireG, X - R + Math.sin(T * 3.1 + b.i) * hw * 0.08, YK - fh * 0.35 - R, 2 * R, 2 * R); }
+      c.globalCompositeOperation = 'source-over';
+    } else {
     c.save();
     c.beginPath(); c.moveTo(X - hw * 2, Y0 - 500 * S); c.lineTo(X + hw * 2, Y0 - 500 * S); c.lineTo(X + hw * 2, Y0 + sag); c.lineTo(X + hw, Y0 + sag);
     c.quadraticCurveTo(X, Y0 - sag, X - hw, Y0 + sag); c.lineTo(X - hw * 2, Y0 + sag); c.closePath(); c.clip();
@@ -280,9 +290,9 @@ function ates(dt) {
     let g2 = c.createLinearGradient(0, YK, 0, gy); g2.addColorStop(0, 'rgba(255,150,36,0.95)'); g2.addColorStop(0.5, 'rgba(255,190,70,0.7)'); g2.addColorStop(0.9, 'rgba(255,210,100,0)');
     let g3 = c.createLinearGradient(0, YK, 0, YK - fh * 0.8); g3.addColorStop(0, 'rgba(255,246,196,1)'); g3.addColorStop(0.5, 'rgba(255,226,130,0.7)'); g3.addColorStop(1, 'rgba(255,200,90,0)');
     let go = c.createLinearGradient(0, YK, 0, gy); go.addColorStop(0, 'rgba(70,16,8,0.5)'); go.addColorStop(0.6, 'rgba(110,26,10,0.22)'); go.addColorStop(1, 'rgba(110,26,10,0)');
-    const sira = [3, 6, 4, 5, 0, 2, 1];   // küçük dipteki diller + dış büyükler önce, ortadaki en önde
+    const sira = STIL === 'damla' ? [1] : [3, 6, 4, 5, 0, 2, 1];   // küçük dipteki diller + dış büyükler önce, ortadaki en önde
     for (const j of sira) {
-      const d = b.dil[j], x = X + d.ox * hw, w = d.w * hw * d.wn, h = fh * d.hh * d.hn * (0.9 + 0.16 * (k - 0.9)), ln = d.ln * h, ph = d.p[1] + T * 0.9, wv = d.wv * (0.7 + 0.5 * d.wn);
+      const d = b.dil[j], x = X + d.ox * hw, w = d.w * hw * d.wn * (STIL === 'damla' ? 1.5 : 1), h = fh * d.hh * d.hn * (0.9 + 0.16 * (k - 0.9)), ln = d.ln * h, ph = d.p[1] + T * 0.9, wv = d.wv * (0.7 + 0.5 * d.wn);
       d.tx = x + ln; d.ty = YK - h;
       // dış katman: tüylü (3 ölçek üst üste), yarı saydam; ince, kısmi koyu-kırmızı çizgi
       c.globalCompositeOperation = 'source-over';
@@ -299,7 +309,7 @@ function ates(dt) {
     c.globalCompositeOperation = 'source-over';
     // kopan dil: ara sıra bir uç yukarı sıçrayıp sönerek uçar
     if (!azHareket) {
-      b.ayr -= dt; if (b.ayr <= 0 && b.ayrik.length < 3) { b.ayr = rnd(0.7, 1.8); const d = b.dil[(Math.random() * 3) | 0]; b.ayrik.push({ x: d.tx, y: d.ty + 6 * So, w: d.w * hw * 0.55, h: fh * rnd(0.2, 0.3), t: 0, m: rnd(0.45, 0.8), lean: rnd(-0.3, 0.3) }); }
+      b.ayr -= dt; if (b.ayr <= 0 && b.ayrik.length < 3) { b.ayr = rnd(0.7, 1.8); const d = b.dil[STIL === 'damla' ? 1 : (Math.random() * 3) | 0]; b.ayrik.push({ x: d.tx, y: d.ty + 6 * So, w: d.w * hw * 0.55, h: fh * rnd(0.2, 0.3), t: 0, m: rnd(0.45, 0.8), lean: rnd(-0.3, 0.3) }); }
       for (let i = b.ayrik.length - 1; i >= 0; i--) {
         const d = b.ayrik[i]; d.t += dt; if (d.t > d.m) { b.ayrik.splice(i, 1); continue; }
         const p = d.t / d.m; d.y -= (95 - 40 * p) * So * dt; d.x += (d.lean * 30 + wind * 14) * So * dt;
@@ -309,6 +319,7 @@ function ates(dt) {
       }
     }
     c.restore();
+    }
     // -- kıvılcım / köz: parlak, yükselirken soğur
     if (!azHareket) {
       b.sp -= dt; if (b.sp <= 0 && b.parc.length < 8) { b.sp = rnd(0.25, 0.65); b.parc.push({ x: X + rnd(-0.4, 0.4) * hw, y: YK - fh * rnd(0.2, 0.6), vy: rnd(45, 100) * So, vx: rnd(-6, 8) * So, t: 0, m: rnd(1.1, 2.4) * (P.ol ? 0.6 : 1), ph: rnd(0, TAU), sw: rnd(8, 20) * So, r: rnd(0.55, 1.05) }); }
