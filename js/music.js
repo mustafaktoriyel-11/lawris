@@ -50,7 +50,7 @@ const MUZIK = {
   // Oyunda yalnız dizi/akor değişir (hız akışı ve çalgılar her temada aynı; v164 kuralı).
   atlantis: {
     dizi: [2, 4, 6, 8, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1, 7: 8 }, ch: { Dm: 'D', C: 'A', G: 'E', Eb: 'Bm', Bb: 'Bm' },
-    sira: [0, 1, 2, 3], tempo: 0.8, ison: 0, menuDavul: false, menuFlut: false, su: true, yanki: 0.52,
+    sira: [0, 1, 2, 3], tempo: 0.94, ison: 0, menuDavul: false, menuFlut: false, su: true, yanki: 0.52,
   },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
