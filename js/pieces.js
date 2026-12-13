@@ -121,7 +121,8 @@ const VIP_TEMA = {
     plain: ['#F2DCCB', '#DCB29A'],
     // çerçeve: kayaya oyulmuş kumtaşı; oluksuz, tabakalı sütun gövdesi, Nebati boynuzlu başlık, arşitravda ve kaidede basamaklı mazgal frizi;
     // 8+ kademede zemin koyu kök boya kızılı, desen altın
-    frame: { desen: 'nebati', base: '#DDB096', L0: '#FFF0E2', D0: '#4A1E16', mBase: '#7E3628', mL0: '#F2C2A4', mD0: '#2A0C06',
+    // v186: çerçeve taşlardan belirgin koyu (gölgedeki kızıl kaya); kullanıcı: bloklar, sütun, çerçeve, düğmeler hepsi aynı renk
+    frame: { desen: 'nebati', base: '#9A5440', L0: '#E9B497', D0: '#2A0D07', mBase: '#5E2418', mL0: '#D99A78', mD0: '#1A0604',
       motif: '#7C3A46', mMotif: '#D9B04A', dot: '#C88A44', shade: '74,32,22' },
     oyma: { altin: false, kenarIsik: [0xFF, 0xEE, 0xE0], golge: 'rgba(124,58,42,0.30)' },
   },

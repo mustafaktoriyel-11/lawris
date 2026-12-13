@@ -1613,38 +1613,30 @@ html.vip-petra.ui-mix .mm-set {
   background: radial-gradient(120% 55% at 50% 0%, rgba(255,226,200,.12), transparent 65%), linear-gradient(172deg, #4a3428 0%, #33231b 45%, #1a110c 100%);
   box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(14,8,5,.6), inset 0 0 0 5px rgba(232,196,170,.6);
 }
-/* üst şerit: açık kumtaşı levha, dalgalı kızıl/mor/aşı tabakalar, koyu kızıl-kahve iç hat */
+/* v186 üst şerit ve düğmeler: BAZALT-KÖMÜR (renksiz koyu taş; kullanıcı seçti: sepya klasiğin bronzuna, indigo Constantinopolis'in mavisine yakındı) (taşlar ve çerçeve kumtaşı olduğu için arayüz geri çekilir), alt kenarda ince kumtaşı tabaka şeridi,
+   açık kum rengi yazılar; sikkeler koyu, kumtaşı halkalı */
 html.vip-petra.ui-mix {
-  --plate: linear-gradient(177deg, transparent 0 10%, rgba(150,44,30,.34) 13% 24%, transparent 27% 40%, rgba(110,50,96,.28) 43% 51%, transparent 54% 66%, rgba(232,170,90,.38) 69% 80%, transparent 83%),
-    linear-gradient(180deg, rgba(255,236,216,.38), rgba(255,236,216,0) 45%), linear-gradient(180deg, #e7ab84 0%, #cf8a63 55%, #a65d3f 100%);
-  --plate-sh: inset 0 0 0 3px rgba(255,246,238,.35), inset 0 0 0 4px rgba(106,50,38,.45), 0 0 0 2px rgba(30,12,6,.6), 0 6px 16px rgba(0,0,0,.55);
+  --plate: linear-gradient(0deg, rgba(232,170,120,.0) 0, rgba(232,170,120,.0) 100%),
+    linear-gradient(180deg, transparent 0 calc(100% - 5px), #c9845e calc(100% - 5px) calc(100% - 4px), #8a4a3c calc(100% - 4px) calc(100% - 3px), #e2a77e calc(100% - 3px) calc(100% - 2px), #6e3a5a calc(100% - 2px) calc(100% - 1px), transparent calc(100% - 1px)),
+    radial-gradient(60% 120% at 20% 0%, rgba(255,255,255,.07), transparent 70%), linear-gradient(180deg, #363636 0%, #222222 55%, #121212 100%);
+  --plate-sh: inset 0 0 0 3px rgba(8,4,2,.55), inset 0 0 0 4px rgba(214,150,112,.55), 0 0 0 2px rgba(6,3,2,.6), 0 6px 16px rgba(0,0,0,.55);
 }
-html.vip-petra.ui-mix:not(.rails) #hud .box { border-left-color: rgba(106,50,38,.35); box-shadow: inset 1px 0 0 rgba(255,246,238,.5); }
+html.vip-petra.ui-mix:not(.rails) #hud .box { border-left-color: rgba(8,4,2,.6); box-shadow: inset 1px 0 0 rgba(232,190,160,.14); }
 html.vip-petra.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
-html.vip-petra.ui-mix #hud .lbl, html.vip-petra.ui-mix #hud .sub { color: #5a2416; text-shadow: 0 1px 0 rgba(255,226,200,.45); }
-html.vip-petra.ui-mix #hud b, html.vip-petra.ui-mix #hud .box b { color: #34100a; text-shadow: 0 1px 0 rgba(255,226,200,.5); }
+html.vip-petra.ui-mix #hud .lbl, html.vip-petra.ui-mix #hud .sub { color: #e3bea4; }
 html.vip-petra.ui-mix #hold, html.vip-petra.ui-mix #next, html.vip-petra.ui-mix #next2, html.vip-petra.ui-mix #next3,
 html.vip-petra.ui-mix #holdBox.empty canvas {
-  border-color: rgba(106,50,38,.45); background: radial-gradient(120% 120% at 50% 35%, #3c2a22 0%, #1a110c 100%);
-  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,226,200,.14), 0 1px 0 rgba(255,246,238,.55);
+  border-color: rgba(214,150,112,.4); background: radial-gradient(120% 120% at 50% 35%, #2a2a2a 0%, #0e0e0e 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(232,190,160,.12), 0 1px 0 rgba(232,190,160,.12);
 }
-/* oyun düğmeleri: kumtaşı sikke (ince tabakalı), koyu kahve simge, kızıl-kahve iç halka; döndür altın kalır */
 html.vip-petra.ui-mix #pad button:not(.rot), html.vip-petra.ui-mix #hud button {
-  color: #34100a; background: radial-gradient(circle at 28% 22%, rgba(255,236,216,.6), transparent 35%),
-    linear-gradient(170deg, transparent 0 26%, rgba(150,44,30,.34) 29% 40%, transparent 43% 58%, rgba(110,50,96,.28) 61% 69%, transparent 72%),
-    radial-gradient(circle at 50% 30%, #e9b08a 0%, #cc8560 55%, #8e4a30 100%);
-  box-shadow: inset 0 2px 0 rgba(255,250,244,.7), inset 0 -4px 7px rgba(90,40,24,.35), 0 0 0 3px rgba(30,12,6,.62), 0 5px 12px rgba(0,0,0,.55);
+  color: #f0caa8; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), transparent 40%), radial-gradient(circle at 50% 28%, #474747 0%, #282828 48%, #101010 100%);
+  box-shadow: inset 0 2px 0 rgba(255,220,190,.18), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(214,150,112,.55), 0 0 0 4px rgba(6,3,2,.62), 0 5px 12px rgba(0,0,0,.55);
 }
-html.vip-petra.ui-mix #pad button:not(.rot)::before { border-color: rgba(106,50,38,.45); }
-html.vip-petra.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #d69a74 0%, #b06c4a 55%, #763a24 100%); }
-html.vip-petra.ui-mix #pad button.rot { color: #3a1a0e; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(30,12,6,.55), 0 0 0 4px rgba(232,196,170,.55), 0 6px 14px rgba(0,0,0,.55); }
-html.vip-petra.ui-mix #menu .mm-ust .mm-gear { color: #34100a; border-color: rgba(106,50,38,.5);
-  background: radial-gradient(circle at 28% 22%, rgba(255,236,216,.6), transparent 35%), radial-gradient(circle at 50% 30%, #e9b08a 0%, #cc8560 55%, #8e4a30 100%);
-  box-shadow: inset 0 2px 0 rgba(255,250,244,.7), inset 0 -3px 6px rgba(90,40,24,.3); }
-/* açık kumtaşı → menü levhalarındaki yazılar koyu kahve */
-html.vip-petra.ui-mix #menu .mm-ust .mm-den, html.vip-petra.ui-mix #menu .mm-ust .mm-stat b, html.vip-petra.ui-mix #menu .mm-plate { color: #34100a; text-shadow: 0 1px 0 rgba(255,226,200,.5); }
-html.vip-petra.ui-mix #menu .mm-ust .mm-lb { color: #5a2416; text-shadow: 0 1px 0 rgba(255,226,200,.45); }
-html.vip-petra.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(106,50,38,.5), transparent); }
+html.vip-petra.ui-mix #pad button:not(.rot)::before { border-color: rgba(214,150,112,.5); }
+html.vip-petra.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #3a3a3a 0%, #1e1e1e 50%, #0a0a0a 100%); }
+html.vip-petra.ui-mix #pad button.rot { color: #3a1a0e; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(6,3,2,.55), 0 0 0 4px rgba(214,150,112,.55), 0 6px 14px rgba(0,0,0,.55); }
+html.vip-petra.ui-mix #menu .mm-ust .mm-gear { color: #f0caa8; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), transparent 40%), radial-gradient(circle at 50% 28%, #474747 0%, #282828 48%, #101010 100%); box-shadow: inset 0 2px 0 rgba(255,220,190,.18), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(214,150,112,.5); }
 /* v178 Petra (taslak, satışta değil: ?vip=petra) */
 html.vip-petra .mm-img:not(.mm-nimg) { background-image: url("img/menu-ptr.webp"); }
 html.vip-petra .mm-far:not(.mm-nfar) { background-image: url("img/menu-ptr-uzak.webp"); }
