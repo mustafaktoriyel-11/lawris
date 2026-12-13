@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (13 Aralık 2026, 12:45)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v165** (yayında; **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v177** (yayında; **v177 APK 13 Ara ~12:45** (Atlantis + sabit palet); eski: **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -129,6 +129,9 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v177 APK (13 Ara 12:45) — Atlantis tamamlandı
+- Kullanıcı: "Bu temayı da tamamladık, APK'ya gönder." → `[apk]` ile derleme (v170 sabit palet, v171–v177 Atlantis arayüzü/müziği/satış, menü levhaları dahil). Deneme'deki `#mmAtl` düğmesi duruyor (kaldırılması istenmedi).
 
 ## v177 (13 Ara 12:55, web) — menü levhaları temaya uydu
 - Kullanıcı önerisi (12:40): menüdeki üst levhalar ve skor kutuları oyundaki şerit/düğmelerle aynı renkte olsun mu? Karar (12:41): **altın sikkeler ve Oyna'ya dokunma; üst levhalar ve sikkelerin altındaki küçük yazı kutuları temaya uysun.**
