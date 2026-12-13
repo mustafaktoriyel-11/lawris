@@ -70,7 +70,7 @@ function birlestir() {
   if (AZ) { kaynak = null; sonK = kaynakK; kaynakK = ''; }   // v110: tam boy ara görseller (~10 MB) tutulmaz; ekran boyu değişirse yeniden yüklenir
 }
 // Tema tablosu: VIP tema kodu -> menü görseli öneki (img/menu-<önek>*.webp). v151: Constantinopolis = Ayasofya'lı görseller (ays).
-const GORSEL = { constantinopolis: 'ays', ephesus: 'efs', atlantis: 'atl' };   // atl: Neptün sarayı (deniz kabuğu kapı), su altı   // efs: Celsus Kütüphanesi, solda Ege, sağda Bülbül Dağı
+const GORSEL = { constantinopolis: 'ays', ephesus: 'efs', atlantis: 'atl', petra: 'ptr' };   // ptr: Hazine (Al-Khazneh), merdivenli; gece kese mumları   // atl: Neptün sarayı (deniz kabuğu kapı), su altı   // efs: Celsus Kütüphanesi, solda Ege, sağda Bülbül Dağı
 async function pisir() {
   if (!destek || !img) return;
   const vip = GORSEL[window.__lsVip] || '';   // v132: VIP tema menü görseli (img/menu-<önek>[-gece][-uzak].webp)

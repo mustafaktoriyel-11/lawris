@@ -120,6 +120,9 @@ const GECE = {
   ephesus: { ay: { u: 0.1177, v: 0.4905, r: 0.058 }, mangal: 'efs', deniz: null },
   // v167 Atlantis: su altı; ay/yıldız yok. Kabuk kapısının iki yanında mavi alevli kandil; boyalı denizanaları (1438x2576 merkez) nabız gibi parlar
   atlantis: { ay: null, mangal: 'atl', deniz: null, denizanasi: [[236.8, 1218], [1251.8, 1131.5], [1188.2, 1208]] },
+  // v178 Petra: Petra by Night. Ay ve meşale yok; yerdeki kese mumlarının ışığı görsele işlendi (menu-ptr-gece.webp),
+  // kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, kese ortası y, kese genişliği] (1438x2576 kaynak)
+  petra: { ay: null, mangal: null, deniz: null, mum: [[1346,1801,28],[225,1823,50],[1032,1830,24],[686,1831,23],[337,1832,20],[431,1832,24],[756,1832,24],[839,1832,24],[1125,1832,24],[524,1833,19],[614,1833,19],[934,1833,24],[1198,1846,24],[1430,1854,17],[1410,1856,16],[1348,1860,18],[31,1861,18],[80,1867,32],[1396,1891,17],[1424,1944,29],[1396,1950,24],[36,1952,23],[33,2032,28],[1406,2032,30],[110,2122,36],[1344,2123,37],[1182,2125,52],[260,2132,37],[422,2134,37],[721,2134,46],[1028,2134,38],[566,2135,38],[878,2135,38],[20,2194,39],[1422,2194,33],[1274,2206,47],[173,2207,46],[356,2210,47],[534,2212,47],[1088,2212,47],[722,2213,57],[910,2213,49],[70,2304,56],[1372,2305,58],[279,2314,58],[1168,2315,59],[956,2319,59],[494,2320,59],[724,2320,69],[166,2459,76],[1282,2460,77],[436,2468,80],[1018,2469,80],[724,2472,93]] },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
@@ -407,8 +410,24 @@ const ALEV_GR_MAVI = [
   [[0, 'rgba(10,30,90,0.5)'], [0.6, 'rgba(20,50,120,0.22)'], [1, 'rgba(20,50,120,0)']],
 ];
 
+// ---- v178 Petra: kese mumları ----
+// Işık görselde sabit; burada her kesenin üstünde küçük sıcak hale, iki sinüs + yavaş sönme ile titrer (kare başına ~54 drawImage, gradyan yok).
+const mumG = radial(64, [[0, 'rgba(255,214,150,0.9)'], [0.35, 'rgba(255,170,90,0.32)'], [1, 'rgba(255,140,60,0)']]);
+const MUMF = VG && VG.mum ? VG.mum.map(() => [rnd(5, 9), rnd(0, TAU), rnd(11, 16), rnd(0, TAU), rnd(0.25, 0.6)]) : null;
+function mumlar() {
+  const q = iw / 1438, ga = geceA;
+  c.globalCompositeOperation = 'lighter';
+  VG.mum.forEach(([x, y, w], i) => {
+    const f = MUMF[i], tit = azHareket ? 0.5 : 0.5 + 0.28 * Math.sin(T * f[0] + f[1]) + 0.14 * Math.sin(T * f[2] + f[3]) + 0.08 * Math.sin(T * f[4]);
+    c.globalAlpha = ga * (0.16 + 0.22 * tit);
+    const R = w * 1.25 * q, X = PX(x / 1438), Y = PY(y / 2576);
+    c.drawImage(mumG, X - R, Y - R * 0.9, 2 * R, 2 * R);
+  });
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+}
 function ates(dt) {
   if (geceA < 0.01 || MANGALSIZ) return;
+  if (VG && VG.mum) return mumlar();   // v178 Petra: mangal yok, kese mumları
   const P = VG ? MANGAL[VG.mangal] : MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024) * (P.ol ? 0.6 : 1), hw = P.hw * S, ol = P.ol || 1, So = S * ol;
   const MV = P.renk === 'mavi', FG = MV ? fireM : fireG, AR = MV ? ALEV_MAVI : ALEV_RENK;   // v167 mavi kandil (Atlantis)
   const wind = azHareket ? 0 : Math.sin(T * 0.37) * 0.5 + Math.sin(T * 0.13 + 2) * 0.5;
