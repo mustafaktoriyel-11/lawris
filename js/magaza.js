@@ -335,14 +335,15 @@ export function vsAc(s, opener) {
   if (dn.id && !dn.vip) deneBitir(false);
   if (opener) vsAcan = opener;
   $('vsBakIc').innerHTML = den.SIKKE; menuBakiye();
-  $('vestiarium').hidden = false; vsSek(s || vsS);
+  $('vestiarium').hidden = false; vsSek(s || vsS, true);
   $('vsKapat').focus({ preventScroll: true });
 }
-function vsSek(s) {
+function vsSek(s, basa) {
   vsS = s;
   for (const b of document.querySelectorAll('#vestiarium .mg-sek button')) b.setAttribute('aria-selected', String(b.dataset.vs === s));
   $('mgTema').hidden = s !== 'tema'; $('vsYrd').hidden = s !== 'yrd'; $('vsKar').hidden = s !== 'kar';
   if (s === 'tema') temaCiz(); else if (s === 'yrd') yrdCiz();
+  if (basa) for (const id of ['mgTema', 'vsYrd', 'vsKar']) $(id).scrollTop = 0;   // v196: pencere/sekme açılınca liste baştan (yenilemede yerinde kalır)
 }
 export function vsKapat(sessiz) {
   $('vestiarium').hidden = true;
@@ -361,7 +362,7 @@ export function initMagaza() {
   $('magazaKapat').addEventListener('click', () => magazaKapat());
   for (const b of document.querySelectorAll('#magaza .mg-sek button')) b.addEventListener('click', () => sekGoster(b.dataset.sek));
   $('vsKapat').addEventListener('click', () => vsKapat());
-  for (const b of document.querySelectorAll('#vestiarium .mg-sek button')) b.addEventListener('click', () => vsSek(b.dataset.vs));
+  for (const b of document.querySelectorAll('#vestiarium .mg-sek button')) b.addEventListener('click', () => vsSek(b.dataset.vs, true));
   $('deneAl').addEventListener('click', deneSatinAl);
   $('deneVaz').addEventListener('click', () => deneBitir(true));
   window.addEventListener('keydown', (e) => {
