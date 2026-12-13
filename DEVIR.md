@@ -80,6 +80,8 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 - Fiyat: **◎300**.
 - Henüz karar verilmedi: parça paleti (öneri: tokmak terakota, terazi Ege turkuazı, sütun krem mermer, kanun açık deniz köpüğü, § zeytin yeşili, kılıç Ege laciverti, kalem Tyros moru; ekran görüntüsüyle gösterilecek), dış zemin dizisi (Ege mavisi–zeytin ailesi), müzik (Hicaz değil; İon/Lidya renkli, lir + aulos, aydınlık).
 - Gemini tarifleri (gündüz A/B + gece) sohbette verildi; şablon rehber §2.
+- **Gündüz seçildi (04:05):** B (solda Ege, sağda zeytinli Bülbül Dağı), öğle ışığı sürümü. Kaynaklar `/home/claude/test/efes/kaynak/` (depoda değil; oturum kapanırsa kullanıcıdan yeniden iste): `gunduz-oglen.jpg` (seçilen), `gunduz-3-dag.jpg` (aynı görselin gün batımı hâli), 1/2 liman, 4 dağ. Hizalama klasikle ±8 px (heykeller dx 6–8, dy 0–2): `menu-bas-tasi.py` OX'i buna göre ayarla.
+- **Düzeltilecek:** öğle görselinde Iustitia'nın terazisi bozuk (sol kefe gövdeye karışmış, tek kefe) → terazi `gunduz-3-dag.jpg`'den (aynı yerde, düzgün) yumuşak maskeyle taşınıp renk eşlenecek. Magistrat yüzü her zamanki gibi taşınacak.
 
 
 **Yeni oturumun ilk adımları (Efes):**
