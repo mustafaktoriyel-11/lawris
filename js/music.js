@@ -45,6 +45,13 @@ const MUZIK = {
     dizi: [2, 4, 6, 7, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1 }, ch: { Dm: 'D', C: 'A', Eb: 'Em', Bb: 'G' },
     sira: [0, 1, 2, 3], tempo: 0.94, ison: 0,
   },
+  // v172 Atlantis: Re Lidya (Re Mi Fa# Sol# La Si Do#; Efes'in majörüne rüya gibi yükseltilmiş 4. derece), akorlar D / A / E (Lidya'nın II'si) / Bm.
+  // Menüde: davul ve flüt yok, ezgi uzun yankılı harpte (+ uzun notada bir oktav üstte ışıltı), klavsen yok, su sesi (dalga uğultusu + damla), daha yavaş, daha çok yankı.
+  // Oyunda yalnız dizi/akor değişir (hız akışı ve çalgılar her temada aynı; v164 kuralı).
+  atlantis: {
+    dizi: [2, 4, 6, 8, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1, 7: 8 }, ch: { Dm: 'D', C: 'A', G: 'E', Eb: 'Bm', Bb: 'Bm' },
+    sira: [0, 1, 2, 3], tempo: 0.8, ison: 0, menuDavul: false, menuFlut: false, su: true, yanki: 0.52,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -106,7 +113,7 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Dm', 'C', 'Bb', 'A'), lead: HA2, who: 'llaallaa', dbl: true, march: true },
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
-CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
+CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
 const SEC_VIP = MZ ? SECTIONS.map((sec) => ({ ...sec,
   chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[MZ.ch[ad] || ad]; }),
   lead: sec.lead.map((bar) => bar.map(([st, m, l]) => [st, diziye(m), l])) })) : null;
@@ -264,7 +271,7 @@ function menuRev(on) {
   if (on) ensureMenuRev();
   if (!mrevB) return;
   const t = ctx.currentTime;
-  mrevB.gain.setTargetAtTime(on ? 0.34 : 0, t, 0.3); mrevD.gain.setTargetAtTime(on ? 0.1 : 0, t, 0.3);
+  mrevB.gain.setTargetAtTime(on ? ((MZ && MZ.yanki) || 0.34) : 0, t, 0.3); mrevD.gain.setTargetAtTime(on ? 0.1 : 0, t, 0.3);
 }
 // Efekt veriyolu: yumuşak sınırlama (tanh) + kısa oda yankısı + kendi seviyesi
 function buildSfxBus(lim) {
@@ -340,6 +347,19 @@ function newSession(target, inDur) {
       lg.connect(o.frequency); o.connect(og); og.connect(lp); o.start(t); isonNodes.push(o);
     }
     lfo.start(t); isonNodes.push(lfo);
+  }
+  // v172 Atlantis menüsü: dalga uğultusu (pes süzülmüş gürültü, ~12 sn'de bir kabarıp çekilir, sol/sağ ayrı); oturumla solar (isonNodes ile durdurulur)
+  if (VIP_MUZ && MZ.su && mode === 'menu' && !SESSIZ.has('su')) {
+    const sr = ctx.sampleRate, nb = ctx.createBuffer(2, sr * 4, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = nb.getChannelData(ch); let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.985 + (Math.random() * 2 - 1) * 0.12; d[i] = b; } }
+    const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420; lp.Q.value = 0.5;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.03, t + 3);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.083; lg.gain.value = 0.022;   // kabarma
+    const lfo2 = ctx.createOscillator(), lg2 = ctx.createGain(); lfo2.frequency.value = 0.05; lg2.gain.value = 160;   // dalga tepesinde biraz parlar
+    lfo.connect(lg); lg.connect(g.gain); lfo2.connect(lg2); lg2.connect(lp.frequency);
+    src.connect(lp); lp.connect(g); g.connect(fade);
+    src.start(t); lfo.start(t); lfo2.start(t); isonNodes.push(src, lfo, lfo2);
   }
   bassNodes.push(rpk, rhs, recBus);
   setTimeout(() => {
@@ -551,6 +571,14 @@ const decode = (ab) => new Promise((res, rej) => {
   try { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); } catch (e) { rej(e); }   // Safari: geri çağırma biçimi
 });
 // MP3 kodlayıcı/çözücü gecikmesi platforma göre değişir: gerçek ilk sesi bul ve başlangıç ofseti yap (vuruşlar kaymasın)
+// v172 su damlası ("blup"): kısa sinüs, perde hızla yukarı kayar, yankıya gider
+function damla(t, f, v) {
+  if (SESSIZ.has('su')) return;
+  const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine';
+  o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * 1.9, t + 0.07);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+  o.connect(g); g.connect(fade); o.start(t); o.stop(t + 0.16); o.onended = () => { try { o.disconnect(); g.disconnect(); } catch (_) { /* yoksay */ } };
+}
 function onsetOf(buf) {
   const d = buf.getChannelData(0), n = Math.min(d.length, Math.floor(buf.sampleRate * 0.12));
   let mx = 0; for (let i = 0; i < n; i++) { const v = Math.abs(d[i]); if (v > mx) mx = v; }
@@ -770,7 +798,10 @@ function scheduleStep(t, s, b) {
   }
 
   // Çerçeve davulu + darbuka ritmi (menüde yalnızca çok hafif çerçeve davulu)
-  if (menu) {
+  if (menu && VIP_MUZ && MZ.menuDavul === false) {   // v172 Atlantis: davul yok; döngü başında yine iki yumuşak tokmak, ölçü içinde ara sıra su damlası
+    if (mb === 0 && useSamp) { if (s === 0) vGavel(t, 'sfx_wood1', 0.4, 0.82); if (s === 4) vGavel(t, 'sfx_wood2', 0.28, 0.76); }
+    if (MZ.su && s % 2 === 1 && Math.random() < 0.06) damla(tt0 + Math.random() * 0.05, 700 + Math.random() * 900, 0.05 + Math.random() * 0.05);
+  } else if (menu) {
     const fm = ML.fd[mb], tk = ML.tek[mb], tbm = ML.tamb[mb], shm = ML.shk[mb];
     if (VIP_MUZ && MZ.darbuka && useSamp && mb >= 2) {   // v139: Constantinopolis: darbukada maksum (düm tek . tek düm . tek .) + hafif ka'lar; ilk iki ölçü sessiz giriş
       const dv = 0.34 + 0.2 * fm;
@@ -860,6 +891,11 @@ function scheduleStep(t, s, b) {
         } else vLyre(tt, m + key, 0.72, 1.0);
         continue;
       }
+      if (VIP_MUZ && MZ.menuFlut === false) {   // v172 Atlantis: ezgi yalnız harpte, uzun ve yankılı; uzun notada yarım vuruş sonra bir oktav üstte ışıltı
+        vLyre(tt, m + key, 0.7, len >= 3 ? 2.6 : 1.6);
+        if (len >= 3 && useSamp) vSpark(tt + sd * 2, m + key + 12, 0.28);
+        continue;
+      }
       if (who === 'a' && useSamp && rc > 0.15) { vLead(tt, m + key, len, 0.5 * rc, sd); vLyre(tt + 0.003, m + key, 0.3, 1.0); }
       else vLyre(tt, m + key, 0.72, 1.3);
       if (hcm > 0.05 && len >= 2) vHc(tt + 0.012, m + key - 12, 0.5 * hcm, 0.9);   // klavsen uzun nota vurgularını bir oktav altından tınlatır
@@ -882,7 +918,7 @@ function scheduleStep(t, s, b) {
 
   // Menü ekleri: klavsen "continuo" vuruşları, psaltery ışıltısı ve son ölçüde (dominant A) Re'ye dönen yükselen ışıltı
   if (menu && useSamp) {
-    const hcm = ML.hc[mb], spm = ML.spk[mb];
+    const hcm = VIP_MUZ && MZ.menuFlut === false ? 0 : ML.hc[mb], spm = ML.spk[mb];   // v172: Atlantis menüsünde klavsen yok
     if (hcm > 0.05 && (s === 6 || s === 14) && !lead_.some(([ls]) => Math.abs(ls - s) <= 1)) {
       const hb = wrapTo(c.r + key, 60);
       vHc(tt, hb + tri[((mb >> 1) + (s >> 3)) % 3] + (s === 14 ? 12 : 0), 0.34 * hcm, 0.7);

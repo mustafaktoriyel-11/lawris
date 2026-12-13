@@ -130,6 +130,10 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v172 (13 Ara 11:55, web) — Atlantis müziği (deneme, kulak testi bekliyor)
+- `music.js` `MUZIK.atlantis`: **Re Lidya** (Re Mi Fa# Sol# La Si Do#; pc 7→8 eklendi), akorlar Dm→D, C→A, G→**E** (`CH.E` yeni), Eb/Bb→Bm; `tempo: 0.8` (yalnız menü). Yeni genel anahtarlar: `menuDavul: false` (menüde davul/tef/shaker/zil yok; döngü başında iki yumuşak tokmak kalır), `menuFlut: false` (ezgi yalnız harpte, uzun yankılı, uzun notada 2 vuruş sonra oktav üstü psaltery ışıltısı; menü klavseni yok), `su: true` (menüde dalga uğultusu: 420 Hz alçak geçirenli gürültü, 12 sn'de kabarma, isonNodes ile durur; tek adımlarda ~%6 olasılıkla su damlası `damla()`), `yanki: 0.52` (menü stereo yankısı; varsayılan 0.34). `?sessiz=su` dalga+damlayı susturur.
+- Kulak testi kayıtları `/home/claude/test/atlantis/ses/` (`kayit.py`: MediaRecorder kancası): 1 Efes menü, 2 Atlantis menü, 3 Atlantis oyun, 4 Efes oyun. Seviye Efes'le aynı (menü −24/−25 dB). Kroma: Atlantis'te Sol yok, Sol# var.
+
 ## v171 (13 Ara 11:45, web) — Atlantis arayüzü: SEDEF
 - Kullanıcı: "diğer temalara benzetme, önemli" (mavi/yeşil/turkuaz Constantinopolis ve Efes'te var). Seçenekler sedef / mürdüm + mercan / gümüş + mürekkep → **sedef**.
 - `style.css` `html.vip-atlantis.ui-mix`: üst şerit, Talik/Sıradaki çevresi ve oyun sikkeleri açık sedef (pembe/lila/su yeşili yanardöner lekeler), HUD yazıları koyu mürdüm (#4a1a3e, etiketler #6a4a66); yuvalar koyu mürdüm kuyu; pencereler (duraklatma, oyun sonu, kartlar, ayarlar) koyu mürdüm (#5a2a4c→#210a1e), sedef iç hat; altın ana düğme, köşebentler, döndür altın aynı.
