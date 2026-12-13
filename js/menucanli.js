@@ -56,6 +56,10 @@ starS = radial(32, [[0, 'rgba(255,255,255,1)'], [0.25, 'rgba(225,235,255,0.7)'],
 fireG = radial(128, [[0, 'rgba(255,196,110,0.75)'], [0.25, 'rgba(255,150,70,0.34)'], [0.6, 'rgba(255,120,50,0.09)'], [1, 'rgba(255,110,40,0)']]);
 smokeS = radial(64, [[0, 'rgba(34,26,30,0.55)'], [0.5, 'rgba(34,26,30,0.22)'], [1, 'rgba(34,26,30,0)']]);
 doorS = radial(128, [[0, 'rgba(255,190,100,0.5)'], [0.4, 'rgba(255,160,80,0.16)'], [1, 'rgba(255,150,70,0)']]);
+// v167 su altı: mavi kandil halesi, denizanası/plankton ışığı (camgöbeği)
+const fireM = radial(128, [[0, 'rgba(150,215,255,0.75)'], [0.25, 'rgba(90,170,255,0.34)'], [0.6, 'rgba(60,140,255,0.09)'], [1, 'rgba(50,130,255,0)']]);
+const jelG = radial(64, [[0, 'rgba(140,250,255,0.8)'], [0.35, 'rgba(90,220,255,0.3)'], [1, 'rgba(60,190,255,0)']]);
+const plaS = radial(32, [[0, 'rgba(200,255,255,1)'], [0.3, 'rgba(110,235,255,0.55)'], [1, 'rgba(80,210,255,0)']]);
 // Yılbaşı 2027 teması (v71): karın bir kısmı altın ışıltı + akşam/gece havai fişekleri
 goldS = radial(32, [[0, 'rgba(255,240,190,1)'], [0.35, 'rgba(255,205,100,0.7)'], [1, 'rgba(255,180,60,0)']]);
 const FW_RENK = [[255, 214, 120], [255, 236, 190], [235, 90, 80], [255, 170, 90], [190, 225, 255]];
@@ -114,12 +118,17 @@ const GECE = {
     deniz: [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]] },
   // v157 Efes: ay solda denizin üstünde alçakta (yakamozlu), Celsus kapısının önünde iki alçak meşale
   ephesus: { ay: { u: 0.1177, v: 0.4905, r: 0.058 }, mangal: 'efs', deniz: null },
+  // v167 Atlantis: su altı; ay/yıldız yok. Kabuk kapısının iki yanında mavi alevli kandil; boyalı denizanaları (1438x2576 merkez) nabız gibi parlar
+  atlantis: { ay: null, mangal: 'atl', deniz: null, denizanasi: [[236.8, 1218], [1251.8, 1131.5], [1188.2, 1208]] },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
-const GUNDUZ = { ephesus: { kus: 'leylek' } };
+// v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
+const GUNDUZ = { ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true } };
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
-const AY = VG ? VG.ay : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+const BALIK = (GUNDUZ[VIPM] || {}).kus === 'balik';
+const SUALTI = !!(GUNDUZ[VIPM] || {}).sualti;
+const AY = VG ? (VG.ay || { u: -9, v: -9, r: 0 }) : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
 // v135: Constantinopolis gecesinde duvar mangalı yok; kapının iki yanındaki boyalı meşalelere küçük canlı alev (MANGAL.cpl, ol = ışık/duman/kıvılcım ölçeği)
 const MANGALSIZ = false;
 const ALEV_Q = (() => { try { return new URLSearchParams(location.search).get('alev'); } catch (_) { return null; } })();
@@ -140,12 +149,12 @@ function kur() {
     u: rnd(lo, hi), v: Math.random() < 0.8 ? rnd(0.3, 0.62) : rnd(0.62, 0.76), r: rnd(1.1, 2.2), ph: rnd(0, TAU), sp: rnd(0.25, 0.6),
     vx: rnd(-0.004, 0.006), vy: rnd(-0.004, 0.0012), a: rnd(0.35, 0.8), dx: rnd(0, TAU), dy: rnd(0, TAU),
   }));
-  motes.forEach((m, i) => { m.ff = i < 4; });   // ilk 4 zerre gece 'ateş böceği' olarak kalır
+  motes.forEach((m, i) => { m.ff = i < (SUALTI ? 8 : 4); });   // v167 su altında 8 plankton   // ilk 4 zerre gece 'ateş böceği' olarak kalır
   if (kisMi) {
     const n = azHareket ? 10 : Math.max(35, Math.min(60, Math.round(45 * W * H / (412 * 915))));
     flakes = Array.from({ length: n }, () => yeniFlake(rnd(0, H)));
   }
-  const ns = boyaliGece() ? (azHareket ? 12 : (W < 700 ? 16 : 24)) : azHareket ? 34 : (W < 700 ? 40 : 60); stars = [];
+  const ns = SUALTI ? 0 : boyaliGece() ? (azHareket ? 12 : (W < 700 ? 16 : 24)) : azHareket ? 34 : (W < 700 ? 40 : 60); stars = [];
   while (stars.length < ns) {
     const u = rnd(lo, hi), v = Math.pow(Math.random(), 1.3) * 0.26 + 0.015;
     if (boyaliGece()) {   // boyalı gece: yalnız üst gökyüzü, ay diskinden (+ pay) uzak
@@ -155,10 +164,17 @@ function kur() {
     } else if (u < 0.5 && v > 0.17) continue;   // soldaki bulut bölgesi
     stars.push({ u, v, r: rnd(1.2, 2.6) * (Math.random() < 0.12 ? 1.6 : 1), a: rnd(0.45, 1), ph: rnd(0, TAU), sp: rnd(0.5, 1.5) });
   }
+  jel = null; kab = [];
   hazir = true; return true;
 }
 
 function birds(n) {
+  if (BALIK) {   // v167: 7–12 balıklık sürü, binanın üst yarısı hizasında; ara sıra gece de değil, yalnız gündüz
+    const sol = Math.random() < 0.5, k = n || 7 + ((Math.random() * 6) | 0);
+    flock = { balik: true, dir: sol ? 1 : -1, t: 0, sure: rnd(13, 18), y0: rnd(0.3, 0.4), amp: rnd(0.006, 0.012), f: rnd(0.5, 0.9), ph: rnd(0, TAU), sz: rnd(0.9, 1.15),
+      b: Array.from({ length: k }, () => ({ ox: -rnd(0, 0.16), oy: rnd(-0.035, 0.035), s: rnd(0.75, 1.1), fph: rnd(0, TAU), ff: rnd(9, 13) })) };
+    return;
+  }
   if (LEYLEK) {   // 2–3 leylek, ağır ve seyrek kanat çırpışı, aralarda süzülme; daha yavaş ve biraz daha alçakta
     const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 2) | 0);
     flock = { leylek: true, dir: sol ? 1 : -1, t: 0, sure: rnd(17, 23), y0: rnd(0.28, 0.33), amp: rnd(0.006, 0.012), f: rnd(0.4, 0.7), ph: rnd(0, TAU), sz: rnd(0.95, 1.15),
@@ -227,7 +243,7 @@ function yildizKaymasi() {
 function gokyuzu() {
   // ay + seyrek, hafif parlayan yıldızlar + kapı ışığı (geceA: 0..1 geçiş)
   if (geceA < 0.01) return;
-  yildizKaymasi();
+  if (SUALTI) denizanalari(lastDt); else yildizKaymasi();
   const q = Math.max(0.8, Math.min(1.5, iw / 460));
   if (!boyaliGece()) { c.globalAlpha = geceA * (azHareket ? 0.8 : 0.72 + 0.12 * Math.sin(T * TAU / 9)); const R = iw * 0.2; c.drawImage(moonS, PX(0.8) - R, PY(0.158) - R, 2 * R, 2 * R); }
   const pb = boyaliGece();
@@ -238,6 +254,82 @@ function gokyuzu() {
   c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
 }
 
+// ---- v167 Atlantis: denizanaları (gece), kabarcıklar ----
+// Boyalı denizanalarının çevresi yavaşça nabız gibi parlar; ayrıca 3 canlı denizanası yanlarda (binanın önünü kapatmadan) yavaşça yükselir.
+let jel = null, kab = [], kabBekle = 0;
+function yeniJel(ilk) {
+  const sol = Math.random() < 0.5, lo = Math.max(0.02, -ix / iw + 0.02), hi = Math.min(0.98, (W - ix) / iw - 0.02);
+  const u = sol ? rnd(lo, Math.max(lo + 0.02, 0.24)) : rnd(Math.min(hi - 0.02, 0.76), hi);
+  return { u, v: ilk ? rnd(0.3, 0.58) : rnd(0.6, 0.66), s: rnd(0.75, 1.15), ph: rnd(0, TAU), f: rnd(0.55, 0.8), sw: rnd(0, TAU), a: 0, t: ilk ? 3 : 0 };
+}
+function jelCiz(x, y, w, h, nb, al) {
+  // çan: yarım elips kubbe (nabızla daralıp uzar), alt kenar dalgalı; 4 dokunaç geriye doğru kıvrılır
+  c.globalCompositeOperation = 'lighter';
+  c.globalAlpha = al * 0.55; { const R = w * 2.6; c.drawImage(jelG, x - R, y - R * 0.8, 2 * R, 2 * R); }
+  const g = c.createLinearGradient(0, y - h, 0, y + h * 0.15); g.addColorStop(0, 'rgba(190,255,255,0.55)'); g.addColorStop(1, 'rgba(90,210,255,0.18)');
+  c.globalAlpha = al; c.fillStyle = g;
+  c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w, y - h * 1.25, x + w, y - h * 1.25, x + w, y);
+  c.quadraticCurveTo(x + w * 0.5, y + h * 0.16, x, y + h * 0.04); c.quadraticCurveTo(x - w * 0.5, y + h * 0.16, x - w, y); c.fill();
+  c.strokeStyle = 'rgba(200,255,255,0.7)'; c.lineWidth = Math.max(0.8, w * 0.08); c.stroke();
+  c.lineWidth = Math.max(0.6, w * 0.06); c.strokeStyle = 'rgba(140,235,255,0.5)'; c.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    const ox = (i - 1.5) / 1.5 * w * 0.6, L = h * (2.2 + 0.4 * Math.sin(i * 1.7)), q = Math.sin(T * 1.6 + i + nb) * w * 0.35;
+    c.globalAlpha = al * 0.8; c.beginPath(); c.moveTo(x + ox, y + h * 0.05);
+    c.bezierCurveTo(x + ox + q, y + L * 0.35, x + ox - q, y + L * 0.7, x + ox + q * 0.5, y + L); c.stroke();
+  }
+  c.globalCompositeOperation = 'source-over';
+}
+function denizanalari(dt) {
+  const ga = geceA, q = iw / 1438;
+  // boyalı olanlar: hale nabzı
+  if (VG && VG.denizanasi) {
+    c.globalCompositeOperation = 'lighter';
+    VG.denizanasi.forEach(([x, y], i) => {
+      c.globalAlpha = ga * (azHareket ? 0.35 : 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(T * 1.3 + i * 2.1)));
+      const R = 95 * q; c.drawImage(jelG, PX(x / 1438) - R, PY(y / 2576) - R, 2 * R, 2 * R);
+    });
+    c.globalCompositeOperation = 'source-over';
+  }
+  if (azHareket) return;
+  if (!jel) jel = Array.from({ length: AZ ? 2 : 3 }, () => yeniJel(true));
+  for (let i = 0; i < jel.length; i++) {
+    const j = jel[i]; j.t += dt;
+    const nb = Math.sin(T * TAU * j.f * 0.5 + j.ph), it = Math.max(0, nb);   // kasılma anında itiş
+    j.v -= (0.0035 + 0.011 * it) * dt; j.u += Math.sin(T * 0.21 + j.sw) * 0.0022 * dt;
+    j.a = Math.min(1, j.t / 3) * Math.min(1, Math.max(0, (j.v - 0.22) / 0.08));
+    if (j.v < 0.22) { jel[i] = yeniJel(false); continue; }
+    const w = 15 * q * j.s * (1 - 0.12 * nb), h = 13 * q * j.s * (1 + 0.1 * nb);
+    jelCiz(PX(j.u), PY(j.v), w, h, nb, ga * j.a * 0.85);
+  }
+}
+function kabarciklar(dt) {
+  if (azHareket) return;
+  kabBekle -= dt;
+  if (kabBekle <= 0 && kab.length < 14) {
+    kabBekle = rnd(0.5, 1.4);
+    const lo = Math.max(0, -ix / iw), hi = Math.min(1, (W - ix) / iw), u = rnd(lo, hi), n = Math.random() < 0.3 ? 3 : 1;
+    for (let i = 0; i < n; i++) kab.push({ u: u + rnd(-0.01, 0.01), v: rnd(0.66, 0.8) + i * 0.012, r: rnd(1.3, 3.2), ph: rnd(0, TAU), vy: rnd(0.018, 0.03), a: 0 });
+  }
+  const al = 0.55 * (1 - geceA) + 0.3 * geceA;
+  c.lineWidth = 1;
+  for (let i = kab.length - 1; i >= 0; i--) {
+    const b = kab[i]; b.v -= b.vy * dt * (1 + 0.2 * Math.sin(T * 3 + b.ph)); b.u += Math.sin(T * 2.4 + b.ph) * 0.006 * dt;
+    b.a = Math.min(1, b.a + dt * 2);
+    if (b.v < 0.2) { kab.splice(i, 1); continue; }
+    const x = PX(b.u), y = PY(b.v), r = b.r * Math.max(0.9, iw / 460), sol = Math.min(1, (b.v - 0.2) / 0.08);
+    c.globalAlpha = al * b.a * sol; c.strokeStyle = geceA > 0.5 ? 'rgba(170,230,255,0.9)' : 'rgba(235,252,255,0.95)';
+    c.beginPath(); c.arc(x, y, r, 0, TAU); c.stroke();
+    c.globalAlpha *= 0.8; c.fillStyle = '#ffffff'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.35, r * 0.3, 0, TAU); c.fill();
+  }
+}
+// v167 balık (yandan siluet): gövde damla, kuyruk yüzgeci sallanır; yon +1 sağa
+function balik(x, y, s, kuy, yon) {
+  c.save(); c.translate(x, y); c.scale(yon, 1);
+  c.beginPath(); c.moveTo(6 * s, 0); c.quadraticCurveTo(2 * s, -2.6 * s, -3.5 * s, -0.6 * s); c.lineTo(-3.5 * s, 0.6 * s); c.quadraticCurveTo(2 * s, 2.6 * s, 6 * s, 0); c.fill();
+  c.beginPath(); c.moveTo(-3 * s, 0); c.lineTo(-7 * s, (-2.4 + kuy) * s); c.lineTo(-6.2 * s, kuy * 0.5 * s); c.lineTo(-7 * s, (2.4 + kuy) * s); c.closePath(); c.fill();
+  c.restore();
+}
+
 // ---- Boyalı mangallarda canlı ateş ----
 // Kaynak-piksel (1438x2576) ölçüleri: cx = kâse merkezi, y0 = ağız çizgisinin tepesi (alev bunun ARKASINDAN yükselir),
 // kok = alevlerin taban çizgisi, hw = ağız yarı genişliği, sag = ağız uçlarının kenar sarkması
@@ -245,6 +337,7 @@ const MANGAL = {
   yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
   efs: { cx: [601.1, 839.9], y0: 1506, kok: 1510, hw: 19, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v157: Celsus kapısı önündeki meşale kâseleri
+  atl: { cx: [422.9, 1019.0], y0: 1343, kok: 1347, hw: 26, sag: 4, h: 52, ol: 0.35, stil: 'damla', dumansiz: true, renk: 'mavi' },   // v167 Atlantis: kabuk kapısının iki yanındaki kandiller, mavi alev
   cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', dumansiz: true },   // v153: kullanıcı tek dili seçti; v154: duman yok (küçük boyutta leke gibi duruyordu)   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
 // v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
@@ -299,10 +392,25 @@ function alev(x, y, w, h, lean, wv, ph, as) {   // dalgalı (S-kıvrımlı) kena
   c.lineTo(R[0], R[1]); c.closePath();
 }
 const ALEV_RENK = ['#c8301a', '#f2711c', '#ffc13a', '#fff1b8'];
+const ALEV_MAVI = ['#2a5fd0', '#4f9cf0', '#a8dcff', '#eef9ff'];   // v167 Atlantis kandili
+// alev katman gradyanları (taban -> uç): dış, orta, iç çekirdek, kenar çizgisi
+const ALEV_GR = [
+  [[0, 'rgba(214,52,22,0.9)'], [0.45, 'rgba(236,98,26,0.6)'], [1, 'rgba(255,150,40,0)']],
+  [[0, 'rgba(255,150,36,0.95)'], [0.5, 'rgba(255,190,70,0.7)'], [0.9, 'rgba(255,210,100,0)']],
+  [[0, 'rgba(255,246,196,1)'], [0.5, 'rgba(255,226,130,0.7)'], [1, 'rgba(255,200,90,0)']],
+  [[0, 'rgba(70,16,8,0.5)'], [0.6, 'rgba(110,26,10,0.22)'], [1, 'rgba(110,26,10,0)']],
+];
+const ALEV_GR_MAVI = [
+  [[0, 'rgba(40,90,220,0.9)'], [0.45, 'rgba(70,140,240,0.6)'], [1, 'rgba(120,190,255,0)']],
+  [[0, 'rgba(110,180,255,0.95)'], [0.5, 'rgba(150,210,255,0.7)'], [0.9, 'rgba(190,230,255,0)']],
+  [[0, 'rgba(240,252,255,1)'], [0.5, 'rgba(200,236,255,0.7)'], [1, 'rgba(160,215,255,0)']],
+  [[0, 'rgba(10,30,90,0.5)'], [0.6, 'rgba(20,50,120,0.22)'], [1, 'rgba(20,50,120,0)']],
+];
 
 function ates(dt) {
   if (geceA < 0.01 || MANGALSIZ) return;
   const P = VG ? MANGAL[VG.mangal] : MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024) * (P.ol ? 0.6 : 1), hw = P.hw * S, ol = P.ol || 1, So = S * ol;
+  const MV = P.renk === 'mavi', FG = MV ? fireM : fireG, AR = MV ? ALEV_MAVI : ALEV_RENK;   // v167 mavi kandil (Atlantis)
   const wind = azHareket ? 0 : Math.sin(T * 0.37) * 0.5 + Math.sin(T * 0.13 + 2) * 0.5;
   for (const b of bra) {
     const X = PX(P.cx[b.i] / 1438), Y0 = P.y0 / 2576 * H, YK = P.kok / 2576 * H, sag = P.sag * S;
@@ -321,11 +429,11 @@ function ates(dt) {
     const fh = P.h * S, tepeY = YK - fh * 0.9;
     // -- ışık: bölgeye sıcak, çok yumuşak halo + duvar / heykel / basamak aydınlanması + kâse kenar ışığı
     c.globalCompositeOperation = 'lighter';
-    c.globalAlpha = ga * ka * 0.62 * (kisMi ? 0.9 : 0.95); { const R = iw * 0.24 * ol; c.drawImage(fireG, X - R, tepeY + fh * 0.3 - R, 2 * R, 2 * R); }
-    c.globalAlpha = ga * ka * 0.55; { const R = iw * 0.13 * ol; c.drawImage(fireG, X - R * 1.7, YK + 150 * So - R * 0.8, 3.4 * R, 1.6 * R); }   // duvar taşları / yaslanmış basamaklar
-    c.globalAlpha = ga * ka * 0.5; { const R = iw * 0.08 * ol; c.drawImage(fireG, X - R, YK + 40 * So - R, 2 * R, 2 * R); }                       // kâse gövdesi
+    c.globalAlpha = ga * ka * 0.62 * (kisMi ? 0.9 : 0.95); { const R = iw * 0.24 * ol; c.drawImage(FG, X - R, tepeY + fh * 0.3 - R, 2 * R, 2 * R); }
+    c.globalAlpha = ga * ka * 0.55; { const R = iw * 0.13 * ol; c.drawImage(FG, X - R * 1.7, YK + 150 * So - R * 0.8, 3.4 * R, 1.6 * R); }   // duvar taşları / yaslanmış basamaklar
+    c.globalAlpha = ga * ka * 0.5; { const R = iw * 0.08 * ol; c.drawImage(FG, X - R, YK + 40 * So - R, 2 * R, 2 * R); }                       // kâse gövdesi
     {   // ince sıcak kenar ışığı
-      c.globalAlpha = ga * (0.2 + 0.35 * ka * 0.7); c.strokeStyle = '#ff9a3c'; c.lineWidth = Math.max(1.2, lw * 1.2);
+      c.globalAlpha = ga * (0.2 + 0.35 * ka * 0.7); c.strokeStyle = MV ? '#7cc4ff' : '#ff9a3c'; c.lineWidth = Math.max(1.2, lw * 1.2);
       c.beginPath(); c.moveTo(X - hw, Y0 + sag); c.quadraticCurveTo(X, Y0 - sag, X + hw, Y0 + sag); c.stroke();
     }
     c.globalCompositeOperation = 'source-over';
@@ -344,8 +452,8 @@ function ates(dt) {
     if (STIL === 'isik') {
       c.globalCompositeOperation = 'lighter';
       const fl = 0.75 + 0.25 * Math.sin(T * 9.1 + b.i * 2) * Math.sin(T * 5.3 + b.i) + 0.1 * Math.sin(T * 17 + b.i * 3);
-      c.globalAlpha = ga * 0.55 * fl; { const R = hw * 2.2; c.drawImage(fireG, X - R, YK - fh * 0.45 - R * 1.2, 2 * R, 2.4 * R); }
-      c.globalAlpha = ga * 0.35 * fl; { const R = hw * 1.1; c.drawImage(fireG, X - R + Math.sin(T * 3.1 + b.i) * hw * 0.08, YK - fh * 0.35 - R, 2 * R, 2 * R); }
+      c.globalAlpha = ga * 0.55 * fl; { const R = hw * 2.2; c.drawImage(FG, X - R, YK - fh * 0.45 - R * 1.2, 2 * R, 2.4 * R); }
+      c.globalAlpha = ga * 0.35 * fl; { const R = hw * 1.1; c.drawImage(FG, X - R + Math.sin(T * 3.1 + b.i) * hw * 0.08, YK - fh * 0.35 - R, 2 * R, 2 * R); }
       c.globalCompositeOperation = 'source-over';
     } else {
     c.save();
@@ -353,10 +461,8 @@ function ates(dt) {
     c.quadraticCurveTo(X, Y0 - sag, X - hw, Y0 + sag); c.lineTo(X - hw * 2, Y0 + sag); c.closePath(); c.clip();
     c.globalAlpha = ga; c.lineJoin = 'round';
     const gy = YK - fh * 1.15;   // taban->uç gradyanları (karede bir kez)
-    let g1 = c.createLinearGradient(0, YK, 0, gy); g1.addColorStop(0, 'rgba(214,52,22,0.9)'); g1.addColorStop(0.45, 'rgba(236,98,26,0.6)'); g1.addColorStop(1, 'rgba(255,150,40,0)');
-    let g2 = c.createLinearGradient(0, YK, 0, gy); g2.addColorStop(0, 'rgba(255,150,36,0.95)'); g2.addColorStop(0.5, 'rgba(255,190,70,0.7)'); g2.addColorStop(0.9, 'rgba(255,210,100,0)');
-    let g3 = c.createLinearGradient(0, YK, 0, YK - fh * 0.8); g3.addColorStop(0, 'rgba(255,246,196,1)'); g3.addColorStop(0.5, 'rgba(255,226,130,0.7)'); g3.addColorStop(1, 'rgba(255,200,90,0)');
-    let go = c.createLinearGradient(0, YK, 0, gy); go.addColorStop(0, 'rgba(70,16,8,0.5)'); go.addColorStop(0.6, 'rgba(110,26,10,0.22)'); go.addColorStop(1, 'rgba(110,26,10,0)');
+    const GR = MV ? ALEV_GR_MAVI : ALEV_GR, gr = (y1, k) => { const g = c.createLinearGradient(0, YK, 0, y1); for (const [o, col] of GR[k]) g.addColorStop(o, col); return g; };
+    let g1 = gr(gy, 0), g2 = gr(gy, 1), g3 = gr(YK - fh * 0.8, 2), go = gr(gy, 3);
     const sira = STIL === 'damla' ? [1] : [3, 6, 4, 5, 0, 2, 1];   // küçük dipteki diller + dış büyükler önce, ortadaki en önde
     for (const j of sira) {
       const d = b.dil[j], x = X + d.ox * hw, w = d.w * hw * d.wn * (STIL === 'damla' ? 1.5 : 1), h = fh * d.hh * d.hn * (0.9 + 0.16 * (k - 0.9)), ln = d.ln * h, ph = d.p[1] + T * 0.9, wv = d.wv * (0.7 + 0.5 * d.wn);
@@ -381,8 +487,8 @@ function ates(dt) {
         const d = b.ayrik[i]; d.t += dt; if (d.t > d.m) { b.ayrik.splice(i, 1); continue; }
         const p = d.t / d.m; d.y -= (95 - 40 * p) * So * dt; d.x += (d.lean * 30 + wind * 14) * So * dt;
         const sc = 1 - 0.5 * p, al = (1 - p) * (1 - p * 0.3);
-        c.globalAlpha = ga * al; damla(d.x, d.y, d.w * sc, d.h * sc * (1 + p * 0.4), d.lean * d.h); c.fillStyle = p < 0.4 ? ALEV_RENK[1] : ALEV_RENK[0]; c.fill();
-        damla(d.x, d.y, d.w * sc * 0.45, d.h * sc * 0.6, d.lean * d.h * 0.5); c.fillStyle = ALEV_RENK[2]; c.globalAlpha = ga * al * (1 - p); c.fill();
+        c.globalAlpha = ga * al; damla(d.x, d.y, d.w * sc, d.h * sc * (1 + p * 0.4), d.lean * d.h); c.fillStyle = p < 0.4 ? AR[1] : AR[0]; c.fill();
+        damla(d.x, d.y, d.w * sc * 0.45, d.h * sc * 0.6, d.lean * d.h * 0.5); c.fillStyle = AR[2]; c.globalAlpha = ga * al * (1 - p); c.fill();
       }
     }
     c.restore();
@@ -395,7 +501,7 @@ function ates(dt) {
         const d = b.parc[i]; d.t += dt; if (d.t > d.m) { b.parc.splice(i, 1); continue; }
         const p = d.t / d.m; d.y -= d.vy * dt * (1 - 0.35 * p); d.x += (d.vx + Math.cos(T * 3.2 + d.ph) * d.sw) * dt;
         const r = d.r * Math.max(0.8, S * 2.1) * (P.ol ? 0.75 : 1) * (1 - 0.45 * p);
-        c.globalAlpha = ga * (p < 0.12 ? p / 0.12 : 1) * (1 - p * p); c.fillStyle = p < 0.3 ? '#fff0b0' : p < 0.62 ? '#ffb23a' : '#e2501c';
+        c.globalAlpha = ga * (p < 0.12 ? p / 0.12 : 1) * (1 - p * p); c.fillStyle = MV ? (p < 0.3 ? '#e6f6ff' : p < 0.62 ? '#8fd0ff' : '#3f86e8') : (p < 0.3 ? '#fff0b0' : p < 0.62 ? '#ffb23a' : '#e2501c');
         c.beginPath(); c.arc(d.x, d.y, r, 0, TAU); c.fill();
         c.globalAlpha *= 0.25; c.beginPath(); c.arc(d.x, d.y, r * 2.2, 0, TAU); c.fill();
       }
@@ -437,8 +543,9 @@ function ciz(dt) {
     // heykellerin (sol/sağ) yüz-gövde bölgesinde zerre sönük kalsın
     const hk = Math.min(1, Math.max(Math.abs(m.u - 0.11), Math.abs(m.u - 0.885)) < 1 ? Math.min(Math.abs(m.u - 0.11), Math.abs(m.u - 0.885)) / 0.09 : 1) ;
     if (m.v > 0.55 && m.v < 0.72 && hk < 1) c.globalAlpha *= hk * hk;
-    c.drawImage(dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R);
+    c.drawImage(SUALTI && m.ff && geceA > 0.5 ? plaS : dotS, PX(m.u) - R, PY(m.v) - R, 2 * R, 2 * R);
   }
+  if (SUALTI) kabarciklar(dt);
   ates(dt);   // v138: Boğaz dalgası (deniz) kullanıcı isteğiyle kapalı: abartılı bulundu; işlev saklı
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   // Kuşlar
@@ -448,6 +555,16 @@ function ciz(dt) {
     const f = flock; f.t += dt; const p = f.t / f.sure;
     if (p > 1.15) { flock = null; nextBird = rnd(15, 35); return; }
     c.lineWidth = Math.max(1, iw * 0.0028); c.lineCap = 'round'; c.strokeStyle = 'rgba(58,42,40,0.62)';
+    if (f.balik) {   // v167 balık sürüsü: koyu deniz yeşili siluetler, kuyruk sallanır, sürü dalgalanır
+      c.fillStyle = 'rgba(16,58,66,0.55)';
+      for (const b of f.b) {
+        const pp = (f.dir > 0 ? p * 1.1 - 0.05 + b.ox : 1 - (p * 1.1 - 0.05) - b.ox);
+        if (pp < -0.05 || pp > 1.05) continue;
+        const v = f.y0 + b.oy + Math.sin(p * TAU * f.f + f.ph + b.ox * 9) * f.amp, edge = Math.min(1, (1.05 - pp) * 12, (pp + 0.05) * 12);
+        c.globalAlpha = Math.max(0, edge) * gd; balik(PX(pp), PY(v), f.sz * b.s * (iw / 420), Math.sin(T * b.ff + b.fph) * 1.3, f.dir);
+      }
+      c.globalAlpha = 1; return;
+    }
     if (f.leylek) {
       for (const b of f.b) {
         const pp = (f.dir > 0 ? p * 1.1 - 0.05 + b.ox : 1 - (p * 1.1 - 0.05) - b.ox);

@@ -1,4 +1,4 @@
-# Lex Stack — Devir notu (13 Aralık 2026, 10:25)
+# Lex Stack — Devir notu (13 Aralık 2026, 11:00)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v165** (yayında; **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
@@ -99,6 +99,15 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 5. **Müzik önerisi (Efes):** Hicaz'ı tekrar etme (Constantinopolis'in); İon/Lidya renkli, lir (arp) ağırlıklı, aulos (flüt) ezgili, daha aydınlık ve sakin; kulak testiyle kullanıcıya dinlet (kayıt betikleri rehber §6).
 6. Tarama + Vestiarium akış testi → web'e gönder (sormadan) → kullanıcı telefonda bakar → "derle" denince APK.
 
+**Atlantis başladı (13 Ara 10:45).** Kullanıcı v166 APK'da Efes'i denedi: "sorun yok" → Efes onaylandı.
+**Atlantis kararları (13 Ara 10:45, kullanıcı):**
+- Orta yapı: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) batık yuvarlak tapınak (tholos, kubbe, yıkık Neptün heykeli), (C) Neptün sarayı (dev deniz kabuğu giriş, sedef kubbeler).
+- Gece: **ışıldayan canlılar** (mavi-yeşil denizanası/plankton, kodla canlı; giriş iki yanında mavi alevli kandil → `MANGAL` yeni stil gerekebilir). Ay yok.
+- Yerleşmiş taş: **yosunlu mermer** (yeşilimsi damar, kenarda yosun). `oyma.altin: false` ile başla.
+- Çerçeve: **mercan + istiridye** (sütuna sarılı mercan dalları, başlıkta istiridye kabuğu, frizde dalga) → `frame.desen: 'mercan'` yeni dal.
+- Fiyat sorulmadı, varsayılan ◎300. Parça paleti, zemin, müzik henüz yok.
+- Referans: klasik `img/menu-tapinak.webp` (çinisiz/süssüz; kullanıcıya jpg olarak verildi). Gemini tarifleri sohbette (gündüz A, gündüz C, gece).
+
 **Atlantis notları (ikinci tema):** batık Roma tapınağı, su altından süzülen ışık hüzmeleri; menucanli'ye kabarcık/ışık dalgası (ucuz, yalnız menü); parçalar sedef/mercan/deniz camı tonları; yerleşmiş taş: sedefli beyaz + deniz yeşili oyma; çerçeve: mercanlı/istiridye kabuklu sütunlar (yeni desen); müzik: yumuşak arp + su sesi, yavaş, yankılı; dikkat: oyun ekranında ışık dalgası gibi tam ekran efektler J8'i yorar → yalnız menüde.
 
 ## İLK İŞ (yeni oturum) — 13 Ara 03:20 güncel
@@ -120,6 +129,13 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v167 (13 Ara 11:00, yerelde) — Atlantis menü görselleri + su altı canlı katmanı (tema henüz satışta değil)
+- Kullanıcı seçimi: gündüz **C2** (Neptün sarayı: dev deniz kabuğu, kemerli kapı, sedef kubbeler, mercan, yan kayalıklar), gece **N1** (3 boyalı denizanası, üst sakin; N2'de üstte dalga, N3'te denizanaları logoya yakın). Kaynaklar `/home/claude/test/atlantis/kaynak/` (A1/A2 tholos, C1/C2 saray, N1–N3 gece; depoda değil).
+- Hiza klasikle 3–7 px; terazi dördünde de düzgün (taşıma gerekmedi). Yüz `menu-bas-tasi.py` ile **OX −6, OY −9** (`/home/claude/test/atlantis/yuz.py`); webp aynı dönüşümle 1080 çerçeveye (`webp.py`), gündüze Efes'teki telafi (parlaklık ×0,88, kontrast ×1,08, doygunluk ×1,15). Dosyalar `img/menu-atl(-uzak|-gece|-gece-uzak).webp`.
+- Tablolar: tema kodu **`atlantis`**, önek **`atl`**: `__lsVipler`, `GORSEL`, `VIP_GORSEL` (170% / 50% 50%), style.css menü görselleri, i18n `tema.atlantis`. `den.TEMALAR`'a eklenmedi (Vestiarium'da yok). Deneme: `?vip=atlantis`.
+- `menucanli.js`: `GUNDUZ.atlantis = { kus: 'balik', sualti: true }` → `SUALTI`: yıldız/yıldız kayması yok, gece ateş böcekleri 8 camgöbeği plankton (`plaS`), gündüz+gece kabarcıklar (`kabarciklar`), kuş yerine balık sürüsü (`birds` 7–12 balık, `balik()` siluet, kuyruk sallanır). `GECE.atlantis` (`ay: null` → AY ekran dışı), `denizanasi` (boyalı 3 denizanasının 1438 koordinatı → hale nabzı) + 3 canlı denizanası yanlarda yükselir (`denizanalari`, `jelCiz`; az bellekte 2). `MANGAL.atl` kandiller cx 422,9 / 1019,0, y0 1343, `renk: 'mavi'` → alev renkleri tabloya çıkarıldı (`ALEV_GR`/`ALEV_GR_MAVI`, `ALEV_MAVI`, `fireM`); diğer temalarda renkler birebir eski.
+- Kalan: parça paleti + yosunlu mermer taş (`VIP_TEMA.atlantis`, `oyma.altin: false`), mercan + istiridye çerçeve (`frame.desen: 'mercan'`), arayüz CSS, `ZEMINLER.atlantis`, müzik (arp + su sesi), `mg.tema.atlantis`, TEMALAR (◎300?).
 
 ## v166 (13 Ara 10:40, web + APK 10:35) — Efes'te leylekler
 - Kullanıcı: "kuş geçişi klasiktekinin aynısı, alternatif düşünelim" → seçenekler (leylek / martı / ufukta yelkenli / leylek + yelkenli) → **leylek** seçildi (Selçuk'un simgesi).

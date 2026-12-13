@@ -1512,6 +1512,10 @@ html.vip-ephesus.ui-mix #pad button.rot { color: #072c2c; box-shadow: inset 0 2p
 html.vip-ephesus .mm-img:not(.mm-nimg) { background-image: url("img/menu-efs.webp"); }
 html.vip-ephesus .mm-far:not(.mm-nfar) { background-image: url("img/menu-efs-uzak.webp"); }
 html.vip-ephesus { --gece-img: url("img/menu-efs-gece.webp"); --gece-uzak: url("img/menu-efs-gece-uzak.webp"); }
+/* v167 Atlantis menü görselleri (Neptün sarayı, su altı) */
+html.vip-atlantis .mm-img:not(.mm-nimg) { background-image: url("img/menu-atl.webp"); }
+html.vip-atlantis .mm-far:not(.mm-nfar) { background-image: url("img/menu-atl-uzak.webp"); }
+html.vip-atlantis { --gece-img: url("img/menu-atl-gece.webp"); --gece-uzak: url("img/menu-atl-gece-uzak.webp"); }
 
 /* v133: Orta grafikte (J8 gibi; Otomatik düşük bellekte Orta seçer) maskot balonları yalnız saydamlıkla belirir:
    ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */
