@@ -37,6 +37,11 @@ const ZEMINLER = {
     { bg: '#152B3A', grid: '#21404F' }, { bg: '#123238', grid: '#1D4A50' }, { bg: '#113046', grid: '#1B4763' }, { bg: '#1F2A1C', grid: '#2F3D2A' },
     { bg: '#251E2C', grid: '#382D42' }, { bg: '#24261A', grid: '#383A28' }, { bg: '#1E1E3A', grid: '#2E2E54' }, { bg: '#10172C', grid: '#1B2442' },
   ],
+  // v169 Atlantis: derin deniz ailesi (petrol, deniz yeşili, gece laciverti); kızıl yok (mercan parçalar seçilsin); gün sırası tonda korunur
+  atlantis: [
+    { bg: '#102A36', grid: '#1A3F4E' }, { bg: '#0E3133', grid: '#18494B' }, { bg: '#0D2E40', grid: '#17455C' }, { bg: '#142A28', grid: '#213F3B' },
+    { bg: '#18223A', grid: '#263353' }, { bg: '#152624', grid: '#223A36' }, { bg: '#141C38', grid: '#222C52' }, { bg: '#0A1426', grid: '#14213C' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

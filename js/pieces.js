@@ -114,6 +114,30 @@ const VIP_TEMA = {
     // kenar parlaklığı ve düz taşın gölgesi de soğuk gri yerine pembe-sıcak
     oyma: { altin: false, kenarIsik: [0xFF, 0xF3, 0xEF], golge: 'rgba(118,62,64,0.30)' },
   },
+  // Atlantis (v169 taslak): deniz renkleri. Parçalar: mercan, deniz camı turkuazı, sedef (inci beyazı), ıslak kum (LEX koyu), yosun yeşili, derin okyanus laciverti, deniz anemonu (macenta).
+  // Kilitli taşlar yosunlu mermer (gri-yeşil, yeşil damar, alt kenarlarda yosun lekesi), semboller koyu deniz yeşili oyma. Sarı yok (altınla karışır), açık yeşil yok (taşla karışır).
+  atlantis: {
+    pal: {
+      tokmak: { main: '#D2553C', dark: '#4E150A', acc: '#F4D27A' },
+      terazi: { main: '#2DB8B2', dark: '#0A4442', acc: '#0F3A55', pivot: C.gold },
+      sutun: { main: '#EEEBF4', dark: '#8A86A4', acc: '#8A86A4' },
+      kanun: { main: '#D6C6A2', dark: '#3A2E1A', acc: '#2A6C78', accD: '#123C44' },
+      paragraf: { main: '#2C7A48', dark: '#0B2C17', acc: C.gold },
+      kilic: { main: '#1A3E92', dark: '#081940', acc: '#F1F3F5', hilt: C.gold },
+      kalem: { main: '#A23D7A', dark: '#3C0F2C', acc: '#F4ECD6', ring: '#D9A93A' },
+    },
+    ramp: [[0x3A, 0x52, 0x46], [0x9E, 0xB0, 0xA2], [0xE2, 0xE9, 0xE0]],
+    edge: [0x30, 0x48, 0x3C], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    damar: { koyu: '50,92,66', acik: '240,250,240', k: 1.6 },   // yeşil damar
+    yosun: { renk: '64,112,52', acik: '130,170,80', k: 1 },     // v169: alt kenarlarda yosun lekeleri (buildMarble / getPlainMarble)
+    ring: ['rgba(6,24,36,0.9)', '#E8C25A'],
+    plain: ['#E2E9DF', '#B9C9BA'],
+    // çerçeve: yosunlu açık mermer; sütunlara sarılan mercan dalları, başlıkta istiridye (tarak) kabuğu, frizde dalga (Vitruvius) şeridi;
+    // 8+ kademede zemin derin deniz turkuazı, desen altın
+    frame: { desen: 'mercan', base: '#D5DED3', L0: '#F6FAF3', D0: '#22362D', mBase: '#1E5A5E', mL0: '#B8E6E0', mD0: '#072426',
+      motif: '#2A8682', mMotif: '#D9B04A', dot: '#D9674F', kabuk: '#F2E6E0', shade: '30,56,46' },
+    oyma: { altin: false, kenarIsik: [0xF2, 0xF8, 0xEE], golge: 'rgba(48,82,62,0.32)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 if (VIP) for (const k in VIP.pal) Object.assign(PAL[k], VIP.pal[k]);
@@ -499,6 +523,22 @@ function veins(cv, seed, s) {
     if (R() < 0.5) { c.strokeStyle = 'rgba(' + DA + ',0.22)'; c.lineWidth = Math.max(0.6, s * 0.02); c.translate(s * 0.02, s * 0.02); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); }
   }
 }
+// v169 Atlantis: yosun lekeleri, taşın alt kenarına yakın yerlerde (altı boşluk olan pikseller) küçük yeşil öbekler; dolu(px,py) taş içi mi
+const YOSUN = VIP && VIP.yosun;
+function yosun(cv, seed, s, dolu) {
+  const c = cv.getContext('2d'), R = seeded(seed * 7 + 3), w = cv.width, h = cv.height, YR = YOSUN.renk, YA = YOSUN.acik;
+  const dene = Math.round((w * h) / (s * s) * 14);
+  for (let i = 0; i < dene; i++) {
+    const x = R() * w, y = R() * h, px = x | 0, py = y | 0;
+    if (!dolu(px, py) || dolu(px, (py + s * 0.22) | 0)) continue;   // yalnız alt kenar şeridi
+    const n = 3 + ((R() * 5) | 0);
+    for (let j = 0; j < n; j++) {
+      const r = s * (0.025 + R() * 0.045), ox = (R() - 0.5) * s * 0.22, oy = (R() - 0.3) * s * 0.1;
+      c.fillStyle = 'rgba(' + YR + ',' + ((0.28 + R() * 0.3) * YOSUN.k).toFixed(3) + ')'; c.beginPath(); c.arc(x + ox, y + oy, r, 0, Math.PI * 2); c.fill();
+      if (R() < 0.4) { c.fillStyle = 'rgba(' + YA + ',0.35)'; c.beginPath(); c.arc(x + ox - r * 0.3, y + oy - r * 0.3, r * 0.4, 0, Math.PI * 2); c.fill(); }
+    }
+  }
+}
 // Renkli sprite'tan bir kez türetilen mermer kabartma: sembol oyulmuş, dış kenar net gri çizgi + iç pah
 function buildMarble(src, seed, s, type) {
   const w = src.width, h = src.height, out = mk(w, h), x = out.getContext('2d');
@@ -565,6 +605,7 @@ function buildMarble(src, seed, s, type) {
   x.putImageData(img, 0, 0);
   if (VIP && VIP.veins === false) return out;
   const vn = mk(w, h); veins(vn, seed, s);
+  if (YOSUN) yosun(vn, seed, s, (px, py) => op(px, py));
   x.globalCompositeOperation = 'source-atop'; x.drawImage(vn, 0, 0); x.globalCompositeOperation = 'source-over';
   return out;
 }
@@ -584,6 +625,7 @@ export function getPlainMarble(s, k) {
   const g = c.createLinearGradient(0, 0, s, s); g.addColorStop(0, VIP ? VIP.plain[0] : '#E9ECEA'); g.addColorStop(1, VIP ? VIP.plain[1] : '#D0D4D1');
   c.fillStyle = g; c.fillRect(0, 0, s, s);
   if (!(VIP && VIP.veins === false)) veins(cv, 91 + (k & 3) * 13, s);
+  if (YOSUN) yosun(cv, 91 + (k & 3) * 13, s, (px, py) => px >= t && py >= t && px < s - t && py < s - t);
   c.fillStyle = 'rgba(255,252,244,0.55)'; c.fillRect(t, t, s - 2 * t, t * 0.9); c.fillRect(t, t, t * 0.9, s - 2 * t);
   c.fillStyle = (VIP && VIP.oyma && VIP.oyma.golge) || 'rgba(120,112,96,0.28)'; c.fillRect(t, s - t * 1.9, s - 2 * t, t * 0.9); c.fillRect(s - t * 1.9, t, t * 0.9, s - 2 * t);
   c.strokeStyle = TAS_KENAR; c.lineWidth = t * 1.1; c.strokeRect(t * 0.55, t * 0.55, s - t * 1.1, s - t * 1.1);

@@ -703,6 +703,46 @@ export class Renderer {
       c.strokeStyle = 'rgba(255,250,236,0.45)'; yol(lw * 0.5, lw * 0.5); c.stroke();
       c.strokeStyle = mot; yol(0, 0); c.stroke();
     };
+    const MERCAN = !!F && F.desen === 'mercan';   // v169 Atlantis: dalga (Vitruvius) frizi, sütunlara sarılan mercan, başlıkta tarak kabuğu
+    // dalga şeridi: alt çizgi + birbirini izleyen kıvrılan dalgalar (her birim tepe yapıp içe sarmal döner); önce açık (ışık) sonra koyu
+    const dalga = (x0, x1, y, h) => {
+      const uw = h * 1.7, lw = Math.max(1, h * 0.12);
+      const yol = (ox, oy) => {
+        c.beginPath(); c.moveTo(x0, y + h + oy); c.lineTo(x1, y + h + oy);
+        for (let x = x0 + ox; x < x1; x += uw) {
+          const cx0 = x + uw * 0.62, cy0 = y + h * 0.46 + oy, r = h * 0.3;
+          c.moveTo(x, y + h * 0.92 + oy);
+          c.bezierCurveTo(x + uw * 0.25, y + h * 0.9 + oy, x + uw * 0.3, y + h * 0.1 + oy, cx0, y + h * 0.12 + oy);
+          c.arc(cx0, cy0, r * 1.12, -Math.PI / 2, Math.PI * 0.55, false);
+          c.arc(cx0 - r * 0.2, cy0 - r * 0.05, r * 0.5, Math.PI * 0.6, Math.PI * 1.9, false);
+        }
+      };
+      c.lineJoin = 'round'; c.lineCap = 'round'; c.lineWidth = lw;
+      c.strokeStyle = 'rgba(255,255,250,0.45)'; yol(lw * 0.5, lw * 0.5); c.stroke();
+      c.strokeStyle = mot; yol(0, 0); c.stroke();
+    };
+    // mercan dalı: kökten yukarı dallanan, uçları yuvarlak; sabit tohumla (her çizimde aynı)
+    const mercanDal = (x, y, boy, aci, kal, tohum) => {
+      let t = tohum;
+      const R = () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; };
+      const dal = (x, y, boy, aci, kal, d) => {
+        const x2 = x + Math.sin(aci) * boy, y2 = y - Math.cos(aci) * boy;
+        c.lineWidth = kal; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + Math.sin(aci + 0.4) * boy * 0.5, y - Math.cos(aci + 0.4) * boy * 0.5, x2, y2); c.stroke();
+        c.beginPath(); c.arc(x2, y2, kal * 0.55, 0, Math.PI * 2); c.fill();
+        if (d < 3) { dal(x2, y2, boy * (0.6 + R() * 0.2), aci - 0.3 - R() * 0.2, kal * 0.72, d + 1); if (R() < 0.85) dal(x2, y2, boy * (0.55 + R() * 0.2), aci + 0.3 + R() * 0.2, kal * 0.72, d + 1); }
+      };
+      dal(x, y, boy, aci, kal, 0);
+    };
+    // tarak kabuğu: yelpaze, ışınsal oluklar, altta küçük kulakçıklar
+    const kabuk = (cx0, cy0, r) => {
+      c.fillStyle = mix(F.kabuk, L0, 0.2); c.strokeStyle = mix(mot, D0, 0.3); c.lineWidth = Math.max(1, r * 0.09);
+      c.beginPath(); c.moveTo(cx0, cy0 + r * 0.35);
+      for (let k = 0; k <= 7; k++) { const a = Math.PI * (1.08 + k / 7 * 0.84), a2 = Math.PI * (1.08 + (k + 0.5) / 7 * 0.84); c.quadraticCurveTo(cx0 + Math.cos(a2) * r * 1.15, cy0 + Math.sin(a2) * r * 1.15, cx0 + Math.cos(a + Math.PI * 0.84 / 7) * r, cy0 + Math.sin(a + Math.PI * 0.84 / 7) * r); if (k === 6) break; }
+      c.closePath(); c.fill(); c.stroke();
+      c.lineWidth = Math.max(0.8, r * 0.06);
+      for (let k = 1; k < 7; k++) { const a = Math.PI * (1.08 + k / 7 * 0.84); c.beginPath(); c.moveTo(cx0, cy0 + r * 0.3); c.lineTo(cx0 + Math.cos(a) * r * 0.92, cy0 + Math.sin(a) * r * 0.92); c.stroke(); }
+      c.fillStyle = mix(F.kabuk, D0, 0.15); c.fillRect(cx0 - r * 0.32, cy0 + r * 0.22, r * 0.64, r * 0.2);
+    };
     // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
     const karo = (x, y, w, h) => {
       c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
@@ -756,6 +796,7 @@ export class Renderer {
       const yy = fy + fh * 0.5, r = fh * 0.28, st = r * 3.2;
       for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
     } else if (MEANDER) meander(0, W, fy + fh * 0.16, fh * 0.68);
+    else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
     else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
     if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
     c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
@@ -800,6 +841,15 @@ export class Renderer {
         c.fillStyle = 'rgba(255,250,235,' + (0.35 * edge).toFixed(3) + ')'; c.fillRect(x + fw * 0.1, sy0 + 0.06 * s, Math.max(1, fw * 0.4), sy1 - sy0 - 0.12 * s);
         if (g > 0) { c.fillStyle = 'rgba(226,186,84,' + (0.55 * g * edge).toFixed(3) + ')'; c.fillRect(x - fw * 0.2, sy0 + 0.06 * s, Math.max(1, fw * 0.3), sy1 - sy0 - 0.12 * s); }
       }
+      if (MERCAN) { // sütunun dibinden yukarı tırmanan mercan dalları (iki öbek: dipte büyük, ortada küçük), hafif gölgeli
+        const ko = (L + R) / 2, kal = Math.max(1.4, s * 0.09);
+        c.save(); c.beginPath(); c.rect(L, sy0, R - L, sy1 - sy0); c.clip(); c.lineCap = 'round';
+        for (const [y, b, k, td] of [[sy1, 0.64 * s, 1, cx === 0 ? 17 : 29], [sy0 + (sy1 - sy0) * 0.5, 0.46 * s, 0.75, cx === 0 ? 41 : 53]]) {
+          c.strokeStyle = 'rgba(' + F.shade + ',0.4)'; c.fillStyle = c.strokeStyle; mercanDal(ko + px * 1.5, y + px, b, 0, kal * k, td);
+          c.strokeStyle = mix(F.dot, '#E0B040', 0.5 * m); c.fillStyle = c.strokeStyle; mercanDal(ko, y, b, 0, kal * k, td);
+        }
+        c.restore();
+      }
       // olukların yuvarlak uçları için hafif gölge bandı
       c.fillStyle = vgrad(sy0, sy0 + 0.25 * s, [[0, 'rgba(30,18,8,0.35)'], [1, 'rgba(30,18,8,0)']]); c.fillRect(L, sy0, R - L, 0.25 * s);
       // başlık: boyun halkası + yuvarlak ekinus + abakus levhası
@@ -819,6 +869,7 @@ export class Renderer {
           c.fillStyle = mot; c.beginPath(); c.arc(vx, vy, vr * 0.16, 0, Math.PI * 2); c.fill();
         }
       }
+      if (MERCAN) kabuk(ax + aw / 2, top + 0.24 * s, 0.2 * s);   // başlıkta tarak kabuğu
       c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(ax, top + 0.13 * s, aw, px);
       if (TH.band) { c.fillStyle = TH.band; c.fillRect(ax, top + 0.13 * s - px * 1.5, aw, px * 1.5); }
       // kaide: iki yuvarlak halka (torus) + plint
@@ -838,6 +889,7 @@ export class Renderer {
     // taş derzleri
     c.strokeStyle = 'rgba(40,25,10,0.25)'; c.lineWidth = px;
     for (let x = s * 1.5, i = 0; x < W; x += s * 1.8, i++) { line(x, ky + 0.05 * s, x, ky + kh * 0.45, 'rgba(40,25,10,0.22)', px); line(x + s * 0.9, ky + kh * 0.45 + px, x + s * 0.9, ky + kh, 'rgba(40,25,10,0.22)', px); }
+    if (MERCAN) dalga(0, W, ky + kh * 0.45 * 0.16, kh * 0.45 * 0.66);   // stilobat üst basamağında dalga
     if (MEANDER) meander(0, W, ky + kh * 0.45 * 0.2, kh * 0.45 * 0.6);   // stilobat üst basamağında meander
     if (KARO) { // stilobat üst basamağında karo şeridi
       const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
