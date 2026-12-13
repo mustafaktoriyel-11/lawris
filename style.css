@@ -1752,3 +1752,16 @@ html[class*="ui-"] #vestiarium, html[class*="ui-"] #magaza { overflow: hidden; j
 .mg-tema-dg { flex-wrap: wrap; row-gap: 4px; }
 .mg-tema-dg .alt { padding: 8px 8px; letter-spacing: .1em; }
 .mg-tema-dg .mg-btn { padding-left: 14px; padding-right: 14px; letter-spacing: .1em; white-space: nowrap; }
+
+/* v202: tema/aslan değişimi örtüsü (yenilemeyi gizler): bulanık + karartılmış ekran, ortada aslan ve yazı; hazır olunca aslan söner, sonra bulanıklık açılır */
+#gecis { position: fixed; inset: 0; z-index: 1001; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(12,8,14,.38);
+  -webkit-backdrop-filter: blur(10px) brightness(.72); backdrop-filter: blur(10px) brightness(.72); transition: opacity .45s ease .3s; animation: gcYedek .4s ease 9s forwards; }
+#gecis[hidden] { display: none; }
+#gecis .gc-aslan { width: min(44vw, 200px); height: auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); transition: opacity .3s ease, transform .3s ease; }
+#gecis .gc-yazi { margin: 0; color: #f3dc92; font: 600 1.05rem Georgia, serif; letter-spacing: .06em; text-shadow: 0 2px 8px rgba(0,0,0,.8); transition: opacity .3s ease; }
+#gecis.gelis .gc-aslan, #gecis.gelis .gc-yazi { animation: gcGel .38s ease-out both; }
+#gecis.gidiyor { opacity: 0; pointer-events: none; }
+#gecis.gidiyor .gc-aslan { opacity: 0; transform: scale(.92); }
+#gecis.gidiyor .gc-yazi { opacity: 0; }
+@keyframes gcGel { from { opacity: 0; transform: translateY(10px) scale(.94); } }
+@keyframes gcYedek { to { opacity: 0; visibility: hidden; pointer-events: none; } }

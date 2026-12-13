@@ -3,6 +3,7 @@
 import { t, getLang, EVENT } from './i18n.js';
 import * as lib from './liberti.js';
 import * as gunluk from './gunluk.js';
+import * as skor from './skor.js';
 import { sfx } from './sfx.js';
 import { haptic } from './haptic.js';
 
@@ -25,18 +26,28 @@ export function soyle(text, sure = 4800) {
   tm = setTimeout(() => soz.classList.remove('acik'), sure + (azHareket ? 0 : 700));
 }
 
-// v97: aslana dokununca: tomar kapalıysa son söz yeniden açılır; açıksa sarılır ve sıradaki sözle açılır
-// (sıra: Yılbaşı sözü (temadaysa) → Liberati haberi → özdeyişler, başa döner)
-function hepsi() {
-  const L = [];
-  if (document.documentElement.classList.contains('yilbasi')) L.push(t('soz.yil'));
-  try {
-    const b = lib.bugun(gunluk.dayKey());
-    if (b) L.push(t(b.freedToday ? 'soz.libOk' : 'soz.lib', { ad: lib.kisi(b.idx).ad }));
-  } catch (_) { /* yoksay */ }
-  return L.concat(t('soz.ozdeyis').split('|'));
+// v202: söz havuzu: özdeyişler (Latince ilke + kısa açıklama), Roma hukuku bilgileri, ipuçları ve duruma göre sözler
+// (günün saati, en iyi skor, Liberati ilerlemesi, seçili tema). Son 15 söz tekrar edilmez (kalıcı), Liberati haberi oturumda bir kez.
+const SON_KEY = 'lexstack.sozSon', SON_N = 15;
+const parca = (k) => t(k).split('|').filter(Boolean);
+function havuz() {
+  const L = [...parca('soz.ozdeyis'), ...parca('soz.bilgi'), ...parca('soz.ipucu')];
+  const c = document.documentElement.classList;
+  for (const k of ['sabah', 'gun', 'aksam', 'gece']) if (c.contains('saat-' + k)) L.push(t('soz.' + k));
+  try { const n = skor.enIyi(); if (n > 0) L.push(t('soz.rekor', { n: n.toLocaleString(getLang()) })); } catch (_) { /* yoksay */ }
+  try { const n = lib.kurtarilan(); if (n > 0 && n < lib.SAYI) L.push(t('soz.libSay', { n })); } catch (_) { /* yoksay */ }
+  const v = window.__lsVip; if (v && t('soz.tema.' + v) !== 'soz.tema.' + v) { const ts = t('soz.tema.' + v); L.push(ts, ts); }   // tema sözü iki kat sık
+  return L;
 }
-function siradaki() { const L = hepsi(), i = L.indexOf(son); return L[(i + 1) % L.length]; }
+function sonlar() { try { return JSON.parse(localStorage.getItem(SON_KEY) || '[]'); } catch (_) { return []; } }
+function rastgele() {
+  const L = havuz(), S = sonlar(), aday = L.filter((x) => !S.includes(x) && x !== son);
+  const H = aday.length ? aday : L.filter((x) => x !== son), sec = H[(Math.random() * H.length) | 0] || L[0];
+  try { localStorage.setItem(SON_KEY, JSON.stringify([...S.filter((x) => x !== sec), sec].slice(-SON_N))); } catch (_) { /* yoksay */ }
+  return sec;
+}
+// aslana dokununca: tomar kapalıysa son söz yeniden açılır; açıksa sarılır ve yeni bir sözle açılır
+function siradaki() { return rastgele(); }
 const dok = document.createElement('button');
 dok.type = 'button'; dok.className = 'mm-aslan-dok';
 menu.appendChild(dok);
@@ -55,17 +66,18 @@ dok.addEventListener('click', dokun);
 const etiket = () => dok.setAttribute('aria-label', t('soz.dokun'));
 etiket(); addEventListener(EVENT, etiket);
 
-// Menüde ne söylesin: önce oyunu ilerleten haber, yoksa bir özdeyiş
-let yilDendi = false;
+// Menüde ne söylesin: Yılbaşı (temadaysa, bir kez), bugünün Liberati haberi (oturumda bir kez), sonra havuzdan
+let yilDendi = false, libDendi = false;
 function secim() {
   if (document.documentElement.classList.contains('yilbasi') && !yilDendi) { yilDendi = true; return t('soz.yil'); }   // Yılbaşı teması: ilk söz
-  try {
-    const key = gunluk.dayKey(), b = lib.bugun(key);
-    if (b && !b.freedToday) return t('soz.lib', { ad: lib.kisi(b.idx).ad });
-    if (b && b.freedToday) return t('soz.libOk', { ad: lib.kisi(b.idx).ad });
-  } catch (_) { /* yoksay */ }
-  const L = t('soz.ozdeyis').split('|');
-  return L[(Math.random() * L.length) | 0];
+  if (!libDendi) {
+    libDendi = true;
+    try {
+      const b = lib.bugun(gunluk.dayKey());
+      if (b) return t(b.freedToday ? 'soz.libOk' : 'soz.lib', { ad: lib.kisi(b.idx).ad });
+    } catch (_) { /* yoksay */ }
+  }
+  return rastgele();
 }
 function menuAcildi() {
   if (document.documentElement.classList.contains('k-soz')) return;   // v83 performans testi (?kapat=soz)

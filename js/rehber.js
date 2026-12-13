@@ -99,8 +99,6 @@ export function initRehber({ onStart }) {
 
   $('rehberBtn').addEventListener('click', (e) => open(e.currentTarget));
 
-  let seen = true;
-  try { seen = localStorage.getItem(KEY) === '1'; } catch (_) { /* yoksay */ }
-  if (!seen) open(null);
+  // v202 (kullanıcı kararı): ilk açılışta rehber kendiliğinden açılmaz; menüdeki düğmeden açılır
   return { open, close, isOpen };
 }

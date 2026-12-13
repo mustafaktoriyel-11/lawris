@@ -38,10 +38,22 @@ function temaYenile() {
 }
 // v150: VIP temalar (parça, çerçeve, arayüz, müzik) sayfa açılırken okunur: VIP'e geçiş/çıkışta sayfa yenilenir
 const vipMi = (id) => !!(den.TEMALAR.find((x) => x.id === id) || {}).vip;
-function uygula(sek = 'tema', yazi = 'vs.uyg') {
-  const o = document.createElement('div'); o.id = 'vsUyg'; o.textContent = t(yazi); document.body.appendChild(o);
-  try { sessionStorage.setItem('lexstack.vsAc', sek); } catch (_) { /* yoksay */ }
-  setTimeout(() => location.reload(), 350);
+// v202: yenileme örtüsü (index.html #gecis): ekran bulanıklaşır, aslan "Teman hazırlanıyor…" der; yeni sayfa aynı örtüyle açılır (açılış animasyonu yok),
+// hazır olunca aslan söner, bulanıklık açılır. Taberna yeniden açılmaz (kullanıcı kararı); yalnız VIP önizleme bitince dükkâna dönülür (dukkan = true)
+function uygula(sek = 'tema', yazi = 'vs.uyg', dukkan = false) {
+  const y = t(yazi), g = $('gecis');
+  try { sessionStorage.setItem('lexstack.gecis', JSON.stringify({ y, t: Date.now() })); if (dukkan) sessionStorage.setItem('lexstack.vsAc', sek); else sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { /* yoksay */ }
+  if (g) { g.querySelector('.gc-yazi').textContent = y; g.classList.remove('gidiyor'); g.hidden = false; g.classList.add('gelis'); }
+  setTimeout(() => location.reload(), 650);
+}
+function gecisBitir() {
+  const g = $('gecis');
+  try { sessionStorage.removeItem('lexstack.gecis'); } catch (_) { /* yoksay */ }
+  if (!g || g.hidden) return;
+  const kapat = () => { g.classList.add('gidiyor'); setTimeout(() => { g.hidden = true; g.classList.remove('gidiyor', 'gelis'); root.classList.remove('gecis'); }, 800); };
+  const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
+  const yuklendi = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
+  Promise.race([yuklendi.then(() => bekle(500)), bekle(4000)]).then(kapat);
 }
 function temaSec(id) {
   try { localStorage.setItem(TEMA_KEY, id); localStorage.removeItem('lexstack.vipTest'); } catch (_) { /* yoksay */ }
@@ -281,7 +293,7 @@ export function deneBitir(dukkanaDon) {
   if (dn.vip) {   // VIP önizleme: oturum kaydı silinir, sayfa önceki temayla yeniden açılır (Vestiarium açık gelir)
     clearInterval(dn.iv); dn = { id: '', kalan: 0, iv: 0 };
     try { sessionStorage.removeItem('lexstack.vipDene'); } catch (_) { /* yoksay */ }
-    if (dukkanaDon) uygula(); else { try { sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { /* yoksay */ } location.reload(); }
+    if (dukkanaDon) uygula('tema', 'vs.uyg', true); else { try { sessionStorage.removeItem('lexstack.vsAc'); } catch (_) { /* yoksay */ } location.reload(); }
     return;
   }
   clearInterval(dn.iv);
@@ -369,6 +381,7 @@ export function initMagaza() {
     if (e.key !== 'Escape') return;
     if (!$('magaza').hidden) magazaKapat(); else if (!$('vestiarium').hidden) vsKapat(); else if (dn.id) deneBitir(true);
   });
+  gecisBitir();
   // v150: sayfa yenilendikten sonra: VIP önizleme sürüyorsa alt şerit + geri sayım; tema uygulandıysa Vestiarium yeniden açılır
   let vd = null; try { vd = JSON.parse(sessionStorage.getItem('lexstack.vipDene') || 'null'); } catch (_) { vd = null; }
   if (vd && vd.id && window.__lsVip === vd.id) {
