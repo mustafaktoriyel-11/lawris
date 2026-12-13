@@ -117,7 +117,7 @@ const GECE = {
   constantinopolis: { ay: { u: 0.188, v: 0.291, r: 0.043 }, mangal: 'cpl',
     deniz: [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]] },
   // v157 Efes: ay solda denizin üstünde alçakta (yakamozlu), Celsus kapısının önünde iki alçak meşale
-  ephesus: { ay: { u: 0.1177, v: 0.4905, r: 0.058 }, mangal: 'efs', deniz: null },
+  ephesus: { ay: { u: 0.1321, v: 0.2834, r: 0.033 }, mangal: 'efs', deniz: null },
   // v167 Atlantis: su altı; ay/yıldız yok. Kabuk kapısının iki yanında mavi alevli kandil; boyalı denizanaları (1438x2576 merkez) nabız gibi parlar
   atlantis: { ay: null, mangal: 'atl', deniz: null, denizanasi: [[236.8, 1218], [1251.8, 1131.5], [1188.2, 1208]] },
   // v178 Petra: Petra by Night (v181: Manastır, mumlar merdiven kenarlarında ve meydanda). Ay ve meşale yok; yerdeki kese mumlarının ışığı görsele işlendi (menu-ptr-gece.webp),
@@ -339,7 +339,7 @@ function balik(x, y, s, kuy, yon) {
 const MANGAL = {
   yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
-  efs: { cx: [601.1, 839.9], y0: 1506, kok: 1510, hw: 19, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v157: Celsus kapısı önündeki meşale kâseleri
+  efs: { cx: [515, 921], y0: 1468, kok: 1472, hw: 18, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v190: büyük Celsus gecesi (v157: eski küçük Celsus)
   atl: { cx: [422.9, 1019.0], y0: 1343, kok: 1347, hw: 26, sag: 4, h: 52, ol: 0.35, stil: 'damla', dumansiz: true, renk: 'mavi' },   // v167 Atlantis: kabuk kapısının iki yanındaki kandiller, mavi alev
   cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', dumansiz: true },   // v153: kullanıcı tek dili seçti; v154: duman yok (küçük boyutta leke gibi duruyordu)   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
