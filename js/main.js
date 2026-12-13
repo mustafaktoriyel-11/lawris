@@ -1007,3 +1007,30 @@ window.__lexstack = { zorluk(o) { if ('mul' in o) ENDLESS_MUL = o.mul; if ('k' i
 if ('serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hostname === 'localhost')) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
 }
+
+// v195: açık pencerenin arkasına görünmez perde. Kartlar (ui-mix) tam ekran değil; karartma yalnız gölgeydi, arkadaki düğmeler (Oyna, sikkeler, oyun düğmeleri)
+// basılabiliyordu. Perde en üstteki açık pencerenin hemen altına yerleşir, dokunuşu yutar; kapatılabilir pencerelerde dışarı dokunmak Kapat'a basmak gibidir
+// (karar pencereleri: duraklatma, oyun sonu, temyiz, azat dışarı dokunmayla kapanmaz).
+{
+  const KAPAT = { album: 'albumKapat', magaza: 'magazaKapat', vestiarium: 'vsKapat', kursu: 'kursuKapat', rehber: 'rehberX', mag: 'magMenu' };
+  const ovs = [...document.querySelectorAll('#stage > .overlay:not(#menu)')];
+  const perde = document.createElement('div'); perde.id = 'perde'; perde.hidden = true; perde.setAttribute('aria-hidden', 'true');
+  let ust = null;
+  const guncelle = () => {
+    const acik = ovs.filter((o) => !o.hidden);
+    ust = acik.length ? acik[acik.length - 1] : null;
+    if (!ust) { if (!perde.hidden) perde.hidden = true; return; }   // aynı değeri yeniden yazmak da 'hidden' değişimi sayılır: gözlemci kendini tetiklemesin
+    if (perde.nextElementSibling !== ust) ust.before(perde);
+    const z = parseInt(getComputedStyle(ust).zIndex, 10);   // pencerelerin z-index'i farklı (ör. Taberna 30): perde aynı katta, DOM sırasıyla hemen altında
+    perde.style.zIndex = Number.isFinite(z) ? String(z) : '5';
+    if (perde.hidden) perde.hidden = false;
+  };
+  new MutationObserver(guncelle).observe($('stage'), { subtree: true, attributes: true, attributeFilter: ['hidden'] });
+  perde.addEventListener('pointerdown', (e) => e.preventDefault());
+  perde.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const b = ust && KAPAT[ust.id] && $(KAPAT[ust.id]);
+    if (b && !b.hidden && !b.disabled) b.click();
+  });
+  guncelle();
+}
