@@ -71,7 +71,16 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 **13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
 **Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
 
-**Şu an nerede:** 1–2 bitti (v156 web'de). **Sıradaki: 3 (Efes kararları kullanıcıyla).**
+**Şu an nerede:** 1–2 bitti (v156 web'de). 3 kısmen bitti; **sıradaki: Gemini görselleri (kullanıcı üretiyor) + parça paleti taslağı.**
+
+**Efes kararları (13 Ara 03:49, kullanıcı):**
+- Arka plan: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) Ege + antik liman (ticaret gemileri), (B) solda Ege, sağda zeytinlikli Bülbül Dağı. Referans: `img/menu-ays.webp` (Ayasofya gündüz, klasikle piksel hizalı).
+- Yerleşmiş taş: **pembe damarlı mermer** (Efes'in renkli mermerleri gibi), sembol koyu oyma. Parça renkleri bununla karışmamalı (pembe/gül tonlu parça yok).
+- Çerçeve: **İon sütun + meander friz** (`frame.desen` için yeni dal, ör. 'meander').
+- Fiyat: **◎300**.
+- Henüz karar verilmedi: parça paleti (öneri: tokmak terakota, terazi Ege turkuazı, sütun krem mermer, kanun açık deniz köpüğü, § zeytin yeşili, kılıç Ege laciverti, kalem Tyros moru; ekran görüntüsüyle gösterilecek), dış zemin dizisi (Ege mavisi–zeytin ailesi), müzik (Hicaz değil; İon/Lidya renkli, lir + aulos, aydınlık).
+- Gemini tarifleri (gündüz A/B + gece) sohbette verildi; şablon rehber §2.
+
 
 **Yeni oturumun ilk adımları (Efes):**
 1. `TEMA-REHBERI.md`'yi baştan sona oku (yöntem, dosya tablosu, kurallar).
