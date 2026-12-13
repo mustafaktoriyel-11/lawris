@@ -94,7 +94,7 @@ function kur() {
   bw = COLS * s; bx = Math.round((ix0 + ((PL + PR) / 2) * ik - bw / 2) * DPR) / DPR;
   ledge = 0;
   by = Math.round(FLOOR * ik * DPR) / DPR;
-  const lion = menu.querySelector('.mm-lion'); lionB = lion ? lion.getBoundingClientRect().bottom - menu.getBoundingClientRect().top : 0; zt = by - ROWS * s;
+  lionB = 689 * ik + 6; zt = by - ROWS * s;   // v183: düşüş başlangıcı eski aslanın ayak hizası (klasik alınlığın tepesi); aslan artık kürsünün önünde
   const pad = 18;
   sx0 = bx - pad; sw0 = bw + pad * 2; sy0 = zt - Math.round(s * 0.9); sh0 = by + pad - sy0;
   stCv.width = Math.round(sw0 * DPR); stCv.height = Math.round(sh0 * DPR);

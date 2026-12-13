@@ -94,6 +94,7 @@
 - Gemini gece görselinde canlı ışık kaynakları (kese mumları) **sönük** çizdirilir; sabit ışık (kese içi, yerde havuz, alttan yansıma) Python'la görsele işlenir, kod yalnız ucuz hale titretir (`GECE[id].mum`). Kese yerleri: gece görselinde mürekkep çizgisiyle kapalı iç bölgeler (adaptif eşik + bağlı bileşen).
 - Yüz taşımada önce hizayı ölç: Gemini klasikle 0 px hizalıysa S = 1438/1080, OX = OY = 0 kullan.
 - Yeni taş ayarı: `VIP.bant` (kumtaşı tabakaları, damar yerine). Yeni çerçeve: `desen: 'nebati'`.
+- **v183:** maskot artık kürsünün sol önünde; görselin üst bölgesinde yalnız logo ve levhalar var, yapının tepesi bir çizgiye uymak zorunda değil (logonun altında kalsın yeter). Gece/gündüz görselde kürsünün sol önü (x≈230–400, y≈1950–2170, 1438×2576) sade kalsın, aslan orada.
 - **Menü kompozisyonu (13 Ara, kullanıcı):** yapı klasik tapınak gibi **büyük ve yakın** olmalı: tepesi aslan balonunun hemen altında (~%27–32), telefonda görünen genişliğin çoğunu doldursun, iki yanında gök açık kalsın. Yapı küçük/uzaksa üstte boş gök şeridi "uyumsuz", arka plan iki yanı kapatırsa "ferah değil". Seçimi telefon oranında menüde (onizle.py) yan yana bakarak yap, tam görsele bakarak değil (telefon iki yanı keser).
 - Taş testi için oyunu oynatma: `board.lock` ile parçaları doğrudan diz (tas-tara.py), yoksa oyun hemen biter.
 

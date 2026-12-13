@@ -71,7 +71,7 @@ function menuAcildi() {
   if (document.documentElement.classList.contains('k-soz')) return;   // v83 performans testi (?kapat=soz)
   if (menu.hidden) { clearTimeout(tm2); clearTimeout(tm3); soz.classList.remove('acik'); return; }
   clearTimeout(tm2);
-  tm2 = setTimeout(() => { if (!menu.hidden) soyle(secim()); }, 1400);
+  tm2 = setTimeout(() => { if (menu.hidden) return; if (lion && !azHareket) { lion.classList.remove('bas'); void lion.offsetWidth; lion.classList.add('bas'); } soyle(secim()); }, 1400);   // v183: konuşmadan önce baş sallar (aslan kenarda, göz oraya gitsin)
 }
 new MutationObserver(menuAcildi).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
 // Açılış animasyonu sürüyorsa aslan onun bitmesini bekler
