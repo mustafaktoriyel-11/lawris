@@ -801,6 +801,12 @@ function scheduleStep(t, s, b) {
   if (menu && VIP_MUZ && MZ.menuDavul === false) {   // v172 Atlantis: davul yok; döngü başında yine iki yumuşak tokmak, ölçü içinde ara sıra su damlası
     if (mb === 0 && useSamp) { if (s === 0) vGavel(t, 'sfx_wood1', 0.4, 0.82); if (s === 4) vGavel(t, 'sfx_wood2', 0.28, 0.76); }
     if (MZ.su && s % 2 === 1 && Math.random() < 0.06) damla(tt0 + Math.random() * 0.05, 700 + Math.random() * 900, 0.05 + Math.random() * 0.05);
+    // v174 hafif nabız (kullanıcı: "fazla yavaş" hissi): vuruş 1 ve 3'te kısık, boğuk çerçeve davulu; 2 ve 4'te akordan bir notada yumuşak damla tıkı. İlk ölçü sessiz giriş.
+    if (mb >= 1) {
+      const fm = ML.fd[mb];
+      if (s === 0 || s === 8) vDoum(t, (s === 0 ? 0.24 : 0.17) * Math.max(0.5, fm));
+      if (MZ.su && (s === 4 || s === 12)) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[(mb + (s >> 3)) % 3]), 0.03);
+    }
   } else if (menu) {
     const fm = ML.fd[mb], tk = ML.tek[mb], tbm = ML.tamb[mb], shm = ML.shk[mb];
     if (VIP_MUZ && MZ.darbuka && useSamp && mb >= 2) {   // v139: Constantinopolis: darbukada maksum (düm tek . tek düm . tek .) + hafif ka'lar; ilk iki ölçü sessiz giriş
