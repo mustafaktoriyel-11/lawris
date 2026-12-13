@@ -58,12 +58,20 @@ const MUZIK = {
     dizi: [2, 4, 5, 7, 9, 10, 0], pc: { 3: 4, 11: 10, 6: 5, 1: 0 }, ch: { G: 'Gm', A: 'C', D: 'Dm', Eb: 'Bb' },
     sira: [0, 1, 2, 3], tempo: 0.88, ison: 0, menuDavul: false, menuFlut: false, ruzgar: true, yanki: 0.45,
   },
+  // Segovia: Re Dor (Re Mi Fa Sol La Si Do) + Kastilya gitarı. A bölümleri Dorian (Mib->Mi, Sib->Si; La akorunun Do#'u kalır: İspanyol rengi),
+  // B bölümü Endülüs rengi (pcB/chB: Dm C Dm C | Gm Bb A A, Sib ve Do#'lu). Menüde davul ve flüt yok: ezgi tel çekme gitarda (Karplus-Strong, gövde rezonansı),
+  // ölçüde hafif rasgueado (aşağı-yukarı tarama). Flamenko klişesi yok (alkış/kastanyet yok). Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  segovia: {
+    dizi: [2, 4, 5, 7, 9, 11, 0], pc: { 3: 4, 10: 11 }, ch: { Eb: 'Em', Bb: 'G' },
+    pcB: { 6: 5, 3: 4, 11: 10, 8: 7 }, chB: { D: 'Dm', Eb: 'C', G: 'Gm' },
+    sira: [0, 1, 2, 3], tempo: 0.9, ison: 0, menuDavul: false, menuFlut: false, gitar: true, yanki: 0.38,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
 const CPL = () => VIP_MUZ && mode === 'menu';
 const ustBasamak = (m) => { for (let k = 1; k <= 4; k++) if (MZ.dizi.includes(((m + k) % 12 + 12) % 12)) return m + k; return m + 2; };
-const diziye = (m) => { const pc = ((m % 12) + 12) % 12; return pc in MZ.pc ? m + MZ.pc[pc] - pc : m; };
+const diziye = (m, P) => { const pc = ((m % 12) + 12) % 12; P = P || MZ.pc; return pc in P ? m + P[pc] - pc : m; };
 
 // ---- LEX STACK TEMASI ----
 // Biçim: ölçü başına [[adım(0-15), midi (Re modu), uzunluk(adım)], ...]
@@ -120,9 +128,10 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
 CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
-const SEC_VIP = MZ ? SECTIONS.map((sec) => ({ ...sec,
-  chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[MZ.ch[ad] || ad]; }),
-  lead: sec.lead.map((bar) => bar.map(([st, m, l]) => [st, diziye(m), l])) })) : null;
+// Segovia: B bölümü (si 1) kendi eşlemesiyle (pcB/chB), diğer temalarda bütün bölümler aynı eşlemede
+const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, CHM = B ? MZ.chB : MZ.ch, PCM = B ? MZ.pcB : MZ.pc; return { ...sec,
+  chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[CHM[ad] || ad]; }),
+  lead: sec.lead.map((bar) => bar.map(([st, m, l]) => [st, diziye(m, PCM), l])) }; }) : null;
 // v141: kullanıcı B bölümündeki Frig-dominant geçişi (bII akoru Mib, yükseltilmiş 3., Sib b9) sevmedi ("12–16. saniye").
 // Ezgiler aynı kalır; Mib -> Mi, Sib -> Si (Sib akorlu ölçüler hariç), akorlar Eb -> Em, B bölümünde Bb -> Bm. Böylece müzik baştan sona aydınlık Dorian/Miksolidyen.
 {
@@ -435,6 +444,30 @@ function lyre(t, midi, vel) {
   live++;
   src.onended = () => { live--; try { src.disconnect(); lp.disconnect(); g.disconnect(); } catch (_) { /* yoksay */ } };
   src.start(t); src.stop(t + 1.05);
+}
+
+// ---- GİTAR (Segovia menüsü): naylon telli gitar = Karplus-Strong tel + gövde rezonansı (iki tepe) + yumuşak alçak geçiren ----
+function gitar(t, midi, vel, dur) {
+  if (SESSIZ.has('gitar') || vel < 0.02 || live > MAX_OSC - 6) return;
+  const f = hz(midi), sr = ctx.sampleRate, N = Math.max(2, Math.round(sr / f - 0.5)), son = t + Math.min(1.05, Math.max(0.4, dur || 1));
+  const src = ctx.createBufferSource(); src.buffer = ksBuf(N);
+  src.playbackRate.value = f / (sr / (N + 0.5));
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(3600, f * 6); lp.Q.value = 0.5;
+  const b1 = ctx.createBiquadFilter(); b1.type = 'peaking'; b1.frequency.value = 110; b1.Q.value = 1.4; b1.gain.value = 7;
+  const b2 = ctx.createBiquadFilter(); b2.type = 'peaking'; b2.frequency.value = 240; b2.Q.value = 1.2; b2.gain.value = 4;
+  const g = ctx.createGain(), peak = 0.2 * vel;
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.003);
+  g.gain.exponentialRampToValueAtTime(peak * 0.45, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, son);
+  src.connect(lp); lp.connect(b1); b1.connect(b2); b2.connect(g); g.connect(fade);
+  live++;
+  src.onended = () => { live--; try { src.disconnect(); lp.disconnect(); b1.disconnect(); b2.disconnect(); g.disconnect(); } catch (_) { /* yoksay */ } };
+  src.start(t); src.stop(son + 0.03);
+}
+// tarama: akor gitar aralığında (Re3 civarı) 5 tel; aşağı (pesten tize) ya da yukarı (tizden pese, en pes tel yok), teller arası ~14 ms
+function tara(t, c, key, yukari, vel) {
+  const tri = TRI[c.q], kok = wrapTo(c.r + key, 45), tel = [kok, kok + 7, kok + 12, kok + 12 + tri[1], kok + 19];
+  const sira = yukari ? tel.slice(1).reverse() : tel;
+  sira.forEach((m, i) => gitar(t + i * 0.014, m, vel * (yukari ? 0.8 : 1) * (1 - i * 0.05), 1.0));
 }
 
 // ---- AULOS: çift kamışlı, genizsel (testere + kare, ~1.1 / 1.6 kHz formant), hafif vibrato, kısa staccato ----
@@ -829,6 +862,13 @@ function scheduleStep(t, s, b) {
       if (s === 0) vDoum(t, 0.24 * Math.max(0.5, fm));
       if (MZ.su && s === 8) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[mb % 3]), 0.03);
     }
+    // Segovia: ölçüde hafif rasgueado: 1. vuruş aşağı, 2½ yukarı, 3 aşağı (kısık), 4 yukarı (kısık); ilk ölçü sessiz giriş
+    if (MZ.gitar && mb >= 1) {
+      if (s === 0) tara(t, c, key, false, 0.42);
+      else if (s === 6) tara(t, c, key, true, 0.22);
+      else if (s === 8) tara(t, c, key, false, 0.26);
+      else if (s === 12) tara(t, c, key, true, 0.18);
+    }
   } else if (menu) {
     const fm = ML.fd[mb], tk = ML.tek[mb], tbm = ML.tamb[mb], shm = ML.shk[mb];
     if (VIP_MUZ && MZ.darbuka && useSamp && mb >= 2) {   // v139: Constantinopolis: darbukada maksum (düm tek . tek düm . tek .) + hafif ka'lar; ilk iki ölçü sessiz giriş
@@ -919,6 +959,7 @@ function scheduleStep(t, s, b) {
         } else vLyre(tt, m + key, 0.72, 1.0);
         continue;
       }
+      if (VIP_MUZ && MZ.gitar) { gitar(tt, m + key - 12, len >= 3 ? 0.95 : 0.8, len >= 3 ? 1.05 : 0.7); continue; }   // Segovia: ezgi gitarda (bir oktav pes)
       if (VIP_MUZ && MZ.menuFlut === false) {   // v172 Atlantis: ezgi yalnız harpte, uzun ve yankılı; uzun notada yarım vuruş sonra bir oktav üstte ışıltı
         vLyre(tt, m + key, 0.7, len >= 3 ? 2.6 : 1.6);
         if (len >= 3 && useSamp) vSpark(tt + sd * 2, m + key + 12, 0.28);

@@ -850,14 +850,14 @@ $('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   /
     });
   }
 }
-// v168 Deneme: menüde doğrudan yapım aşamasındaki tema ⇄ Klasik (Tema dene anahtarıyla aynı kayıt); v179: Atlantis bitti, düğme Petra'ya geçti
+// v168 Deneme: menüde doğrudan yapım aşamasındaki tema ⇄ Klasik (Tema dene anahtarıyla aynı kayıt); v179: Atlantis bitti, düğme Petra'ya geçti; v194: Segovia
 {
   const b = $('mmPtr');
   if (b) {
-    const on = window.__lsVip === 'petra';
-    b.textContent = on ? t('tema.klasik') : t('tema.petra');
+    const on = window.__lsVip === 'segovia';
+    b.textContent = on ? t('tema.klasik') : t('tema.segovia');
     b.addEventListener('click', () => {
-      try { localStorage.setItem('lexstack.vipTest', on ? 'klasik' : 'petra'); } catch (_) { /* yoksay */ }
+      try { localStorage.setItem('lexstack.vipTest', on ? 'klasik' : 'segovia'); } catch (_) { /* yoksay */ }
       location.replace(location.pathname + location.search.replace(/([?&])vip=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
     });
   }

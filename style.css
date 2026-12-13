@@ -1641,6 +1641,9 @@ html.vip-petra.ui-mix #menu .mm-ust .mm-gear { color: #f0caa8; background: radia
 html.vip-petra .mm-img:not(.mm-nimg) { background-image: url("img/menu-ptr.webp"); }
 html.vip-petra .mm-far:not(.mm-nfar) { background-image: url("img/menu-ptr-uzak.webp"); }
 html.vip-petra { --gece-img: url("img/menu-ptr-gece.webp"); --gece-uzak: url("img/menu-ptr-gece-uzak.webp"); }
+html.vip-segovia .mm-img:not(.mm-nimg) { background-image: url("img/menu-sgv.webp"); }
+html.vip-segovia .mm-far:not(.mm-nfar) { background-image: url("img/menu-sgv-uzak.webp"); }
+html.vip-segovia { --gece-img: url("img/menu-sgv-gece.webp"); --gece-uzak: url("img/menu-sgv-gece-uzak.webp"); }
 
 /* v133: Orta grafikte (J8 gibi; Otomatik düşük bellekte Orta seçer) maskot balonları yalnız saydamlıkla belirir:
    ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */
@@ -1683,3 +1686,50 @@ html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px);
 .mg-yrd.kilitli .mg-yrd-resim svg { filter: grayscale(.85) brightness(.75); }
 .mg-kazan-not { font-size: .82em; color: #e9d29a; letter-spacing: .02em; text-align: right; }
 .lb-liberator { margin-top: 6px; color: #f3dc92; font-weight: 700; }
+/* Segovia arayüzü: ARDUVAZ + BAKIR (Alcázar'ın arduvaz kule çatıları, bakır oluk ve kenarlar). Levha, pencere ve düğmeler soğuk mavi-gri arduvaz,
+   kenarlar ve yazılar bakır; döndür altın kalır. Ayrışır: bordo (klasik), lacivert (Constantinopolis: doygun mavi, burada az doygun gri-mavi), yeşil bronz (Efes),
+   sedef (Atlantis), bazalt + kumtaşı (Petra). */
+html.vip-segovia.ui-mix .overlay:not(#menu) {
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(214,226,238,.12), transparent 65%),
+    repeating-linear-gradient(180deg, transparent 0 22px, rgba(0,0,0,.10) 22px 23px, rgba(220,232,244,.04) 23px 24px),
+    var(--noise),
+    linear-gradient(172deg, #46515c 0%, #2f3841 45%, #181d23 100%);
+  box-shadow: 0 0 0 100vmax rgba(6,8,10,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(8,10,12,.6), inset 0 0 0 5px rgba(206,132,88,.7), inset 0 1px 0 6px rgba(226,238,248,.05);
+}
+html.vip-segovia.ui-mix #azat.overlay, html.vip-segovia.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(6,8,10,.18), 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 4px rgba(8,10,12,.6), inset 0 0 0 5px rgba(206,132,88,.7);
+}
+html.vip-segovia.ui-mix .overlay:not(#menu) button.big { box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(8,10,12,.6), 0 0 0 4px rgba(206,132,88,.55), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-segovia.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(206,132,88,.10); box-shadow: inset 0 0 12px rgba(206,132,88,.18); }
+html.vip-segovia.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(214,226,238,.12), transparent 65%), linear-gradient(172deg, #46515c 0%, #2f3841 45%, #181d23 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(8,10,12,.6), inset 0 0 0 5px rgba(206,132,88,.65);
+}
+html.vip-segovia.ui-mix {
+  --plate: linear-gradient(180deg, transparent 0 calc(100% - 4px), #d9905e calc(100% - 4px) calc(100% - 3px), #8e4c2c calc(100% - 3px) calc(100% - 1px), transparent calc(100% - 1px)),
+    radial-gradient(60% 120% at 20% 0%, rgba(226,238,248,.10), transparent 70%), linear-gradient(180deg, #4a5560 0%, #333c46 55%, #1c2229 100%);
+  --plate-sh: inset 0 0 0 3px rgba(8,10,12,.55), inset 0 0 0 4px rgba(206,132,88,.6), 0 0 0 2px rgba(6,8,10,.6), 0 6px 16px rgba(0,0,0,.55);
+}
+html.vip-segovia.ui-mix:not(.rails) #hud .box { border-left-color: rgba(8,10,12,.6); box-shadow: inset 1px 0 0 rgba(206,132,88,.18); }
+html.vip-segovia.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+html.vip-segovia.ui-mix #hud .lbl, html.vip-segovia.ui-mix #hud .sub { color: #e2b896; }
+html.vip-segovia.ui-mix #hold, html.vip-segovia.ui-mix #next, html.vip-segovia.ui-mix #next2, html.vip-segovia.ui-mix #next3,
+html.vip-segovia.ui-mix #holdBox.empty canvas {
+  border-color: rgba(206,132,88,.45); background: radial-gradient(120% 120% at 50% 35%, #2c343c 0%, #10141a 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(206,132,88,.14), 0 1px 0 rgba(206,132,88,.14);
+}
+html.vip-segovia.ui-mix #pad button:not(.rot), html.vip-segovia.ui-mix #hud button {
+  color: #ecc09c; background: radial-gradient(circle at 30% 25%, rgba(226,238,248,.18), transparent 40%), radial-gradient(circle at 50% 28%, #56626e 0%, #353f49 48%, #161b21 100%);
+  box-shadow: inset 0 2px 0 rgba(226,238,248,.2), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(206,132,88,.65), 0 0 0 4px rgba(6,8,10,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-segovia.ui-mix #pad button:not(.rot)::before { border-color: rgba(206,132,88,.55); }
+html.vip-segovia.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #46525e 0%, #2a323b 50%, #0e1216 100%); }
+html.vip-segovia.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(6,8,10,.55), 0 0 0 4px rgba(206,132,88,.6), 0 6px 14px rgba(0,0,0,.55); }
+html.vip-segovia.ui-mix #menu .mm-ust .mm-gear { color: #ecc09c; background: radial-gradient(circle at 30% 25%, rgba(226,238,248,.18), transparent 40%), radial-gradient(circle at 50% 28%, #56626e 0%, #353f49 48%, #161b21 100%); box-shadow: inset 0 2px 0 rgba(226,238,248,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(206,132,88,.6); }
+html.vip-segovia.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(206,132,88,.55), transparent); }

@@ -773,6 +773,46 @@ export class Renderer {
       for (let k = 1; k < 7; k++) { const a = Math.PI * (1.08 + k / 7 * 0.84); c.beginPath(); c.moveTo(cx0, cy0 + r * 0.3); c.lineTo(cx0 + Math.cos(a) * r * 0.92, cy0 + Math.sin(a) * r * 0.92); c.stroke(); }
       c.fillStyle = mix(F.kabuk, D0, 0.15); c.fillRect(cx0 - r * 0.32, cy0 + r * 0.22, r * 0.64, r * 0.2);
     };
+    const MUDEJAR = !!F && F.desen === 'mudejar';   // Segovia: Mudéjar tuğla örgü, sırlı yıldız geçme (lacería) frizi, başlıkta testere dişi tuğla
+    // sekiz köşeli yıldız (iki kare üst üste, 45° dönük): sırlı yeşil, açık kenar, ortada beyaz sır nokta
+    const yildiz = (cx0, cy0, r) => {
+      const yol = () => { c.beginPath(); for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 - Math.PI / 2, q = k % 2 ? r * 0.72 : r; k ? c.lineTo(cx0 + Math.cos(a) * q, cy0 + Math.sin(a) * q) : c.moveTo(cx0 + Math.cos(a) * q, cy0 + Math.sin(a) * q); } c.closePath(); };
+      c.fillStyle = 'rgba(' + F.shade + ',0.45)'; c.save(); c.translate(px, px); yol(); c.fill(); c.restore();
+      c.fillStyle = mot; yol(); c.fill();
+      c.strokeStyle = F.dot; c.lineWidth = Math.max(1, r * 0.13); c.stroke();
+      c.fillStyle = F.dot; c.beginPath(); c.arc(cx0, cy0, r * 0.22, 0, Math.PI * 2); c.fill();
+    };
+    // geçme (lacería) şeridi: üstte/altta beyaz sır bant, aralarında yıldızlar; yıldızları zikzak kayışlar bağlar
+    const geceme = (x0, x1, y, h) => {
+      const r = h * 0.42, st = r * 3, cy0 = y + h / 2, lw = Math.max(1, h * 0.09);
+      c.fillStyle = 'rgba(' + F.shade + ',0.22)'; c.fillRect(x0, y, x1 - x0, h);
+      c.strokeStyle = F.dot; c.lineWidth = lw; c.lineJoin = 'miter';
+      c.beginPath(); c.moveTo(x0, y + lw / 2); c.lineTo(x1, y + lw / 2); c.moveTo(x0, y + h - lw / 2); c.lineTo(x1, y + h - lw / 2);
+      for (let x = x0 + st / 2; x - st / 2 < x1; x += st) { c.moveTo(x + r * 0.7, cy0); c.lineTo(x + st / 2, y + lw); c.lineTo(x + st - r * 0.7, cy0); c.moveTo(x + r * 0.7, cy0); c.lineTo(x + st / 2, y + h - lw); c.lineTo(x + st - r * 0.7, cy0); }
+      c.stroke();
+      for (let x = x0 + st / 2; x - r < x1; x += st) yildiz(x, cy0, r);
+    };
+    // tuğla örgü: harç çizgileri, şaşırtmalı derzler, tuğla başına hafif ton farkı (sabit tohum)
+    const tugla = (L, T, w, h, tohum) => {
+      let t = tohum; const R = () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; };
+      const sh = Math.max(3, s * 0.17), bw = Math.max(6, s * 0.42), lw = Math.max(1, s * 0.03);
+      for (let y = T, i = 0; y < T + h; y += sh, i++) {
+        for (let x = L - (i % 2 ? bw / 2 : 0); x < L + w; x += bw) {
+          const v = R(); c.fillStyle = v < 0.5 ? 'rgba(' + F.shade + ',' + (0.05 + v * 0.18).toFixed(3) + ')' : 'rgba(255,236,214,' + ((v - 0.5) * 0.22).toFixed(3) + ')';
+          c.fillRect(x, y, bw, sh);
+          c.fillStyle = F.harc; c.fillRect(x, y, lw, sh);
+        }
+        c.fillStyle = F.harc; c.fillRect(L, y, w, lw);
+      }
+    };
+    // testere dişi (dientes de sierra): 45° dizilmiş tuğla uçları, açık yüz + gölgeli yüz
+    const testere = (x0, x1, y, h) => {
+      const uw = h * 1.1;
+      for (let x = x0; x < x1; x += uw) {
+        c.fillStyle = gl(0.35); c.beginPath(); c.moveTo(x, y); c.lineTo(x + uw / 2, y + h); c.lineTo(x + uw / 2, y); c.closePath(); c.fill();
+        c.fillStyle = gk(0.4); c.beginPath(); c.moveTo(x + uw / 2, y); c.lineTo(x + uw / 2, y + h); c.lineTo(x + uw, y); c.closePath(); c.fill();
+      }
+    };
     // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
     const karo = (x, y, w, h) => {
       c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
@@ -828,6 +868,7 @@ export class Renderer {
     } else if (MEANDER) meander(0, W, fy + fh * 0.16, fh * 0.68);
     else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
     else if (NEBATI) basamak(0, W, fy + fh * 0.08, fh * 0.8);
+    else if (MUDEJAR) geceme(0, W, fy + fh * 0.06, fh * 0.88);
     else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
     if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
     c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
@@ -871,7 +912,21 @@ export class Renderer {
         c.fillRect(L, sy0, R - L, sy1 - sy0);
         c.restore();
       }
-      const n = KARO || NEBATI ? 0 : 5;
+      if (MUDEJAR) { // tuğla örgülü gövde; aralıklarla gömme sırlı yıldız panosu; üstüne silindir gölgesi
+        c.save(); c.beginPath(); c.rect(L, sy0, R - L, sy1 - sy0); c.clip();
+        tugla(L, sy0, R - L, sy1 - sy0, cx === 0 ? 23 : 61);
+        const pa = 3.2 * s, pn = Math.max(1, Math.floor((sy1 - sy0) / pa)), pw = (R - L) * 0.78;
+        for (let k = 0; k < pn; k++) {
+          const py = sy0 + (sy1 - sy0) * (k + 0.5) / pn, pxm = (L + R) / 2;
+          c.fillStyle = 'rgba(' + F.shade + ',0.5)'; c.fillRect(pxm - pw / 2, py - pw / 2, pw, pw);
+          c.fillStyle = F.dot; c.fillRect(pxm - pw / 2 + px, py - pw / 2 + px, pw - 2 * px, pw - 2 * px);
+          yildiz(pxm, py, pw * 0.4);
+        }
+        c.fillStyle = hgrad(L, R, [[0, 'rgba(' + F.shade + ',0.4)'], [0.22, 'rgba(255,255,255,0.14)'], [0.45, 'rgba(255,255,255,0)'], [0.78, 'rgba(' + F.shade + ',0.1)'], [1, 'rgba(' + F.shade + ',0.46)']]);
+        c.fillRect(L, sy0, R - L, sy1 - sy0);
+        c.restore();
+      }
+      const n = KARO || NEBATI || MUDEJAR ? 0 : 5;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
         const fw = Math.max(1, s * 0.055 * edge);
@@ -908,6 +963,7 @@ export class Renderer {
         }
       }
       if (MERCAN) kabuk(ax + aw / 2, top + 0.24 * s, 0.2 * s);   // başlıkta tarak kabuğu
+      if (MUDEJAR) testere(ax, ax + aw, top + 0.13 * s, 0.1 * s);   // abakusun altında testere dişi tuğla sırası
       if (NEBATI) { // Nebati boynuzlu başlık: abakusun iki köşesinden dışa ve yukarı kıvrılan sade boynuzlar
         const hy = top + 0.13 * s, hl = 0.17 * s;
         for (const [x0, yon] of [[ax + 0.04 * s, -1], [ax + aw - 0.04 * s, 1]]) {
@@ -938,6 +994,7 @@ export class Renderer {
     if (MERCAN) dalga(0, W, ky + kh * 0.45 * 0.16, kh * 0.45 * 0.66);   // stilobat üst basamağında dalga
     if (MEANDER) meander(0, W, ky + kh * 0.45 * 0.2, kh * 0.45 * 0.6);   // stilobat üst basamağında meander
     if (NEBATI) basamak(0, W, ky + kh * 0.45 * 0.12, kh * 0.45 * 0.72);   // stilobat üst basamağında basamaklı mazgal
+    if (MUDEJAR) geceme(0, W, ky + kh * 0.45 * 0.1, kh * 0.45 * 0.8);   // stilobat üst basamağında yıldız geçme
     if (KARO) { // stilobat üst basamağında karo şeridi
       const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
       for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);

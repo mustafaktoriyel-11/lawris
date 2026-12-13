@@ -46,6 +46,11 @@ const ZEMINLER = {
     { bg: '#2A1C2A', grid: '#3E2A3E' }, { bg: '#2B1D1C', grid: '#422D2A' }, { bg: '#2C2017', grid: '#423123' }, { bg: '#262216', grid: '#3A3422' },
     { bg: '#301A1C', grid: '#48292B' }, { bg: '#2A1D16', grid: '#402C21' }, { bg: '#251A31', grid: '#382848' }, { bg: '#131530', grid: '#1F2247' },
   ],
+  // Segovia: Kastilya göğü ve arduvaz çatılar (soğuk mavi-gri), granit grisi; akşamda bakıra çalan kahve; gün sırası tonda korunur
+  segovia: [
+    { bg: '#1B2433', grid: '#29364A' }, { bg: '#1A2A38', grid: '#273E52' }, { bg: '#18293F', grid: '#243D5C' }, { bg: '#22262B', grid: '#33393F' },
+    { bg: '#2A211F', grid: '#3F312D' }, { bg: '#20252C', grid: '#303741' }, { bg: '#1E1F34', grid: '#2D2F4D' }, { bg: '#10162A', grid: '#1A2340' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

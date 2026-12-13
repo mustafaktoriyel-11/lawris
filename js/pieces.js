@@ -126,6 +126,20 @@ const VIP_TEMA = {
       motif: '#7C3A46', mMotif: '#D9B04A', dot: '#C88A44', shade: '74,32,22' },
     oyma: { altin: false, kenarIsik: [0xFF, 0xEE, 0xE0], golge: 'rgba(124,58,42,0.30)' },
   },
+  // Segovia: Guadarrama graniti (su kemerinin taşı). Kilitli taşlar açık gri, üstünde koyu biyotit, beyaz feldispat ve parlak mika benekleri
+  // (damar yerine `benek`), semboller koyu arduvaz grisi oyma. Sabit paletin sırlı beyaz sütunu ve seladon kanunuyla karışmasın diye orta-açık gri.
+  segovia: {
+    ramp: [[0x2C, 0x30, 0x36], [0x8C, 0x8E, 0x90], [0xCF, 0xCF, 0xCB]],
+    edge: [0x3A, 0x3E, 0x44], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    benek: { koyu: '40,40,46', acik: '250,248,240', mika: '255,252,236', k: 1 },
+    ring: ['rgba(14,18,24,0.9)', '#E8C25A'],
+    plain: ['#CDCDC8', '#A7A8A6'],
+    // çerçeve: Mudéjar tuğla (sıcak terakota, açık harç), sırlı yeşil yıldız geçme + beyaz sır; başlıkta testere dişi tuğla;
+    // 8+ kademede zemin koyu yanık tuğla, desen altın
+    frame: { desen: 'mudejar', base: '#B9765A', L0: '#F2C8AE', D0: '#3A1A10', mBase: '#5A3226', mL0: '#D8A486', mD0: '#1C0C07',
+      motif: '#2E7A62', mMotif: '#D9B04A', dot: '#EFE8D8', harc: 'rgba(236,222,200,0.55)', shade: '58,28,18' },
+    oyma: { altin: false, kenarIsik: [0xF2, 0xF2, 0xEE], golge: 'rgba(50,56,64,0.30)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)
@@ -515,7 +529,19 @@ function bantlar(cv, seed, s) {
     y += th + s * (0.03 + R() * 0.12); i += 1 + ((R() * 2) | 0);
   }
 }
+// Segovia: granit benekleri. Koyu biyotit öbekleri, beyaz feldispat lekeleri, seyrek parlak mika noktaları (sabit tohum)
+const BENEK = VIP && VIP.benek;
+function benekler(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 3 + 7), w = cv.width, h = cv.height, B = BENEK, n = Math.round((w * h) / (s * s) * 90 * B.k);
+  for (let i = 0; i < n; i++) {
+    const x = R() * w, y = R() * h, v = R(), r = Math.max(0.5, s * (0.005 + R() * 0.011));
+    if (v < 0.5) { c.fillStyle = 'rgba(' + B.koyu + ',' + (0.18 + R() * 0.22).toFixed(3) + ')'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+    else if (v < 0.88) { c.fillStyle = 'rgba(' + B.acik + ',' + (0.14 + R() * 0.2).toFixed(3) + ')'; c.beginPath(); c.ellipse(x, y, r * 1.5, r, R() * 3.1, 0, Math.PI * 2); c.fill(); }
+    else { c.fillStyle = 'rgba(' + B.mika + ',0.7)'; c.fillRect(x, y, 1, 1); }
+  }
+}
 function veins(cv, seed, s) {
+  if (BENEK) return benekler(cv, seed, s);
   if (BANT) return bantlar(cv, seed, s);
   const c = cv.getContext('2d'), R = seeded(seed), w = cv.width, h = cv.height;
   c.lineCap = 'round'; c.lineJoin = 'round';

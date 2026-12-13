@@ -98,6 +98,13 @@
 - **Menü kompozisyonu (13 Ara, kullanıcı):** yapı klasik tapınak gibi **büyük ve yakın** olmalı: tepesi aslan balonunun hemen altında (~%27–32), telefonda görünen genişliğin çoğunu doldursun, iki yanında gök açık kalsın. Yapı küçük/uzaksa üstte boş gök şeridi "uyumsuz", arka plan iki yanı kapatırsa "ferah değil". Seçimi telefon oranında menüde (onizle.py) yan yana bakarak yap, tam görsele bakarak değil (telefon iki yanı keser).
 - Taş testi için oyunu oynatma: `board.lock` ile parçaları doğrudan diz (tas-tara.py), yoksa oyun hemen biter.
 
+## 8d. Segovia'dan çıkanlar (13 Ara, v194; son tema)
+- Gemini'ye klasik görsel + "No cathedral, no castle" verildi; yine de ilk seçenekte su kemerinin gerçek nişindeki dini heykel çizildi → ikinci üretimde niş hiç çıkmadı. Dini ayrıntıyı tarifte adıyla yasakla ("no niche, no statue on the aqueduct").
+- Gece tarifinde ayı bir kemerin İÇİNE koymak işe yaradı: logoya binmez, kenarda kesilmez, kompozisyona çerçeve olur.
+- Kullanıcının telefondan gönderdiği görsel küçülmüş gelebilir (572×1024); tam boyutu dosya olarak iste.
+- Yeni taş ayarı `VIP.benek` (granit); benekler s × 0,005–0,016, yoksa kirli/karlı görünür. Yeni çerçeve `desen: 'mudejar'`.
+- Müzik: bölüme özgü eşleme `pcB`/`chB` (yalnız B bölümü); yeni çalgı sentezle (`gitar()`, Karplus-Strong + gövde tepeleri) mümkün, örnek dosya gerekmez.
+
 ## 9. Aday temalar (13 Ara 03:31 karar: **hepsi yapılacak**; sıra Efes → Atlantis → diğerleri; ayrıntılı ilk adımlar DEVIR.md "SIRADAKİ BÜYÜK İŞ")
 
 Önceki plandan (DEVIR "İLK İŞ" 12 Ara): "Roma'nın izinde şehirler" (bugünkü ad + Roma adı) + evrensel temalar; uzak durulacaklar: neon, siberpunk, çizgi film.
