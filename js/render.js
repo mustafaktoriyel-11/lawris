@@ -721,6 +721,36 @@ export class Renderer {
       c.strokeStyle = 'rgba(255,255,250,0.45)'; yol(lw * 0.5, lw * 0.5); c.stroke();
       c.strokeStyle = mot; yol(0, 0); c.stroke();
     };
+    const NEBATI = !!F && F.desen === 'nebati';   // v180 Petra: basamaklı mazgal (Nebati "kuzgun basamağı") frizi, tabakalı kumtaşı sütun, boynuzlu başlık
+    // basamaklı mazgal şeridi: yan yana iki basamaklı küçük piramitler (Nebati mezar cephelerinin tepesindeki gibi); önce ışık kenarı sonra koyu dolgu
+    const basamak = (x0, x1, y, h) => {
+      const q = h * 0.42, uw = q * 4, ara = q * 0.9;
+      const yol = (ox, oy) => {
+        c.beginPath();
+        for (let x = x0 + ara * 0.5 + ox; x + uw <= x1 + ox; x += uw + ara) {
+          c.moveTo(x, y + h + oy); c.lineTo(x, y + h * 0.5 + oy); c.lineTo(x + q, y + h * 0.5 + oy); c.lineTo(x + q, y + oy);
+          c.lineTo(x + 3 * q, y + oy); c.lineTo(x + 3 * q, y + h * 0.5 + oy); c.lineTo(x + 4 * q, y + h * 0.5 + oy); c.lineTo(x + 4 * q, y + h + oy); c.closePath();
+        }
+      };
+      c.fillStyle = 'rgba(255,244,232,0.5)'; yol(-Math.max(1, h * 0.08), -Math.max(1, h * 0.08)); c.fill();
+      c.fillStyle = mot; yol(0, 0); c.fill();
+      c.fillStyle = 'rgba(' + F.shade + ',0.35)'; c.fillRect(x0, y + h, x1 - x0, Math.max(1, h * 0.1));
+    };
+    // kumtaşı tabakaları (sütun gövdesi): hafif eğik dalgalı bantlar, sabit tohum
+    const tabaka = (L, T, w, h, tohum) => {
+      let t = tohum; const R = () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; };
+      const renk = [F.motif, F.dot, L0, mix(F.motif, D0, 0.3)], st = Math.max(2, w / 6);
+      for (let y = T - w * 0.3, i = 0; y < T + h; i++) {
+        const th = w * (0.12 + R() * 0.32), p = R() * 6.3, a = (R() - 0.5) * 0.25;
+        const kn = (x, y0) => y0 + a * (x - L) + Math.sin((x - L) / w * 3.2 + p) * w * 0.07;
+        c.beginPath(); c.moveTo(L, kn(L, y));
+        for (let x = L; x <= L + w + st; x += st) c.lineTo(x, kn(x, y));
+        for (let x = L + w + st; x >= L; x -= st) c.lineTo(x, kn(x, y + th));
+        c.closePath(); c.globalAlpha = 0.16 + R() * 0.16; c.fillStyle = renk[i % renk.length]; c.fill();
+        y += th + w * (0.04 + R() * 0.16);
+      }
+      c.globalAlpha = 1;
+    };
     // mercan dalı: kökten yukarı dallanan, uçları yuvarlak; sabit tohumla (her çizimde aynı)
     const mercanDal = (x, y, boy, aci, kal, tohum) => {
       let t = tohum;
@@ -797,6 +827,7 @@ export class Renderer {
       for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
     } else if (MEANDER) meander(0, W, fy + fh * 0.16, fh * 0.68);
     else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
+    else if (NEBATI) basamak(0, W, fy + fh * 0.08, fh * 0.8);
     else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
     if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
     c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
@@ -833,7 +864,14 @@ export class Renderer {
         c.restore();
       }
       // oluklar: her oluğun solunda gölge, sağında ışık; kenarlara doğru daralır
-      const n = KARO ? 0 : 5;
+      if (NEBATI) { // kayaya oyulmuş gövde: oluk yok, kumtaşı tabakaları, üstüne silindir gölgesi
+        c.save(); c.beginPath(); c.rect(L, sy0, R - L, sy1 - sy0); c.clip();
+        tabaka(L, sy0, R - L, sy1 - sy0, cx === 0 ? 23 : 61);
+        c.fillStyle = hgrad(L, R, [[0, 'rgba(' + F.shade + ',0.38)'], [0.22, 'rgba(255,255,255,0.14)'], [0.45, 'rgba(255,255,255,0)'], [0.78, 'rgba(' + F.shade + ',0.1)'], [1, 'rgba(' + F.shade + ',0.44)']]);
+        c.fillRect(L, sy0, R - L, sy1 - sy0);
+        c.restore();
+      }
+      const n = KARO || NEBATI ? 0 : 5;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
         const fw = Math.max(1, s * 0.055 * edge);
@@ -870,6 +908,14 @@ export class Renderer {
         }
       }
       if (MERCAN) kabuk(ax + aw / 2, top + 0.24 * s, 0.2 * s);   // başlıkta tarak kabuğu
+      if (NEBATI) { // Nebati boynuzlu başlık: abakusun iki köşesinden dışa ve yukarı kıvrılan sade boynuzlar
+        const hy = top + 0.13 * s, hl = 0.17 * s;
+        for (const [x0, yon] of [[ax + 0.04 * s, -1], [ax + aw - 0.04 * s, 1]]) {
+          c.fillStyle = gl(0.4); c.strokeStyle = mix(mot, D0, 0.35); c.lineWidth = Math.max(1, s * 0.02);
+          c.beginPath(); c.moveTo(x0, hy + 0.08 * s); c.quadraticCurveTo(x0 + yon * hl * 0.9, hy + 0.07 * s, x0 + yon * hl, hy - 0.11 * s);
+          c.quadraticCurveTo(x0 + yon * hl * 0.25, hy - 0.01 * s, x0 - yon * 0.05 * s, hy + 0.02 * s); c.closePath(); c.fill(); c.stroke();
+        }
+      }
       c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(ax, top + 0.13 * s, aw, px);
       if (TH.band) { c.fillStyle = TH.band; c.fillRect(ax, top + 0.13 * s - px * 1.5, aw, px * 1.5); }
       // kaide: iki yuvarlak halka (torus) + plint
@@ -891,6 +937,7 @@ export class Renderer {
     for (let x = s * 1.5, i = 0; x < W; x += s * 1.8, i++) { line(x, ky + 0.05 * s, x, ky + kh * 0.45, 'rgba(40,25,10,0.22)', px); line(x + s * 0.9, ky + kh * 0.45 + px, x + s * 0.9, ky + kh, 'rgba(40,25,10,0.22)', px); }
     if (MERCAN) dalga(0, W, ky + kh * 0.45 * 0.16, kh * 0.45 * 0.66);   // stilobat üst basamağında dalga
     if (MEANDER) meander(0, W, ky + kh * 0.45 * 0.2, kh * 0.45 * 0.6);   // stilobat üst basamağında meander
+    if (NEBATI) basamak(0, W, ky + kh * 0.45 * 0.12, kh * 0.45 * 0.72);   // stilobat üst basamağında basamaklı mazgal
     if (KARO) { // stilobat üst basamağında karo şeridi
       const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
       for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);

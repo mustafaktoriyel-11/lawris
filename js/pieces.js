@@ -111,6 +111,19 @@ const VIP_TEMA = {
     frame: { desen: 'mercan', base: '#D5DED3', L0: '#F6FAF3', D0: '#22362D', mBase: '#1E5A5E', mL0: '#B8E6E0', mD0: '#072426',
       motif: '#2A8682', mMotif: '#D9B04A', dot: '#D9674F', kabuk: '#F2E6E0', shade: '30,56,46' },
     oyma: { altin: false, kenarIsik: [0xF2, 0xF8, 0xEE], golge: 'rgba(48,82,62,0.32)' },
+  },  // Petra (v180 taslak): katmanlı kumtaşı. Kilitli taşlar açık kum-gül, üstünde dalgalı kızıl/mor/aşı/açık tabakalar (damar yerine `bant`),
+  // semboller koyu kızıl-kahve oyma. Sabit paletle karışmasın diye açık tutuldu (tokmak cevizi koyu kahve, kalem Tyros moru).
+  petra: {
+    ramp: [[0x5C, 0x2A, 0x22], [0xC4, 0x8C, 0x76], [0xF4, 0xE0, 0xD0]],
+    edge: [0x6A, 0x32, 0x26], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    bant: { renkler: ['176,70,54', '128,72,118', '212,150,76', '255,238,222'], k: 1 },   // v180 kumtaşı tabakaları (veins yerine)
+    ring: ['rgba(44,14,8,0.9)', '#E8C25A'],
+    plain: ['#F2DCCB', '#DCB29A'],
+    // çerçeve: kayaya oyulmuş kumtaşı; oluksuz, tabakalı sütun gövdesi, Nebati boynuzlu başlık, arşitravda ve kaidede basamaklı mazgal frizi;
+    // 8+ kademede zemin koyu kök boya kızılı, desen altın
+    frame: { desen: 'nebati', base: '#DDB096', L0: '#FFF0E2', D0: '#4A1E16', mBase: '#7E3628', mL0: '#F2C2A4', mD0: '#2A0C06',
+      motif: '#7C3A46', mMotif: '#D9B04A', dot: '#C88A44', shade: '74,32,22' },
+    oyma: { altin: false, kenarIsik: [0xFF, 0xEE, 0xE0], golge: 'rgba(124,58,42,0.30)' },
   },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
@@ -484,7 +497,25 @@ function seeded(n) { let a = (n | 0) + 0x9E3779B9; return () => { a = (a + 0x6D2
 function hashStr(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h; }
 // damar rengi temadan (VIP.damar): koyu/açık 'r,g,b' + saydamlık çarpanı
 const DK = VIP && VIP.damar ? VIP.damar.koyu : '120,112,98', DA = VIP && VIP.damar ? VIP.damar.acik : '255,255,250', DM = VIP && VIP.damar ? VIP.damar.k : 1;
+// v180 Petra: kumtaşı tabakaları. Taşın boyunca hafif eğik, dalgalı bantlar (Petra kayasındaki gibi); sırayla tema renkleri, düşük saydamlık
+const BANT = VIP && VIP.bant;
+function bantlar(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 5 + 11), w = cv.width, h = cv.height, RK = BANT.renkler;
+  const egim = (R() - 0.5) * 0.5, f1 = (1.2 + R() * 1.4) / s, f2 = (2.8 + R() * 2) / s, p1 = R() * 6.3, p2 = R() * 6.3;
+  const kenar = (x, y0) => y0 + egim * x + Math.sin(x * f1 + p1 + y0 * 0.7 / s) * s * 0.09 + Math.sin(x * f2 + p2) * s * 0.035;
+  let y = -s * (0.2 + R() * 0.4), i = (R() * RK.length) | 0;
+  const st = Math.max(2, s * 0.08);
+  while (y < h + s * 0.6) {
+    const th = s * (0.1 + R() * 0.26), col = RK[i % RK.length], al = (col === RK[RK.length - 1] ? 0.22 : 0.10 + R() * 0.12) * BANT.k;
+    c.beginPath(); c.moveTo(-2, kenar(-2, y));
+    for (let x = 0; x <= w + st; x += st) c.lineTo(x, kenar(x, y));
+    for (let x = w + st; x >= -2; x -= st) c.lineTo(x, kenar(x, y + th));
+    c.closePath(); c.fillStyle = 'rgba(' + col + ',' + al.toFixed(3) + ')'; c.fill();
+    y += th + s * (0.03 + R() * 0.12); i += 1 + ((R() * 2) | 0);
+  }
+}
 function veins(cv, seed, s) {
+  if (BANT) return bantlar(cv, seed, s);
   const c = cv.getContext('2d'), R = seeded(seed), w = cv.width, h = cv.height;
   c.lineCap = 'round'; c.lineJoin = 'round';
   const n = 2 + Math.round((w * h) / (s * s * 5));
