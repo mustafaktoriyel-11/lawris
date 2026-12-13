@@ -15,7 +15,7 @@ export const borcOf = (i) => KISILER[i].gun * ORTALAMA;
 export const portreUrl = (i) => 'img/liberti/' + String(i + 1).padStart(2, '0') + '.webp?s=2';
 export const yedekUrl = () => 'img/sahne/t10.webp';   // portre yüklenmezse mekânın küçük resmi
 // Dil: tr ya da en (es/pt en'e düşer)
-export const metin = (i, lang) => KISILER[i][lang === 'tr' ? 'tr' : 'en'];
+export const metin = (i, lang) => KISILER[i][lang] || KISILER[i].en;   // v206: tr, en, es, pt
 
 function read() {
   let o = null;
