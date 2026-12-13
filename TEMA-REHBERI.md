@@ -25,6 +25,7 @@
 1. **Referans:** bir önceki temanın gündüz menü görselini ver (kürsü, iki heykel ve gök birebir aynı yerde kalsın diye). Gemini bu düzeni korursa kod hiç değişmez; Constantinopolis'in iki nesli de klasikle piksel hizalı çıktı.
 2. **Gündüz tarifi (şablon):**
    > Same image, same composition and painting style. Replace the central building with **<YENİ YAPI>**. Keep exactly: the open sky in the upper third (empty, for a logo), the marble tribunal with <tema süsü> in the lower center, the Iustitia statue on the left and the magistrate statue on the right, the stone plaza. No people, no text, no frame.
+   - **Dikkat (Efes'te fark edildi):** referans görselin tema süsleri (Ayasofya referansında kürsüdeki mavi İznik çini şeridi) Gemini'de kalır → tarifte açıkça kaldır: "Remove the blue Iznik tile band from the tribunal; …". Ya da klasik görseli (`img/menu-tapinak.webp`, çinisiz) referans ver.
 3. **Gece tarifi:** aynı sohbette gündüzü referans ver:
    > Same scene at night, keep everything identical: deep navy sky with a soft Milky Way and a full moon in the upper left, warm light from the windows and the entrance. Two tall bronze torch stands flanking the main entrance with small flames. Keep the top quarter of the sky calm. No other fires or braziers.
 4. **Seçim ölçütleri:** üst çeyrek gök sakin (logo + levhalar orada); ay logoya binmesin; duvarlarda boyalı ateş yok (canlı alev kodla çizilir, boyalı ateş kıpırdamaz); büyük dini sembollerden kaçın (Ayasofya'da büyük haçlı seçenek bu yüzden elendi); şehri tanıtan ikinci bir ipucu iyi (Boğaz).
