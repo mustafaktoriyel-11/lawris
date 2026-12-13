@@ -1,6 +1,6 @@
-# Lex Stack — Devir notu (13 Aralık 2026, 03:20)
+# Lex Stack — Devir notu (13 Aralık 2026, 10:25)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v129** (yayında; v129 APK 12 Ara 22:59, 804f150; son APK v126, 12 Ara 20:20, 1076a44; v127'nin APK'sı yok). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v165** (yayında; **v165 APK 13 Ara ~10:30** derlemeye gönderildi — Efes dahil; önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -8,9 +8,16 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **APK derlenirken push yok:** Android iş akışı her push'ta yeniden başlar ve süren derlemeyi iptal eder (11 Ara: devir notu commit'i v70 APK'sını iptal ettirdi). `[apk]` push'undan sonra derleme bitene kadar (`gh api repos/mustafaktoriyel-11/lawris/actions/runs?per_page=1`, ~3–5 dk) başka commit gönderme; iptal olursa `gh api -X POST repos/mustafaktoriyel-11/lawris/actions/runs/<id>/rerun`.
 - **Sürüm kuralı (önemli):** `index.html` içindeki tüm `?v=N` (style.css, 00-android.js, main.js) ve importmap'teki her `./js/*.js?v=N` ile `sw.js` içindeki `CACHE = 'lexstack-vN'` hep birlikte artırılır. Yeni JS modülü → importmap'e ve `sw.js` CORE listesine eklenir; yeni görsel/ses → CORE/AUDIO listesine. (Eski sayfa + yeni dosya karışması bu yüzden yaşanmıştı.)
 - **Push öncesi derleme kontrolü:** `gh api repos/mustafaktoriyel-11/lawris/actions/runs?per_page=3` ile çalışan iş var mı bak; depoda **zamanlanmış (schedule) APK derlemesi** de var (12 Ara 18:43'te v123 push'u süren zamanlanmış v122 derlemesini iptal ettirdi). Kontrol çıktısı "in_progress" ise push etme.
-- **Oto mod:** kullanıcının bu turda açıkça "gönder" demediği push engelleniyor; her push için ayrı onay al.
+- **Oto mod:** 13 Ara 03:47'de kullanıcı "web'e gönder ve bundan sonra sorma" dedi; o andan sonra push'lar engellenmeden geçti. Engellenirse kullanıcıya söyle.
 - **13 Ara 01:15 kullanıcı talimatı:** "Bundan sonra verdiğim talimatları göndereyim mi diye sorma, direkt web'e gönder." → İstenen değişiklik bitince APK etiketi olmadan web'e gönder; APK ([apk]) yine yalnız "derle" denince. Süren APK derlemesi varken push yok (bitmesini bekle).
 - Test: `python3 -m http.server 8765` (bulut oturumunda arka plandaki sunucu tur aralarında kapanabiliyor; ekran görüntüsünden önce `curl` ile kontrol et, kapandıysa yeniden başlat), Playwright + `/usr/bin/google-chrome`; rehberi atlamak için `localStorage['lexstack.rehber']='1'`. Geliştirici kancaları: `window.__lexstack` (setLevel/setRows…), `window.__menuCanli.birds(n)`, adres parametreleri `?saat=sabah|gun|aksam|gece`, `?mevsim=kis|yaz`, `?gun=YYYYMMDD` (Günlük Dava).
+
+## 13 Ara oturum özeti (03:30–10:25): Efes teması baştan sona (v156–v165)
+- **v156 kod temizliği:** VIP tema sabitleri tablolara çevrildi (`ZEMINLER`, `GORSEL`, `GECE`, `VIP_GORSEL`, `MUZIK`, `frame.desen`); Constantinopolis ölçümle birebir aynı kaldı.
+- **Kararlar (kullanıcı):** temalar tek tek (şimdi yalnız Efes, sonra Atlantis); Efes = Celsus Kütüphanesi, solda Ege + sağda zeytinli Bülbül Dağı (öğle ışığı), gece ay solda alçakta denizin üstünde (Samanyolu yok: Constantinopolis'e benziyordu); referanstaki çini şerit tarifte kaldırılmalı (kullanıcı fark etti); yerleşmiş taş pembe damarlı mermer; İon sütun + meander; ◎300; şerit/düğmeler yeşillenmiş bronz, pencereler koyu Ege turkuazı; müzik 2. seçenek (Re İon, isonsuz).
+- **v157** menü görselleri (terazi düzeltmesi, yüz, ay/meşale), **v158** parça paleti + pembe mermer + İon/meander çerçeve + zemin (+ geçici Deneme düğmesi), **v159** arayüz, **v160** müzik, **v161** Vestiarium'da satış, **v162–163** kilitli taş sembol tonu (altın oyma tonu Efes'te turuncu, Constantinopolis'te gri leke → ikisinde de kapatıldı), **v164** tema tempo çarpanı yalnız menüde (kullanıcı: "oyunun akışı bu şekilde işliyor"), **v165** Deneme'deki Efes ⇄ Klasik düğmesi kaldırıldı + APK.
+- Ayrıntılar aşağıdaki v156–v165 bölümlerinde; yöntem ve kurallar TEMA-REHBERI.md'de (çini şerit tuzağı, `oyma.altin`, müzik hızı kuralı eklendi).
+- **Sıradaki:** kullanıcı v165 APK'yı telefonda deneyecek (Efes: menü, taş tonu, müzik, satın alma). Sonra **Atlantis** (karar soruları: arka plan, taş malzemesi, çerçeve, fiyat; Gemini tarifinde referans temanın süslerini kaldır). İsteğe bağlı: Efes gecesinde denizdeki ay ışığına hafif kıpırtı (kullanıcıya önerildi, cevap yok).
 
 ## Şu anki durum (hepsi yayında)
 - **Sahneler:** 8 Roma mekânı elle boyanmış görsel (`img/sahne/1-forum … 8-pantheon.webp`, küçük resimler `t1–t8`), `js/sahne.js` + `js/render.js`. Aşamalar I/II/III = sabah / öğle / akşamüstü renk tonu (önceden hesaplanır, 1,8 sn geçiş). Satır silmede tam renk. Görsel yüklenmezse eski kod çizimi (`roma.js`) devreye girer.
@@ -71,7 +78,7 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 **13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
 **Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
 
-**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). **Efes v161'de satışta (◎300).** Kullanıcı telefonda bakacak; düzeltmeler sonra APK ("derle"). Ardından Atlantis.
+**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). **Efes bitti; v165 APK'da.** Ardından Atlantis.
 
 **Efes kararları (13 Ara 03:49, kullanıcı):**
 - Arka plan: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) Ege + antik liman (ticaret gemileri), (B) solda Ege, sağda zeytinlikli Bülbül Dağı. Referans: `img/menu-ays.webp` (Ayasofya gündüz, klasikle piksel hizalı).
@@ -113,6 +120,9 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v165 (13 Ara 10:30, web + APK) — Deneme düğmesi kaldırıldı
+- Kullanıcı: "Deneme düğmesinden Efes'i kaldır, APK'ya derle, devir notuna yaz". Menüdeki `#mmEfes` (index.html, style.css, main.js) silindi. Efes'e geçiş artık Vestiarium'dan (Dene/Satın al) ya da Deneme'de Ayarlar > "Tema dene" ile (o anahtar Klasik → Constantinopolis → Ephesus döner). `[apk]` ile derlendi.
 
 ## v164 (13 Ara 10:20, web) — tema tempo çarpanı yalnız menüde
 - Kullanıcı: "Oyunun akışı bu şekilde işliyor" → `MUZIK[id].tempo` artık yalnız menüde (`tempoK`); oyunda her tema klasikle aynı hız akışı (124 BPM + 3/seviye + gerilim). Kural: tema müziği oyunun hız düzenini değiştirmez.

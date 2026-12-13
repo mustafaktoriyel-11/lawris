@@ -850,15 +850,6 @@ $('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   /
     });
   }
 }
-// v158: Deneme modunda menüdeki Efes ⇄ Klasik düğmesi (adres ?vip= ile; sayfa yenilenir)
-{
-  const b = $('mmEfes');
-  if (b) {
-    const efes = window.__lsVip === 'ephesus';
-    b.textContent = efes ? t('tema.klasik') : 'Efes';
-    b.addEventListener('click', () => { location.replace(location.pathname + '?vip=' + (efes ? '0' : 'ephesus') + location.hash); });
-  }
-}
 function dnTestSync() { const b = $('dnTestBtn'), on = den.testAcik(); b.textContent = t(on ? 'den.testKapat' : 'den.testAc', { n: gunluk.fmtNum(den.TEST_BAKIYE, getLang()) }); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); }
 $('dnTestBtn').addEventListener('click', () => {
   if (den.testAcik()) den.testKapat(); else { den.testAc(); sfx.sikke(); }
