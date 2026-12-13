@@ -71,7 +71,7 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 **13 Ara 03:48 kullanıcı kararı:** temalar **tek tek** yapılır; şimdi **yalnız Efes**. Atlantis ve diğerlerine Efes yayına çıkıp kullanıcı onaylayana kadar başlanmaz (paralel karar/görsel hazırlığı da yok). Gerekçe: aynı dosyalara dokunuyorlar; Efes'in yeni çerçeve deseni (mermer oyma) tablo yapısının ilk gerçek sınaması; müzik kulak testi ve telefonda bakma kullanıcıyı yorar.
 **Gönderme (13 Ara 03:47 yeniden teyit):** biten değişiklik sormadan web'e gönderilir; APK için her seferinde sorulur ("derle" denince). Oto mod push'u engellerse kullanıcıya söyle.
 
-**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). **Sıradaki: parça paleti + pembe damarlı mermer taş taslağı (ekran görüntüsüyle kullanıcıya).**
+**Şu an nerede:** 1–2 bitti (v156 web'de). 3 bitti, menü görselleri v157'de web'de (`?vip=ephesus`). Parça/taş/çerçeve/zemin v158'de (kullanıcı onayı bekleniyor). **Sıradaki: arayüz CSS, sonra müzik.**
 
 **Efes kararları (13 Ara 03:49, kullanıcı):**
 - Arka plan: **iki görsel ayrı ayrı üretilecek**, seçim ikisi görülünce: (A) Ege + antik liman (ticaret gemileri), (B) solda Ege, sağda zeytinlikli Bülbül Dağı. Referans: `img/menu-ays.webp` (Ayasofya gündüz, klasikle piksel hizalı).
@@ -113,6 +113,13 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 2. **J8 Deneme raporu bekleniyor** (v129 APK ile): açılışta Android açılış ekranı → animasyon renk sıçraması olmamalı (ikisi #46191E), Concilium'da takılma.
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
+
+## v158 (13 Ara 04:35, web) — Efes parçaları, pembe mermer, İon çerçeve, zemin, Deneme düğmesi
+- Kullanıcı isteği: web'de Efes'e doğrudan geçiş düğmesi → menüde sol levhanın altında **`#mmEfes`** (yalnız **Deneme modunda**, `.deneme-only`): Klasik'te "Efes", Efes'te "Klasik"; `?vip=ephesus` / `?vip=0` ile yeniden yükler. Tema satışa çıkınca kaldırılacak.
+- `pieces.js` `VIP_TEMA.ephesus`: parçalar tokmak terakota #B65A2E, terazi Ege turkuazı #1F9BA2, sütun krem #F0E7D4, kanun açık Ege mavisi #BED3E2 (LEX #1C3352), § zeytin #5C7A2C, kılıç Ege laciverti #1D4A86, kalem menekşe #55306E. Kilitli taş pembe damarlı mermer (ramp gül-kahve→pembe→açık, `damar` = pembe damar rengi, kenar #6A3C3E). Yeni genel ayarlar: `VIP.damar` (veins rengi), `VIP.oyma` ({kalemCizgi, lexHafif}; Constantinopolis'te ikisi açık = eski davranış birebir).
+- `render.js` `desen: 'meander'`: arşitrav ve stilobatta meander şeridi (turkuaz; 8+ kademede altın, zemin turkuaz), sütun başlığında İon volütleri; oluklar klasik gibi.
+- `theme.js` `ZEMINLER.ephesus`: Ege mavisi–turkuaz–zeytin, kızıl yok.
+- Kalan: arayüz CSS (`html.vip-ephesus`: kartlar, üst şerit, yuvalar, sikkeler — şimdilik klasik bronz), müzik, `mg.tema.ephesus`, TEMALAR (◎300), tam tarama.
 
 ## v157 (13 Ara 04:20, web) — Efes menü görselleri (tema henüz satışta değil)
 - Tema kodu **`ephesus`**, görsel öneki **`efs`**. `__lsVipler`'de var (deneme: `?vip=ephesus` ya da Deneme "Tema dene"); **`den.TEMALAR`'a henüz eklenmedi** (Vestiarium'da görünmez, satın alınamaz) — parça/çerçeve/arayüz/müzik bitince eklenecek (◎300).

@@ -32,6 +32,11 @@ const ZEMINLER = {
     { bg: '#16233F', grid: '#22355C' }, { bg: '#122A40', grid: '#1D3D59' }, { bg: '#122A48', grid: '#1C3E63' }, { bg: '#18253F', grid: '#253757' },
     { bg: '#221F3F', grid: '#332E59' }, { bg: '#1C2140', grid: '#2B3159' }, { bg: '#1D1C40', grid: '#2C2A5C' }, { bg: '#10162E', grid: '#1B2445' },
   ],
+  // v158 Ephesus: Ege mavisi–turkuaz–zeytin ailesi (kızıl yok: pembe mermer taşlarla çatışmasın); gün sırası tonda korunur
+  ephesus: [
+    { bg: '#152B3A', grid: '#21404F' }, { bg: '#123238', grid: '#1D4A50' }, { bg: '#113046', grid: '#1B4763' }, { bg: '#1F2A1C', grid: '#2F3D2A' },
+    { bg: '#251E2C', grid: '#382D42' }, { bg: '#24261A', grid: '#383A28' }, { bg: '#1E1E3A', grid: '#2E2E54' }, { bg: '#10172C', grid: '#1B2442' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

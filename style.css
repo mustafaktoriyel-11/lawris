@@ -1463,6 +1463,11 @@ html.vip-constantinopolis.ui-mix #pad button.rot { color: #0e1a44; box-shadow: i
 html.vip-constantinopolis .mm-img:not(.mm-nimg) { background-image: url("img/menu-ays.webp"); }
 html.vip-constantinopolis .mm-far:not(.mm-nfar) { background-image: url("img/menu-ays-uzak.webp"); }
 html.vip-constantinopolis { --gece-img: url("img/menu-ays-gece.webp"); --gece-uzak: url("img/menu-ays-gece-uzak.webp"); }
+/* v158: Deneme modunda menüde Efes ⇄ Klasik hızlı geçiş düğmesi (sol levhanın altında) */
+.mm-efes { position: absolute; z-index: 5; top: calc(max(4px, calc(64 * var(--k) - var(--gb) / 2)) + var(--gb) + 10px); left: max(10px, calc((100% - var(--u)) / 2 + 12px));
+  padding: 6px 14px; border-radius: 999px; font: 700 14px/1 Georgia, serif; letter-spacing: .06em; color: #f7e6b8; cursor: pointer;
+  background: linear-gradient(#2a8a8e, #145457); border: 1px solid #d3a852; box-shadow: 0 0 0 2px rgba(0,0,0,.45), 0 3px 8px rgba(0,0,0,.5); text-shadow: 0 1px 2px rgba(0,0,0,.8); }
+html.vip-ephesus .mm-efes { background: linear-gradient(#8a2a32, #4e1119); }
 /* VIP tema: Ephesus (yapım aşamasında, v157) — menü görselleri; arayüz/parça/çerçeve sonra */
 html.vip-ephesus .mm-img:not(.mm-nimg) { background-image: url("img/menu-efs.webp"); }
 html.vip-ephesus .mm-far:not(.mm-nfar) { background-image: url("img/menu-efs-uzak.webp"); }

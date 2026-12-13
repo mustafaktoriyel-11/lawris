@@ -688,6 +688,21 @@ export class Renderer {
     const L0 = F ? mix(F.L0, F.mL0, m) : mix('#FFFBF0', '#FFE3A0', m), D0 = F ? mix(F.D0, F.mD0, m) : mix('#3B2C1C', '#23150A', m);
     const mot = F ? mix(F.motif, F.mMotif, m) : null;
     const KARO = !!F && F.desen === 'karo';   // çerçeve deseni temadan (F.desen); yeni malzeme = yeni desen dalı
+    const MEANDER = !!F && F.desen === 'meander';   // v158 Ephesus: İon başlık + meander (Grek anahtarı) friz
+    // meander şeridi: üst/alt sınır çizgisi + her birimde içe kıvrılan kanca; oyma görünümü için önce açık (ışık) sonra koyu çizgi
+    const meander = (x0, x1, y, h) => {
+      const u = h * 0.25, lw = Math.max(1, h * 0.11), uw = u * 4.4;
+      const yol = (ox, oy) => {
+        c.beginPath(); c.moveTo(x0, y + oy); c.lineTo(x1, y + oy); c.moveTo(x0, y + h + oy); c.lineTo(x1, y + h + oy);
+        for (let x = x0 + u * 0.6 + ox; x + uw * 0.8 < x1; x += uw) {
+          c.moveTo(x, y + h + oy); c.lineTo(x, y + u * 0.7 + oy); c.lineTo(x + u * 3, y + u * 0.7 + oy); c.lineTo(x + u * 3, y + u * 3.2 + oy);
+          c.lineTo(x + u * 1.2, y + u * 3.2 + oy); c.lineTo(x + u * 1.2, y + u * 1.8 + oy); c.lineTo(x + u * 2, y + u * 1.8 + oy);
+        }
+      };
+      c.lineJoin = 'miter'; c.lineCap = 'butt'; c.lineWidth = lw;
+      c.strokeStyle = 'rgba(255,250,236,0.45)'; yol(lw * 0.5, lw * 0.5); c.stroke();
+      c.strokeStyle = mot; yol(0, 0); c.stroke();
+    };
     // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
     const karo = (x, y, w, h) => {
       c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
@@ -740,7 +755,8 @@ export class Renderer {
     if (KARO) { // arşitravda küçük kobalt-firuze dörtgen dizisi
       const yy = fy + fh * 0.5, r = fh * 0.28, st = r * 3.2;
       for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
-    } else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
+    } else if (MEANDER) meander(0, W, fy + fh * 0.16, fh * 0.68);
+    else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
     if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
     c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
 
@@ -793,6 +809,16 @@ export class Renderer {
       c.beginPath(); c.moveTo(L - 0.02 * s, sy0 - 0.06 * s); c.quadraticCurveTo(ax + 0.02 * s, top + 0.2 * s, ax + 0.06 * s, top + 0.13 * s);
       c.lineTo(ax + aw - 0.06 * s, top + 0.13 * s); c.quadraticCurveTo(ax + aw - 0.02 * s, top + 0.2 * s, R + 0.02 * s, sy0 - 0.06 * s); c.closePath(); c.fill();
       c.fillStyle = vgrad(top, top + 0.13 * s, [[0, gl(0.55)], [1, gk(0.1)]]); c.fillRect(ax, top, aw, 0.13 * s);   // abakus
+      if (MEANDER) { // İon başlık: iki yanda sarmal (volüt), ekinusun üstünde
+        const vr = 0.13 * s, vy = top + 0.2 * s;
+        for (const [vx, yon] of [[ax + vr * 0.75, -1], [ax + aw - vr * 0.75, 1]]) {
+          c.fillStyle = gl(0.35); c.beginPath(); c.arc(vx, vy, vr, 0, Math.PI * 2); c.fill();
+          c.strokeStyle = mix(mot, D0, 0.25); c.lineWidth = Math.max(1, s * 0.022); c.beginPath();
+          for (let k = 0; k <= 36; k++) { const a = k / 36 * Math.PI * 4.2 * yon, r = vr * (0.92 - k / 36 * 0.8); const X = vx + Math.cos(a - Math.PI / 2) * r, Y = vy + Math.sin(a - Math.PI / 2) * r; k ? c.lineTo(X, Y) : c.moveTo(X, Y); }
+          c.stroke();
+          c.fillStyle = mot; c.beginPath(); c.arc(vx, vy, vr * 0.16, 0, Math.PI * 2); c.fill();
+        }
+      }
       c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(ax, top + 0.13 * s, aw, px);
       if (TH.band) { c.fillStyle = TH.band; c.fillRect(ax, top + 0.13 * s - px * 1.5, aw, px * 1.5); }
       // kaide: iki yuvarlak halka (torus) + plint
@@ -812,6 +838,7 @@ export class Renderer {
     // taş derzleri
     c.strokeStyle = 'rgba(40,25,10,0.25)'; c.lineWidth = px;
     for (let x = s * 1.5, i = 0; x < W; x += s * 1.8, i++) { line(x, ky + 0.05 * s, x, ky + kh * 0.45, 'rgba(40,25,10,0.22)', px); line(x + s * 0.9, ky + kh * 0.45 + px, x + s * 0.9, ky + kh, 'rgba(40,25,10,0.22)', px); }
+    if (MEANDER) meander(0, W, ky + kh * 0.45 * 0.2, kh * 0.45 * 0.6);   // stilobat üst basamağında meander
     if (KARO) { // stilobat üst basamağında karo şeridi
       const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
       for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);

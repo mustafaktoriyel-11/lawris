@@ -85,6 +85,30 @@ const VIP_TEMA = {
     // desen: render.js'teki çerçeve deseni ('karo' = çini karolar; yoksa klasik oluklu mermer biçimi, yalnız renkler temadan)
     frame: { desen: 'karo', base: '#E6ECF1', L0: '#FFFFFF', D0: '#14234C', mBase: '#22408C', mL0: '#B9CBEF', mD0: '#0A1230',
       motif: '#2447A0', mMotif: '#D9B04A', dot: '#33A8A5', shade: '12,22,58' },
+    // kilitli taş oyma ayarları (çiniye özgü): kalemin tüyü kenar çizgisiyle (v146), LEX'te hafif oyma/kabartma (v147)
+    oyma: { kalemCizgi: true, lexHafif: true },
+  },
+  // Ephesus (v158 taslak): Ege renkleri. Parçalar: terakota, Ege turkuazı, krem mermer, açık Ege mavisi (LEX laciverti), zeytin, Ege laciverti, menekşe.
+  // Kilitli taşlar pembe damarlı mermer (Efes'in renkli mermerleri), semboller koyu gül-kahve oyma. Pembe/gül tonlu parça yok (taşla karışır), sarı yok (altınla karışır).
+  ephesus: {
+    pal: {
+      tokmak: { main: '#B65A2E', dark: '#481B08', acc: '#F0CC6A' },
+      terazi: { main: '#1F9BA2', dark: '#0A3D42', acc: '#123A5A', pivot: C.gold },
+      sutun: { main: '#F0E7D4', dark: '#9A8C72', acc: '#9A8C72' },
+      kanun: { main: '#BED3E2', dark: '#1C3352', acc: '#2A5C8A', accD: '#12304E' },
+      paragraf: { main: '#5C7A2C', dark: '#212E0C', acc: C.gold },
+      kilic: { main: '#1D4A86', dark: '#0A1C3C', acc: '#F1F3F5', hilt: C.gold },
+      kalem: { main: '#55306E', dark: '#21102E', acc: '#F4ECD6', ring: '#D9A93A' },
+    },
+    ramp: [[0x6E, 0x38, 0x3A], [0xC8, 0x9A, 0x96], [0xF4, 0xE6, 0xE1]],
+    edge: [0x6A, 0x3C, 0x3E], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    damar: { koyu: '150,70,80', acik: '255,246,242', k: 1.5 },   // pembe mermer damarları (veins)
+    ring: ['rgba(48,18,16,0.9)', '#E8C25A'],
+    plain: ['#F3E4DF', '#DDBFB9'],
+    // çerçeve: sıcak krem mermer, İon başlık, meander friz (turkuaz); 8+ kademede zemin Ege turkuazı, desen altın
+    frame: { desen: 'meander', base: '#E9DCC6', L0: '#FFFBF2', D0: '#4A2E22', mBase: '#1E6F73', mL0: '#B6E2DE', mD0: '#082A2E',
+      motif: '#2A8A8E', mMotif: '#D9B04A', dot: '#B65A2E', shade: '60,34,26' },
+    oyma: {},
   },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
@@ -456,6 +480,8 @@ function mramp(t, o, i) {
 }
 function seeded(n) { let a = (n | 0) + 0x9E3779B9; return () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function hashStr(s) { let h = 7; for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0; return h; }
+// damar rengi temadan (VIP.damar): koyu/açık 'r,g,b' + saydamlık çarpanı
+const DK = VIP && VIP.damar ? VIP.damar.koyu : '120,112,98', DA = VIP && VIP.damar ? VIP.damar.acik : '255,255,250', DM = VIP && VIP.damar ? VIP.damar.k : 1;
 function veins(cv, seed, s) {
   const c = cv.getContext('2d'), R = seeded(seed), w = cv.width, h = cv.height;
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -465,8 +491,8 @@ function veins(cv, seed, s) {
     const len = s * (0.8 + R() * 1.6), step = s * 0.18;
     c.beginPath(); c.moveTo(x, y);
     for (let d = 0; d < len; d += step) { a += (R() - 0.5) * 1.1; x += Math.cos(a) * step; y += Math.sin(a) * step; c.lineTo(x, y); }
-    c.strokeStyle = 'rgba(120,112,98,' + (0.10 + R() * 0.10).toFixed(3) + ')'; c.lineWidth = Math.max(0.6, s * (0.015 + R() * 0.02)); c.stroke();
-    if (R() < 0.5) { c.strokeStyle = 'rgba(255,255,250,0.22)'; c.lineWidth = Math.max(0.6, s * 0.02); c.translate(s * 0.02, s * 0.02); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); }
+    c.strokeStyle = 'rgba(' + DK + ',' + ((0.10 + R() * 0.10) * DM).toFixed(3) + ')'; c.lineWidth = Math.max(0.6, s * (0.015 + R() * 0.02)); c.stroke();
+    if (R() < 0.5) { c.strokeStyle = 'rgba(' + DA + ',0.22)'; c.lineWidth = Math.max(0.6, s * 0.02); c.translate(s * 0.02, s * 0.02); c.stroke(); c.setTransform(1, 0, 0, 1, 0, 0); }
   }
 }
 // Renkli sprite'tan bir kez türetilen mermer kabartma: sembol oyulmuş, dış kenar net gri çizgi + iç pah
@@ -494,9 +520,9 @@ function buildMarble(src, seed, s, type) {
   // v145: kalemde tüy parçanın neredeyse tamamını kaplıyor: oyma sığ tutulur (eskiden gövde diğer taşlardan koyu, tüy gri leke gibiydi)
   const derin = type === 'kalem' ? 0.62 : 1;
   // v146: VIP çinide (kobalt semboller ince çizgi) kalemin tüyü dolu gri-mavi leke gibi kalıyordu: tüy kenar çizgisi olarak oyulur (§ / kılıç gibi), içi çok hafif
-  const cizgi = VIP && type === 'kalem';
+  const cizgi = !!(VIP && VIP.oyma && VIP.oyma.kalemCizgi) && type === 'kalem';
   // v147: çinide LEX yazısı kalın ve dağınık çıkıyordu (koyu kobalt uç + kabartma gölgesi harfleri şişiriyordu): yazıda oyma ve kabartma hafif
-  const KO = VIP && type === 'kanun' ? 0.5 : 0.66, KE = VIP && type === 'kanun' ? 0.25 : 0.75;
+  const lexH = !!(VIP && VIP.oyma && VIP.oyma.lexHafif) && type === 'kanun', KO = lexH ? 0.5 : 0.66, KE = lexH ? 0.25 : 0.75;
   const L = (x, y) => lum[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
   for (let i = 0; i < N; i++) {
     if (a[i * 4 + 3] < 8) continue;
@@ -524,7 +550,7 @@ function buildMarble(src, seed, s, type) {
     let r = mramp(T, 0, 0), g = mramp(T, 0, 1), b = mramp(T, 0, 2);
     const sr = a[o], sg = a[o + 1], sb = a[o + 2];
     // oluklarda çok ince altın; v145: kalemin tüyü de diğer sembollerdeki gibi sıcak (altın) oyma tonu alır
-    if ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && !VIP && c0 > 0.28)) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
+    if ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && !cizgi && c0 > 0.28)) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
     const d = dist[i];
     if (d <= t) { if (VIP) { r = VIP.edge[0]; g = VIP.edge[1]; b = VIP.edge[2]; } else { r = 0x70; g = 0x74; b = 0x72; } }
     else if (d <= t + 1.2) { r = r * 0.55 + 0xF6 * 0.45; g = g * 0.55 + 0xF8 * 0.45; b = b * 0.55 + 0xF6 * 0.45; }
