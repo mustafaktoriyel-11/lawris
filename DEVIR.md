@@ -130,6 +130,9 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v175 (13 Ara 12:35, web) — Atlantis nabzı seyreldi
+- Kullanıcı: "nabız ses seviyesi iyi fakat fazla seri ve sık" → ölçüde 4 olay yerine 2: 1. vuruşta kısık çerçeve davulu (0,24), 3. vuruşta damla tıkı (0,03); seviyeler aynı. Kayıt `ses/7-atlantis-menu-seyrek.m4a` (−24,1 dB).
+
 ## v174 (13 Ara 12:10, web) — Atlantis menüsünde hafif nabız
 - Kullanıcı: hız Efes'le aynıyken (v173, ~99 BPM) davulsuz/uzun harp yüzünden yavaş hissediyordu; seçenekler hız artırma / hafif nabız → **nabız**. `menuDavul: false` dalında (2. ölçüden itibaren): vuruş 1 ve 3'te kısık çerçeve davulu (`vDoum` 0,24 / 0,17 × yay), 2 ve 4'te akor notasında yumuşak damla tıkı (`damla`, 0,03). Kayıt `ses/6-atlantis-menu-nabiz.m4a`; pes bantta yarım nota periyodikliği 0,17 → 0,27, seviye aynı (−23,7 dB).
 

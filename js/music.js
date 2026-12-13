@@ -804,8 +804,9 @@ function scheduleStep(t, s, b) {
     // v174 hafif nabız (kullanıcı: "fazla yavaş" hissi): vuruş 1 ve 3'te kısık, boğuk çerçeve davulu; 2 ve 4'te akordan bir notada yumuşak damla tıkı. İlk ölçü sessiz giriş.
     if (mb >= 1) {
       const fm = ML.fd[mb];
-      if (s === 0 || s === 8) vDoum(t, (s === 0 ? 0.24 : 0.17) * Math.max(0.5, fm));
-      if (MZ.su && (s === 4 || s === 12)) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[(mb + (s >> 3)) % 3]), 0.03);
+      // v175 kullanıcı: "seviye iyi ama fazla seri ve sık" → ölçüde 4 yerine 2 olay: 1. vuruşta davul, 3. vuruşta damla tıkı
+      if (s === 0) vDoum(t, 0.24 * Math.max(0.5, fm));
+      if (MZ.su && s === 8) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[mb % 3]), 0.03);
     }
   } else if (menu) {
     const fm = ML.fd[mb], tk = ML.tek[mb], tbm = ML.tamb[mb], shm = ML.shk[mb];
