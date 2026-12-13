@@ -130,6 +130,10 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v171 (13 Ara 11:45, web) — Atlantis arayüzü: SEDEF
+- Kullanıcı: "diğer temalara benzetme, önemli" (mavi/yeşil/turkuaz Constantinopolis ve Efes'te var). Seçenekler sedef / mürdüm + mercan / gümüş + mürekkep → **sedef**.
+- `style.css` `html.vip-atlantis.ui-mix`: üst şerit, Talik/Sıradaki çevresi ve oyun sikkeleri açık sedef (pembe/lila/su yeşili yanardöner lekeler), HUD yazıları koyu mürdüm (#4a1a3e, etiketler #6a4a66); yuvalar koyu mürdüm kuyu; pencereler (duraklatma, oyun sonu, kartlar, ayarlar) koyu mürdüm (#5a2a4c→#210a1e), sedef iç hat; altın ana düğme, köşebentler, döndür altın aynı.
+
 ## v170 (13 Ara 11:35, web) — SABİT PARÇA PALETİ (bütün temalar)
 - Kullanıcı: "planım bütün temalarda renkli olanları (parçaları) sabitlemek". Dört palet karşılaştırıldı; Constantinopolis seçildi ama ceviz tokmaktan vazgeçmedi → B birleşimi: İznik paleti + sıcak ceviz tokmak (#6E4128 / #2A1409, acc #E6BC48; klasikten biraz açık, lacivert zeminde kararmasın) + Tyros moru kalem (#7A2E58; Constantinopolis'in kahve kalemi cevizle karışırdı).
 - `pieces.js`: `PAL` bu palet; `VIP_TEMA.*.pal` silindi (Constantinopolis/Ephesus/Atlantis); `TINT = {}` (klasikte düşen kanun/terazinin bronz tonu kalktı, her temada aynı görünüm). Klasiğin eski Roma tonları (v54) git geçmişinde.
