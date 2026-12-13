@@ -78,6 +78,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v154 (13 Ara 03:15, web) — meşalede duman yok + gece yıldız kayması
+- Meşale dumanı kaldırıldı (`MANGAL.cpl.dumansiz`; telefonda leke gibi). Bütün gece menülerinde (tüm temalar) 20–45 sn'de bir ~0,9 sn yıldız kayması (`menucanli.js` `yildizKaymasi`, üst gökte çapraz iz + parlak baş; azaltılmış harekette yok). Deneme: `?kayan=1` (3 sn'de bir).
+
 ## v152–v153 (13 Ara 03:10, web) — meşale alevi
 - Kullanıcı çok dilli alevi (büyük mangallar için) meşalede beğenmedi. `menucanli.js` alev biçimi `stil`: 'coklu' (klasik mangallar), 'damla' (tek uzun dil), 'isik' (alev çizilmez, boyalı alev üstünde titreşen ışık); deneme `?alev=`. Kullanıcı **damla** seçti → `MANGAL.cpl.stil = 'damla'` + hafif duman (`duman: 2.2`: öbek ×2,2, saydamlık ×1,5) **ara sıra** (4–9 sn'de bir, %40 olasılıkla hemen ikinci öbek; kullanıcı: "sürekli çıkmamalı").
 

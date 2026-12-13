@@ -159,9 +159,30 @@ function kus(x, y, s, flap) {
 }
 
 let lastDt = 0;
+// v154: gece arada bir yıldız kayması (20–45 sn'de bir, ~0,9 sn): üst gökte çapraz, ince parlak iz; azaltılmış harekette yok. Deneme: ?kayan=1 (3 sn'de bir)
+const KAYAN_Q = /[?&]kayan=1/.test(location.search);
+let kayan = null, kayanBekle = KAYAN_Q ? 2 : 20 + Math.random() * 25;
+function yildizKaymasi() {
+  if (azHareket || geceA < 0.6) return;
+  if (!kayan) {
+    kayanBekle -= lastDt; if (kayanBekle > 0) return;
+    kayanBekle = KAYAN_Q ? 3 : 20 + Math.random() * 25;
+    const sol = Math.random() < 0.5, lo = Math.max(0, -ix / iw), hi = Math.min(1, (W - ix) / iw);
+    kayan = { t: 0, m: rnd(0.7, 1.1), u0: sol ? rnd(lo + 0.05, 0.45) : rnd(0.55, hi - 0.05), v0: rnd(0.04, 0.2), dx: (sol ? 1 : -1) * rnd(0.28, 0.42), dy: rnd(0.07, 0.13) };
+  }
+  const k = kayan; k.t += lastDt; const p = k.t / k.m;
+  if (p >= 1) { kayan = null; return; }
+  const e = p * (2 - p), x = PX(k.u0 + k.dx * e), y = PY(k.v0) + k.dy * iw * e, kuy = 0.16 * iw * Math.sin(Math.min(1, p * 1.6) * Math.PI / 2) * (1 - p * 0.5);
+  const ang = Math.atan2(k.dy * iw, k.dx * iw), tx = x - Math.cos(ang) * kuy, ty = y - Math.sin(ang) * kuy, al = geceA * Math.sin(Math.PI * Math.min(1, p * 1.15));
+  const g = c.createLinearGradient(tx, ty, x, y); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,250,235,' + (0.9 * al).toFixed(3) + ')');
+  c.globalAlpha = 1; c.strokeStyle = g; c.lineWidth = Math.max(1.2, iw * 0.0032); c.lineCap = 'round';
+  c.beginPath(); c.moveTo(tx, ty); c.lineTo(x, y); c.stroke();
+  c.globalAlpha = al; { const R = Math.max(3, iw * 0.012); c.drawImage(starS, x - R, y - R, 2 * R, 2 * R); }
+}
 function gokyuzu() {
   // ay + seyrek, hafif parlayan yıldızlar + kapı ışığı (geceA: 0..1 geçiş)
   if (geceA < 0.01) return;
+  yildizKaymasi();
   const q = Math.max(0.8, Math.min(1.5, iw / 460));
   if (!boyaliGece()) { c.globalAlpha = geceA * (azHareket ? 0.8 : 0.72 + 0.12 * Math.sin(T * TAU / 9)); const R = iw * 0.2; c.drawImage(moonS, PX(0.8) - R, PY(0.158) - R, 2 * R, 2 * R); }
   const pb = boyaliGece();
@@ -178,7 +199,7 @@ function gokyuzu() {
 const MANGAL = {
   yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
-  cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', duman: 2.2 },   // v153: kullanıcı tek dili seçti + hafif duman   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
+  cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', dumansiz: true },   // v153: kullanıcı tek dili seçti; v154: duman yok (küçük boyutta leke gibi duruyordu)   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
 // v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
 // Ucuz: ~14 kısa ışık çizgisi, deniz çokgenine kırpılır; azaltılmış harekette yok.
@@ -264,7 +285,7 @@ function ates(dt) {
     c.globalCompositeOperation = 'source-over';
     // -- duman: çok soluk, koyu yarı saydam öbekler
     if (!azHareket) {
-      b.dum -= dt; if (b.dum <= 0 && b.dumanlar.length < 5) { b.dum = P.duman ? (Math.random() < 0.4 ? rnd(0.5, 0.9) : rnd(4, 9)) : rnd(0.9, 1.6); /* v153: meşalede duman ara sıra, bir iki öbek */ b.dumanlar.push({ x: X + rnd(-0.2, 0.2) * hw, y: tepeY, t: 0, m: rnd(3.2, 4.8), ph: rnd(0, TAU), r: rnd(0.55, 0.8) }); }
+      if (!P.dumansiz) b.dum -= dt; if (b.dum <= 0 && b.dumanlar.length < 5) { b.dum = P.duman ? (Math.random() < 0.4 ? rnd(0.5, 0.9) : rnd(4, 9)) : rnd(0.9, 1.6); /* v153: meşalede duman ara sıra, bir iki öbek */ b.dumanlar.push({ x: X + rnd(-0.2, 0.2) * hw, y: tepeY, t: 0, m: rnd(3.2, 4.8), ph: rnd(0, TAU), r: rnd(0.55, 0.8) }); }
       for (let i = b.dumanlar.length - 1; i >= 0; i--) {
         const d = b.dumanlar[i]; d.t += dt; if (d.t > d.m) { b.dumanlar.splice(i, 1); continue; }
         const p = d.t / d.m, dk = P.duman ? P.duman * 0.8 : 1; d.y -= 20 * So * dk * dt * (1 + p); d.x += (Math.sin(T * 0.7 + d.ph) * 9 + wind * 8) * So * dk * dt;
