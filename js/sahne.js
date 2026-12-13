@@ -29,7 +29,7 @@ export function load(lv) {
   if (e) delete cache[lv];   // saat değişti (gündüz <-> gece): yeni görsel
   e = st[lv] = { s: 'load', img: new Image(), url };
   e.img.decoding = 'async';
-  e.img.onload = () => { const done = () => { e.s = 'ok'; }; if (e.img.decode) e.img.decode().then(done, done); else done(); };
+  e.img.onload = () => { const done = () => { e.s = 'ok'; olcekle(e); }; if (e.img.decode) e.img.decode().then(done, done); else done(); };
   e.img.onerror = () => { e.s = 'err'; };
   e.img.src = url;
   return e;
@@ -44,6 +44,20 @@ export function want(lv, keep) {
   const keepSet = new Set([lv, nx >= 0 ? nx : lv, ...(keep || []).map(mod)]);
   for (const k in cache) if (!keepSet.has(+k)) delete cache[k];
   for (const k in st) if (!keepSet.has(+k) && st[k].s === 'ok') delete st[k];
+}
+// v199: mekân görseli tahta boyuna tarayıcının arka plan iş parçacığında ölçeklenir (createImageBitmap); ana iş parçacığında yalnız kopya.
+// J8: yeni mekânda 'önPişirme'/'sahneRengi' 150–300 ms (büyük görseli ana iş parçacığında küçültmek). Boy ilk variants çağrısında öğrenilir.
+let hedef = null;
+function olcekle(e) {
+  if (!hedef || !window.createImageBitmap || e.s !== 'ok') return;
+  const W = Math.max(1, Math.round(hedef.w)), H = Math.max(1, Math.round(hedef.h)), key = W + 'x' + H;
+  if (e.bmKey === key || e.bmYap === key) return;
+  const nw = e.img.naturalWidth, nh = e.img.naturalHeight, k = Math.max(W / nw, H / nh);
+  const sx = -((W - nw * k) / 2) / k, sy = -((H - nh * k) * 0.4) / k;
+  e.bmYap = key;
+  createImageBitmap(e.img, sx, sy, W / k, H / k, { resizeWidth: W, resizeHeight: H, resizeQuality: 'high' })
+    .then((bm) => { if (e.bmYap !== key) { bm.close && bm.close(); return; } if (e.bm && e.bm.close) e.bm.close(); e.bm = bm; e.bmKey = key; e.bmYap = null; },
+      () => { e.bmYap = null; });
 }
 function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
 // "cover" yerleşim: yatay ortalı, dikeyde yapı (orta) görünür kalacak şekilde ay = 0.4
@@ -88,7 +102,9 @@ export function variants(lv, w, h, stage, keep) {
   const key = w + 'x' + h;
   let v = cache[lv];
   if (!v || v.key !== key) {
-    const tb = performance.now(); const base = mk(w, h); cover(base.getContext('2d'), e.img, base.width, base.height);
+    if (!hedef || hedef.w !== w || hedef.h !== h) { hedef = { w, h }; for (const k in st) olcekle(st[k]); }
+    const tb = performance.now(); const base = mk(w, h), bc = base.getContext('2d');
+    if (e.bm && e.bmKey === base.width + 'x' + base.height) bc.drawImage(e.bm, 0, 0); else cover(bc, e.img, base.width, base.height);
     if (window.__lsOlay) window.__lsOlay('sahneTaban' + Math.round(performance.now() - tb));
     v = cache[lv] = { key, base, g: {} };
   }
@@ -100,8 +116,14 @@ export function variants(lv, w, h, stage, keep) {
   const t0 = performance.now();   // v111: ?fps=1 donma günlüğü (sahne rengi pişirme)
   let col = v.base;
   if (stage !== 1) { col = mk(w, h); const cx = col.getContext('2d'); cx.drawImage(v.base, 0, 0); grade(cx, col.width, col.height, stage); }
-  const mut = mk(w, h), c = mut.getContext('2d');
-  c.drawImage(col, 0, 0);
+  // v199: Orta grafikte ayrı 'mut' tuvali yok: gölge degradesi doğrudan taban tuvaline (tam boy tuval + kopya J8'de 'sahneRengi' 300 ms);
+  // silme parlamasının açtığı renk de bu yüzden alt kısımda hafif koyu (fark çok az)
+  let dusuk = false; try { dusuk = !!window.__lsGrafikDusuk; } catch (_) { /* yoksay */ }
+  if (!dusuk && v.grad) { delete cache[lv]; return variants(lv, w, h, stage, keep); }   // Yüksek'e geçildi: degradeli taban yeniden kurulur
+  const ust = dusuk && stage === 1, mut = ust ? col : mk(w, h), c = mut.getContext('2d');
+  if (mut !== col) c.drawImage(col, 0, 0);
+  if (ust && v.grad) return (v.g[stage] = { col, mut });   // degrade zaten tabanda: ikinci kez binmesin
+  if (ust) v.grad = true;
   // yığının oturduğu alt bölgede hafif koyulaşma + üstte çok hafif: parçalar ve ızgara her zeminde okunur
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, 'rgba(6,12,34,0.10)'); g.addColorStop(0.45, 'rgba(6,12,34,0.04)'); g.addColorStop(0.72, 'rgba(6,12,34,0.22)'); g.addColorStop(1, 'rgba(6,12,34,0.38)');

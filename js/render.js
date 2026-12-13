@@ -1,7 +1,7 @@
 // Lex Stack - çizim
 import { COLS, ROWS } from './board.js';
 import { THEME as TH, levelFade, ZEMIN } from './theme.js';
-import { getSprite, activeSprite, getMarbleSprite, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR, TYPES } from './pieces.js';
+import { getSprite, activeSprite, getMarbleSprite, marbleHazirla, getPlainMarble, MERMER, hasCell, sizeOf, cellsOf, COLORS as C, VIP, TAS_KENAR, TYPES } from './pieces.js';
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
@@ -247,7 +247,15 @@ export class Renderer {
     const is = []; for (const t of TYPES) for (let r = 0; r < (t === 'kanun' ? 1 : 4); r++) is.push([t, r]);
     // v198: zorlamalı zaman aşımı yok: yalnız gerçek boş anda ve en az 12 ms boş süre varsa (J8'de oyun ortasında 'ısıtma' 667 ms takılma)
     const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 150);
-    const adim = (dl) => { if (this.s !== s || !is.length) return; if (dl && dl.timeRemaining && dl.timeRemaining() < 12 && !dl.didTimeout) { bos(adim); return; } const [t, r] = is.shift(); const t0 = performance.now(); try { getMarbleSprite(t, r, s); } catch (_) { /* yoksay */ } if (window.__lsOlay && performance.now() - t0 > 30) window.__lsOlay('ısıtma'); bos(adim); };
+    // v199: piksel hesabı işçide (pieces.js marbleHazirla): ana iş parçacığında yalnız okuma/yazma kalır; sırayla, biri bitince sıradaki
+    const adim = (dl) => {
+      if (this.s !== s || !is.length) return;
+      if (dl && dl.timeRemaining && dl.timeRemaining() < 12 && !dl.didTimeout) { bos(adim); return; }
+      const [t, r] = is.shift(); const t0 = performance.now();
+      let p; try { p = marbleHazirla(t, r, s); } catch (_) { p = Promise.resolve(); }
+      if (window.__lsOlay && performance.now() - t0 > 30) window.__lsOlay('ısıtma');
+      p.then(() => bos(adim), () => bos(adim));
+    };
     bos(adim);
   }
   _shadowLayers(board, s) {

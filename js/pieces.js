@@ -1,4 +1,5 @@
 import { THEME } from './theme.js';
+import { oy } from './mermer-oy.js';
 // Lex Stack - parça tanımları ve sprite çizimi
 export const TYPES = ['sutun', 'tokmak', 'kanun', 'terazi', 'paragraf', 'kilic', 'kalem'];
 // Üretim ağırlıkları (Kılıç yarı olasılıkla gelir)
@@ -572,76 +573,16 @@ function yosun(cv, seed, s, dolu) {
   }
 }
 // Renkli sprite'tan bir kez türetilen mermer kabartma: sembol oyulmuş, dış kenar net gri çizgi + iç pah
-function buildMarble(src, seed, s, type) {
-  // v198: pikseller işlemci tarafındaki tuvalde okunur/yazılır (willReadFrequently: ekran kartından geri okuma yok; J8'de 'ısıtma' 667 ms),
-  // sonuç normal tuvale kopyalanır (çizimi hızlı kalsın)
-  const w = src.width, h = src.height, out = mk(w, h), x = out.getContext('2d');
-  const cpu = mk(w, h), xc = cpu.getContext('2d', { willReadFrequently: true });
+// v199: üç adım: bas (piksel okuma) → oy (piksel hesabı; eşzamanlı ya da işçide) → son (yazma + damarlar)
+function marbleBas(src) {
+  // v198: pikseller işlemci tarafındaki tuvalde okunur/yazılır (willReadFrequently: ekran kartından geri okuma yok), sonuç normal tuvale kopyalanır
+  const w = src.width, h = src.height, cpu = mk(w, h), xc = cpu.getContext('2d', { willReadFrequently: true });
   xc.drawImage(src, 0, 0);
-  const img = xc.getImageData(0, 0, w, h), a = img.data, N = w * h;
-  const t = Math.max(1, s * 0.055), R = Math.ceil(t * 2) + 2;
+  return { w, h, cpu, xc, img: xc.getImageData(0, 0, w, h) };
+}
+function marbleSon(B, seed, s) {
+  const { w, h, cpu, xc, img } = B, a = img.data, out = mk(w, h), x = out.getContext('2d');
   const op = (px, py) => px >= 0 && py >= 0 && px < w && py < h && a[(py * w + px) * 4 + 3] > 127;
-  const dist = new Float32Array(N), lum = new Float32Array(N);
-  const hist = new Uint32Array(256); let cnt = 0;
-  // v198: saydam piksel sayısının toplam alan tablosu: penceresinde saydam piksel olmayan (kenardan uzak) pikselde tarama atlanır, sonuç aynı (d = R + 1)
-  // komşular uzaklığa göre sıralı (dx, dy, uzaklık); eşit uzaklıkta hangisi önce gelirse gelsin d aynı
-  const OFS = []; { const L0 = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = Math.sqrt(dx * dx + dy * dy); if (q < R + 1) L0.push([dx, dy, q]); } L0.sort((p, q) => p[2] - q[2]); for (const e of L0) OFS.push(e[0], e[1], e[2]); }
-  const W1 = w + 1, sat = new Int32Array(W1 * (h + 1));
-  for (let py = 0; py < h; py++) { let row = 0; for (let px = 0; px < w; px++) { row += a[(py * w + px) * 4 + 3] > 127 ? 0 : 1; sat[(py + 1) * W1 + px + 1] = sat[py * W1 + px + 1] + row; } }
-  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
-    const i = py * w + px; if (a[i * 4 + 3] < 8) continue;
-    let d = R + 1;
-    const ic = px - R >= 0 && py - R >= 0 && px + R < w && py + R < h;
-    if (ic && sat[(py + R + 1) * W1 + px + R + 1] - sat[(py - R) * W1 + px + R + 1] - sat[(py + R + 1) * W1 + px - R] + sat[(py - R) * W1 + px - R] === 0) d = R + 1;
-    else for (let k = 0; k < OFS.length; k += 3) { if (!op(px + OFS[k], py + OFS[k + 1])) { d = OFS[k + 2]; break; } }   // yakından uzağa: ilk saydam = en kısa
-    dist[i] = d;
-    const L = 0.3 * a[i * 4] + 0.59 * a[i * 4 + 1] + 0.11 * a[i * 4 + 2]; lum[i] = L;
-    if (d > t * 2 + 1) { hist[L | 0]++; cnt++; }
-  }
-  let base = 128, acc = 0; for (let v = 0; v < 256; v++) { acc += hist[v]; if (acc >= cnt / 2) { base = v; break; } }
-  // oyma derinliği (0..1): taban tondan sapma (koyu ya da açık), hafif yumuşatılır
-  const raw = new Float32Array(N), carve = new Float32Array(N);
-  // v145: kalemde tüy parçanın neredeyse tamamını kaplıyor: oyma sığ tutulur (eskiden gövde diğer taşlardan koyu, tüy gri leke gibiydi)
-  const derin = type === 'kalem' ? 0.62 : 1;
-  // v146: VIP çinide (kobalt semboller ince çizgi) kalemin tüyü dolu gri-mavi leke gibi kalıyordu: tüy kenar çizgisi olarak oyulur (§ / kılıç gibi), içi çok hafif
-  const cizgi = !!(VIP && VIP.oyma && VIP.oyma.kalemCizgi) && type === 'kalem';
-  // v147: çinide LEX yazısı kalın ve dağınık çıkıyordu (koyu kobalt uç + kabartma gölgesi harfleri şişiriyordu): yazıda oyma ve kabartma hafif
-  const lexH = !!(VIP && VIP.oyma && VIP.oyma.lexHafif) && type === 'kanun', KO = lexH ? 0.5 : 0.66, KE = lexH ? 0.25 : 0.75;
-  const OY = (VIP && VIP.oyma) || {}, ALTIN = OY.altin !== false, KI = OY.kenarIsik || [0xF6, 0xF8, 0xF6];   // tema oyma ayarları
-  const L = (x, y) => lum[Math.max(0, Math.min(h - 1, y)) * w + Math.max(0, Math.min(w - 1, x))];
-  for (let i = 0; i < N; i++) {
-    if (a[i * 4 + 3] < 8) continue;
-    if (dist[i] <= t * 1.6) { raw[i] = 0; continue; }
-    if (cizgi) { const x = i % w, y = (i / w) | 0, kn = Math.abs(L(x + 1, y) - L(x - 1, y)) + Math.abs(L(x, y + 1) - L(x, y - 1)); raw[i] = Math.min(1, kn / 70 + Math.abs(lum[i] - base) / 90 * 0.18); }
-    else raw[i] = Math.min(1, Math.abs(lum[i] - base) / 90) * derin;
-  }
-  // v145: kanunda (LEX) küçük yazı yumuşatmayla bulanıyordu: yumuşatma yok
-  if (type === 'kanun') carve.set(raw);
-  else for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
-    let sum = 0, wt = 0;
-    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-      const X = px + dx, Y = py + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue;
-      const k = (dx || dy) ? 1 : 2; sum += raw[Y * w + X] * k; wt += k;
-    }
-    carve[py * w + px] = sum / wt;
-  }
-  const rnd = seeded(seed), ph1 = rnd() * 6, ph2 = rnd() * 6, f1 = 0.9 / s, f2 = 2.3 / s;
-  const cg = (px, py) => carve[Math.max(0, Math.min(h - 1, py)) * w + Math.max(0, Math.min(w - 1, px))];
-  for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
-    const i = py * w + px, o = i * 4; if (a[o + 3] < 8) continue;
-    const c0 = carve[i], e = cg(px - 1, py - 1) - cg(px + 1, py + 1);
-    let T = 0.9 + 0.035 * Math.sin(px * f1 * 3 + py * f1 * 2 + ph1) + 0.025 * Math.sin(px * f2 - py * f2 * 1.3 + ph2);
-    T -= KO * Math.min(1, c0 * 2.1) + KE * e;
-    let r = mramp(T, 0, 0), g = mramp(T, 0, 1), b = mramp(T, 0, 2);
-    const sr = a[o], sg = a[o + 1], sb = a[o + 2];
-    // oluklarda çok ince altın; v145: kalemin tüyü de diğer sembollerdeki gibi sıcak (altın) oyma tonu alır
-    if (ALTIN && ((c0 > 0.45 && sr > 150 && sr > sb * 1.5 && sg > sb * 1.2) || (type === 'kalem' && !cizgi && c0 > 0.28))) { const k = Math.min(0.35, Math.max(0, c0 - (type === 'kalem' ? 0.28 : 0.45)) * 0.9); r += (150 - r) * k; g += (118 - g) * k; b += (42 - b) * k; }
-    const d = dist[i];
-    if (d <= t) { if (VIP) { r = VIP.edge[0]; g = VIP.edge[1]; b = VIP.edge[2]; } else { r = 0x70; g = 0x74; b = 0x72; } }
-    else if (d <= t + 1.2) { r = r * 0.55 + KI[0] * 0.45; g = g * 0.55 + KI[1] * 0.45; b = b * 0.55 + KI[2] * 0.45; }
-    else if (d <= t + 2.4) { r *= 0.96; g *= 0.96; b *= 0.96; }
-    a[o] = r; a[o + 1] = g; a[o + 2] = b;
-  }
   xc.putImageData(img, 0, 0); x.drawImage(cpu, 0, 0);
   if (VIP && VIP.veins === false) return out;
   const vn = mk(w, h); veins(vn, seed, s);
@@ -649,7 +590,42 @@ function buildMarble(src, seed, s, type) {
   x.globalCompositeOperation = 'source-atop'; x.drawImage(vn, 0, 0); x.globalCompositeOperation = 'source-over';
   return out;
 }
+function buildMarble(src, seed, s, type) {
+  const B = marbleBas(src);
+  oy(B.img.data, B.w, B.h, s, type, seed, VIP);
+  return marbleSon(B, seed, s);
+}
+// v199: işçi (Web Worker). Açılamazsa null: ısıtma eşzamanlı yola döner
+const SURUM = (() => { try { return new URL(import.meta.url).search; } catch (_) { return ''; } })();
+let isci = null, isciNo = 0; const bekleyen = new Map();
+function isciAl() {
+  if (isci !== null) return isci || null;
+  try {
+    isci = new Worker(new URL('./mermer-is.js' + SURUM, import.meta.url), { type: 'module' });
+    isci.onmessage = (e) => { const f = bekleyen.get(e.data.id); bekleyen.delete(e.data.id); if (f) f(e.data); };
+    isci.onerror = () => { isci = false; for (const f of bekleyen.values()) f({ hata: 'isci' }); bekleyen.clear(); };
+  } catch (_) { isci = false; }
+  return isci || null;
+}
 const mcache = new Map();
+// v199: ısıtma için eşzamansız üretim: piksel hesabı işçide; hazırsa ya da işçi yoksa eşzamanlıdan farksız. Promise<void>
+export function marbleHazirla(type, rot, s) {
+  const key = type + '|' + (rot & 3) + '|' + s;
+  if (mcache.has(key)) return Promise.resolve();
+  const W = isciAl();
+  if (!W) { getMarbleSprite(type, rot, s); return Promise.resolve(); }
+  const seed = hashStr(type) + 17 * (rot & 3), B = marbleBas(getSprite(type, rot, false, s)), id = ++isciNo, buf = B.img.data.buffer;
+  return new Promise((res) => {
+    bekleyen.set(id, (d) => {
+      if (!mcache.has(key)) {   // bu arada eşzamanlı yol üretmediyse
+        if (d.buf) { B.img = new ImageData(new Uint8ClampedArray(d.buf), B.w, B.h); mcache.set(key, marbleSon(B, seed, s)); }
+        else { try { isci = false; getMarbleSprite(type, rot, s); } catch (_) { /* yoksay */ } }
+      }
+      res();
+    });
+    W.postMessage({ id, buf, w: B.w, h: B.h, s, type, seed, V: VIP }, [buf]);
+  });
+}
 export function getMarbleSprite(type, rot, s) {
   const key = type + '|' + (rot & 3) + '|' + s;
   let cv = mcache.get(key);
