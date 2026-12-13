@@ -6,7 +6,6 @@
 
 **Değişir (temanın "ruhu"):**
 - Menü görseli gündüz + gece (ortadaki yapı **mutlaka klasik tapınaktan farklı** olmalı; ilk denemede aynı tapınak kaldı, kullanıcı "çok benzeşiyor" dedi)
-- Düşen parçaların renkleri (`pieces.js` palet)
 - Yerleşmiş taşların malzemesi (klasikte mermer kabartma; çinide sırlı beyaz + kobalt sembol)
 - Oyun çerçevesi (sütun/alınlık/kaide malzemesi ve deseni)
 - Pencereler, üst şerit, Talik/Sıradaki yuvaları, oyun düğmeleri (CSS)
@@ -15,6 +14,7 @@
 - Gece menüsünün canlı öğeleri: ay konumu, meşale/mangal alevleri
 
 **Değişmez (kullanıcı kararları):**
+- **Parça renkleri (v170, 13 Ara 11:31 kullanıcı kararı): bütün temalarda (Klasik dahil) sabit tek palet** (`pieces.js` `PAL`): Constantinopolis'in İznik paleti + sıcak ceviz tokmak #6E4128 + Tyros moru kalem #7A2E58. VIP tema `pal` vermez; tema yalnız kilitli taş, çerçeve, arayüz, zemin, menü, müzikle ayrışır. Yeni taş malzemesi bu 7 renkle karışmamalı.
 - Parça **sembolleri** (oyuncu parçayı sembolden tanır); § her zaman dik kalır (13 Ara kararı), LEX dönmez
 - **Altın parçalar her temada altın** (oynanış işareti) → temada sarı/safran parça rengi kullanma, altınla karışır
 - LEX STACK logosu (şarap levha), Oyna düğmesi (bordo), menü sikke düğmeleri, üst levhalar: her temada aynı ("Oyna'yı değiştirirsek bütün düğmeleri düşünmek gerekir")
@@ -43,7 +43,7 @@
 |---|---|---|
 | `js/00-android.js` | `window.__lsVipler` listesine kod | `'constantinopolis'` |
 | `js/denarius.js` | `TEMALAR`'a `{ id, fiyat, vip: true }` | ◎300 |
-| `js/pieces.js` | `VIP_TEMA[id]`: `pal` (7 parça), `ramp`/`edge`/`plain` (kilitli taş), `veins`, `tint`, `ring` (düşen parça kenarı), `frame` (çerçeve) | İznik çinisi |
+| `js/pieces.js` | `VIP_TEMA[id]`: (`pal` yok, v170 sabit palet), `ramp`/`edge`/`plain` (kilitli taş), `veins`, `tint`, `ring` (düşen parça kenarı), `frame` (çerçeve) | İznik çinisi |
 | `js/render.js` | `_paintFrame` içinde `F = VIP.frame` → `karo()` deseni (çini). Başka malzeme için yeni desen işlevi gerekir | karo/kobalt |
 | `style.css` | `html.vip-<id>` bloğu (kartlar, levha `--plate`, yuvalar, sikkeler) + `.mm-img/.mm-far` ve `--gece-img/--gece-uzak` | lacivert/firuze |
 | `js/theme.js` | `VIP_ZEMIN` (8 mekân dış zemini) | lacivert dizi |

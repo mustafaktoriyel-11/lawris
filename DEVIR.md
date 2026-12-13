@@ -130,6 +130,11 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v170 (13 Ara 11:35, web) — SABİT PARÇA PALETİ (bütün temalar)
+- Kullanıcı: "planım bütün temalarda renkli olanları (parçaları) sabitlemek". Dört palet karşılaştırıldı; Constantinopolis seçildi ama ceviz tokmaktan vazgeçmedi → B birleşimi: İznik paleti + sıcak ceviz tokmak (#6E4128 / #2A1409, acc #E6BC48; klasikten biraz açık, lacivert zeminde kararmasın) + Tyros moru kalem (#7A2E58; Constantinopolis'in kahve kalemi cevizle karışırdı).
+- `pieces.js`: `PAL` bu palet; `VIP_TEMA.*.pal` silindi (Constantinopolis/Ephesus/Atlantis); `TINT = {}` (klasikte düşen kanun/terazinin bronz tonu kalktı, her temada aynı görünüm). Klasiğin eski Roma tonları (v54) git geçmişinde.
+- Kural TEMA-REHBERI §1'e yazıldı: tema parça rengi vermez.
+
 ## v169 (13 Ara 11:30, web) — Atlantis parçaları, yosunlu mermer, mercan çerçeve, zemin (taslak, kullanıcı onayı bekliyor)
 - `pieces.js` `VIP_TEMA.atlantis`: tokmak mercan #D2553C, terazi deniz camı turkuazı #2DB8B2, sütun sedef #EEEBF4, kanun ıslak kum #D6C6A2 (LEX #3A2E1A), § yosun yeşili #2C7A48, kılıç okyanus laciverti #1A3E92, kalem deniz anemonu #A23D7A. Kilitli taş yosunlu mermer (ramp koyu deniz yeşili→gri yeşil→açık, `damar` yeşil, `oyma.altin: false`). **Yeni genel ayar `VIP.yosun`** (`renk/acik/k`): taşın alt kenar şeridinde küçük yosun öbekleri (`yosun()`, buildMarble + getPlainMarble). Diğer temalarda yok.
 - `render.js` `desen: 'mercan'`: arşitrav ve stilobatta dalga (Vitruvius) şeridi, sütun gövdesinde dipte ve ortada dallanan mercan (`mercanDal`, sabit tohum, gölgeli), başlıkta tarak kabuğu (`kabuk`, `frame.kabuk` rengi). 8+ kademede zemin derin deniz turkuazı, desen altın, mercan altına çalar.

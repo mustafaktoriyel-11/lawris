@@ -41,15 +41,16 @@ const C = {
   green: '#2F5D50', greenD: '#1B3A31',
   ink: '#F3EBD3', steel: '#888780', steelD: '#5F5E5A',
 };
-// Roma tonları (v54): koyu ceviz, eskimiş gümüş, travertene kayan mermer, serpantin, caeruleum, Tyros moru
+// v170 SABİT PALET (kullanıcı kararı 13 Ara 11:31): bütün temalarda (Klasik dahil) parça renkleri aynı. Temel Constantinopolis'in İznik paleti
+// (en kolay ayırt edilen), tokmak klasikteki ceviz (biraz daha sıcak/açık: lacivert zeminde kararmasın), kalem Tyros moru (iki kahve parça olmasın).
+// VIP temalar parça rengini DEĞİŞTİRMEZ; yalnız kilitli taş, çerçeve, arayüz, zemin, menü, müzik temaya özgü. (Eski Roma tonları v54: git geçmişinde.)
 const PAL = {
-  tokmak: { main: '#5C3A24', dark: '#24140A', acc: '#E0B23A' },
-  terazi: { main: '#9C9A8E', dark: '#575548', acc: '#7A5E10', pivot: C.gold },
-  sutun: { main: '#E6DDCB', dark: '#A59A85', acc: '#A59A85' },
-  // Roma yasa levhasi: sicak travertin / kumtasi, bronz perçinler
-  kanun: { main: '#D2B98A', dark: '#8C734B', acc: '#B8862B', accD: '#6E4E12' },
-  paragraf: { main: '#3F7458', dark: '#1A3A2B', acc: C.gold },
-  kilic: { main: '#3F6596', dark: '#1E2C48', acc: '#F1F3F5', hilt: C.gold },
+  tokmak: { main: '#6E4128', dark: '#2A1409', acc: '#E6BC48' },
+  terazi: { main: '#2EA6A8', dark: '#0B4446', acc: '#123A66', pivot: C.gold },
+  sutun: { main: '#F2F4F0', dark: '#8C9AAC', acc: '#2A4B9B' },
+  kanun: { main: '#AFC6B0', dark: '#2F4A3B', acc: '#2A4B9B', accD: '#14265A' },
+  paragraf: { main: '#1E6E3C', dark: '#082A15', acc: C.gold },
+  kilic: { main: '#1F3FA6', dark: '#0A1844', acc: '#F1F3F5', hilt: C.gold },
   kalem: { main: '#7A2E58', dark: '#331024', acc: '#F4ECD6', ring: '#D9A93A' },
 };
 // Deneme: ?islem=pirinc ile normal parçaların işlemeleri antik pirinç olur (parlak altın yalnızca altın parçalarda)
@@ -68,15 +69,6 @@ const VIP_TEMA = {
   // Constantinopolis: İznik çinisi (v132, belirgin): mercan kırmızısı, firuze, sırlı beyaz, seladon, İznik yeşili, kobalt, manganez kahvesi.
   // Kilitli taşlar sırlı beyaz çini, semboller kobalt mavisi; düşen parça altın kenarlı. Sarı/safran kullanılmaz (altın parçayla karışır).
   constantinopolis: {
-    pal: {
-      tokmak: { main: '#B8322A', dark: '#4A0E0A', acc: '#F0CC6A' },
-      terazi: { main: '#2EA6A8', dark: '#0B4446', acc: '#123A66', pivot: C.gold },
-      sutun: { main: '#F2F4F0', dark: '#8C9AAC', acc: '#2A4B9B' },
-      kanun: { main: '#AFC6B0', dark: '#2F4A3B', acc: '#2A4B9B', accD: '#14265A' },   // v147: yazı (dark) koyulaştı: seladon üstünde okunaklı
-      paragraf: { main: '#1E6E3C', dark: '#082A15', acc: C.gold },
-      kilic: { main: '#1F3FA6', dark: '#0A1844', acc: '#F1F3F5', hilt: C.gold },
-      kalem: { main: '#6A3B24', dark: '#2B140A', acc: '#F4ECD6', ring: '#D9A93A' },
-    },
     ramp: [[0x1B, 0x33, 0x7C], [0x93, 0xAC, 0xD6], [0xF2, 0xF4, 0xEF]],
     edge: [0x1A, 0x2B, 0x60], hi: [0xFF, 0xFF, 0xFF], veins: false, tint: {},
     ring: ['rgba(8,18,52,0.9)', '#E8C25A'],
@@ -92,15 +84,6 @@ const VIP_TEMA = {
   // Ephesus (v158 taslak): Ege renkleri. Parçalar: terakota, Ege turkuazı, krem mermer, açık Ege mavisi (LEX laciverti), zeytin, Ege laciverti, menekşe.
   // Kilitli taşlar pembe damarlı mermer (Efes'in renkli mermerleri), semboller koyu gül-kahve oyma. Pembe/gül tonlu parça yok (taşla karışır), sarı yok (altınla karışır).
   ephesus: {
-    pal: {
-      tokmak: { main: '#B65A2E', dark: '#481B08', acc: '#F0CC6A' },
-      terazi: { main: '#1F9BA2', dark: '#0A3D42', acc: '#123A5A', pivot: C.gold },
-      sutun: { main: '#F0E7D4', dark: '#9A8C72', acc: '#9A8C72' },
-      kanun: { main: '#BED3E2', dark: '#1C3352', acc: '#2A5C8A', accD: '#12304E' },
-      paragraf: { main: '#5C7A2C', dark: '#212E0C', acc: C.gold },
-      kilic: { main: '#1D4A86', dark: '#0A1C3C', acc: '#F1F3F5', hilt: C.gold },
-      kalem: { main: '#55306E', dark: '#21102E', acc: '#F4ECD6', ring: '#D9A93A' },
-    },
     ramp: [[0x6E, 0x38, 0x3A], [0xC8, 0x9A, 0x96], [0xF4, 0xE6, 0xE1]],
     edge: [0x6A, 0x3C, 0x3E], hi: [0xFF, 0xFF, 0xFF], tint: {},
     damar: { koyu: '150,70,80', acik: '255,246,242', k: 1.5 },   // pembe mermer damarları (veins)
@@ -117,15 +100,6 @@ const VIP_TEMA = {
   // Atlantis (v169 taslak): deniz renkleri. Parçalar: mercan, deniz camı turkuazı, sedef (inci beyazı), ıslak kum (LEX koyu), yosun yeşili, derin okyanus laciverti, deniz anemonu (macenta).
   // Kilitli taşlar yosunlu mermer (gri-yeşil, yeşil damar, alt kenarlarda yosun lekesi), semboller koyu deniz yeşili oyma. Sarı yok (altınla karışır), açık yeşil yok (taşla karışır).
   atlantis: {
-    pal: {
-      tokmak: { main: '#D2553C', dark: '#4E150A', acc: '#F4D27A' },
-      terazi: { main: '#2DB8B2', dark: '#0A4442', acc: '#0F3A55', pivot: C.gold },
-      sutun: { main: '#EEEBF4', dark: '#8A86A4', acc: '#8A86A4' },
-      kanun: { main: '#D6C6A2', dark: '#3A2E1A', acc: '#2A6C78', accD: '#123C44' },
-      paragraf: { main: '#2C7A48', dark: '#0B2C17', acc: C.gold },
-      kilic: { main: '#1A3E92', dark: '#081940', acc: '#F1F3F5', hilt: C.gold },
-      kalem: { main: '#A23D7A', dark: '#3C0F2C', acc: '#F4ECD6', ring: '#D9A93A' },
-    },
     ramp: [[0x3A, 0x52, 0x46], [0x9E, 0xB0, 0xA2], [0xE2, 0xE9, 0xE0]],
     edge: [0x30, 0x48, 0x3C], hi: [0xFF, 0xFF, 0xFF], tint: {},
     damar: { koyu: '50,92,66', acik: '240,250,240', k: 1.6 },   // yeşil damar
@@ -140,7 +114,7 @@ const VIP_TEMA = {
   },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
-if (VIP) for (const k in VIP.pal) Object.assign(PAL[k], VIP.pal[k]);
+// v170: VIP.pal kaldırıldı (sabit palet)
 // kilitli taş dış hattı (render.js cutEdge de kullanır)
 export const TAS_KENAR = VIP ? '#' + VIP.edge.map((v) => v.toString(16).padStart(2, '0')).join('') : '#7A7263';
 
@@ -636,7 +610,7 @@ export const COLORS = C;
 
 // ---------- Aktif (dusen) parca: sicak bronz ton + net bronz dis hat ----------
 const acache = new Map();
-const TINT = VIP ? VIP.tint : { kanun: 'rgba(196,112,34,0.42)', terazi: 'rgba(190,118,44,0.58)' };
+const TINT = {};   // v170: sabit palette düşen parçaya bronz ton binmez (eskiden klasikte kanun/terazi bronzlaşıyordu); her temada aynı görünüm
 export function activeSprite(type, rot, golden, s) {
   const key = type + '|' + (rot & 3) + '|' + (golden ? 1 : 0) + '|' + s;
   let o = acache.get(key); if (o) return o;
