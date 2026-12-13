@@ -414,7 +414,28 @@ const ALEV_GR_MAVI = [
 // Işık görselde sabit; burada her kesenin üstünde küçük sıcak hale, iki sinüs + yavaş sönme ile titrer (kare başına ~54 drawImage, gradyan yok).
 const mumG = radial(64, [[0, 'rgba(255,214,150,0.9)'], [0.35, 'rgba(255,170,90,0.32)'], [1, 'rgba(255,140,60,0)']]);
 const MUMF = VG && VG.mum ? VG.mum.map(() => [rnd(5, 9), rnd(0, TAU), rnd(11, 16), rnd(0, TAU), rnd(0.25, 0.6)]) : null;
-function mumlar() {
+// v182 göğe yükselen zerreler: rastgele bir mumdan doğan küçük altın kıvılcım ağır ağır yükselir, hafif sallanır, göğe karışırken söner
+let zer = [], zerBekle = 0;
+const zerS = radial(32, [[0, 'rgba(255,244,210,1)'], [0.22, 'rgba(255,196,110,0.85)'], [0.55, 'rgba(255,150,60,0.25)'], [1, 'rgba(255,130,40,0)']]);
+function zerreler(dt, q, ga) {
+  if (azHareket || !dt) return;
+  const N = AZ ? 12 : 22;
+  zerBekle -= dt;
+  if (zer.length < N && zerBekle <= 0) {
+    const [x, y, w] = VG.mum[(Math.random() * VG.mum.length) | 0];
+    zer.push({ u: (x + rnd(-0.2, 0.2) * w) / 1438, v: (y - w * 0.4) / 2576, hiz: rnd(0.010, 0.022), sw: rnd(0, TAU), sf: rnd(0.4, 0.9), r: rnd(1.2, 2.4), t: 0, omur: rnd(9, 16) });
+    zerBekle = rnd(0.15, 0.5);
+  }
+  for (let i = zer.length - 1; i >= 0; i--) {
+    const z = zer[i]; z.t += dt; z.v -= z.hiz * dt; z.u += Math.sin(T * z.sf + z.sw) * 0.0009 * dt;
+    const p = z.t / z.omur;
+    if (p >= 1 || z.v < 0.12) { zer.splice(i, 1); continue; }
+    const a = Math.min(1, z.t / 1.2) * (1 - p) * (0.6 + 0.4 * Math.sin(T * 3.1 + z.sw));
+    c.globalAlpha = ga * Math.min(1, a * 1.1); const R = z.r * q * 9;
+    c.drawImage(zerS, PX(z.u) - R, PY(z.v) - R, 2 * R, 2 * R);
+  }
+}
+function mumlar(dt) {
   const q = iw / 1438, ga = geceA;
   c.globalCompositeOperation = 'lighter';
   VG.mum.forEach(([x, y, w], i) => {
@@ -423,11 +444,12 @@ function mumlar() {
     const R = w * 1.25 * q, X = PX(x / 1438), Y = PY(y / 2576);
     c.drawImage(mumG, X - R, Y - R * 0.9, 2 * R, 2 * R);
   });
+  zerreler(dt, q, ga);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
 }
 function ates(dt) {
   if (geceA < 0.01 || MANGALSIZ) return;
-  if (VG && VG.mum) return mumlar();   // v178 Petra: mangal yok, kese mumları
+  if (VG && VG.mum) return mumlar(dt);   // v178 Petra: mangal yok, kese mumları
   const P = VG ? MANGAL[VG.mangal] : MANGAL[kisMi ? 'kis' : 'yaz'], S = iw / 1438, ga = geceA, lw = Math.max(0.9, iw * 0.0024) * (P.ol ? 0.6 : 1), hw = P.hw * S, ol = P.ol || 1, So = S * ol;
   const MV = P.renk === 'mavi', FG = MV ? fireM : fireG, AR = MV ? ALEV_MAVI : ALEV_RENK;   // v167 mavi kandil (Atlantis)
   const wind = azHareket ? 0 : Math.sin(T * 0.37) * 0.5 + Math.sin(T * 0.13 + 2) * 0.5;
