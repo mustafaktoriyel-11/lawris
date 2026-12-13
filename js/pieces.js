@@ -573,19 +573,27 @@ function yosun(cv, seed, s, dolu) {
 }
 // Renkli sprite'tan bir kez türetilen mermer kabartma: sembol oyulmuş, dış kenar net gri çizgi + iç pah
 function buildMarble(src, seed, s, type) {
+  // v198: pikseller işlemci tarafındaki tuvalde okunur/yazılır (willReadFrequently: ekran kartından geri okuma yok; J8'de 'ısıtma' 667 ms),
+  // sonuç normal tuvale kopyalanır (çizimi hızlı kalsın)
   const w = src.width, h = src.height, out = mk(w, h), x = out.getContext('2d');
-  x.drawImage(src, 0, 0);
-  const img = x.getImageData(0, 0, w, h), a = img.data, N = w * h;
+  const cpu = mk(w, h), xc = cpu.getContext('2d', { willReadFrequently: true });
+  xc.drawImage(src, 0, 0);
+  const img = xc.getImageData(0, 0, w, h), a = img.data, N = w * h;
   const t = Math.max(1, s * 0.055), R = Math.ceil(t * 2) + 2;
   const op = (px, py) => px >= 0 && py >= 0 && px < w && py < h && a[(py * w + px) * 4 + 3] > 127;
   const dist = new Float32Array(N), lum = new Float32Array(N);
   const hist = new Uint32Array(256); let cnt = 0;
+  // v198: saydam piksel sayısının toplam alan tablosu: penceresinde saydam piksel olmayan (kenardan uzak) pikselde tarama atlanır, sonuç aynı (d = R + 1)
+  // komşular uzaklığa göre sıralı (dx, dy, uzaklık); eşit uzaklıkta hangisi önce gelirse gelsin d aynı
+  const OFS = []; { const L0 = []; for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) { const q = Math.sqrt(dx * dx + dy * dy); if (q < R + 1) L0.push([dx, dy, q]); } L0.sort((p, q) => p[2] - q[2]); for (const e of L0) OFS.push(e[0], e[1], e[2]); }
+  const W1 = w + 1, sat = new Int32Array(W1 * (h + 1));
+  for (let py = 0; py < h; py++) { let row = 0; for (let px = 0; px < w; px++) { row += a[(py * w + px) * 4 + 3] > 127 ? 0 : 1; sat[(py + 1) * W1 + px + 1] = sat[py * W1 + px + 1] + row; } }
   for (let py = 0; py < h; py++) for (let px = 0; px < w; px++) {
     const i = py * w + px; if (a[i * 4 + 3] < 8) continue;
     let d = R + 1;
-    for (let dy = -R; dy <= R; dy++) for (let dx = -R; dx <= R; dx++) {
-      if (!op(px + dx, py + dy)) { const q = Math.sqrt(dx * dx + dy * dy); if (q < d) d = q; }
-    }
+    const ic = px - R >= 0 && py - R >= 0 && px + R < w && py + R < h;
+    if (ic && sat[(py + R + 1) * W1 + px + R + 1] - sat[(py - R) * W1 + px + R + 1] - sat[(py + R + 1) * W1 + px - R] + sat[(py - R) * W1 + px - R] === 0) d = R + 1;
+    else for (let k = 0; k < OFS.length; k += 3) { if (!op(px + OFS[k], py + OFS[k + 1])) { d = OFS[k + 2]; break; } }   // yakından uzağa: ilk saydam = en kısa
     dist[i] = d;
     const L = 0.3 * a[i * 4] + 0.59 * a[i * 4 + 1] + 0.11 * a[i * 4 + 2]; lum[i] = L;
     if (d > t * 2 + 1) { hist[L | 0]++; cnt++; }
@@ -634,7 +642,7 @@ function buildMarble(src, seed, s, type) {
     else if (d <= t + 2.4) { r *= 0.96; g *= 0.96; b *= 0.96; }
     a[o] = r; a[o + 1] = g; a[o + 2] = b;
   }
-  x.putImageData(img, 0, 0);
+  xc.putImageData(img, 0, 0); x.drawImage(cpu, 0, 0);
   if (VIP && VIP.veins === false) return out;
   const vn = mk(w, h); veins(vn, seed, s);
   if (YOSUN) yosun(vn, seed, s, (px, py) => op(px, py));

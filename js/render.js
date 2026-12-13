@@ -245,8 +245,9 @@ export class Renderer {
   // eskiden her tür/yön ilk kez yerleşince o karede üretiliyordu (Deneme raporu: 'kilit' kareleri).
   _isit(s) {
     const is = []; for (const t of TYPES) for (let r = 0; r < (t === 'kanun' ? 1 : 4); r++) is.push([t, r]);
-    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 150);
-    const adim = () => { if (this.s !== s || !is.length) return; const [t, r] = is.shift(); const t0 = performance.now(); try { getMarbleSprite(t, r, s); } catch (_) { /* yoksay */ } if (window.__lsOlay && performance.now() - t0 > 30) window.__lsOlay('ısıtma'); bos(adim); };
+    // v198: zorlamalı zaman aşımı yok: yalnız gerçek boş anda ve en az 12 ms boş süre varsa (J8'de oyun ortasında 'ısıtma' 667 ms takılma)
+    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f) : (f) => setTimeout(f, 150);
+    const adim = (dl) => { if (this.s !== s || !is.length) return; if (dl && dl.timeRemaining && dl.timeRemaining() < 12 && !dl.didTimeout) { bos(adim); return; } const [t, r] = is.shift(); const t0 = performance.now(); try { getMarbleSprite(t, r, s); } catch (_) { /* yoksay */ } if (window.__lsOlay && performance.now() - t0 > 30) window.__lsOlay('ısıtma'); bos(adim); };
     bos(adim);
   }
   _shadowLayers(board, s) {
