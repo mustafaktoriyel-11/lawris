@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (13 Aralık 2026, 21:10)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v189** (yayında, Petra satışta; APK hâlâ v177; **v177 APK 13 Ara ~12:45** (Atlantis + sabit palet); eski: **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v189** (yayında, Petra satışta; **v189 APK 13 Ara 21:13**, run 49145256363; **v177 APK 13 Ara ~12:45** (Atlantis + sabit palet); eski: **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
@@ -14,7 +14,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 
 ## YENİ SOHBETTE İLK İŞ (13 Ara 21:10)
 1. Bu dosyayı ve `TEMA-REHBERI.md`'yi oku (rehbere Petra dersleri eklendi: §8c, menü kompozisyonu, maskot, katman değerleri).
-2. **Durum:** Petra bitti, web'de **v189**, Vestiarium'da ◎300. Son APK **v177** (Atlantis); v178–v189 APK'da yok. Kullanıcı "APK'yı boşver" dedi; "derle" denince derle.
+2. **Durum:** Petra bitti, web'de **v189**, Vestiarium'da ◎300. **v189 APK derlendi (13 Ara 21:13, run 49145256363)**: Petra + maskot kürsünün önünde + zerreler; kullanıcı telefonda deneyecek.
 3. **Bekleyen:** kullanıcı Petra'yı telefonda deneyecek; geri bildirim gelirse önce onu yap. `#mmPtr` Deneme düğmesi kaldır denirse sil. **Efes menü görseli** de "yapı küçük/uzak, üstte boş gök" sorunu taşıyor (kullanıcı "Efes de uyumsuz" dedi) → Petra'daki gibi "much larger and closer" tarifiyle yeniden çizdirilebilir (öneri, karar yok).
 4. **Para tarafı (kullanıcıyla konuşuldu):** MF Odak'ın kapalı testi ~20 Aralık'ta 14 günü dolduruyor (odak deposu `PLAY-DEVIR.md`). Lex Stack'i de kapalı teste koymak önerildi; AdMob + Play Faturalandırma bağlantısı hâlâ yok (Vestiarium satışları gerçek parayla değil).
 5. Sıradaki tema (kullanıcı seçecek): Alexandria, Pompeii, Barcino/Olisipo, Londinium, Lutetia, Caelum, Sakura, Hades, Saturnalia. Petra'dan çıkan sırayı kullan: karar soruları → Gemini (yapı BÜYÜK ve YAKIN, iki yanda gök) → telefon oranında menüde yan yana seçim → yüz/webp → gece canlı öğeler → taş (açık) / çerçeve (orta-koyu) / arayüz (koyu-nötr, diğer temalarla yan yana) → müzik A/B kulak testi → satış + tarama.
