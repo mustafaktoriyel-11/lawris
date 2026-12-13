@@ -54,6 +54,7 @@ const VIP_GORSEL = {
   constantinopolis: { onek: 'ays', boyut: '170% auto', konum: '50% 44%' },   // küçük resimde Ayasofya'nın kubbesi
   ephesus: { onek: 'efs', boyut: '170% auto', konum: '50% 50%' },   // Celsus cephesi
   atlantis: { onek: 'atl', boyut: '170% auto', konum: '50% 50%' },   // deniz kabuğu kapı
+  petra: { onek: 'ptr', boyut: '170% auto', konum: '50% 46%' },   // dağa oyulmuş Manastır
 };
 function onYukle(id) {
   const g = VIP_GORSEL[id], K = g ? ['', '-uzak', '-gece', '-gece-uzak'].map((e) => 'img/menu-' + g.onek + e + '.webp') : [];
