@@ -114,6 +114,9 @@ Kullanıcı: `TEMA-REHBERI.md` §9'daki **aday temaların hepsi yapılacak**. S�
 3. Kapatılan konular (tekrar açma): mekânları bölüm/level yapmak (kullanıcı: oyun yeterince dallandı; Liberati zaten ilerleme veriyor); kanun yolları ve çabukluk katsayısı (HIZ_K 2) olduğu gibi kalır.
 4. Küçük bekleyenler: `deneme.js` rapor 6000 karakteri aşınca eski "ayrıntılı" oyunları haber vermeden atıyor (başlık "son 6" diyor, 4 gösteriyor) → başlıkta atılanları belirt. #20'deki 30 fps düşüşü büyük ihtimalle 17–24 ms hızlarla ilgili; v129'da oraya geç varılıyor, öncelik düştü.
 
+## v164 (13 Ara 10:20, web) — tema tempo çarpanı yalnız menüde
+- Kullanıcı: "Oyunun akışı bu şekilde işliyor" → `MUZIK[id].tempo` artık yalnız menüde (`tempoK`); oyunda her tema klasikle aynı hız akışı (124 BPM + 3/seviye + gerilim). Kural: tema müziği oyunun hız düzenini değiştirmez.
+
 ## v163 (13 Ara 10:20, web) — Constantinopolis kilitli taş tonu
 - Kullanıcı sordu: Constantinopolis'te de aynı sorun var mı? Evet: altın oyma tonu kobalt çinide gri leke veriyordu (tokmağın başı, kılıcın kabzası, §). `VIP_TEMA.constantinopolis.oyma`: `altin: false`, `golge: 'rgba(30,52,120,0.26)'` → semboller tek tonda kobalt. Klasikte altın oluklar bilinçli (gri mermerde yaldız), dokunulmadı.
 - Kural (TEMA-REHBERI'ne): her VIP temada `oyma.altin: false` başlangıç değeri; altın oyma yalnız taş malzemesi altına uyuyorsa.

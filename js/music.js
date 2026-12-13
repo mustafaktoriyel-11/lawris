@@ -40,7 +40,7 @@ const MUZIK = {
     dizi: [2, 3, 6, 7, 9, 10, 0], pc: { 4: 3, 5: 6, 11: 10, 1: 0, 8: 7 }, ch: { Dm: 'D', C: 'Cm', G: 'Gm', A: 'Eb', Bb: 'Gm' },
     sira: [1, 0, 2, 3], sus: true, carpma: true, kanun: true, darbuka: true, ison: 146.83,
   },
-  // v160 Ephesus: Re İon (majör: Re Mi Fa# Sol La Si Do#), aydınlık ve sakin; Dm-C-G-Dm -> D-A(7)-G-D. Süsleme yok, biraz yavaş (tempo).
+  // v160 Ephesus: Re İon (majör: Re Mi Fa# Sol La Si Do#), aydınlık ve sakin; Dm-C-G-Dm -> D-A(7)-G-D. Süsleme yok; tempo yalnız menüde biraz yavaş.
   ephesus: {
     dizi: [2, 4, 6, 7, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1 }, ch: { Dm: 'D', C: 'A', Eb: 'Em', Bb: 'G' },
     sira: [0, 1, 2, 3], tempo: 0.94, ison: 0,
@@ -721,7 +721,7 @@ function applyLevel(t) {
   return true;
 }
 
-const tempoK = () => (bpmOf(curLevel) / BASE_BPM) * (1 + 0.06 * tens) * (mode === 'menu' ? 0.85 : 1) * ((MZ && MZ.tempo) || 1);   // tehlike: +%0..6 tempo (yumuşak)
+const tempoK = () => (bpmOf(curLevel) / BASE_BPM) * (1 + 0.06 * tens) * (mode === 'menu' ? 0.85 * ((MZ && MZ.tempo) || 1) : 1);   // tema tempo çarpanı yalnız menüde (v164: oyunun hız akışı her temada aynı); tehlike: +%0..6 tempo (yumuşak)
 const stepDur = () => 60 / (BASE_BPM * tempoK()) / 4;
 
 // Menü genlik yayı: büyük yay (ARC, doğrusal ara değer) x 4 ölçülük cümle nefesi (ortada hafif kabarır, sonda yumuşar) x vuruş vurgusu

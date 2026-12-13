@@ -102,3 +102,5 @@
 - **Saturnalia** (mevsimsel, aralık) — mumlar, ziyafet, hediye; Yılbaşı temasının yerine düşünülebilir.
 
 **Kilitli taş sembol tonu (v162–163):** `buildMarble` klasikte oyuklara altın ton katar; renkli malzemede (pembe mermer, kobalt çini) bu bazı sembolleri (tokmak başı, kılıç kabzası, §, kalem tüyü) ayrı renkte leke gibi gösterir. Yeni temada `oyma: { altin: false }` ile başla; `kenarIsik` (kenar parlak bandı) ve `golge` (düz taş gölgesi) malzemenin rengine çekilsin.
+
+**Müzik hızı (v164, kullanıcı kuralı):** tema müziği oyundaki hız akışını (seviye başına tempo, gerilim itişi) değiştirmez; `MUZIK[id].tempo` yalnız menüyü yavaşlatır.
