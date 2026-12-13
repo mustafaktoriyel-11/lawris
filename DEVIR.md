@@ -19,6 +19,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 4. **Sıradaki büyük iş:** yeni tema (TEMA-REHBERI §9 adayları: Petra, Alexandria, Pompeii, Barcino/Olisipo, Londinium, Lutetia, Caelum, Sakura, Hades, Saturnalia). Hangisi olduğunu kullanıcıya sor. Atlantis'teki gibi ilerle: karar soruları (orta yapı, gece ışığı, taş, çerçeve) → Gemini gündüz (2 seçenek) + gece → hiza/yüz/webp → menucanli → taş + çerçeve + zemin → arayüz (**diğer temalara benzemesin**, kullanıcı için önemli) → müzik (kulak testi) → satış → tarama → web → "derle" denince APK.
 5. **Gönderme kuralı:** biten değişiklik sormadan web'e (kullanıcı 13 Ara 11:01 yeniden teyit etti); APK yalnız "derle / APK'ya gönder" denince. Süren derleme varken push yok. (Bu oturumda oto mod ilk push'u bir kez engelledi; kullanıcı izin verince sorun çıkmadı.)
 
+## Petra başladı (13 Ara 18:10)
+- **Atlantis onaylandı** (kullanıcı v177 APK'da denedi: "sorun yok"). `#mmAtl` Deneme düğmesi şimdilik duruyor (kaldır denmedi).
+- **Petra kararları (kullanıcı):** orta yapı iki ayrı görsel, seçim ikisi görülünce: (A) Hazine / Al-Khazneh (Siq ağzında), (B) Manastır / Ad-Deir. Gece: **Petra by Night** — yerde kese kâğıdı mumlar (görselde sönük çizilir, alev/ışık kodla canlı), yıldızlı çöl göğü, **ay yok**. Taş: **katmanlı kumtaşı** (kızıl/mor/aşı bantlar; Efes'in pembe mermerinden ayrışmalı, `oyma.altin: false` ile başla). Çerçeve: Nebati basamaklı mazgallar + kayaya oyulmuş sütunlar (yeni `desen`). Arayüz: **bakır + kızıl toprak** (dövme bakır levha, koyu aşı boyası pencereler). Fiyat sorulmadı, varsayılan ◎300.
+- Referans: klasik `img/menu-tapinak.webp` → jpg kullanıcıya verildi; Gemini tarifleri (gündüz A, gündüz B, gece) sohbette. Kaynaklar `/home/claude/test/petra/kaynak/`.
+
 ## 13 Ara oturum özeti (10:40–12:50): Atlantis teması baştan sona (v167–v177)
 - **Efes onaylandı** (kullanıcı v166 APK'da denedi: "sorun yok").
 - **Atlantis kararları:** orta yapı Neptün sarayı (dev deniz kabuğu kapı, sedef kubbeler; tholos seçeneği elendi), gece ışıldayan denizanaları + mavi alevli kandiller (ay yok), taş yosunlu mermer, çerçeve mercan + istiridye + dalga frizi, arayüz **sedef** (mavi/yeşil/turkuaz diğer temalarda var), müzik Re Lidya + harp + su sesi, fiyat ◎300 ("fiyatlar sonra değişecek").
