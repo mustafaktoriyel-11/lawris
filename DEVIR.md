@@ -1,4 +1,4 @@
-# Lex Stack — Devir notu (12 Aralık 2026, 20:55)
+# Lex Stack — Devir notu (13 Aralık 2026, 03:20)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v129** (yayında; v129 APK 12 Ara 22:59, 804f150; son APK v126, 12 Ara 20:20, 1076a44; v127'nin APK'sı yok). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
 
@@ -65,7 +65,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   - **Üst şerit (v61):** bronz levha (`--plate`, telefonda tek levha + oyma ayraçlar; rails/geniş düzende her kutu ayrı levha), oyma etiketler, Talik/Sıradaki içe göçük taş yuvalar (kesik çizgi kaldırıldı), HUD düğmeleri küçük bronz sikke. v62: telefonda Sıradaki 2./3. yuvalar yan yana 24 px (≤400 px'te 21 px).
   - **Bronz–zemin uyumu (v61):** bronz sıcak zeminlerde (Tabularium, Senato, Kapitol, Satürn) karışıyordu → bu zeminler gölgede/az doygun tonlara çekildi, levha ve sikkelerin kenarı parlatıldı (`--rim` #d3a852) ve dış koyu halka kalınlaştı. Satürn (Günlük Dava/Liberati) zemini gündüz arduvaz mavisi `#1C2430`, gece lacivert `#10152A` (`theme.js` EXTRA_NIGHT, `__lsSaat() === 'gece'`).
 
-## İLK İŞ (yeni oturum) — 12 Ara 23:15 güncel
+## İLK İŞ (yeni oturum) — 13 Ara 03:20 güncel
+1. **Constantinopolis tamamlandı (kullanıcı: "tema artık tamam gibi")**, web'de v154: Vestiarium'da ◎300, Ayasofya menüsü (gündüz/gece, yüz taşındı, tek dilli canlı meşale), çini parçalar/çerçeve/pencereler/lacivert zemin, Hicaz menü+oyun müziği, yıldız kayması (tüm temalar). Ayrıntı v130–v154 bölümlerinde.
+2. **APK:** son APK v136 (13 Ara ~01:11). v137–v154 web'de, APK'ya girmedi; kullanıcı "derle" deyince toplu derlenecek. J8'de denenecekler: v140 (kilit takılması), v133 açılış (A düşüşü), tema.
+3. **Bekleyenler:** § sembolü dönsün mü (kullanıcı sonra karar verecek); A35'teki 0,6–0,8 sn takılma (yeni rapor işaretleriyle) ve Yüksek grafikte sahneRengi 0,3 sn; Karakterler sekmesi (öneri: Liberati'de kurtarılanlar kazanılır, satılmaz; tam boy 2B boyama, yol arkadaşı rolü = aslan/kedi konuşmaları); AdMob + Play Faturalandırma bağlantısı (paketler/reklam "Yakında").
+4. Çalışma düzeni: kullanıcı talimatı (13 Ara 01:15) → istenen değişiklik bitince sormadan web'e gönder; APK yalnız "derle" ile; derleme sürerken push yok.
+
+## Önceki İLK İŞ (12 Ara 23:15) — 12 Ara 23:15 güncel
 1. **VIP tema altyapısı (kullanıcı onayladı, yeni oturumda başlanacak).** Satın alınan temalar = kişiselleştirme; oyun teması birebir olmak zorunda değil. Karar verilen yön:
    - **İçerik:** "Roma'nın izinde şehirler" (bugünkü şehir + Roma adı, kartta ikisi: *Constantinopolis · İstanbul*, *Londinium · Londra*, *Barcino · Barselona*, *Olisipo · Lizbon*, *Ephesus · Efes*, *Lutetia · Paris*) + evrensel temalar (Yıldızlı gök: gezegenler Roma tanrı adları; Sular altındaki Roma; Sakura bahçesi; Mısır/Nil). Brezilya'ya evrensel tema (Rio zorlanmasın). Uzak dur: neon/siberpunk/çizgi film. İlk set önerisi: Constantinopolis, Londinium, Barcino, Yıldızlı gök.
    - **Her temada sabit:** önde mermer kürsü (menuyigin blokları), iki yanda Iustitia + magistrat heykeli (kullanıcı yüzü kompoziti), üstte logo için boş gök; gündüz + gece görseli. Telif: Eyfel gece ışıklandırması, Kurtarıcı İsa gibi görsel hakkı talep edilen yapılar satıştan önce tek tek kontrol (antik yapılarda sorun yok).
