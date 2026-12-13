@@ -52,8 +52,21 @@ const MUZIK = {
     dizi: [2, 4, 6, 8, 9, 11, 1], pc: { 3: 4, 10: 11, 5: 6, 0: 1, 7: 8 }, ch: { Dm: 'D', C: 'A', G: 'E', Eb: 'Bm', Bb: 'Bm' },
     sira: [0, 1, 2, 3], tempo: 0.94, ison: 0, menuDavul: false, menuFlut: false, su: true, yanki: 0.52,
   },
+  // v187 Petra (kulak testi A): Re Kürdi (Frig: Re Mib Fa Sol La Sib Do), Nebati/Arap çölü; Hicaz'ın artık ikilisi yok (Constantinopolis'ten ayrı).
+  // Akorlar Dm / C / Gm, cevap sonu Eb -> Dm (bII-i, Kürdi kalışı). Flütte ney gibi kayarak giriş + titreşim; pes ison; menüde hafif çerçeve davulu; çöl rüzgârı.
+  petra: {
+    dizi: [2, 3, 5, 7, 9, 10, 0], pc: { 4: 3, 11: 10, 6: 5, 1: 0 }, ch: { G: 'Gm', A: 'Eb', D: 'Dm' },
+    sira: [0, 1, 2, 3], tempo: 0.9, ison: 146.83, sus: true, ruzgar: true, yanki: 0.42,
+  },
+  // v187 Petra (kulak testi B, ?muz=b): Re Buselik (doğal minör: Re Mi Fa Sol La Sib Do), sakin ve hüzünlü; menüde davul ve flüt yok, ezgi harpte; çöl rüzgârı.
+  petraB: {
+    dizi: [2, 4, 5, 7, 9, 10, 0], pc: { 3: 4, 11: 10, 6: 5, 1: 0 }, ch: { G: 'Gm', A: 'C', D: 'Dm', Eb: 'Bb' },
+    sira: [0, 1, 2, 3], tempo: 0.88, ison: 0, menuDavul: false, menuFlut: false, ruzgar: true, yanki: 0.45,
+  },
 };
-const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
+const MZ = (() => { try {
+  const v = window.__lsVip; if (v === 'petra' && /[?&]muz=b/.test(location.search)) return MUZIK.petraB;   // kulak testi: B adayı
+  return MUZIK[v] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
 const CPL = () => VIP_MUZ && mode === 'menu';
 const ustBasamak = (m) => { for (let k = 1; k <= 4; k++) if (MZ.dizi.includes(((m + k) % 12 + 12) % 12)) return m + k; return m + 2; };
@@ -360,6 +373,21 @@ function newSession(target, inDur) {
     lfo.connect(lg); lg.connect(g.gain); lfo2.connect(lg2); lg2.connect(lp.frequency);
     src.connect(lp); lp.connect(g); g.connect(fade);
     src.start(t); lfo.start(t); lfo2.start(t); isonNodes.push(src, lfo, lfo2);
+  }
+  // v187 Petra menüsü: çöl rüzgârı (kayalıklarda uğuldayan esinti): bant geçiren gürültü, merkez frekansı ve şiddeti çok yavaş dolaşır; sol/sağ ayrı
+  if (VIP_MUZ && MZ.ruzgar && mode === 'menu' && !SESSIZ.has('ruzgar')) {
+    const sr = ctx.sampleRate, nb = ctx.createBuffer(2, sr * 5, sr);
+    for (let ch = 0; ch < 2; ch++) { const d = nb.getChannelData(ch); let b = 0; for (let i = 0; i < d.length; i++) { b = b * 0.6 + (Math.random() * 2 - 1) * 0.4; d[i] = b; } }
+    const src = ctx.createBufferSource(); src.buffer = nb; src.loop = true;
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 520; bp.Q.value = 3.2;
+    const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1400;
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.022, t + 4);
+    const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.061; lg.gain.value = 0.016;   // esinti kabarır, diner (~16 sn)
+    const lfo2 = ctx.createOscillator(), lg2 = ctx.createGain(); lfo2.frequency.value = 0.037; lg2.gain.value = 260;   // uğultunun perdesi yavaşça dolaşır
+    const lfo3 = ctx.createOscillator(), lg3 = ctx.createGain(); lfo3.frequency.value = 0.13; lg3.gain.value = 70;
+    lfo.connect(lg); lg.connect(g.gain); lfo2.connect(lg2); lg2.connect(bp.frequency); lfo3.connect(lg3); lg3.connect(bp.frequency);
+    src.connect(bp); bp.connect(lp); lp.connect(g); g.connect(fade);
+    src.start(t); lfo.start(t); lfo2.start(t); lfo3.start(t); isonNodes.push(src, lfo, lfo2, lfo3);
   }
   bassNodes.push(rpk, rhs, recBus);
   setTimeout(() => {
