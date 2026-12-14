@@ -319,7 +319,7 @@ function gameLine(g, i) {
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.kt) s += (window.__lsHudTest ? ' | ÜST BİLGİ/EFEKT TESTİ: ' : window.__lsArkaTest ? ' | ARKA PLAN TESTİ: ' : ' | KARE TESTİ: ') + Object.entries(g.kt).map(([k, v]) => `${k}${/^\d+$/.test(k) ? ' kare' : ''} ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)${v[2] != null ? `, 50ms+ ${v[2]}` : ''}`).join(', ');
-  if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? ' çizim 30' : ''}`;
+  if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? (g.pf.k30 ? ' çizim 30 (60 taşınamadı)' : ' çizim 60') : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
   if (g.uh) s += ' | yığına göre 0-5/6-11/12+: ' + g.uh.map((v) => `${v[0]}/${v[1]}`).join(', ');

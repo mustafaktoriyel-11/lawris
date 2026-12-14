@@ -719,9 +719,11 @@ const KARE_Q = new URLSearchParams(location.search).get('kare');
 // (oyunda ~3 sn'lik pencerede karelerin %35'inden çoğu kaçarsa) oturumun geri kalanında 30'a döner (window.__lsKare30).
 const kare60 = { n: 0, kac: 0 };
 // v219: J8 raporu (14:55): 60 karede taşınamadı (100 ms+ kare 36 → 93, p5 15 fps) → Orta grafikte yine 30 kare (v197 davranışı)
-const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk);
+// v230: aslan düzeltmesinden (v228) sonra J8 kare testi: 60 karede 100 ms+ 1,9/dk, 30'da 2,1/dk, ort. 59 fps → Orta grafikte de 60;
+// oyunda taşınamazsa kareIzle oturum boyu 30'a düşürür.
+const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk && !!window.__lsKare30);
 function kareIzle(dt) {
-  if (true || KARE_Q || !window.__lsGrafikDusuk || window.__lsKare30 || dt >= 100) return;   // v219: kapalı (60 kare denemesi geri alındı)
+  if (KARE_Q || window.__lsKareTest || !window.__lsGrafikDusuk || window.__lsKare30 || dt >= 100) return;   // v230: yeniden açık
   kare60.n++; if (dt > 24) kare60.kac++;
   if (kare60.n >= 180) {
     if (kare60.kac / kare60.n > 0.35) { window.__lsKare30 = true; if (window.__lsOlay) window.__lsOlay('kare30'); }

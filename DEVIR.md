@@ -2,6 +2,11 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v230 (15 Ara ~01:05) — J8'de de 60 kare
+- **J8 kare testi (00:54, v229):** 30 kare 3:45 → 100 ms+ 8 (2,1/dk), 50 ms+ 23; 60 kare 4:17 → 100 ms+ 8 (1,9/dk), 50 ms+ 38. Ort. 59 fps, p5 59. → 60 kare taşınıyor.
+- `main.js`: `KARE30()` Orta grafikte yalnız `window.__lsKare30` ise (varsayılan 60); `kareIzle` yeniden açık (oyunda 180 karelik pencerede %35'ten çoğu > 24 ms → oturum boyu 30). Rapor: `çizim 60` / `çizim 30 (60 taşınamadı)`. Benzetim: Düşük grafikte 5 sn'de 300 çizim.
+- Sıradaki (sırayla, ölçerek): silmede sarsıntı + ışık süpürmesi (v208'de 2 GB'de kapatıldı), mekân geçiş efekti (v201), tomar makarası (v228). Kalan tek belirgin takılma: oyun başı `ucus` (~500 ms).
+
 ## v229 (15 Ara ~00:45) — J8 SONUCU + 60 kare testi
 - **J8 v228 raporu (00:31):** ort. **58 fps, p5 59 fps**, 50 ms+ kare **65** (önce 1300–1800), 100 ms+ 14 / 6:18 = **2,2/dk** (2'si oyun başı `ucus` 450/635). Kalan: sil1 mekân x5, kilit x3, sil1 aşama x2, sil1 x1 (383). **J8'in asıl sorunu çözüldü: görünmeyen aslan animasyonları.** Kullanıcı: "Sonuçlar inanılmaz!"
 - Kullanıcı sorusu: J8 için yapılan görsel kısıtlamalar (Orta grafikte 30 kare v197, silmede sarsıntı/ışık yok v208, mekân geçiş efekti yok v201, tomar makarasız v228) hâlâ gerekli mi? Sırayla ölçerek geri açılacak; önce 60 kare.
