@@ -2,6 +2,12 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v227 (15 Ara ~00:05) — üst çubuk kendi katmanında (son deneme)
+- **J8 v226 raporu (23:52, normal otomatik oyun):** 33 uzun / 8:39 = **3,8/dk** (önce 4,3–5,8). **maskot takılması 0** (aslan düzeltmesi tuttu). Kalanlar silme anı: sil1 aşama x10, sil1 x6, sil1 mekân x6, sil2 aşama x4; toz x2 (oyun başı 618).
+- Kullanıcıyla anlaşma: bu **son deneme**; tutmazsa J8 işi biter, yayına hazırlığa geçilir. Efektler kayda değer pay göstermezse tahtaya/efektlere dokunulmaz (kullanıcı kararı).
+- **Değişiklik:** `#hud { will-change: transform; contain: layout paint; }`. Benzetim (`hudboya.py`): silmede skor/aşama yazısı değişince boyanan alan **411×846 kök katman → 393×54 çubuk katmanı**. Kök katman 2 sn'de 3 boyama (#app :has() stil yeniden hesaplaması, küçük).
+- Doğrulama: normal "Otomatik oyun", hedef ≈ 1/dk (v225 hudsuz 0,9/dk).
+
 ## v226 (14 Ara ~23:45) — ASIL SEBEP BULUNDU: oyunda görünmeyen aslanın animasyonları
 - **J8 üst bilgi/efekt testi (23:28, v225):** normal **5,8/dk**, hudsuz **0,9/dk**, efektsiz 2,7/dk → üst bilgi gizlenince takılmaların ~%85'i gidiyor.
 - **Sebep (benzetim, `/home/claude/test/j8/hudboya.py`, Chrome izleme: Paint + invalidationTracking):** `index.html` `#aslan-css`: `#mf-aslan` (ve cübbe/liberator) **sembolünün içindeki** CSS animasyonları (`ls-br` nefes, `ls-kuyruk`, `ls-goz`, `ls-hale`) oyunda aslan görünmezken de çalışıyor; her karede bütün `<use>` kopyaları "SVG changed" (2 sn'de ~40 bin geçersizleme) → **sayfanın kök katmanı (#document, üst çubuk dahil) her karede yeniden boyanıyordu: 2 sn'de 121 boyama.** Üst çubuk gizlenince J8'de bu boyama ucuzluyordu.

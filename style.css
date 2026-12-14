@@ -3,6 +3,9 @@ html, body { margin: 0; height: 100%; background: var(--bg, #1B2340); color: #F3
 body { overflow: hidden; user-select: none; -webkit-user-select: none; }
 #app { height: 100vh; height: 100dvh; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; padding: env(safe-area-inset-top) 8px env(safe-area-inset-bottom); }
 #hud { display: flex; gap: 5px; align-items: stretch; padding: 4px 0; position: relative; height: 48px; }
+/* v227: üst çubuk kendi katmanında: skor/aşama yazısı değişince yalnız çubuk boyanır, sayfanın kök katmanı değil
+   (J8: çubuk gizlenince takılmalar 5,8 → 0,9/dk; değişen yazı kök katmanı yeniden boyatıyordu) */
+#hud { will-change: transform; contain: layout paint; }
 .box { flex: 1; background: var(--panel, #253058); border: 1px solid #8C6F12; border-radius: 6px; padding: 2px 7px; display: flex; flex-direction: column; justify-content: center; min-width: 0; }
 .box b { font-size: 1.05rem; color: #C9A227; line-height: 1.1; }
 .lbl { font-size: .58rem; color: #F3EBD3; opacity: .85; }
