@@ -772,6 +772,11 @@ function frame(t) {
     const md = Math.floor(playMs / 45000) % 2 ? 'arkasız' : 'normal';
     if (window.__lsKtMod !== md) { oyunKapat(md === 'arkasız' ? ['cerceve', 'sahne', 'golge', 'izgara'] : []); window.__lsKtMod = md; }
   }
+  // v225 üst bilgi / efekt testi: 45 sn'de bir normal → hudsuz (üst çubuk gizli) → efektsiz (silme imzası/ışığı/sarsıntı yok)
+  if (window.__lsHudTest && state === 'play') {
+    const md = ['normal', 'hudsuz', 'efektsiz'][Math.floor(playMs / 45000) % 3];
+    if (window.__lsKtMod !== md) { oyunKapat(md === 'hudsuz' ? ['hud'] : md === 'efektsiz' ? ['silme', 'parlama'] : []); window.__lsKtMod = md; }
+  }
   if ((KARE30() || kt) && t - cizMs < (kt === 15 ? 61 : 28)) { requestAnimationFrame(frame); return; }
   cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }

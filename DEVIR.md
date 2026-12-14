@@ -2,6 +2,10 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v225 (14 Ara ~23:20) — arka plan testi sonucu + üst bilgi/efekt testi
+- **J8 arka plan testi (23:09, v224):** arkasız 4,3/dk, normal 5,1/dk → arka plan (çerçeve/mekân/gölge/ızgara) yalnız ~%15. Olay takılmaları yalnız taşlar çizilirken de sürüyor. Teşhiste (0,7/dk) tahtayla birlikte **#hud da gizliydi** → kalan şüpheliler: DOM (üst çubuk skor/mekân adı, bildirim, aslan tomarı) ve silme efektleri.
+- **Üst bilgi/efekt testi** (Deneme: "Otomatik oyun (üst bilgi/efekt testi)", `window.__lsHudTest`): 45 sn'de bir normal → hudsuz (`ok-hud`: #hud, #toast, .pop gizli) → efektsiz (`silme`,`parlama`: imza, ışık, sarsıntı, #flash yok). Rapor `ÜST BİLGİ/EFEKT TESTİ: normal …, hudsuz …, efektsiz …`.
+
 ## v224 (14 Ara ~23:00) — kare testi sonucu + arka plan testi
 - **J8 kare testi (22:42, v223):** 15 kare 4,1/dk, 30 kare 5,3/dk → çizim sayısını yarıya indirmek yalnız ~%20 → **sunum sayısı hipotezi büyük ölçüde yanlış.** Uzun karelerin ~hepsi **olay anında**: sil1 x9 (267, %0), sil1 mekân x7, sil1 aşama x7, kilit x6 (%0), maskot x4, ucus x2 (535); olaysız yalnız x1. Kullanıcı gözlemiyle uyumlu: sorun **yerleşme/silmede durağan katmanın yeniden kurulması** (ve silme animasyonunda doğrudan çizim).
 - **Arka plan testi** (Deneme: "Otomatik oyun (arka plan testi)", `window.__lsArkaTest`, `main.js` frame): 45 sn'de bir normal ⇄ arkasız (`oyunKapat(['cerceve','sahne','golge','izgara'])`, yalnız taşlar + parça). Rapor `ARKA PLAN TESTİ: arkasız … (x/dk), normal …`. Arkasızda olay takılmaları belirgin düşerse → arka planı (çerçeve + mekân + ızgara) ayrı önbellek tuvaline al, yeniden kurulumda tek kopya. Düşmezse → taş çizimi (drawCell, ~100 sprite) suçlu → yerleşen taşları artımlı ekle / silmede yalnız kayan bölgeyi kur.

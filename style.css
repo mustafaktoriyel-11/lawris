@@ -1404,6 +1404,7 @@ html.ok-silme #bonus { display: none; }
 /* v104 performans testi (?oyunkapat= / ?olcum=1): dış zemin düz renk, üst şerit gizli, Hüküm yazısı silme ile birlikte kapalı */
 html.ok-zemin body { background: var(--bg, #1B2340) !important; }
 html.ok-hud #hud { visibility: hidden; }
+html.ok-hud #toast, html.ok-hud .pop { display: none !important; }   /* v225 üst bilgi testi: bildirim + aslan tomarı da gizli */
 html.ok-silme #flash { display: none; }
 /* otomatik ölçüm penceresi ve ilerleme şeridi */
 #olcum { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; background: rgba(8,4,4,.82); font: 14px/1.4 system-ui, sans-serif; color: #f3e6c4; }
