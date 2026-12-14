@@ -1,6 +1,11 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v219 + APK v219** (14 Ara ~15:00). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v220 + APK v220** (14 Ara ~15:15). 2 GB'de **hafif kip** açık. **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v220 (14 Ara ~15:15) — 2 GB telefonlarda hafif kip (kullanıcı onayı: "Dediğin versiyonu deneyelim")
+- `render.js` `HAFIF` (= `__lsAzBellek`; `?hafif=0|1`): tahta çözünürlüğü en çok **1x** (Orta grafikte 1,25x idi; J8'de ~%36 az piksel), yığının yumuşak **halesi yok** (damga da basılmaz/ısıtılmaz), ince sıkı gölge (`drop`) kalır. Mekân resimleri, efektler, 30 kare aynı. Güçlü cihazlar değişmedi.
+- Karşılaştırma görüntüsü `/home/claude/test/j8/hafif-karsilastirma.png` (kullanıcıya gönderildi): fark çok az (biraz yumuşak, hale yok).
+- Beklenen: J8 otomatik oyun raporunda 100 ms+ karelerin belirgin azalması (v215: ~4,3/dk). Yetmezse sıradaki adaylar (kullanıcı kararı): parçanın gölge/ışıma katmanı, terazi ışıması, mekân resmini daha düşük çözünürlükte tutmak.
 
 ## v219 (14 Ara ~15:00) — 60 kare denemesi geri alındı (J8 taşıyamadı)
 - **J8 otomatik oyun raporu (14:55, v218):** `çizim 30 (60 taşınamadı)` — geri dönüş çalıştı ama geç: 100 ms+ kare **93** (v215'te 36), ort. 37 fps, p5 15, en kötü 602 (oyun başı `silme`); hepsi ana iş %0 (GPU), mekânlara yayılı, Concilium'da artıyor. Sonuç: J8 ekran kartı 60 kareyi taşımıyor.

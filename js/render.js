@@ -71,6 +71,8 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 // v104 performans testi: oyun ekranı katmanlarını kapatma (yalnız adreste ?oyunkapat=… ya da ?olcum=1 otomatik ölçümü verirse; oyuncu görmez)
 // sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı; ayrı ayrı: parlama, imza, kirinti), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
 const AZ = !!window.__lsAzBellek;   // v111: düşük bellekli cihaz (00-android.js)
+// v220 hafif kip: 2 GB telefonlarda çözünürlük 1x, yığının yumuşak halesi yok (ince sıkı gölge kalır). ?hafif=0 kapatır, ?hafif=1 açar
+const HAFIF = (() => { try { const q = new URLSearchParams(location.search).get('hafif'); return q === '1' ? true : q === '0' ? false : AZ; } catch (_) { return AZ; } })();
 const DUSUK = () => !!window.__lsGrafikDusuk;   // v117: Ayarlar > Grafik (Düşük ya da Otomatik→Düşük)
 // v211: katmanlı tahta Orta grafikte (J8); ?katman=1 her cihazda açar, ?katman=0 kapatır
 const KATMAN_Q = (() => { try { return new URLSearchParams(location.search).get('katman'); } catch (_) { return null; } })();
@@ -325,7 +327,7 @@ export class Renderer {
         }
         x.globalCompositeOperation = 'source-over';
       };
-      bas(L.halo, ...HALO_G(s));
+      if (!HAFIF) bas(L.halo, ...HALO_G(s));
       bas(L.drop, ...DROP_G(s));
       L.snap = snap; L.snapS = s;
       return L;
@@ -367,7 +369,8 @@ export class Renderer {
     // v102: çözünürlük en çok 2x. DPR 2,6 telefonda tahta tuvali 1034×1899 (2 M piksel) her kare yeniden çiziliyordu (45 fps, p5 20);
     // 2x'te 781×1434 (%43 daha az piksel), görsel fark gözle seçilmiyor.
     // v115: düşük bellekli cihazda (J8, DPR 1,75) en çok 1,25x: boyanan piksel ~%49 az (J8 ölçümü: takılma dolgu kaynaklı), görüntü biraz yumuşar
-    this.dpr = Math.min(DUSUK() ? 1.25 : 2, window.devicePixelRatio || 1);
+    // v220 hafif kip (kullanıcı onayı, 14 Ara): 2 GB telefonlarda en çok 1x (J8: ekran kartı sınırı; 1,25x'e göre ~%36 az piksel)
+    this.dpr = Math.min(HAFIF ? 1 : DUSUK() ? 1.25 : 2, window.devicePixelRatio || 1);
     const aw = wCss * this.dpr, ah = hCss * this.dpr;
     this.s = Math.max(8, Math.floor(Math.min(aw / (COLS + 2 * COLW), ah / (ROWS + TOP + BOTTOM))));
     if (MERMER && this._isitS !== this.s) { this._isitS = this.s; this._isit(this.s); }
@@ -437,7 +440,7 @@ export class Renderer {
         if (this.s !== s) return;
         for (const [lx, ly] of cellsOf(type, rot)) {
           const cl = { type, rot, lx, ly, golden: false };
-          this._damga(s, Math.round(bw * hk) / bw, ...HALO_G(s).slice(0, 1), HALO_G(s)[3], cl);
+          if (!HAFIF) this._damga(s, Math.round(bw * hk) / bw, ...HALO_G(s).slice(0, 1), HALO_G(s)[3], cl);
           this._damga(s, 1, DROP_G(s)[0], DROP_G(s)[3], cl);
         }
       });
@@ -559,13 +562,13 @@ export class Renderer {
           const cv = sh.comb && sh.comb.width === sh.bw && sh.comb.height === sh.bh ? sh.comb : Object.assign(document.createElement('canvas'), { width: sh.bw, height: sh.bh });
           const x = cv.getContext('2d'); x.clearRect(0, 0, sh.bw, sh.bh);
           x.save(); x.translate(-this.bx, -this.by); this.drawFrameShade(x, s); x.restore();
-          x.globalAlpha = HALO_A; x.drawImage(sh.halo, 0, 0, sh.bw, sh.bh); x.globalAlpha = 1; x.drawImage(sh.drop, 0, 0);
+          if (!HAFIF) { x.globalAlpha = HALO_A; x.drawImage(sh.halo, 0, 0, sh.bw, sh.bh); } x.globalAlpha = 1; x.drawImage(sh.drop, 0, 0);
           sh.comb = cv; sh.combH = sh.h;
         }
         c.drawImage(sh.comb, this.bx, this.by);
       } else {
         if (!kG) this.drawFrameShade(c, s);
-        if (sh) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by, sh.bw, sh.bh); c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
+        if (sh) { if (!HAFIF) { c.globalAlpha = Math.min(1, HALO_A + HALO_FLASH * fe); c.drawImage(sh.halo, this.bx, this.by, sh.bw, sh.bh); } c.globalAlpha = 1; c.drawImage(sh.drop, this.bx, this.by); }
       }
     }
     // ızgara
