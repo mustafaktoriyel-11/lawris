@@ -1,6 +1,11 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v213, APK v212** (14 Ara ~13:15). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v214 + APK v214** (14 Ara ~13:35). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v214 (14 Ara ~13:35) — uygulamada "Otomatik oyun" düğmesi
+- Kullanıcının ilk `?oto=1` raporu (13:16, **web/Chrome**, J8, bot 8:11 Concilium 6 I, 13 sat/dk, 42 fps): 100 ms+ kare 58 (~7,1/dk), en kötü 552 (olaysız, ana iş %47), sil1 aşama x13 (%4), kilit x9 (301, %0), ısıtma x1 384; mekânda Forum 11, Tabularium 14. Görseller ağdan (4,9 sn). **APK raporlarıyla karşılaştırılamaz** (Chrome + adres çubuğu 411×718, ağdan görsel, bot 3 kat yumuşak düşüş).
+- Deneme modu açıkken menünün altında **"Otomatik oyun"** düğmesi (`deneme.js` `enableUi`, `#denemeOto`) → `otobot.hazirla()`. Uygulamada adres parametresi verilemediği için. `otobot.js` sw CORE'a eklendi. Bot sert bırakma %65 (oyuncunun oranı).
+- Sıradaki: APK'da Otomatik oyun raporu (v211 kullanıcı oyunu: 100 ms+ 4,8/dk ile karşılaştır). Kalan adaylar: `sil1 aşama` (aşama değişiminde `_sp` zemin+sahne yeniden kurma + AZ'de gereksiz `_colVeil` ön pişirmesi), çözünürlük 1,25 → 1,0 (görüntü biraz yumuşar; kullanıcı onayı gerekir).
 
 ## v213 (14 Ara ~13:15) — otomatik oyun bağlantısı (?oto=1): kullanıcı oynamadan gerçek cihaz raporu
 - Kullanıcı oynamaktan yoruldu/midesi bulandı; "bağlantı açsam otomatik oynasa" dedi. `?olcum=1` yapay (tek mekânda zorla silme) → yeni **`js/otobot.js`** (`main.js`'ten `?oto=1` ile yüklenir, importmap'te; sw CORE'da değil, olcum gibi): Başlat penceresi (`#olcum` stilleri), bot gerçek oyunu oynar: yerleşim sezgisi (yükseklik/boşluk/pürüz/silinen satır ağırlıkları, her yön × x), tepki 180–380 ms, düşünme 0,9–1,7 sn, %33 sert bırakma, kalanı yumuşak düşüş (32 ms aralıkla aşağı), kanun yolu kartında "Vazgeç" (`#tmVazgec`), en çok 11 dk. Oyun bitince `buildReport()` metni Paylaş/Kopyala ile. Deneme modu adresle açılır: **`https://lexstack.lexodak.com/?oto=1&deneme=1`**.

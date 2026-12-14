@@ -220,9 +220,19 @@ function enableUi() {
     wrap.appendChild(mkBtn('alt', 'deneme.clear', function () { clearLog(this); }));
     box.insertBefore(wrap, id === 'pause' ? $('vibBtn') : $('overMenu'));
   }
+  // v213: menüde "Otomatik oyun" (uygulamada adres parametresi verilemiyor): bot oynar, sonunda rapor (otobot.js)
+  const menu = $('menu');
+  if (menu && !$('denemeOto')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'denemeOto'; b.className = 'deneme-ui'; b.textContent = 'Otomatik oyun';
+    b.style.cssText = 'position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;font:12px system-ui,sans-serif;padding:6px 12px;border-radius:14px;border:1px solid #c9a227;background:rgba(40,14,18,.85);color:#f3e6c4';
+    b.addEventListener('click', (e) => { e.stopPropagation(); import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
+    menu.appendChild(b);
+  }
   syncFlag();
 }
 function disableUi() {
+  { const b = $('denemeOto'); if (b) b.remove(); }
   document.documentElement.classList.remove('deneme-on');
   document.querySelectorAll('.deneme-row').forEach((e) => e.remove());
   if (flagBtn) { flagBtn.remove(); flagBtn = null; }

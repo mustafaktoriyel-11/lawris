@@ -6,7 +6,7 @@ import { cellsOf } from './pieces.js';
 import { buildReport } from './deneme.js';
 
 const KARAR_MS = [900, 1700];   // düşürmeye başlamadan önce düşünme süresi; yumuşak düşüşle birlikte parça başına ~1,8 sn (oyuncu raporu)
-const SERT = 0.33;              // sert bırakma oranı (oyuncu: sert/yumuşak 137/281); kalanı yumuşak düşüş (aşağı düğmesi)
+const SERT = 0.65;              // sert bırakma oranı (oyuncunun 200 parçalık oyununda 137 sert); kalanı yumuşak düşüş (aşağı düğmesi)
 const EN_COK_MS = 11 * 60 * 1000;   // bot ölmezse 11 dk sonra oyun bitirilir
 const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
 let L = null;
