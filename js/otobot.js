@@ -69,6 +69,7 @@ async function calistir() {
   document.getElementById('olcum').hidden = true;
   let kilit = null; try { kilit = await navigator.wakeLock.request('screen'); } catch (_) { /* yok */ }
   L.start();
+  for (let i = 0; i < 400 && L.state !== 'play'; i++) await bekle(50);   // v215: ilk oyunda kısa hazırlık perdesi olabilir
   const bas = performance.now(); let son = null;
   while (true) {
     await bekle(40);

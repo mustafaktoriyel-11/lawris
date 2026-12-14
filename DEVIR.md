@@ -1,6 +1,13 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v214 + APK v214** (14 Ara ~13:35). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v215 + APK v215** (14 Ara ~14:10). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v215 (14 Ara ~14:10) — 2 GB'de ilk Oyna'da "Duruşma hazırlanıyor…" perdesi, ilk dakika takılmaları
+- **J8 APK otomatik oyun raporu (13:34, v214, bot 6:43 Concilium 2 III, 11,8 sat/dk):** 100 ms+ kare 37 (~5,5/dk; kullanıcının v211 oyunu 4,8/dk, bot daha hızlı oynuyor), en kötü 400 (`ucus`, oyun başı). **Forum 13/37 (toplam 2286 ms)**, sonraki mekânlar 1–5 (çoğu 100–130 ms). Yığın 0–5'te 25/37.
+- Sebep (benzetim): v212'deki menü ön hazırlığı `requestIdleCallback` ile iş başına bekliyordu; J8'de (ve CPU 6x'te) menüde boş an yok → 100+ işin çoğu bitmiyor, oyunda ilk kullanımda üretiliyordu (en pahalısı `activeSprite`+`_parcaFx`). Dilimli menü dağıtımı denendi: menü 17 uzun kare (kötü), vazgeçildi.
+- Çözüm: 2 GB'de (`__lsAzBellek`) iş listesi menüde çalışmaz; **ilk Oyna'da (start/startDaily → `hazirlaBasla`) `#hazirPerde` ("Duruşma hazırlanıyor…", i18n `oyun.hazir` 4 dil) arkasında 30 ms'lik dilimlerle bitirilir**, sonra oyun başlar (oturumda bir kez; CPU 6x ~2,4 sn). Güçlü cihazlarda eski boş an dağıtımı. Altın ön hazırlığı yalnız `GOLD_TYPES` (sütun, kanun). `otobot` oyunun başlamasını bekler.
+- Benzetim (CPU 6x, menüde 9 sn): perdeden sonra **ilk 60 sn'de 100 ms+ kare yok** (perde sırasında ~5 kare, perde arkasında). Menü takılması `?isit=0` ile aynı.
+- Rapor: `ilk uzun kareler:` ilk 16 uzun karenin oyun zamanı, süre, olay (`deneme.js` `ul`).
 
 ## v214 (14 Ara ~13:35) — uygulamada "Otomatik oyun" düğmesi
 - Kullanıcının ilk `?oto=1` raporu (13:16, **web/Chrome**, J8, bot 8:11 Concilium 6 I, 13 sat/dk, 42 fps): 100 ms+ kare 58 (~7,1/dk), en kötü 552 (olaysız, ana iş %47), sil1 aşama x13 (%4), kilit x9 (301, %0), ısıtma x1 384; mekânda Forum 11, Tabularium 14. Görseller ağdan (4,9 sn). **APK raporlarıyla karşılaştırılamaz** (Chrome + adres çubuğu 411×718, ağdan görsel, bot 3 kat yumuşak düşüş).

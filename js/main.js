@@ -373,13 +373,13 @@ const act = {
   },
 };
 
-function start() { startGame(null); }
+function start() { hazirlaBasla(() => startGame(null)); }
 // Günlük Dava verisi: Liberti sırasında günün kişisinin mekânı oynanır (hepsi kurtarıldıysa eski dönüşüm)
 function dailyData() {
   const key = gunluk.dayKey(), b = lib.bugun(key);
   return { key, no: gunluk.caseNo(key), seed: gunluk.seedOf(key), scene: b ? lib.MEKAN : gunluk.sceneOf(key), done: false, mag: b };
 }
-function startDaily() { startGame(dailyData()); }
+function startDaily() { hazirlaBasla(() => startGame(dailyData())); }
 // Menüden: önce mağdur kartı (portre, hikâye, kalan borç), sonra duruşma
 function openDaily() {
   const d = dailyData();
@@ -808,7 +808,28 @@ let layoutTm = 0;
 // v211: menü → oyun geçişi (J8 raporu: oyuna girerken 417–817 ms'lik kare). Menüde boş bir anda boş tahta bir kez çizilir
 // (çerçeve, mekân görseli, durağan katman hazır olur) ve parçaların hareketli görüntüleri/hayalet renkleri hazırlanır.
 // Menüde de seviye 0 renkleri ve çerçeve kademesi kullanılıyor (toMenu), ilk oyun karesi bunları yeniden kullanır.
-let isitTm = 0;
+let isitTm = 0, isitKalan = [];
+// v215: Oyna'ya menüdeki hazırlık bitmeden basılırsa kalanlar oyun başlamadan (geçiş anında) bitirilir: J8 otomatik oyun raporu
+// (14 Ara 13:34): 100 ms+ karelerin 13/37'si Forum'da (ilk dakika). Geçişte bir kez beklemek oyun içinde takılmaktan iyidir.
+let hazirlaniyor = false;
+// kalan hazırlık işleri varsa önce perde + işler (kare başına ~30 ms dilim, perde canlı kalır), sonra oyun
+function hazirlaBasla(fn) {
+  const l = isitKalan;
+  if (!l.length || hazirlaniyor) { if (!hazirlaniyor) fn(); return; }
+  hazirlaniyor = true;
+  const p = document.createElement('div');
+  p.id = 'hazirPerde'; p.textContent = t('oyun.hazir');
+  p.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(10,6,8,.72);color:#f3e6c4;font:600 17px/1.3 serif;letter-spacing:.04em';
+  document.body.appendChild(p);
+  const dilim = () => {
+    const t0 = performance.now();
+    while (l.length && performance.now() - t0 < 30) { try { l.shift()(); } catch (_) { /* yoksay */ } }
+    if (l.length) { setTimeout(dilim, 0); return; }
+    isitKalan = []; hazirlaniyor = false;
+    try { fn(); } finally { p.remove(); }
+  };
+  requestAnimationFrame(() => requestAnimationFrame(dilim));   // önce perde görünsün
+}
 const ISIT = !/[?&]isit=0(&|$)/.test(location.search);   // ?isit=0: kapalı (ölçüm)
 function oyunIsit() {
   if (!ISIT) return;
@@ -822,7 +843,10 @@ function oyunIsit() {
       } catch (_) { return; }
       // kalan küçük işler sırayla, menünün boş anlarında (oyun başlarsa kalanlar eskisi gibi ilk kullanımda)
       const boy = [...new Set([...prevCvs, holdCv].map((cv) => cv.width + 'x' + cv.height))].map((k) => k.split('x').map(Number)).filter(([w, h]) => w > 0 && h > 0);
-      const isler = renderer.isitIsleri(boy);
+      const isler = isitKalan = renderer.isitIsleri(boy, GOLD_TYPES);
+      // v215: 2 GB telefonlarda menüde dağıtılmaz (iş başına ~40 ms × 100+ iş menü animasyonunu takıltıyordu; boş an da hiç yok):
+      // ilk Oyna'da kısa "Duruşma hazırlanıyor…" perdesi arkasında bitirilir (hazirlaBasla). Güçlü cihazlarda menünün boş anlarında.
+      if (window.__lsAzBellek) return;
       const adim = (dl) => {
         while (isler.length && state === 'menu') { try { isler.shift()(); } catch (_) { /* yoksay */ } if (!dl || dl.timeRemaining() < 6) break; }
         if (isler.length && state === 'menu') bos(adim);

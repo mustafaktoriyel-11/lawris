@@ -410,9 +410,10 @@ export class Renderer {
   isitParca(type) { const s = this.s; getSprite(type, 0, false, s); this._parcaFx(activeSprite(type, 0, false, s), s); }
   // v211: oyun başındaki ilk kez üretimler (J8: ilk dakikada uzun kareler): her biri küçük iş, menüde boş anlarda sırayla çalışır.
   // Parça görüntüleri (her yön, altın), hareketli parça gölgesi/ışıması, önizleme boyları, gölge damgaları.
-  isitIsleri(onizBoy) {
+  isitIsleri(onizBoy, altinTur) {
     const s = this.s, is = [], tmp = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), tc = tmp.getContext('2d');
     for (const type of TYPES) for (const golden of [false, true]) {
+      if (golden && altinTur && !altinTur.includes(type)) continue;   // yalnız altın olabilen türler
       for (let rot = 0; rot < (type === 'kanun' ? 1 : 4); rot++) is.push(() => {
         if (this.s !== s) return;
         const sp = getSprite(type, rot, golden, s), as = activeSprite(type, rot, golden, s); this._parcaFx(as, s);
