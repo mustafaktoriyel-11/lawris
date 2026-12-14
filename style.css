@@ -1655,7 +1655,7 @@ html.vip-segovia { --gece-img: url("img/menu-sgv-gece.webp"); --gece-uzak: url("
 @keyframes popSoluk { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
 html.grafik-dusuk .pop { animation-name: popSoluk !important; will-change: opacity; }
 /* v228: Düşük grafikte tomar makarayla açılmaz (clip-path her karede yeniden boyatıyordu), yalnız belirip söner */
-html.grafik-dusuk .pop .tomar .tm-k, html.grafik-dusuk .pop .tomar .tm-r { animation: none !important; }
+html.grafik-dusuk:not(.ef-acik) .pop .tomar .tm-k, html.grafik-dusuk:not(.ef-acik) .pop .tomar .tm-r { animation: none !important; }   /* v231: efekt testinde açık kipte makara */
 html.grafik-dusuk .pop.aslan-big { transform: translateX(-50%); }
 html.grafik-dusuk .pop .mascot-badge, html.grafik-dusuk .pop .bubble { box-shadow: none; }
 /* v150 Vestiarium (temalar + yakında karakterler): Hazine ile aynı pencere; Hazine'de tek bölüm kaldığı için sekme çubuğu gizli */

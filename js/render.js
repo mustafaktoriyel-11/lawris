@@ -107,7 +107,7 @@ export class Renderer {
   // Satır silme: temizlenen satır bandında altın ışık süpürmesi (row0..row1 dahil, tahta satır indeksi)
   flashRows(row0, row1) {
     if (REDUCED.matches) return;
-    if (AZ) return;   // v208 (kullanıcı seçimi): 2 GB telefonlarda (J8) silmede ışık süpürmesi yok
+    if (AZ && !window.__lsEfAcik) return;   // v231 efekt testinde açık kipte çalışır. v208 (kullanıcı seçimi): 2 GB telefonlarda (J8) silmede ışık süpürmesi yok
     // Kullanıcı isteği: ışık bütün tahtadan geçer, yapı tümüyle renkli görünür (silinen satır sayısı kadar biraz daha uzun)
     const n = Math.abs(row1 - row0) + 1;
     this.flashes.push({ lv: levelFade().b, y0: 0, y1: ROWS - 1, fe: 0, dur: SWEEP_MS + 120 * Math.min(3, n - 1), t0: performance.now(), amp: 1.0 });
@@ -400,7 +400,7 @@ export class Renderer {
   clearShake(n, kind) {
     const tk = kind === 'tokmak';
     if (n < (tk ? 2 : 3)) return false;
-    if (REDUCED.matches || AZ) return true;   // görüntü sarsılmaz, ses yine çalar (v208: 2 GB telefonlarda da sarsıntı yok)
+    if (REDUCED.matches || (AZ && !window.__lsEfAcik)) return true;   // v231 efekt testi açık kipte sarsar. görüntü sarsılmaz, ses yine çalar (v208: 2 GB telefonlarda da sarsıntı yok)
     this.shk = performance.now(); this.shkA = (tk ? 1.6 : 1.1) * (1 + 0.3 * (n - 2)); this.shkD = 160 + 40 * n;
     return true;
   }

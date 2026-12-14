@@ -302,7 +302,7 @@ function ilerle(n) {
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
       clearTimeout(levelTimer);
       // v201 (kullanıcı seçimi): 2 GB telefonlarda (J8) mekân geçiş efekti yok: eski mekânın renklenip parlaması ve 0,7 sn bekleme atlanır, yeni mekân doğrudan gelir
-      if (window.__lsAzBellek) { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }
+      if (window.__lsAzBellek && !window.__lsEfAcik) { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }
       else {
         const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
         levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
@@ -787,6 +787,11 @@ function frame(t) {
   if (window.__lsHudTest && state === 'play') {
     const md = ['normal', 'hudsuz', 'efektsiz'][Math.floor(playMs / 45000) % 3];
     if (window.__lsKtMod !== md) { oyunKapat(md === 'hudsuz' ? ['hud'] : md === 'efektsiz' ? ['silme', 'parlama'] : []); window.__lsKtMod = md; }
+  }
+  // v231 efekt testi: 45 sn'de bir kapalı ⇄ açık (2 GB/Düşük grafikte kapatılan silme sarsıntısı + ışık v208, mekân geçişi v201, tomar makarası v228)
+  if (window.__lsEfektTest && state === 'play') {
+    const md = Math.floor(playMs / 45000) % 2 ? 'açık' : 'kapalı';
+    if (window.__lsKtMod !== md) { window.__lsEfAcik = md === 'açık'; document.documentElement.classList.toggle('ef-acik', window.__lsEfAcik); window.__lsKtMod = md; }
   }
   if ((kt ? kt === 30 : KARE30()) && t - cizMs < 28) { requestAnimationFrame(frame); return; }
   cizMs = t;

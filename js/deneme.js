@@ -147,7 +147,7 @@ export const deneme = {
     if (window.__lsKtMod) { const kt = cur.kt || (cur.kt = {}), e = kt[window.__lsKtMod] || (kt[window.__lsKtMod] = [0, 0, 0]); e[0] += Math.min(100, dt); if (dt > 100) e[1]++; if (dt > 50) e[2] = (e[2] || 0) + 1; }   // v223 kare testi
     perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
     if (dt > 100) {
-      const k = olayBul(performance.now());
+      const k = (window.__lsEfektTest && window.__lsKtMod ? window.__lsKtMod + ': ' : '') + olayBul(performance.now());   // v231: efekt testinde olaylar kipe göre
       const u = (cur.uk || (cur.uk = {}))[k] || (cur.uk[k] = [0, 0, 0, 0]); u[0]++; u[1] = Math.max(u[1], Math.round(dt));
       bekleyen.push([t - dt, t, u]);
       // v211: uzun karenin mekânı ve yığın yüksekliği (sorunun hangi seviyede başladığı)
@@ -258,6 +258,12 @@ function enableUi() {
     h.style.cssText = b.style.cssText; h.style.bottom = 'calc(142px + env(safe-area-inset-bottom))';
     h.addEventListener('click', (e) => { e.stopPropagation(); window.__lsHudTest = true; import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
     menu.appendChild(h);
+    // v231: efekt testi: 2 GB'de kapatılan üç efekt 45 sn'de bir kapalı ⇄ açık
+    const ef = document.createElement('button');
+    ef.type = 'button'; ef.id = 'denemeOtoE'; ef.className = 'deneme-ui'; ef.textContent = 'Otomatik oyun (efekt testi)';
+    ef.style.cssText = b.style.cssText; ef.style.bottom = 'calc(176px + env(safe-area-inset-bottom))';
+    ef.addEventListener('click', (e) => { e.stopPropagation(); window.__lsEfektTest = true; import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
+    menu.appendChild(ef);
   }
   syncFlag();
 }
@@ -318,7 +324,7 @@ function gameLine(g, i) {
   s += ` | karar ort ${(g.dv / 1000).toFixed(1)}s p90 ${(g.d9 / 1000).toFixed(1)}s | yığın maks ${g.hm}/18 >=12: ${g.hi}s boşluk ort ${g.hh} maks ${g.hx}`;
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
-  if (g.kt) s += (window.__lsHudTest ? ' | ÜST BİLGİ/EFEKT TESTİ: ' : window.__lsArkaTest ? ' | ARKA PLAN TESTİ: ' : ' | KARE TESTİ: ') + Object.entries(g.kt).map(([k, v]) => `${k}${/^\d+$/.test(k) ? ' kare' : ''} ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)${v[2] != null ? `, 50ms+ ${v[2]}` : ''}`).join(', ');
+  if (g.kt) s += (window.__lsEfektTest ? ' | EFEKT TESTİ: ' : window.__lsHudTest ? ' | ÜST BİLGİ/EFEKT TESTİ: ' : window.__lsArkaTest ? ' | ARKA PLAN TESTİ: ' : ' | KARE TESTİ: ') + Object.entries(g.kt).map(([k, v]) => `${k}${/^\d+$/.test(k) ? ' kare' : ''} ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)${v[2] != null ? `, 50ms+ ${v[2]}` : ''}`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? (g.pf.k30 ? ' çizim 30 (60 taşınamadı)' : ' çizim 60') : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
@@ -335,6 +341,7 @@ export function buildReport() {
   const dt = new Date();
   L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
   L.push('Cihaz: ' + deviceInfo());
+  if (window.__lsEfektTest) L.push('EFEKT TESTİ: 45 sn\'de bir kapalı ⇄ açık (silmede sarsıntı + ışık, mekân geçişi, tomar makarası); 100ms+ olaylar kipe göre');
   if (window.__lsHudTest) L.push('ÜST BİLGİ/EFEKT TESTİ: 45 sn\'de bir normal → hudsuz (üst çubuk, bildirim, aslan gizli) → efektsiz (silme efektleri yok)');
   if (window.__lsArkaTest) L.push('ARKA PLAN TESTİ: oyun 45 sn\'de bir normal ⇄ arka plansız (çerçeve, mekân, gölge, ızgara yok) çizildi');
   if (window.__lsKareTest) L.push('KARE TESTİ: oyun 45 sn\'de bir 60 ⇄ 30 kare çizildi');

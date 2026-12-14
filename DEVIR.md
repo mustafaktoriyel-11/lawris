@@ -2,7 +2,7 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 15 Ara 01:40 — DURUM ÖZETİ (BURADAN BAŞLA)
+## 15 Ara 01:40 — DURUM ÖZETİ (BURADAN BAŞLA) — v231: üç efekt için tek oyunluk "efekt testi" hazır, J8 sonucu bekleniyor
 - **J8 performans sorunu çözüldü.** Asıl sebep: oyunda görünmeyen aslanın (`#mf-aslan` sembolü ve `<use>` kopyaları) CSS animasyonları her karede sayfanın kök katmanını (üst çubuk dahil) yeniden boyatıyordu. Düzeltmeler v226 (html.aslan-dur), **v228 (sembol içi `.ls-lion.dur` → kopyalara geçer; Düşük grafikte tomar makarasız; `#bonus` katmanı)**, v227 (#hud kendi katmanında).
 - **J8 v230 raporu (01:29, normal otomatik oyun):** `çizim 60` (30'a düşmedi), ort. **58 fps, p5 59**, 50 ms+ 75, 100 ms+ 14 / 7:39 = **1,8/dk** (2'si oyun başı `toz`/`ucus` ~470). Kalan: sil2 mekân x4 (467), sil1 x3, sil1 mekân x3, kilit x1, olaysız x1. Başlangıç (v210): 8,4/dk, 30 kare, ~42 fps.
 - Kullanıcı yorgun ama istekli ("devam edelim"); bu gece J8'i baştan sona çözdük. Ona her zaman önce nasıl olduğunu sor.
@@ -13,6 +13,11 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   4. Oyun başı tek seferlik `ucus`/`toz` (~470–630 ms): hazırlık perdesi arkasına almak.
 - **Yayın hazırlığı (bekliyor):** mağaza sayfası 4 dil; Tetris benzerliği için Ankara Ü. Fikri ve Sınai Haklar Araştırma ve Uygulama Merkezi / ticaret hukuku hocasına e-posta (taslak önerildi); ön kayıt; reklam/ödeme bağlantısı yok (gizlilik sayfaları "reklam yok" diyor). Ankara Hukuk göndermeli "Ancyra" teması fikri: logo yok (kullanıcı kararı), 1925 / Birinci Meclis / Cebeci binası siluet göndermesi.
 - Çalışma biçimi: uzun soru listesi verme, telefonda yalnız otomatik oyun iste, her gönderim için kullanıcıdan açık "gönder/derle" onayı al (oto mod sınıflandırıcısı istiyor).
+
+## v231 (15 Ara ~01:55) — efekt testi: üç efekt tek oyunda (kullanıcı: "hepsini tek oyunda ölçemez misin?")
+- Deneme menüsünde **"Otomatik oyun (efekt testi)"** (`#denemeOtoE`, `window.__lsEfektTest`): 45 sn'de bir **kapalı ⇄ açık**. Açıkta `window.__lsEfAcik` + `html.ef-acik`: silmede ışık süpürmesi + sarsıntı (`render.js` v208 kapıları), mekân geçiş efekti (`main.js` v201 kapısı), Düşük grafikte tomar makarası (`style.css` v228 kuralı `:not(.ef-acik)`).
+- Raporda `EFEKT TESTİ: kapalı …/dk, açık …/dk`; 100 ms+ olaylar kipe göre ayrı (`açık: sil2 mekân x2`, `kapalı: maskot x1`…) → hangi efektin takılma getirdiği olay adından okunur (silme efektleri `sil…`, mekân geçişi `… seviye`, tomar `maskot`).
+- Karar: açık ≈ kapalı ise üçü de 2 GB'de geri açılır; fark varsa yalnız suçlu olay türünün efekti kapalı kalır. Oyun başı `ucus`/`toz` (4. iş) A/B'ye uymaz, ayrı ele alınacak.
 
 ## v230 (15 Ara ~01:05) — J8'de de 60 kare
 - **J8 kare testi (00:54, v229):** 30 kare 3:45 → 100 ms+ 8 (2,1/dk), 50 ms+ 23; 60 kare 4:17 → 100 ms+ 8 (1,9/dk), 50 ms+ 38. Ort. 59 fps, p5 59. → 60 kare taşınıyor.
