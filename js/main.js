@@ -774,7 +774,8 @@ function frame(t) {
   // J8'de takılmaların kaynağı JS değil ekran kartı (her kare tam tahta); yük yarıya iner, ani yükler (yerleşme, silme) payın içinde kalır.
   // Test: ?kare=60 sınırı kapatır, ?kare=30 her cihazda açar.
   // v223 kare testi (Deneme > Otomatik oyun (kare testi)): oyun süresince 45 sn'de bir 30 ⇄ 15 kare; takılma kare sayısıyla mı artıyor
-  const kt = window.__lsKareTest ? (Math.floor(playMs / 45000) % 2 ? 15 : 30) : 0; if (kt) window.__lsKtMod = kt;
+  // v229: kare testi artık 60 ⇄ 30 (aslan düzeltmesinden sonra J8 60 kareyi taşıyor mu)
+  const kt = window.__lsKareTest ? (Math.floor(playMs / 45000) % 2 ? 30 : 60) : 0; if (kt) window.__lsKtMod = kt;
   // v224 arka plan testi: 45 sn'de bir normal ⇄ arka plansız (çerçeve, mekân, gölge, ızgara çizilmez; yalnız taşlar): olay anı takılmaları nereden
   if (window.__lsArkaTest && state === 'play') {
     const md = Math.floor(playMs / 45000) % 2 ? 'arkasız' : 'normal';
@@ -785,7 +786,7 @@ function frame(t) {
     const md = ['normal', 'hudsuz', 'efektsiz'][Math.floor(playMs / 45000) % 3];
     if (window.__lsKtMod !== md) { oyunKapat(md === 'hudsuz' ? ['hud'] : md === 'efektsiz' ? ['silme', 'parlama'] : []); window.__lsKtMod = md; }
   }
-  if ((KARE30() || kt) && t - cizMs < (kt === 15 ? 61 : 28)) { requestAnimationFrame(frame); return; }
+  if ((kt ? kt === 30 : KARE30()) && t - cizMs < 28) { requestAnimationFrame(frame); return; }
   cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }
   renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0,

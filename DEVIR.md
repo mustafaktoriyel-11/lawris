@@ -2,6 +2,11 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v229 (15 Ara ~00:45) — J8 SONUCU + 60 kare testi
+- **J8 v228 raporu (00:31):** ort. **58 fps, p5 59 fps**, 50 ms+ kare **65** (önce 1300–1800), 100 ms+ 14 / 6:18 = **2,2/dk** (2'si oyun başı `ucus` 450/635). Kalan: sil1 mekân x5, kilit x3, sil1 aşama x2, sil1 x1 (383). **J8'in asıl sorunu çözüldü: görünmeyen aslan animasyonları.** Kullanıcı: "Sonuçlar inanılmaz!"
+- Kullanıcı sorusu: J8 için yapılan görsel kısıtlamalar (Orta grafikte 30 kare v197, silmede sarsıntı/ışık yok v208, mekân geçiş efekti yok v201, tomar makarasız v228) hâlâ gerekli mi? Sırayla ölçerek geri açılacak; önce 60 kare.
+- **Kare testi artık 60 ⇄ 30** (`window.__lsKareTest`, 45 sn'de bir); raporda kip başına 100 ms+ ve 50 ms+ sayısı. 60 karede 50 ms+ ve 100 ms+ 30'dakine yakınsa → Orta grafikte varsayılan 60 (`KARE30` kaldır ya da `kareIzle`'yi geri aç: oyunda takılırsa 30'a düşer).
+
 ## v228 (15 Ara ~00:35) — aslan kopyaları + tomar + bonus (kullanıcı: "çözene kadar durmak istemiyorum")
 - **Ölçüm (`/home/claude/test/j8/hudfark.py` / `hudfark2.py`: bot 20 sn, Chrome izleme, normal vs `?oyunkapat=hud`):** v227'de normalde kök katman **505** boyama + 370×678 katman 484; hudsuzda 35 / 0. Sebep: **v226 düzeltmesi `<use>` kopyalarına işlemiyordu** (gölge ağacında `html.aslan-dur` seçicisi eşleşmez): oyunda konuşan aslanın (`.pop kedi-corner`) kopyalarında göz/kuyruk/nefes/hale sürüyor, her karede kök katman + tomar katmanı boyanıyordu.
 - **Düzeltme:** `main.js` frame: `symbol .ls-lion` gruplarına `dur` sınıfı (kopyalara geçer) → `index.html` `.ls-lion.dur …{animation:none}`. Düşük grafikte oyun boyunca; güçlü cihazlarda oyunda ama `.pop` açıkken aslan canlı. **Düşük grafikte tomar makarayla açılmaz** (`.tm-k/.tm-r` clip-path animasyonu yok, yalnız popSoluk). `#bonus { will-change: transform, opacity }`.
