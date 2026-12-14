@@ -81,8 +81,9 @@ function loadSamples(c) {
   Promise.all([worker(), worker(), worker()]).then(() => { smpLoading = false; }, () => { smpLoading = false; });
 }
 // Örnek çal: v seviye, rate perde oranı, lp/hp süzgeç Hz, pan -1..1. Yüklü değilse false döner.
-function sp(A, o, name, t, { v = 1, rate = 1, pan = 0, lp = 0, hp = 0, cut = 0, w = 0 } = {}) {
-  const S = SM[name]; if (!S || svoices >= SMAX || v < 0.004) return false;
+// v209: zorla = kısa arayüz/hareket sesleri ses sınırına takılmaz (eskiden sınır doluyken tiz sentez yedeğine düşüyorlardı)
+function sp(A, o, name, t, { v = 1, rate = 1, pan = 0, lp = 0, hp = 0, cut = 0, w = 0, zorla = false } = {}) {
+  const S = SM[name]; if (!S || (svoices >= SMAX && !zorla) || v < 0.004) return false;
   try {
     const c = A.ctx, src = c.createBufferSource(); src.buffer = S.b; src.playbackRate.value = rate;
     const g = c.createGain(); g.gain.value = v;
@@ -368,8 +369,8 @@ function lockSamples(A, o, t, type, heavy, lvl = 0) {
   const k = jit(0.04), hv = (heavy ? 1.25 : 1) * en;
   const hard = rrVar('lk' + type, L[0]) || rrVar('lkd', LOCKS.default[0]), body = rrVar('lb' + type, L[3]) || rrVar('lbd', LOCKS.default[3]);
   if (!hard || !body) return false;
-  sp(A, o, hard, t, { v: L[2] * hv, rate: L[1] * k * pr, lp: L[6] * pr, cut: heavy ? 0 : 0.28 });
-  sp(A, o, body, t + 0.002, { v: L[5] * hv, rate: L[4] * jit(0.04), lp: L[6] * 0.7, cut: heavy ? 0 : 0.3 });
+  sp(A, o, hard, t, { v: L[2] * hv, rate: L[1] * k * pr, lp: L[6] * pr, cut: heavy ? 0 : 0.28, zorla: true });
+  sp(A, o, body, t + 0.002, { v: L[5] * hv, rate: L[4] * jit(0.04), lp: L[6] * 0.7, cut: heavy ? 0 : 0.3, zorla: true });
   lockExtra(A, o, t, type, heavy, pr, en);
   return true;
 }
@@ -438,7 +439,7 @@ export const sfx = {
   ui() {
     play('ui', 0.2, (A, o, t) => {
       const k = jit(0.05);
-      if (have('wood3') && sp(A, o, 'wood3', t, { v: 0.45, rate: 1.15 * k, lp: 5000 })) return;
+      if (have('wood3')) { sp(A, o, 'wood3', t, { v: 0.45, rate: 1.15 * k, lp: 5000, zorla: true }); return; }   // v209: örnek yüklüyse sentez yedeğine düşme
       A.tone(o, t, 'sine', 980 * k, 520 * k, 0.002, 0.04, 0.34);
       A.tone(o, t, 'sine', 240 * k, 150, 0.003, 0.07, 0.3);
       A.noiseTo(o, t, 'bandpass', 2200 * k, 1500, 2, 0.001, 0.02, 0.32);
@@ -447,7 +448,7 @@ export const sfx = {
   move() {
     play('move', 0.12, (A, o, t) => {
       const k = jit(0.05);
-      if (have('tick') && sp(A, o, 'tick', t, { v: 0.2, rate: 1.5 * k, lp: 3800 })) return;
+      if (have('tick')) { sp(A, o, 'tick', t, { v: 0.2, rate: 1.5 * k, lp: 3800, zorla: true }); return; }
       A.noiseTo(o, t, 'bandpass', 2000 * k, 1700, 3, 0.001, 0.016, 0.16);
       A.tone(o, t, 'sine', 900 * k, 700, 0.001, 0.018, 0.07);
     }, { gap: 35, wet: 0.01 });
@@ -463,7 +464,7 @@ export const sfx = {
   rotate() {
     play('rotate', 0.2, (A, o, t) => {
       const k = jit(0.07);
-      if (have('tick') && sp(A, o, 'tick', t, { v: 0.3, rate: 1.1 * k, lp: 4500 })) {   // minik ahşap tık + çok hafif hışırtı
+      if (have('tick')) { sp(A, o, 'tick', t, { v: 0.3, rate: 1.1 * k, lp: 4500, zorla: true });   // minik ahşap tık + çok hafif hışırtı
         A.noiseTo(o, t, 'bandpass', 1400 * k, 2600 * k, 1.2, 0.004, 0.035, 0.12);
         return;
       }
@@ -474,7 +475,7 @@ export const sfx = {
   },
   hold() {
     play('hold', 0.4, (A, o, t) => {
-      if (have('rustle') && sp(A, o, 'rustle', t, { v: 0.5, rate: 1.1 * jit(0.04), pan: 0.15 })) return;
+      if (have('rustle')) { sp(A, o, 'rustle', t, { v: 0.5, rate: 1.1 * jit(0.04), pan: 0.15, zorla: true }); return; }
       A.noiseTo(o, t, 'bandpass', 3600, 1200, 0.8, 0.04, 0.24, 0.42);               // kâğıt kayması
       A.noiseTo(o, t + 0.02, 'highpass', 5200, 2600, 0.6, 0.05, 0.2, 0.12);
       A.tone(o, t + 0.17, 'sine', 600, 420, 0.003, 0.05, 0.1);
