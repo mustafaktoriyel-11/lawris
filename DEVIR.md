@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 12:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v211, APK v210** (14 Ara ~12:00). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v211 + APK v211** (14 Ara ~12:05). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
 
 ## v211 (14 Ara ~12:00) — J8: katmanlı tahta, gölge damgası, menü → oyun geçişi (web; APK kullanıcı "derle" derse)
 - **J8 v210 raporu (11:25, tam oyun 7:39 Concilium 2 II, 42 fps):** uzun toplam 2089 (~273 ms/dk); en kötü 817 ms = menü → oyun geçişi (etiket menü yığınının `silme`'si, ana iş %0); oyun içi ~166 ms/dk (v207 ~121). `kilit` x15 (%0), `sil1` x16 (%5) → GPU. v208 kesmesi (sarsıntı/ışık) fayda etmedi. `sahneTabanB` x5, K yok (bitmap yetişiyor).
