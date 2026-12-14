@@ -1,6 +1,11 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v218 + APK v218** (14 Ara ~15:05). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v219 + APK v219** (14 Ara ~15:00). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v219 (14 Ara ~15:00) — 60 kare denemesi geri alındı (J8 taşıyamadı)
+- **J8 otomatik oyun raporu (14:55, v218):** `çizim 30 (60 taşınamadı)` — geri dönüş çalıştı ama geç: 100 ms+ kare **93** (v215'te 36), ort. 37 fps, p5 15, en kötü 602 (oyun başı `silme`); hepsi ana iş %0 (GPU), mekânlara yayılı, Concilium'da artıyor. Sonuç: J8 ekran kartı 60 kareyi taşımıyor.
+- Orta grafikte yine 30 kare (`KARE30` v197 gibi), `kareIzle` kapalı. v217 değişiklikleri (doğrudan sahne, AZ'de `_colVeil` yok) cihazda henüz ayrı ölçülmedi; bu APK'nın raporu v215/v216 (~4,3/dk) ile karşılaştırılacak.
+- Kullanıcıya dürüst durum: görüntüye dokunmadan kalan kaldıraç kalmadı; A35 akıcılığı için J8'e özel "hafif kip" (görüntüden biraz vazgeçme) kararı kullanıcıda.
 
 ## v218 (14 Ara ~15:05) — Orta grafikte 60 kare (A35 gibi akıcılık), otomatik 30'a dönüş; mekân adı sığdırma tek adım
 - Kullanıcı: "A35'teki gibi kaymak gibi akan bir oyun istiyorum"; "başka şey varsa hepsini yap, milim milim gitmekten yoruldum" → **ara rapor istemeden toplu iş, sonunda tek otomatik oyun denemesi.**
