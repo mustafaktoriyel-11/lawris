@@ -6,7 +6,7 @@ import { CONCILIUM } from './sahne.js';
 import { setLevelColors, tickColors } from './theme.js';
 import { initInput } from './input.js';
 import { music } from './music.js';
-import { sfx } from './sfx.js';
+import { sfx, sfxHazirla } from './sfx.js';
 import { haptic, vibSupported } from './haptic.js';
 import * as skor from './skor.js';
 import { initRehber } from './rehber.js';
@@ -970,7 +970,7 @@ onLang(() => {
 const GESTURE_EVENTS = ['touchend', 'pointerup', 'click', 'keydown', 'pointerdown', 'touchstart'];
 function sesCalisiyor() { try { const k = music.core(); const c = k && (k.ctx || k); return !!(c && c.state === 'running'); } catch (_) { return false; } }
 function firstGesture() {
-  music.init();
+  music.init(); sfxHazirla();
   if (state === 'menu') music.startMenu();
   setTimeout(() => {
     if (sesCalisiyor()) GESTURE_EVENTS.forEach((ev) => window.removeEventListener(ev, firstGesture, true));
@@ -978,7 +978,7 @@ function firstGesture() {
 }
 GESTURE_EVENTS.forEach((ev) => window.addEventListener(ev, firstGesture, true));
 // Açılışta otomatik deneme
-setTimeout(() => { try { music.init(); setTimeout(() => { if (sesCalisiyor() && state === 'menu') music.startMenu(); }, 80); } catch (_) { /* yoksay */ } }, 0);
+setTimeout(() => { try { music.init(); sfxHazirla(); setTimeout(() => { if (sesCalisiyor() && state === 'menu') music.startMenu(); }, 80); } catch (_) { /* yoksay */ } }, 0);
 // Arayüz tıkı: tek belge dinleyicisi (yakalama evresi; oyun içi hareket düğmeleri kendi sesini çalar)
 document.addEventListener('click', (e) => {
   const el = e.target.closest && e.target.closest('button, [role="button"], .chip');

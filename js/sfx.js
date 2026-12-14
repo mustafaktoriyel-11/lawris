@@ -103,6 +103,8 @@ function sp(A, o, name, t, { v = 1, rate = 1, pan = 0, lp = 0, hp = 0, cut = 0, 
 }
 const rrN = {};
 const rrPick = (k, arr) => arr[(rrN[k] = ((rrN[k] ?? -1) + 1) % arr.length)];
+// v209: yüklü olanlar arasından dönüşümlü (sıradaki örnek yüklenmemişse/çözülemediyse sentez yedeğine düşmesin)
+const rrVar = (k, arr) => { const y = arr.filter((n) => SM[n]); return y.length ? rrPick(k, y) : null; };
 // Perdeli çan notası: MIDI notasına en yakın örneği (tubular çan / glokenspiel) uygun hızla çal
 const BELLS = [[62, 'tb_D4'], [69, 'tb_A4'], [74, 'tb_D5'], [79, 'gl_G5'], [84, 'gl_C6']];
 function bellNote(A, o, t, midi, v, pan = 0, w = 0.1) {
@@ -238,11 +240,9 @@ function thud(A, o, t, type, heavy) {
   A.noiseTo(o, t, 'bandpass', cf, cf * 0.85, 0.9, 0.0006, 0.014, cv * (heavy ? 1.2 : 1)); // parlak tık
   A.tone(o, t, 'sine', heavy ? 125 : 150, heavy ? 85 : 110, 0.003, heavy ? 0.16 : 0.09, heavy ? 0.45 : 0.22);   // alt ağırlık (varsa)
   if (heavy) A.noiseTo(o, t, 'bandpass', 700, 450, 0.8, 0.002, 0.12, 0.45);
-  if (type === 'kilic') { A.tone(o, t, 'sine', 2100, 2060, 0.002, 0.16, 0.12); A.tone(o, t, 'sine', 3140, 3100, 0.002, 0.1, 0.07); }
+  // v209: kılıç/sütun/terazi için 1–3 kHz saf tonlar kaldırıldı (örnekler yüklenmeden çalan bu yedek, kullanıcıya tiz ve mekanik geliyordu)
   if (type === 'tokmak') A.tone(o, t, 'triangle', 340, 300, 0.003, 0.14, 0.22);
   if (type === 'kanun') A.noiseTo(o, t, 'lowpass', 500, 220, 0.7, 0.003, 0.14, 0.4);
-  if (type === 'sutun') { A.tone(o, t, 'sine', 1050 * k, 1000 * k, 0.001, 0.09, 0.14); A.tone(o, t, 'sine', 2900, 2850, 0.001, 0.05, 0.08); }
-  if (type === 'terazi') A.tone(o, t, 'sine', 1760, 1740, 0.001, 0.12, 0.07);
 }
 // Parlak "shing" geçicisi (3-6 kHz, kısa) + metalik tıngırtı
 function shing(A, o, t, v) {
@@ -364,11 +364,10 @@ function lockExtra(A, o, t, type, heavy, pr, L) {
 // Örneklerle yerleşme; yüklü değilse false (sentez yedeği çalışır). heavy: sert düşürme için ağır katman. lvl: çok hafif parlaklık/enerji
 function lockSamples(A, o, t, type, heavy, lvl = 0) {
   const L = LOCKS[type] || LOCKS.default;
-  if (!have('cajon1', 'wood1')) return false;
   const pr = 1 + lvK(lvl) * 0.06, en = 1 + lvK(lvl) * 0.1;
   const k = jit(0.04), hv = (heavy ? 1.25 : 1) * en;
-  const hard = rrPick('lk' + type, L[0]), body = rrPick('lb' + type, L[3]);
-  if (!SM[hard] || !SM[body]) return false;
+  const hard = rrVar('lk' + type, L[0]) || rrVar('lkd', LOCKS.default[0]), body = rrVar('lb' + type, L[3]) || rrVar('lbd', LOCKS.default[3]);
+  if (!hard || !body) return false;
   sp(A, o, hard, t, { v: L[2] * hv, rate: L[1] * k * pr, lp: L[6] * pr, cut: heavy ? 0 : 0.28 });
   sp(A, o, body, t + 0.002, { v: L[5] * hv, rate: L[4] * jit(0.04), lp: L[6] * 0.7, cut: heavy ? 0 : 0.3 });
   lockExtra(A, o, t, type, heavy, pr, en);
@@ -415,6 +414,8 @@ function signature(A, o, t, type, n) {
   }
 }
 
+// v209: örnekler ilk efektte değil, ses bağlamı açılır açılmaz (ilk dokunuş / menü) yüklenmeye başlar
+export function sfxHazirla() { try { const A = music.core(); if (A && !smpLoading && !smpCtx) loadSamples(A.ctx); } catch (_) { /* yoksay */ } }
 export const sfx = {
   // Denarius ödemesi: gümüş sikkeler birbirine çarpıp keseye düşer (inharmonik kısa metal tınılar + kese tokluğu)
   sikke(n = 5) {
