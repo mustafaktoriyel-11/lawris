@@ -191,7 +191,10 @@ function fitLevel() {
   const box = el.parentElement; if (!box || !box.clientWidth) return;
   let px = parseFloat(getComputedStyle(el).fontSize) || 14, n = 0;
   const room = () => box.clientWidth - parseFloat(getComputedStyle(box).paddingLeft || 0) - parseFloat(getComputedStyle(box).paddingRight || 0);
-  while (el.scrollWidth > room() + 0.5 && n++ < 12) { px *= 0.93; el.style.fontSize = px.toFixed(2) + 'px'; }
+  // v218: oran tek adımda (eskiden %7'lik adımlarla en çok 12 kez; her adım zorunlu yerleşim hesabı: J8'de aşama/mekân değişiminde)
+  const sw = el.scrollWidth, r = room();
+  if (sw > r + 0.5 && sw > 0) { px = Math.max(px * 0.4, px * (r / sw) * 0.99); el.style.fontSize = px.toFixed(2) + 'px'; if (el.scrollWidth > room() + 0.5) el.style.fontSize = (px * 0.93).toFixed(2) + 'px'; }
+  void n;
 }
 window.addEventListener('resize', () => { if ($('level')) fitLevel(); });
 function hud() {
@@ -712,10 +715,21 @@ grafikGoster();
 window.addEventListener('lex-grafik', (e) => { if (e.detail && e.detail.degisti) { if (state === 'play') grf.bekle = true; else layoutSoon(); } });
 let cizMs = 0;
 const KARE_Q = new URLSearchParams(location.search).get('kare');
-const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk);
+// v218: katmanlı tahtadan sonra bir kare çok ucuz → Orta grafikte de 60 kare (A35 gibi akıcı). Telefon taşıyamazsa
+// (oyunda ~3 sn'lik pencerede karelerin %35'inden çoğu kaçarsa) oturumun geri kalanında 30'a döner (window.__lsKare30).
+const kare60 = { n: 0, kac: 0 };
+const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk && !!window.__lsKare30);
+function kareIzle(dt) {
+  if (KARE_Q || !window.__lsGrafikDusuk || window.__lsKare30 || dt >= 100) return;
+  kare60.n++; if (dt > 24) kare60.kac++;
+  if (kare60.n >= 180) {
+    if (kare60.kac / kare60.n > 0.35) { window.__lsKare30 = true; if (window.__lsOlay) window.__lsOlay('kare30'); }
+    kare60.n = 0; kare60.kac = 0;
+  }
+}
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
-  if (state === 'play' && piece) grafikIzle(dt);
+  if (state === 'play' && piece) { grafikIzle(dt); kareIzle(dt); }
   else if (grf.bekle) { grf.bekle = false; layoutSoon(); }
   tickColors(dt);
   deneme.frame(t, state === 'play' && !!piece);

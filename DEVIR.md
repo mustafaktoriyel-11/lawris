@@ -1,6 +1,12 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v217 + APK v217** (14 Ara ~14:45). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v218 + APK v218** (14 Ara ~15:05). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v218 (14 Ara ~15:05) — Orta grafikte 60 kare (A35 gibi akıcılık), otomatik 30'a dönüş; mekân adı sığdırma tek adım
+- Kullanıcı: "A35'teki gibi kaymak gibi akan bir oyun istiyorum"; "başka şey varsa hepsini yap, milim milim gitmekten yoruldum" → **ara rapor istemeden toplu iş, sonunda tek otomatik oyun denemesi.**
+- **60 kare:** v197'den beri Orta grafikte tahta ~30 karede çiziliyordu (`KARE30`). Katmanlı tahtadan sonra kare ucuz → artık 60. `kareIzle`: oyunda 180 karelik pencerede karelerin %35'inden çoğu 24 ms'yi aşarsa `window.__lsKare30 = true` (oturum boyu 30). Raporda `perf … çizim 60` ya da `çizim 30 (60 taşınamadı)`. `?kare=30|60` zorlar. Benzetimde (CPU 6x, tek makinede GPU taklidi yok) 60'ta biraz daha fazla uzun kare → **J8 raporu belirleyecek; kötüyse varsayılanı 30'a çek.**
+- `fitLevel`: mekân adı sığdırma oranla tek adımda (eskiden %7'lik 12 adıma kadar, her adım zorunlu yerleşim; aşama/mekân değişiminde 22 ms @6x). 360/411 px'te taşma yok (`/home/claude/test/j8/fitlevel.py`).
+- Bakılıp dokunulmayanlar: oyun içi görünür öğelerde backdrop-filter yok (ui-mix'te kapatılmış), yalnız küçük simgelerde statik drop-shadow; maskot balonu Orta grafikte zaten yalnız saydamlıkla.
 
 ## v217 (14 Ara ~14:45) — oyun ortası: her silmedeki ara tuval kalktı, 2 GB'de gereksiz ön pişirme yok
 - Kullanıcı (çok yorgun): "oyun ortasındakileri de düzeltip öyle deneyelim". Kalan oyun ortası kareleri: sil1 (ana iş %0), sil1 aşama, sil mekân, önPişirme, kilit.
