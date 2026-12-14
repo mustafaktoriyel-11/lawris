@@ -2,6 +2,16 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v228 (15 Ara ~00:35) — aslan kopyaları + tomar + bonus (kullanıcı: "çözene kadar durmak istemiyorum")
+- **Ölçüm (`/home/claude/test/j8/hudfark.py` / `hudfark2.py`: bot 20 sn, Chrome izleme, normal vs `?oyunkapat=hud`):** v227'de normalde kök katman **505** boyama + 370×678 katman 484; hudsuzda 35 / 0. Sebep: **v226 düzeltmesi `<use>` kopyalarına işlemiyordu** (gölge ağacında `html.aslan-dur` seçicisi eşleşmez): oyunda konuşan aslanın (`.pop kedi-corner`) kopyalarında göz/kuyruk/nefes/hale sürüyor, her karede kök katman + tomar katmanı boyanıyordu.
+- **Düzeltme:** `main.js` frame: `symbol .ls-lion` gruplarına `dur` sınıfı (kopyalara geçer) → `index.html` `.ls-lion.dur …{animation:none}`. Düşük grafikte oyun boyunca; güçlü cihazlarda oyunda ama `.pop` açıkken aslan canlı. **Düşük grafikte tomar makarayla açılmaz** (`.tm-k/.tm-r` clip-path animasyonu yok, yalnız popSoluk). `#bonus { will-change: transform, opacity }`.
+- Sonuç (benzetim, Düşük grafik): kök katman boyaması 20 sn'de **378 → 85 (aslan) → 33** (tomar + bonus); hudsuz düzeyi 35. Tomar katmanı 352 → 0.
+
+## J8 SONUÇ (15 Ara 00:15) — J8 işi burada durdu (kullanıcıyla anlaşma)
+- **v227 J8 raporu (00:12):** 28 uzun / 7:53 = **3,5/dk** (v226 3,8; v221 ~4,3; v210 8,4). Hedef ~1/dk tutmadı. Kalanlar: sil1 x7, sil1 aşama x7, sil1 mekân x6, maskot x3, ucus x2 (oyun başı 618), kilit x2.
+- Anlaşma gereği J8 performans işi bitti; sıradaki: yayına hazırlık (mağaza sayfası 4 dil, Tetris benzerliği için fakültedeki Fikri ve Sınai Haklar Merkezi / ticaret hukuku hocasına e-posta, ön kayıt).
+- **Açık kalan iz (kullanıcı isterse, tek deneme):** v225 hudsuz kipinde (0,9/dk) **#hud içindeki Sıradaki/Talik önizleme tuvalleri** de gizliydi. Her yeni parçada `drawQueue()` bunları yeniden çiziyor; altın parça kuyruktayken `hasGoldenView()` ile her 33 ms'de (animasyonlu altın). v227 katmanı yazıyı ayırdı ama bu tuvallerin her güncellemesi yine yükleme + çubuk boyaması. Denenecekse: 2 GB'de altın önizleme animasyonunu durdurmak (`main.js` frame: `hasGoldenView() && t - pvMs > 33`).
+
 ## v227 (15 Ara ~00:05) — üst çubuk kendi katmanında (son deneme)
 - **J8 v226 raporu (23:52, normal otomatik oyun):** 33 uzun / 8:39 = **3,8/dk** (önce 4,3–5,8). **maskot takılması 0** (aslan düzeltmesi tuttu). Kalanlar silme anı: sil1 aşama x10, sil1 x6, sil1 mekân x6, sil2 aşama x4; toz x2 (oyun başı 618).
 - Kullanıcıyla anlaşma: bu **son deneme**; tutmazsa J8 işi biter, yayına hazırlığa geçilir. Efektler kayda değer pay göstermezse tahtaya/efektlere dokunulmaz (kullanıcı kararı).

@@ -1400,6 +1400,7 @@ html[class*="ui-"] #flash { text-shadow: -2px -2px 0 #2a1206, 2px -2px 0 #2a1206
   font: italic 700 clamp(.95rem, 4.4vw, 1.25rem)/1 Georgia, 'Times New Roman', serif; color: #F6D77A; letter-spacing: .03em;
   text-shadow: -1px -1px 0 #2a1206, 1px -1px 0 #2a1206, -1px 1px 0 #2a1206, 1px 1px 0 #2a1206, 0 2px 5px rgba(0,0,0,.7); }
 #bonus.show { animation: bonusUc 1s ease-out; }
+#bonus { will-change: transform, opacity; }   /* v228: kendi katmanında doğar; her gösterimde kök katman yeniden boyanmasın */
 @keyframes bonusUc { 0% { opacity: 0; transform: translateY(6px); } 15% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px); } }
 @media (prefers-reduced-motion: reduce) { #bonus.show { animation: hukumFade 1s ease-out; } }
 html.ok-silme #bonus { display: none; }
@@ -1653,6 +1654,8 @@ html.vip-segovia { --gece-img: url("img/menu-sgv-gece.webp"); --gece-uzak: url("
    ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */
 @keyframes popSoluk { 0% { opacity: 0; } 12%, 88% { opacity: 1; } 100% { opacity: 0; } }
 html.grafik-dusuk .pop { animation-name: popSoluk !important; will-change: opacity; }
+/* v228: Düşük grafikte tomar makarayla açılmaz (clip-path her karede yeniden boyatıyordu), yalnız belirip söner */
+html.grafik-dusuk .pop .tomar .tm-k, html.grafik-dusuk .pop .tomar .tm-r { animation: none !important; }
 html.grafik-dusuk .pop.aslan-big { transform: translateX(-50%); }
 html.grafik-dusuk .pop .mascot-badge, html.grafik-dusuk .pop .bubble { box-shadow: none; }
 /* v150 Vestiarium (temalar + yakında karakterler): Hazine ile aynı pencere; Hazine'de tek bölüm kaldığı için sekme çubuğu gizli */

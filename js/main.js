@@ -734,7 +734,10 @@ function frame(t) {
   // v226: oyunda aslan görünmez ama #mf-aslan sembolündeki CSS animasyonları (nefes, kuyruk, göz, hale) her karede bütün <use>
   // kopyalarını geçersiz kılıp sayfanın kök katmanını (üst çubuk dahil) yeniden boyatıyordu (benzetim: 2 sn'de 121 → 3 boyama).
   // J8'de olay anı takılmalarının asıl kaynağı (üst bilgi gizlenince 5,8 → 0,9/dk). Oyun sürerken animasyonlar duraklatılır.
-  { const d = state === 'play'; if (d !== aslanDur) { aslanDur = d; document.documentElement.classList.toggle('aslan-dur', d); } }
+  // v228: <use> kopyalarının gölge ağacında html sınıfı görünmez; sembollerdeki .ls-lion grubuna 'dur' sınıfı konur (kopyalara geçer).
+  // 2 GB / Düşük grafikte oyun boyunca; güçlü cihazlarda oyunda, ama aslan tomarı (.pop) açıkken canlı.
+  { const d = state === 'play' && (!!window.__lsGrafikDusuk || !document.querySelector('#stage .pop'));
+    if (d !== aslanDur) { aslanDur = d; document.documentElement.classList.toggle('aslan-dur', d); for (const g of document.querySelectorAll('symbol .ls-lion')) g.classList.toggle('dur', d); } }
   if (state === 'play' && piece) { grafikIzle(dt); kareIzle(dt); }
   else if (grf.bekle) { grf.bekle = false; layoutSoon(); }
   tickColors(dt);
