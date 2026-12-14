@@ -765,7 +765,9 @@ function frame(t) {
   // v197: Orta grafikte (J8 vb.) çizim sabit ~30 kare: oyun mantığı/girdi her karede, tahta iki karede bir çizilir.
   // J8'de takılmaların kaynağı JS değil ekran kartı (her kare tam tahta); yük yarıya iner, ani yükler (yerleşme, silme) payın içinde kalır.
   // Test: ?kare=60 sınırı kapatır, ?kare=30 her cihazda açar.
-  if (KARE30() && t - cizMs < 28) { requestAnimationFrame(frame); return; }
+  // v223 kare testi (Deneme > Otomatik oyun (kare testi)): oyun süresince 45 sn'de bir 30 ⇄ 15 kare; takılma kare sayısıyla mı artıyor
+  const kt = window.__lsKareTest ? (Math.floor(playMs / 45000) % 2 ? 15 : 30) : 0; window.__lsKtMod = kt;
+  if ((KARE30() || kt) && t - cizMs < (kt === 15 ? 61 : 28)) { requestAnimationFrame(frame); return; }
   cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }
   renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0,

@@ -83,7 +83,7 @@ function finish(cause) {
     hm: c.hmax, hi: Math.round(c.hi / 1000), hh: c.hs ? +(c.hsum / c.hs).toFixed(1) : 0, hx: c.hmx,
     ch: c.ch, mk: c.mk, tm: c.tm, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
   };
-  if (c.uk) g.uk = c.uk; if (c.um) g.um = c.um; if (c.uh) g.uh = c.uh; if (c.ul) g.ul = c.ul;
+  if (c.uk) g.uk = c.uk; if (c.um) g.um = c.um; if (c.uh) g.uh = c.uh; if (c.ul) g.ul = c.ul; if (c.kt) g.kt = c.kt;
   if (perf.n > 30) {
     g.pf = { fps: Math.round(1000 / (perf.sum / perf.n)), p5: Math.round(1000 / Math.max(1, histP(0.95))), lg: perf.long, w: Math.round(perf.worst), hp: perf.heapMax ? Math.round(perf.heapMax / 1048576) : 0, k30: window.__lsKare30 ? 1 : 0, dus: window.__lsGrafikDusuk ? 1 : 0 };
   }
@@ -144,6 +144,7 @@ export const deneme = {
     if (!wasPlaying) { wasPlaying = true; return; }   // duraklatmadan dönüşteki ilk kare sayılmaz
     if (dt > 1000) return;
     pt += Math.min(100, dt);
+    if (window.__lsKtMod) { const kt = cur.kt || (cur.kt = {}), e = kt[window.__lsKtMod] || (kt[window.__lsKtMod] = [0, 0]); e[0] += Math.min(100, dt); if (dt > 100) e[1]++; }   // v223 kare testi
     perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
     if (dt > 100) {
       const k = olayBul(performance.now());
@@ -232,19 +233,26 @@ function enableUi() {
     // v222: teşhis: bot aynı oynar ama tahta ve üst bilgi çizilmez (sorun çizimde mi, telefonda mı)
     const t = document.createElement('button');
     t.type = 'button'; t.id = 'denemeOtoT'; t.className = 'deneme-ui'; t.textContent = 'Otomatik oyun (teşhis)';
-    t.style.cssText = b.style.cssText.replace('bottom:calc(6px', 'bottom:calc(44px');
+    t.style.cssText = b.style.cssText; t.style.bottom = 'calc(40px + env(safe-area-inset-bottom))';
     t.addEventListener('click', (e) => {
       e.stopPropagation();
       import('./render.js').then((r) => { r.oyunKapat(['tahta', 'hud']); window.__lsTeshis = true; return import('./otobot.js'); })
         .then((m) => m.hazirla()).catch(() => { /* yoksay */ });
     });
     menu.appendChild(t);
+    // v223: kare testi: 45 sn'de bir 30 ⇄ 15 kare çizim; rapor iki kipin 100 ms+ karelerini ayrı sayar
+    const q = document.createElement('button');
+    q.type = 'button'; q.id = 'denemeOtoK'; q.className = 'deneme-ui'; q.textContent = 'Otomatik oyun (kare testi)';
+    q.style.cssText = b.style.cssText; q.style.bottom = 'calc(74px + env(safe-area-inset-bottom))';
+    q.addEventListener('click', (e) => { e.stopPropagation(); window.__lsKareTest = true; import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
+    menu.appendChild(q);
   }
   syncFlag();
 }
 function disableUi() {
   { const b = $('denemeOto'); if (b) b.remove(); }
   { const b = $('denemeOtoT'); if (b) b.remove(); }
+  { const b = $('denemeOtoK'); if (b) b.remove(); }
   document.documentElement.classList.remove('deneme-on');
   document.querySelectorAll('.deneme-row').forEach((e) => e.remove());
   if (flagBtn) { flagBtn.remove(); flagBtn = null; }
@@ -296,6 +304,7 @@ function gameLine(g, i) {
   s += ` | karar ort ${(g.dv / 1000).toFixed(1)}s p90 ${(g.d9 / 1000).toFixed(1)}s | yığın maks ${g.hm}/18 >=12: ${g.hi}s boşluk ort ${g.hh} maks ${g.hx}`;
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
+  if (g.kt) s += ' | KARE TESTİ: ' + Object.entries(g.kt).map(([k, v]) => `${k} kare ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? ' çizim 30' : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
@@ -312,6 +321,7 @@ export function buildReport() {
   const dt = new Date();
   L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
   L.push('Cihaz: ' + deviceInfo());
+  if (window.__lsKareTest) L.push('KARE TESTİ: oyun 45 sn\'de bir 30 ⇄ 15 kare çizildi');
   if (window.__lsTeshis) L.push('TEŞHİS: tahta ve üst bilgi çizilmedi (oyun mantığı, ses, bot aynı)');
   const img = imgInfo(); if (img) L.push(img);
   if (cur) L.push('(devam eden oyun rapora dahil değil)');

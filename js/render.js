@@ -502,7 +502,7 @@ export class Renderer {
     else this._statik(c, g, s, W, H, nowT);
     this.flashAge = g.flash ? performance.now() - g.flash.t0 : Infinity;
     this.flashId = g.flash ? g.flash.id : 0;
-    this._dinamik(c, g, s, nowT, kSil);
+    if (!K.has('dinamik')) this._dinamik(c, g, s, nowT, kSil);
     c.restore();
   }
 
@@ -516,7 +516,7 @@ export class Renderer {
   _katmanli(c, g, s, W, H, nowT) {
     const key = this._katmanAnahtar(g, s, W, H), L = this._ktm || (this._ktm = { key: '', ok: false, temiz: false, cv: null, ayri: [] });
     const cvOk = L.cv && L.cv.width === W && L.cv.height === H;
-    if (L.key === key && L.ok && cvOk) { c.drawImage(L.cv, 0, 0); this._ayriCiz(c, g, L.ayri); return; }
+    if (L.key === key && L.ok && cvOk) { if (!KAPAT.has('kopya')) c.drawImage(L.cv, 0, 0); this._ayriCiz(c, g, L.ayri); return; }
     if (L.key !== key || L.temiz || !cvOk) {   // durağan tuvali kur: o an mermere dönen / altın ışıklı taşlar ayrı (her karede üstte çizilir)
       if (!cvOk) L.cv = Object.assign(document.createElement('canvas'), { width: W, height: H });
       const x = L.cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);

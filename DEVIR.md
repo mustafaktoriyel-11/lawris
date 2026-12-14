@@ -2,6 +2,12 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v223 (14 Ara ~22:30) — J8 teşhis sonucu + kare testi
+- **J8 teşhis raporu (21:48, v222, bot 8:11 Concilium 7 I):** tahta çizilmeyince 100 ms+ kare **6 (0,7/dk; normalde ~4,3/dk)**, kalanlar ana iş %84–99 (JS). → Takılmaların ~%85'i **tahta tuvalinin çizimi/sunumu** (GPU). WebView/telefon masum.
+- **Benzetim (yazılım çizimi, `/home/claude/test/j8/parca.py`, tüm Chrome CPU'su):** tam 31% · hud kapalı 28% · tahta kapalı 20–23% · dinamik (parça/hayalet/efekt) kapalı 31% · durağan kopya kapalı 34% · kopya+dinamik kapalı 28%. Çizilen içerik değil, **tuvalin her karede değişip yeniden sunulması** pahalı. v220 hafif kipi (−%36 piksel) fark etmemişti, v218 60 kare takılmayı 2,6 kat artırmıştı → hipotez: takılma **sunum sayısıyla** orantılı.
+- **Kare testi** (Deneme menüsünde "Otomatik oyun (kare testi)", `window.__lsKareTest`): 45 sn'de bir 30 ⇄ 15 kare; raporda `KARE TESTİ: 15 kare … (x/dk), 30 kare …`. 15'te ≈yarısıysa → **düşen parça + hayalet ayrı DOM öğesi (CSS transform), tahta tuvali yalnız olaylarda çizilir.** Azalmazsa → WebGL konuşulur.
+- Test anahtarları (adres): `?oyunkapat=kopya`, `?oyunkapat=dinamik`. Deneme düğmeleri üst üste (bottom 6/40/74 px; v222'de biniyordu).
+
 ## v222 (14 Ara ~20:55) — teşhis düğmesi + menü açılışı takılması (A35'te bile)
 - **Deneme modunda menüde "Otomatik oyun (teşhis)"** (`deneme.js` `#denemeOtoT`): `oyunKapat(['tahta','hud'])` → `render.js` `draw()` başta döner (tek seferlik koyu zemin), üst bilgi gizli; bot, ses, oyun mantığı aynı. Raporda `TEŞHİS:` satırı. **J8'de yapılacak:** teşhis raporunu v221 normal raporuyla (~4,3/dk 100 ms+) karşılaştır. Aynıysa sorun J8/WebView → dur; belirgin düşükse Canvas 2D → WebGL konuşulur.
 - **Menü ilk açılış takılması (kullanıcı: A35'te de hafif):** benzetim (CPU 4x, `/home/claude/test/j8/menuacilis2.py`): (1) menü yalnız `ac-net`'te görünür olup ilk kez çiziliyordu (menuyigin/menucanli ilk kareleri ~100 ms render) → artık `ac-hazir` sınıfı: logo yerine çıkarken (650 ms, compositor) perde arkasında çizilir. (2) `oyunIsit` ilk tahta çizimi (`main.js:is`, 300–400 ms @4x) netleşme anına denk geliyordu → açılış sürerken `lex-acilis` + 1,5 sn bekler. Pencerede (net−0,8 sn … açılış+1,3 sn) 100 ms+ LoAF'lar perde arkasına kaydı, `is` kayboldu. Cihazda doğrulanmadı.
