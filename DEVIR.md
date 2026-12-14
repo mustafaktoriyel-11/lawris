@@ -2,6 +2,12 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v226 (14 Ara ~23:45) — ASIL SEBEP BULUNDU: oyunda görünmeyen aslanın animasyonları
+- **J8 üst bilgi/efekt testi (23:28, v225):** normal **5,8/dk**, hudsuz **0,9/dk**, efektsiz 2,7/dk → üst bilgi gizlenince takılmaların ~%85'i gidiyor.
+- **Sebep (benzetim, `/home/claude/test/j8/hudboya.py`, Chrome izleme: Paint + invalidationTracking):** `index.html` `#aslan-css`: `#mf-aslan` (ve cübbe/liberator) **sembolünün içindeki** CSS animasyonları (`ls-br` nefes, `ls-kuyruk`, `ls-goz`, `ls-hale`) oyunda aslan görünmezken de çalışıyor; her karede bütün `<use>` kopyaları "SVG changed" (2 sn'de ~40 bin geçersizleme) → **sayfanın kök katmanı (#document, üst çubuk dahil) her karede yeniden boyanıyordu: 2 sn'de 121 boyama.** Üst çubuk gizlenince J8'de bu boyama ucuzluyordu.
+- **Düzeltme:** `main.js` `frame()`: oyun sürerken (`state === 'play'`) `html.aslan-dur` → aslan animasyonları `animation-play-state: paused`. Menü/bitiş/duraklatmada kalkar. Benzetim: 121 → **3** boyama; tüm Chrome CPU 31% → 26%. Görünüşte değişiklik yok (oyunda aslan zaten görünmüyor).
+- J8'de doğrulama: normal "Otomatik oyun" (test kipi değil) → v221 normal ~4,3/dk ve v225 normal 5,8/dk ile karşılaştır. Beklenen ≈ 1/dk.
+
 ## v225 (14 Ara ~23:20) — arka plan testi sonucu + üst bilgi/efekt testi
 - **J8 arka plan testi (23:09, v224):** arkasız 4,3/dk, normal 5,1/dk → arka plan (çerçeve/mekân/gölge/ızgara) yalnız ~%15. Olay takılmaları yalnız taşlar çizilirken de sürüyor. Teşhiste (0,7/dk) tahtayla birlikte **#hud da gizliydi** → kalan şüpheliler: DOM (üst çubuk skor/mekân adı, bildirim, aslan tomarı) ve silme efektleri.
 - **Üst bilgi/efekt testi** (Deneme: "Otomatik oyun (üst bilgi/efekt testi)", `window.__lsHudTest`): 45 sn'de bir normal → hudsuz (`ok-hud`: #hud, #toast, .pop gizli) → efektsiz (`silme`,`parlama`: imza, ışık, sarsıntı, #flash yok). Rapor `ÜST BİLGİ/EFEKT TESTİ: normal …, hudsuz …, efektsiz …`.
