@@ -1,6 +1,19 @@
-# Lex Stack — Devir notu (13 Aralık 2026, 23:45)
+# Lex Stack — Devir notu (14 Aralık 2026, 11:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris` (adı henüz "lexstack" olmadı, bkz. Yapılacaklar). web önbellek sürümü **v195** (**v195 yayında + APK 14 Ara 00:05**, run 49163597118; v195 = pencere arkası kilitli + dışarı dokununca kapanır; v194 = Segovia teması, satışta; push için kullanıcı onayı bekleniyor olabilir, `git log origin/main` ile bak; v193 = Liberator; Petra satışta; v190 = Efes menüsü yenilendi, v191 = üst levhalar + dükkân simgesi + Taberna adı, v192 = Adsessores + kedi kalktı; **v189 APK 13 Ara 21:13**, run 49145256363; **v177 APK 13 Ara ~12:45** (Atlantis + sabit palet); eski: **v166 APK 13 Ara ~10:35** (Efes + leylekler; v165 APK 10:22); önceki toplu APK v155, 13 Ara 03:30). **Oyun adresi: https://lexstack.lexodak.com/** (Cloudflare'de `lexstack` CNAME → `mustafaktoriyel-11.github.io`, gri bulut/DNS only; depoda `CNAME` dosyası). Eski github.io adresindeki tarayıcı kayıtları (skor, ayar, Deneme verisi) yeni adrese taşınmaz; Android uygulaması etkilenmez.
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v210 + APK v210** (14 Ara ~11:05). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## 14 Ara oturum özeti (v196 → v210) — buradan başla
+**J8 performansı (asıl iş, kullanıcı: "çok uzadı, keskin çözümler"):**
+- Ölçüt raporlar (J8, Deneme raporu, Orta grafik, 2 GB): uzun kare toplamı v195 **277 ms/dk** → v207 **182 ms/dk** (tam oyun, Concilium'a kadar), ort. 37 → 45 fps, en kötü 667 → 417 ms. **v208 (silmede sarsıntı + ışık süpürmesi yok) ve v209/v210 ile J8'den henüz rapor gelmedi → ilk iş: kullanıcıdan v210 APK ile tam bir oyunun raporunu iste.**
+- Yapılanlar: çizim 30 kare (Orta, v197); taş mermer görüntüsü Web Worker'da (`mermer-oy.js`/`mermer-is.js`, v199), yerleşmede beklemez/renkli yedek (v200); mekân görseli blob'dan `createImageBitmap` ile gerçekten arka planda (v203; `<img>` kaynağı ana iş parçacığında çalışıyordu); 2 GB'de mekân geçiş efekti yok (v201, kullanıcı seçimi), silmede sarsıntı/ışık süpürmesi yok (v208, kullanıcı seçimi); ön hazırlık beklemeli + `sahneTabanB|K` tanısı (v208: raporda **K** görünürse bitmap yetişmiyor).
+- Kalan büyük pay **GPU** (ana iş %0 kareler: sil1, kilit, `ucus`). JS'te büyük kalem kalmadı. Kullanıcının onayı gerekmeyen aday: `ucus` = menü → oyun geçişi (J8 417, A35 650 ms). Onay gerektiren son kesmeler (kullanıcı "düzelmezse ilave ederiz" dedi): **aslan balonu tomar animasyonu**, en son **oyunda mekân resmi**.
+- Ölçüm araçları: `araclar/olcum/kilit.py` (CPU 6x + bot), `gecis5.py` (mekân geçişi + profil), testler `/home/claude/test/j8/*.py` (oturuma özel, kaybolabilir).
+
+**Kullanıcı istekleri (hepsi yayında):** açılışta A her durumda düşer (v197); rehber ilk açılışta kendiliğinden açılmaz, tema/aslan değişiminde görünmez yenileme örtüsü + Taberna yeniden açılmaz, menü aslanına ~35 söz (4 dil, son 15 tekrar etmez) (v202); rehberde mekân görseli tam ekran, 9. bulanık; tema önizleme 30 sn (v204); şairane tema açıklamaları (v205); es/pt eksik çeviriler + 30 Liberati hikâyesi (v206); kediden kalan cümleler aslan ağzıyla, gizlilik es/pt (v207); tiz "mekanik" ses: efekt örnekleri menüde yüklenir, ses sınırında sentez yedeğine düşme yok (v209), **altın parça uyarısı gerçek çan örnekleriyle** (v210; asıl tiz ses buydu, kullanıcı "bu şekilde iyi" dedi).
+
+**Açık işler:** J8 v210 raporu → gerekirse kalan kesmeler; `ucus` geçişi; kılıç parçasının metal "tık"ı (tasarım, kullanıcı tiz bulursa yumuşat); reklam/ödeme bağlanınca 4 gizlilik sayfasını güncelle (şu an "reklam yok" diyor); aşağıdaki eski "Sıradaki işler" listesi.
+
+**Bu oturumda push:** oto mod sınıflandırıcısı her push'ta açık onay istedi ("Gönder ve derle" / "Web'e gönder"). Onay gelince sorunsuz geçti.
 
 ## Çalışma düzeni
 - Kullanıcı Türkçe konuşur; işler Sonnet/Haiku alt ajanlarına dağıtılır (kota tasarrufu). Koordinatör: denetler, ekran görüntüsüne bakar, sürüm artırır, commit/push yapar.
