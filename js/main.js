@@ -104,7 +104,7 @@ function newPiece() {
   return { type, rot: 0, x: 0, y: 0, golden, id: 0 };
 }
 function announce(p) {
-  if (p && p.golden && !announced.has(p)) { announced.add(p); music.chime(); }
+  if (p && p.golden && !announced.has(p)) { announced.add(p); sfx.altin(level); }   // v210: gerçek çan örnekleri (eski music.chime osilatör tonları tiz/mekanikti)
 }
 function refill() {
   while (queue.length < QUEUE_LEN) queue.push(newPiece());

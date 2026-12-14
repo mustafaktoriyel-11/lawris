@@ -418,6 +418,20 @@ function signature(A, o, t, type, n) {
 // v209: örnekler ilk efektte değil, ses bağlamı açılır açılmaz (ilk dokunuş / menü) yüklenmeye başlar
 export function sfxHazirla() { try { const A = music.core(); if (A && !smpLoading && !smpCtx) loadSamples(A.ctx); } catch (_) { /* yoksay */ } }
 export const sfx = {
+  // v210: altın parça uyarısı (eskiden music.chime: 1,3–4 kHz saf osilatör tonları, taslaktan kalma tiz/mekanik ses).
+  // Gerçek çan örnekleriyle yumuşak iki nota (Re5 → La5, müziğin tonunda); örnek yoksa alçak, yumuşak sinüs yedeği
+  altin(lvl = 0) {
+    play('altin', 1.4, (A, o, t) => {
+      const r = 74 + keyOf(Math.max(0, Math.min(7, lvl | 0)));
+      if (have('tb_D5') || have('gl_G5')) {
+        bellNote(A, o, t, r, 0.3, -0.1, 0.2);
+        bellNote(A, o, t + 0.09, r + 7, 0.22, 0.1, 0.2);
+        return;
+      }
+      A.tone(o, t, 'sine', A.hz(r), A.hz(r), 0.006, 0.6, 0.16);
+      A.tone(o, t + 0.09, 'sine', A.hz(r + 7), A.hz(r + 7), 0.006, 0.55, 0.11);
+    }, { gap: 300, wet: 0.25 });
+  },
   // Denarius ödemesi: gümüş sikkeler birbirine çarpıp keseye düşer (inharmonik kısa metal tınılar + kese tokluğu)
   sikke(n = 5) {
     play('sikke', 1.4, (A, o, t) => {
