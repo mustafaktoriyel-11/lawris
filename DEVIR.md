@@ -2,6 +2,18 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## 15 Ara 01:40 — DURUM ÖZETİ (BURADAN BAŞLA)
+- **J8 performans sorunu çözüldü.** Asıl sebep: oyunda görünmeyen aslanın (`#mf-aslan` sembolü ve `<use>` kopyaları) CSS animasyonları her karede sayfanın kök katmanını (üst çubuk dahil) yeniden boyatıyordu. Düzeltmeler v226 (html.aslan-dur), **v228 (sembol içi `.ls-lion.dur` → kopyalara geçer; Düşük grafikte tomar makarasız; `#bonus` katmanı)**, v227 (#hud kendi katmanında).
+- **J8 v230 raporu (01:29, normal otomatik oyun):** `çizim 60` (30'a düşmedi), ort. **58 fps, p5 59**, 50 ms+ 75, 100 ms+ 14 / 7:39 = **1,8/dk** (2'si oyun başı `toz`/`ucus` ~470). Kalan: sil2 mekân x4 (467), sil1 x3, sil1 mekân x3, kilit x1, olaysız x1. Başlangıç (v210): 8,4/dk, 30 kare, ~42 fps.
+- Kullanıcı yorgun ama istekli ("devam edelim"); bu gece J8'i baştan sona çözdük. Ona her zaman önce nasıl olduğunu sor.
+- **Sıradaki (kullanıcı "devam edelim" dedi, sırayla, her biri J8'de A/B ölçülerek):**
+  1. Silmede sarsıntı + ışık süpürmesi (v208'de 2 GB'de kapatıldı) — `grep -n v208 js/*.js`; aynı oyunda 45 sn'de bir açık/kapalı test kipi (`__lsKareTest`/`__lsHudTest` örneği, `main.js` frame + `deneme.js` `kt` sayımı).
+  2. Mekân geçiş efekti (v201'de 2 GB'de kapatıldı).
+  3. Tomar makarası Düşük grafikte (v228'de kapatıldı).
+  4. Oyun başı tek seferlik `ucus`/`toz` (~470–630 ms): hazırlık perdesi arkasına almak.
+- **Yayın hazırlığı (bekliyor):** mağaza sayfası 4 dil; Tetris benzerliği için Ankara Ü. Fikri ve Sınai Haklar Araştırma ve Uygulama Merkezi / ticaret hukuku hocasına e-posta (taslak önerildi); ön kayıt; reklam/ödeme bağlantısı yok (gizlilik sayfaları "reklam yok" diyor). Ankara Hukuk göndermeli "Ancyra" teması fikri: logo yok (kullanıcı kararı), 1925 / Birinci Meclis / Cebeci binası siluet göndermesi.
+- Çalışma biçimi: uzun soru listesi verme, telefonda yalnız otomatik oyun iste, her gönderim için kullanıcıdan açık "gönder/derle" onayı al (oto mod sınıflandırıcısı istiyor).
+
 ## v230 (15 Ara ~01:05) — J8'de de 60 kare
 - **J8 kare testi (00:54, v229):** 30 kare 3:45 → 100 ms+ 8 (2,1/dk), 50 ms+ 23; 60 kare 4:17 → 100 ms+ 8 (1,9/dk), 50 ms+ 38. Ort. 59 fps, p5 59. → 60 kare taşınıyor.
 - `main.js`: `KARE30()` Orta grafikte yalnız `window.__lsKare30` ise (varsayılan 60); `kareIzle` yeniden açık (oyunda 180 karelik pencerede %35'ten çoğu > 24 ms → oturum boyu 30). Rapor: `çizim 60` / `çizim 30 (60 taşınamadı)`. Benzetim: Düşük grafikte 5 sn'de 300 çizim.
