@@ -1,6 +1,12 @@
-# Lex Stack — Devir notu (14 Aralık 2026, 12:00)
+# Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v211 + APK v211** (14 Ara ~12:05). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v212 + APK v212** (14 Ara ~13:00). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v212 (14 Ara ~13:00) — J8: oyun başındaki takılmalar (ilk kez üretimler menüye)
+- **J8 v211 raporu (12:24, 6:15 Concilium 1 I, 43 fps):** 100 ms+ kareler v210'da 64 (7:39) → **30**; en kötü 817 → **250**; kilit x7, sil1 x5. Yeni kırılım: **Forum 10/30**, yığın 0–5'te 20/30 → kalan sorun oyunun ilk dakikası. Kullanıcı "hâlâ takılıyor, tamamen geçmedi", oynamaktan midesi bulandı, çok yorgun: **bundan sonra ölçümler otomatik, telefonda yalnız en sonda tek deneme.**
+- Ölçüm (`/home/claude/test/j8/ilkdk.py`: soğuk açılış, menüde 9 sn, Oyna, bot 1,6 sn karar, 60 sn, CPU 6x): v211'de ilk dakikada 100 ms+ kare **19** (3018 ms). Uzun görevlerde: ilk kez üretilen parça görüntüleri (önizleme boyları `drawPreview`→`getSprite`→`finish/rimBand`, her yön/altın, hareketli parça gölgesi `_parcaFx`), gölge damgaları (`_damga` ilk kez), `langsw.js` MutationObserver'ı (her öznitelik değişiminde `offsetParent` → zorunlu yerleşim).
+- Düzeltme: `renderer.isitIsleri(onizBoy)` küçük işler listesi (her tür × yön × altın: sprite + aktif + `_parcaFx` + altın ışıma; önizleme/talik boylarında `drawPreview`; her tür/yön/hücre için iki gölge damgası) → `main.js` `oyunIsit` menüde `requestIdleCallback` ile sırayla (oyun başlarsa kalanlar eskisi gibi). `langsw`: önce açık liste var mı. **Artımlı gölge:** önceki taşların hepsi yerindeyse yalnız yeni taşların damgası eklenir (`L.snap`; 'lighter' toplamı → tam kurmayla piksel piksel aynı, `/home/claude/test/j8/artimli.py`).
+- Sonuç (CPU 6x): ilk dakikada 100 ms+ kare 19 → **4–7**; oyun ortası (`kilit.py`) ort. 17,8 ms, >100 ms 2. Menüde ön hazırlık sırasında 2–3 kısa takılma (en çok ~230 ms, CPU 6x; `?isit=0` ile karşılaştır: `menu-jank.py`).
 
 ## v211 (14 Ara ~12:00) — J8: katmanlı tahta, gölge damgası, menü → oyun geçişi (web; APK kullanıcı "derle" derse)
 - **J8 v210 raporu (11:25, tam oyun 7:39 Concilium 2 II, 42 fps):** uzun toplam 2089 (~273 ms/dk); en kötü 817 ms = menü → oyun geçişi (etiket menü yığınının `silme`'si, ana iş %0); oyun içi ~166 ms/dk (v207 ~121). `kilit` x15 (%0), `sil1` x16 (%5) → GPU. v208 kesmesi (sarsıntı/ışık) fayda etmedi. `sahneTabanB` x5, K yok (bitmap yetişiyor).

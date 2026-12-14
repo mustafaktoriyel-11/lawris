@@ -818,10 +818,19 @@ function oyunIsit() {
       if (state !== 'menu' || level !== 0) return;
       try {
         renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });
-        for (const t of TYPES) { renderer.ghostColor(t); renderer.isitParca(t); }
-      } catch (_) { /* yoksay */ }
+        for (const t of TYPES) renderer.ghostColor(t);
+      } catch (_) { return; }
+      // kalan küçük işler sırayla, menünün boş anlarında (oyun başlarsa kalanlar eskisi gibi ilk kullanımda)
+      const boy = [...new Set([...prevCvs, holdCv].map((cv) => cv.width + 'x' + cv.height))].map((k) => k.split('x').map(Number)).filter(([w, h]) => w > 0 && h > 0);
+      const isler = renderer.isitIsleri(boy);
+      const adim = (dl) => {
+        while (isler.length && state === 'menu') { try { isler.shift()(); } catch (_) { /* yoksay */ } if (!dl || dl.timeRemaining() < 6) break; }
+        if (isler.length && state === 'menu') bos(adim);
+      };
+      bos(adim);
     };
-    if (window.requestIdleCallback) requestIdleCallback(is, { timeout: 4000 }); else is();
+    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 50);
+    bos(is);
   }, 2500);
 }
 function layoutSoon() { clearTimeout(layoutTm); layoutTm = setTimeout(layout, 60); }

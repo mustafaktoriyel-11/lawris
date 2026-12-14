@@ -62,6 +62,7 @@ export function initLangSw() {
   }, true);
   document.addEventListener('pointerdown', (e) => { if (!e.target.closest('.lang-sw')) closeAll(); }, true);
   // başka bir ekrana geçilince (ör. duraklatma kapanınca) açık liste kalmasın
-  new MutationObserver(() => roots.forEach((r) => { if (r.el.offsetParent === null && !r.pop.hidden) closeAll(); }))
+  // v211: önce açık liste var mı (ucuz); offsetParent her öznitelik değişiminde zorunlu yerleşim hesabı yaptırıyordu (oyunda her yerleşmede HUD değişir)
+  new MutationObserver(() => { if (roots.some((r) => !r.pop.hidden)) roots.forEach((r) => { if (r.el.offsetParent === null && !r.pop.hidden) closeAll(); }); })
     .observe(document.body, { attributes: true, subtree: true, attributeFilter: ['hidden', 'class'] });
 }

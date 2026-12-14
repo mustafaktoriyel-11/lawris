@@ -22,6 +22,7 @@ const SWEEP_MS = 900, SHIM_MS = 700;
 // Oynanabilirlik katmanı: renkli sürüm alt satırlarda karartılır (yığın bölgesi); parçaların etrafında yumuşak koyu hale + gölge
 const VEIL = ['rgb(8,22,52)', 'rgb(4,28,38)', 'rgb(52,16,8)', 'rgb(4,8,34)'], VEIL_A = 0.4, VEIL_FROM = 0.3;
 const HALO_A = 0.5, HALO_FLASH = 0.35;
+const HALO_G = (s) => [s * 0.7, 0, s * 0.08, 'rgba(6,10,28,0.85)'], DROP_G = (s) => [s * 0.14, s * 0.03, s * 0.07, 'rgba(0,0,0,0.6)'];   // gölge damgası: bulanıklık, dx, dy, renk
 const TOD_MS = 1800;
 const TOD_BASE = [[78, 96, 124], [46, 40, 34], [64, 40, 22]];   // sahnenin altındaki zemin: aşama başına nötr/ışığa uygun (mavi tema rengi sahneyi boyamasın)   // gün ışığı aşama geçişi çapraz solma süresi
 const SCENE_A0 = 0.78, SCENE_A1 = 0.88;   // boyalı sahnenin oyun sırasındaki gücü: mekânda ilerledikçe (0..8 satır) netleşir; altında zemin (aşama) rengi görünür
@@ -284,14 +285,14 @@ export class Renderer {
     let h = s | 0, n = 0;
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const cl = board.grid[r][q]; if (cl) { n++; h = (Math.imul(h, 31) + cl.id * 7 + q * 3 + r * 5 + cl.lx * 11 + cl.ly * 13 + (cl.type.charCodeAt(0) | 0)) | 0; } }
     const bw = COLS * s, bh = ROWS * s;
-    if (!n) { if (this._seen) this._seen.clear(); return null; }
+    if (!n) { if (this._seen) this._seen.clear(); if (this._sh) this._sh.snap = null; return null; }
     let L = this._sh;
     if (L && L.h === h && L.bw === bw) return L;
     // v140: Orta grafikte hale yarım çözünürlükte bulanıklaştırılır (J8: her yerleşimde 'kilit' kareleri 300 ms'ye varıyordu, ana iş %71)
     const hk = DUSUK() ? 0.5 : 1;
     if (!L || L.bw !== bw || L.bh !== bh || L.hk !== hk) {
       const mk = (k) => Object.assign(document.createElement('canvas'), { width: Math.round(bw * k), height: Math.round(bh * k) });
-      L = this._sh = { halo: mk(hk), drop: mk(1), bw, bh, h: 0, hk };
+      L = this._sh = { halo: mk(hk), drop: mk(1), bw, bh, h: 0, hk, snap: null };
     }
     L.h = h;
     // v106: siluet bir kez ayrı tuvale çizilir, her katman tek bulanıklaştırmayla (eskiden her hücre için ayrı shadowBlur: 162 × 2 çağrı → yerleşimde 200–300 ms'lik kareler)
@@ -299,22 +300,32 @@ export class Renderer {
     // Bulanıklaştırma doğrusal ve hücreler üst üste binmediği için toplam = bütün siluetin bulanığı (taş köşelerindeki küçük saydamlık dışında).
     // J8: her yerleşmede/silmede iki tam tahta shadowBlur GPU'da ('kilit' x15, 'sil1' x16, ana iş %0).
     if (DUSUK() && !KAPAT.has('eskigolge') && GOLGE_Q !== 'blur') {
+      // v211: önceki tahtadaki her taş yerinde duruyorsa (yalnız yeni taş eklendi: sıradan yerleşme) yalnız yeniler basılır;
+      // toplama ('lighter') sırası değişmez sonucu, yani tam yeniden kurmayla aynı. Satır silinince/başka değişimde baştan.
+      const snap = new Int32Array(ROWS * COLS); let ekle = !!L.snap && L.snapS === s;
+      for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+        const cl = board.grid[r][q], i = r * COLS + q, v = cl ? ((cl.id * 4 + cl.lx) * 4 + cl.ly) * 2 + 1 : 0;
+        snap[i] = v; if (ekle && L.snap[i] && L.snap[i] !== v) ekle = false;
+      }
       const bas = (cv, blur, dx, dy, col) => {
         const x = cv.getContext('2d'), k = cv.width / bw, st = this._damga(s, k, blur, col);
-        x.clearRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = 'lighter';
+        if (!ekle) x.clearRect(0, 0, cv.width, cv.height);
+        x.globalCompositeOperation = 'lighter';
         for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
-          const cl = board.grid[r][q]; if (!cl) continue;
+          const cl = board.grid[r][q]; if (!cl || (ekle && L.snap[r * COLS + q])) continue;
           const d = cl.type === 'plain' ? st : this._damga(s, k, blur, col, cl);
           x.drawImage(d.cv, (q * s + dx) * k - d.pad, (r * s + dy) * k - d.pad);
         }
         x.globalCompositeOperation = 'source-over';
       };
-      bas(L.halo, s * 0.7, 0, s * 0.08, 'rgba(6,10,28,0.85)');
-      bas(L.drop, s * 0.14, s * 0.03, s * 0.07, 'rgba(0,0,0,0.6)');
+      bas(L.halo, ...HALO_G(s));
+      bas(L.drop, ...DROP_G(s));
+      L.snap = snap; L.snapS = s;
       return L;
     }
+    L.snap = null;
     if (!KAPAT.has('eskigolge')) {
-      const sil =this._sil && this._sil.width === bw && this._sil.height === bh ? this._sil : (this._sil = Object.assign(document.createElement('canvas'), { width: bw, height: bh }));
+      const sil = this._sil && this._sil.width === bw && this._sil.height === bh ? this._sil : (this._sil = Object.assign(document.createElement('canvas'), { width: bw, height: bh }));
       const t = sil.getContext('2d'); t.clearRect(0, 0, bw, bh);
       for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
         const cl = board.grid[r][q]; if (!cl) continue;
@@ -397,6 +408,34 @@ export class Renderer {
   }
   // v211: menüde önceden hazırlama: doğuş yönündeki hareketli parça görüntüsü + gölge/ışıma katmanları
   isitParca(type) { const s = this.s; getSprite(type, 0, false, s); this._parcaFx(activeSprite(type, 0, false, s), s); }
+  // v211: oyun başındaki ilk kez üretimler (J8: ilk dakikada uzun kareler): her biri küçük iş, menüde boş anlarda sırayla çalışır.
+  // Parça görüntüleri (her yön, altın), hareketli parça gölgesi/ışıması, önizleme boyları, gölge damgaları.
+  isitIsleri(onizBoy) {
+    const s = this.s, is = [], tmp = Object.assign(document.createElement('canvas'), { width: 4, height: 4 }), tc = tmp.getContext('2d');
+    for (const type of TYPES) for (const golden of [false, true]) {
+      for (let rot = 0; rot < (type === 'kanun' ? 1 : 4); rot++) is.push(() => {
+        if (this.s !== s) return;
+        const sp = getSprite(type, rot, golden, s), as = activeSprite(type, rot, golden, s); this._parcaFx(as, s);
+        if (golden) goldFx(tc, sp, 0, 0, cellsOf(type, rot), s, 0, 0.35);
+      });
+      for (const [w, h] of onizBoy) is.push(() => {
+        const cv = Object.assign(document.createElement('canvas'), { width: w, height: h });
+        this.drawPreview(cv, { type, golden });
+      });
+    }
+    if (DUSUK() && GOLGE_Q !== 'blur') {
+      const bw = COLS * s, hk = 0.5;
+      for (const type of TYPES) for (let rot = 0; rot < (type === 'kanun' ? 1 : 4); rot++) is.push(() => {
+        if (this.s !== s) return;
+        for (const [lx, ly] of cellsOf(type, rot)) {
+          const cl = { type, rot, lx, ly, golden: false };
+          this._damga(s, Math.round(bw * hk) / bw, ...HALO_G(s).slice(0, 1), HALO_G(s)[3], cl);
+          this._damga(s, 1, DROP_G(s)[0], DROP_G(s)[3], cl);
+        }
+      });
+    }
+    return is;
+  }
   get cellCss() { return this.s / this.dpr; }
   // v99: satır y'sinin (ya da tahtanın üstünün) tuval içindeki CSS konumu (Hüküm yazısını yerleştirmek için)
   rowCss(y) { return (this.by + (y + 0.5) * this.s) / this.dpr; }
