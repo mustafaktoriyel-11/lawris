@@ -1,6 +1,12 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v216 + APK v216** (14 Ara ~14:30). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v217 + APK v217** (14 Ara ~14:45). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v217 (14 Ara ~14:45) — oyun ortası: her silmedeki ara tuval kalktı, 2 GB'de gereksiz ön pişirme yok
+- Kullanıcı (çok yorgun): "oyun ortasındakileri de düzeltip öyle deneyelim". Kalan oyun ortası kareleri: sil1 (ana iş %0), sil1 aşama, sil mekân, önPişirme, kilit.
+- `paintLevel`: katmanlı kipte zemin + sahne doğrudan durağan katmana (ayrı `_sp` tuvali yok). `_sp` anahtarındaki sahne gücü `sq` ilerlemeyle (satır başına) değiştiği için **her silmede** tam tahta boyu bir ara tuval daha çiziliyordu. Fark: 8 bit yuvarlama, ort. 1/255, en çok 12/255 (gözle görülmez).
+- `_onPis`: 2 GB'de (AZ, silme ışığı yok) `_colVeil` renkli örtü tuvali hazırlanmaz (raporlardaki 'önPişirme' kareleri).
+- Benzetim CPU 6x (`kilit.py`): ort. 17,2 ms, >50 ms 11 → **4**, >100 ms 2 → **0**.
 
 ## v216 (14 Ara ~14:30) — ekran kartı ısınması (ilk silmeler, oyunun ilk kareleri)
 - **J8 otomatik oyun raporu (14:04, v215, bot 8:18 Concilium 6 I, 12,8 sat/dk):** 100 ms+ kare **36 (~4,3/dk**; v214 5,5/dk). Forum 13 → **8**. `ilk uzun kareler`: 0:00 ucus 184/400, **0:08–0:11 ilk silmeler sil1 333/300/150/133 (ana iş %0)**, 0:42 kilit 284; sonrakiler ~100–150. Sonraki mekânlar 1–4.

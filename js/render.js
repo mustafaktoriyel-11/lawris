@@ -156,7 +156,8 @@ export class Renderer {
         if (!v && T.cur === cur) T.pis = null;
         if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t0));
         // silme parlamasının tuvali de hazır olsun; v133: ayrı bir boş anda (tek parçada J8'de ~200 ms takılma)
-        if (v && v.col) setTimeout(() => { if (this.s === s) { const t1 = performance.now(); this._colVeil(vl, v.col, bw, bh); if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t1)); } }, 400);
+        // v217: 2 GB'de silme ışığı yok (flashRows) → renkli örtü tuvali gereksiz (J8 raporunda 'önPişirme' kareleri)
+        if (v && v.col && !AZ) setTimeout(() => { if (this.s === s) { const t1 = performance.now(); this._colVeil(vl, v.col, bw, bh); if (window.__lsOlay) window.__lsOlay('önPişirme' + Math.round(performance.now() - t1)); } }, 400);
       }, 1500);
     }
     if (sv && fading) {
@@ -179,7 +180,13 @@ export class Renderer {
       const e = fading ? smooth(tk) : 1, A = TOD_BASE[T.from], B = TOD_BASE[T.cur];
       const zc = 'rgb(' + [0, 1, 2].map((i) => Math.round(A[i] + (B[i] - A[i]) * e)).join(',') + ')';
       // v105: tam opaklıkta zemin + sahne tek pişmiş tuvalden (güç 0,01 adımla; gün ışığı geçişinde ve seviye çapraz solmasında eski yol)
-      if (alpha === 1 && !fading) {
+      // v217: katmanlı tahtada ayrı birleşik tuval (_sp) yok: zemin + sahne doğrudan durağan katmana çizilir (aynı sonuç).
+      // _sp anahtarındaki sahne gücü (sq) her silinen satırla değişiyordu → her silmede tam tahta boyu bir ara tuval daha çiziliyordu.
+      if (alpha === 1 && !fading && KATMAN()) {
+        c.globalAlpha = 1; c.fillStyle = zc; c.fillRect(this.bx, this.by, bw, bh);
+        c.globalAlpha = Math.round(str * 100) / 100; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1;
+        mut = null;
+      } else if (alpha === 1 && !fading) {
         const sq = Math.round(str * 100) / 100, pk = this._sp || (this._sp = {});
         let e2 = pk[lv];
         if (!e2 || e2.mut !== mut || e2.zc !== zc || e2.sq !== sq || e2.cv.width !== bw || e2.cv.height !== bh) {
