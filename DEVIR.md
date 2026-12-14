@@ -1,8 +1,17 @@
-# Lex Stack — Devir notu (14 Aralık 2026, 11:00)
+# Lex Stack — Devir notu (14 Aralık 2026, 12:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v210 + APK v210** (14 Ara ~11:05). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v211, APK v210** (14 Ara ~12:00). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
 
-## 14 Ara oturum özeti (v196 → v210) — buradan başla
+## v211 (14 Ara ~12:00) — J8: katmanlı tahta, gölge damgası, menü → oyun geçişi (web; APK kullanıcı "derle" derse)
+- **J8 v210 raporu (11:25, tam oyun 7:39 Concilium 2 II, 42 fps):** uzun toplam 2089 (~273 ms/dk); en kötü 817 ms = menü → oyun geçişi (etiket menü yığınının `silme`'si, ana iş %0); oyun içi ~166 ms/dk (v207 ~121). `kilit` x15 (%0), `sil1` x16 (%5) → GPU. v208 kesmesi (sarsıntı/ışık) fayda etmedi. `sahneTabanB` x5, K yok (bitmap yetişiyor).
+- **Kullanıcı:** "ilk seviyelerde sorun yok"; mekân resmini kaldırma önerisini reddetti ("oyunun karakteri değişir") → **mekân resmi kalıyor, kesme yok.** Aslan balonu kesmesi de gereksiz (maskot x3).
+- **Katmanlı tahta (`render.js` `_katmanli`, Orta grafikte; `?katman=0|1`):** çerçeve + mekân + gölge + ızgara + yerleşmiş taşlar ayrı tuvalde, yalnız tahta/seviye/tema anahtarı (`_katmanAnahtar`) değişince yeniden çizilir; her karede tek kopya + düşen parça/hayalet/efekt (`_dinamik`). O an mermere dönen ya da altın ışıklı taşlar tuvale girmez, her karede üstte çizilir (`_ayriCiz`, `_hucreAnim`). Mekân yüklenirken/geçişte/kademe değişirken doğrudan çizim. `setProgress` katmanlı kipte anında (mekânın netleşmesi adım başına %1 opaklık). Piksel testi: eski yolla **birebir aynı** (klasik, Segovia, Atlantis, Petra). Bot (1,5 sn karar): karelerin %94'ü kopya. CPU 6x: ort. kare 35 → 18 ms, >50 ms 100 → 6.
+- **Gölge damgası (`_shadowLayers`, Orta grafikte; `?golge=blur` eski):** yerleşmede/silmede iki tam tahta `shadowBlur` yerine taş hücresinin bulanık gölgesi bir kez hazırlanır (`_damga`, taş görüntüsünün biçimiyle), 'lighter' ile toplanır (bulanıklaştırma doğrusal → aynı sonuç). Fark en çok 3/255.
+- **Menü → oyun:** `main.js` `oyunIsit()`: menüde 2,5 sn sonra boş anda boş tahta bir kez çizilir (çerçeve/mekân/durağan katman hazır) + parça görüntüleri/hayalet renkleri (`renderer.isitParca`, `ghostColor`); `layout` ve `toMenu`'den çağrılır, `?isit=0` kapatır. `firstGesture`: ilk dokunuş Oyna ise menü müziği kurulmaz. CPU 6x: ilk 2,5 sn'de 50 ms+ kareler ~1100–1400 → ~350–680 ms, en uzun ~400 → ~130–180.
+- **Rapor:** her oyunda `uzun kare mekânda (adet/toplam ms)` ve `yığına göre 0-5/6-11/12+` (`deneme.js` `um`/`uh`).
+- Testler `/home/claude/test/j8/` (`katman.py` piksel, `isabet.py` kopya oranı, `basla.py` geçiş + iz, `rapor-test.py`). **Sıradaki:** J8'de v211 ile tam oyun raporu (APK gerekiyorsa "derle").
+
+## 14 Ara oturum özeti (v196 → v210)
 **J8 performansı (asıl iş, kullanıcı: "çok uzadı, keskin çözümler"):**
 - Ölçüt raporlar (J8, Deneme raporu, Orta grafik, 2 GB): uzun kare toplamı v195 **277 ms/dk** → v207 **182 ms/dk** (tam oyun, Concilium'a kadar), ort. 37 → 45 fps, en kötü 667 → 417 ms. **v208 (silmede sarsıntı + ışık süpürmesi yok) ve v209/v210 ile J8'den henüz rapor gelmedi → ilk iş: kullanıcıdan v210 APK ile tam bir oyunun raporunu iste.**
 - Yapılanlar: çizim 30 kare (Orta, v197); taş mermer görüntüsü Web Worker'da (`mermer-oy.js`/`mermer-is.js`, v199), yerleşmede beklemez/renkli yedek (v200); mekân görseli blob'dan `createImageBitmap` ile gerçekten arka planda (v203; `<img>` kaynağı ana iş parçacığında çalışıyordu); 2 GB'de mekân geçiş efekti yok (v201, kullanıcı seçimi), silmede sarsıntı/ışık süpürmesi yok (v208, kullanıcı seçimi); ön hazırlık beklemeli + `sahneTabanB|K` tanısı (v208: raporda **K** görünürse bitmap yetişmiyor).

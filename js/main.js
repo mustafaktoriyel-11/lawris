@@ -802,8 +802,28 @@ function layout() {
   st.setProperty('--bx', canvas.offsetLeft + 'px'); st.setProperty('--by', canvas.offsetTop + 'px');
   st.setProperty('--bw', canvas.offsetWidth + 'px'); st.setProperty('--bh', canvas.offsetHeight + 'px');
   drawQueue();
+  if (state === 'menu') oyunIsit();
 }
 let layoutTm = 0;
+// v211: menü → oyun geçişi (J8 raporu: oyuna girerken 417–817 ms'lik kare). Menüde boş bir anda boş tahta bir kez çizilir
+// (çerçeve, mekân görseli, durağan katman hazır olur) ve parçaların hareketli görüntüleri/hayalet renkleri hazırlanır.
+// Menüde de seviye 0 renkleri ve çerçeve kademesi kullanılıyor (toMenu), ilk oyun karesi bunları yeniden kullanır.
+let isitTm = 0;
+const ISIT = !/[?&]isit=0(&|$)/.test(location.search);   // ?isit=0: kapalı (ölçüm)
+function oyunIsit() {
+  if (!ISIT) return;
+  clearTimeout(isitTm);
+  isitTm = setTimeout(() => {
+    const is = () => {
+      if (state !== 'menu' || level !== 0) return;
+      try {
+        renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });
+        for (const t of TYPES) { renderer.ghostColor(t); renderer.isitParca(t); }
+      } catch (_) { /* yoksay */ }
+    };
+    if (window.requestIdleCallback) requestIdleCallback(is, { timeout: 4000 }); else is();
+  }, 2500);
+}
 function layoutSoon() { clearTimeout(layoutTm); layoutTm = setTimeout(layout, 60); }
 
 const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; } };
@@ -905,6 +925,7 @@ function toMenu() {
   $('menuBest').textContent = best;
   $('mmSettings').hidden = true;
   $('menu').hidden = false;
+  oyunIsit();
 }
 $('overMenu').addEventListener('click', toMenu);
 $('pauseMenu').addEventListener('click', toMenu);
@@ -969,9 +990,11 @@ onLang(() => {
 //    (touchstart ve pointerdown sayılmaz); ses bağlamı gerçekten çalışana kadar dinlemeye devam edilir.
 const GESTURE_EVENTS = ['touchend', 'pointerup', 'click', 'keydown', 'pointerdown', 'touchstart'];
 function sesCalisiyor() { try { const k = music.core(); const c = k && (k.ctx || k); return !!(c && c.state === 'running'); } catch (_) { return false; } }
-function firstGesture() {
+function firstGesture(e) {
   music.init(); sfxHazirla();
-  if (state === 'menu') music.startMenu();
+  // v211: ilk dokunuş Oyna'ysa menü müziği (ve yankısı) kurulmaz: 150 ms sonra oyun müziğine geçilecek (J8: geçişte ek yük)
+  const oyna = !!(e && e.target && e.target.closest && e.target.closest('#play'));
+  if (state === 'menu' && !oyna) music.startMenu();
   setTimeout(() => {
     if (sesCalisiyor()) GESTURE_EVENTS.forEach((ev) => window.removeEventListener(ev, firstGesture, true));
   }, 60);

@@ -71,6 +71,10 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 // sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı; ayrı ayrı: parlama, imza, kirinti), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
 const AZ = !!window.__lsAzBellek;   // v111: düşük bellekli cihaz (00-android.js)
 const DUSUK = () => !!window.__lsGrafikDusuk;   // v117: Ayarlar > Grafik (Düşük ya da Otomatik→Düşük)
+// v211: katmanlı tahta Orta grafikte (J8); ?katman=1 her cihazda açar, ?katman=0 kapatır
+const KATMAN_Q = (() => { try { return new URLSearchParams(location.search).get('katman'); } catch (_) { return null; } })();
+const GOLGE_Q = (() => { try { return new URLSearchParams(location.search).get('golge'); } catch (_) { return null; } })();   // ?golge=blur: eski bulanıklaştırma
+const KATMAN = () => (KATMAN_Q === '0' ? false : KATMAN_Q === '1' ? true : DUSUK());
 export const KAPAT = new Set();
 export const OYUN_KATMAN = ['sahne', 'izgara', 'golge', 'parca', 'silme', 'cerceve', 'zemin', 'hud'];
 export function oyunKapat(list) {
@@ -93,7 +97,8 @@ export class Renderer {
   // Seviye içi ilerleme (0..8 satır): renkli sürüm aşağıdan yukarı açılır
   setProgress(lv, n, instant) {
     this.progT[lv] = Math.max(0, Math.min(8, n));
-    if (instant || REDUCED.matches || this.prog[lv] === undefined) this.prog[lv] = this.progT[lv];
+    // v211: katmanlı tahtada (Orta grafik) mekânın netleşmesi yumuşak değil, anında (adım başına %1 opaklık; fark görünmez, durağan katman bozulmaz)
+    if (instant || REDUCED.matches || this.prog[lv] === undefined || KATMAN()) this.prog[lv] = this.progT[lv];
   }
   // Satır silme: temizlenen satır bandında altın ışık süpürmesi (row0..row1 dahil, tahta satır indeksi)
   flashRows(row0, row1) {
@@ -123,7 +128,7 @@ export class Renderer {
     const s = this.s, bw = COLS * s, bh = ROWS * s;
     // Boyalı sahne (img/sahne): hazırsa kullanılır, yüklenirken yalnız zemin rengi; görsel yüklenemezse eski çizim (yedek)
     const ss = sahne.status(lv);
-    if (ss === 'load') return;
+    if (ss === 'load') { this._dyn = true; return; }
     // gün ışığı aşaması (I sabah / II öğle / III ikindi): mekândaki ilerlemeden; değişince eski ve yeni dereceler çapraz solar
     const pr = this.progT[lv] || 0, stg = pr < 3 ? 0 : pr < 6 ? 1 : 2;
     const td = this.tod || (this.tod = {});
@@ -133,6 +138,7 @@ export class Renderer {
     else if (T.cur !== stg) { T.from = T.cur; T.cur = stg; T.t0 = REDUCED.matches || DUSUK() ? -1e9 : now; }
     const tk = Math.min(1, Math.max(0, (now - T.t0) / TOD_MS)), fading = tk < 1 && T.from !== T.cur;
     let sv = ss === 'ok' ? sahne.variants(lv, bw, bh, T.cur, fading ? [T.from] : null) : null;
+    if (fading) this._dyn = true;
     // v113: düşük bellekli cihazda sıradaki aşamanın rengi (J8'de ~100 ms) aşama değiştikten 1,5 sn sonra, silmeden önce pişirilir;
     // son aşamada sıradaki mekânın ilk aşaması. Böylece 3+ satır silmeyle aynı karede pişirme olmaz (ses kesiliyordu).
     if ((AZ || DUSUK()) && sv && !fading && T.pis !== T.cur) {
@@ -262,6 +268,18 @@ export class Renderer {
     };
     bos(adim);
   }
+  // tek hücrenin bulanık gölgesi (boyut/ölçek/renk başına bir kez); pad: damganın hücre köşesine göre kayması
+  // cl verilirse taşın kendi hücre görüntüsünün biçimi (sütun gibi saydam kenarlı taşlarda gölge siluete uysun); yoksa tam kare
+  _damga(s, k, blur, col, cl) {
+    const m = this._dmg || (this._dmg = new Map()), key = [s, k, blur, col, cl ? cl.type + cl.rot + '.' + cl.lx + '.' + cl.ly + (cl.golden ? 'g' : '') : ''].join('|');
+    let o = m.get(key); if (o) return o;
+    const b = blur * k, pad = Math.ceil(b * 1.5) + 2, cs = s * k, w = Math.ceil(cs + 2 * pad);
+    const cv = Object.assign(document.createElement('canvas'), { width: w, height: w }), x = cv.getContext('2d'), OFF = w + 50;
+    x.shadowColor = col; x.shadowBlur = b; x.shadowOffsetX = OFF;
+    if (cl) x.drawImage(getSprite(cl.type, cl.rot, cl.golden, s), cl.lx * s, cl.ly * s, s, s, pad - OFF, pad, cs, cs);   // yalnız gölgesi düşer
+    else { x.fillStyle = '#000'; x.fillRect(pad - OFF, pad, cs, cs); }
+    o = { cv, pad }; if (m.size > 400) m.clear(); m.set(key, o); return o;
+  }
   _shadowLayers(board, s) {
     let h = s | 0, n = 0;
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const cl = board.grid[r][q]; if (cl) { n++; h = (Math.imul(h, 31) + cl.id * 7 + q * 3 + r * 5 + cl.lx * 11 + cl.ly * 13 + (cl.type.charCodeAt(0) | 0)) | 0; } }
@@ -277,8 +295,26 @@ export class Renderer {
     }
     L.h = h;
     // v106: siluet bir kez ayrı tuvale çizilir, her katman tek bulanıklaştırmayla (eskiden her hücre için ayrı shadowBlur: 162 × 2 çağrı → yerleşimde 200–300 ms'lik kareler)
+    // v211: Orta grafikte bulanıklaştırma yok: tek hücrenin bulanık gölgesi bir kez hazırlanır, her hücreye 'lighter' ile basılır.
+    // Bulanıklaştırma doğrusal ve hücreler üst üste binmediği için toplam = bütün siluetin bulanığı (taş köşelerindeki küçük saydamlık dışında).
+    // J8: her yerleşmede/silmede iki tam tahta shadowBlur GPU'da ('kilit' x15, 'sil1' x16, ana iş %0).
+    if (DUSUK() && !KAPAT.has('eskigolge') && GOLGE_Q !== 'blur') {
+      const bas = (cv, blur, dx, dy, col) => {
+        const x = cv.getContext('2d'), k = cv.width / bw, st = this._damga(s, k, blur, col);
+        x.clearRect(0, 0, cv.width, cv.height); x.globalCompositeOperation = 'lighter';
+        for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
+          const cl = board.grid[r][q]; if (!cl) continue;
+          const d = cl.type === 'plain' ? st : this._damga(s, k, blur, col, cl);
+          x.drawImage(d.cv, (q * s + dx) * k - d.pad, (r * s + dy) * k - d.pad);
+        }
+        x.globalCompositeOperation = 'source-over';
+      };
+      bas(L.halo, s * 0.7, 0, s * 0.08, 'rgba(6,10,28,0.85)');
+      bas(L.drop, s * 0.14, s * 0.03, s * 0.07, 'rgba(0,0,0,0.6)');
+      return L;
+    }
     if (!KAPAT.has('eskigolge')) {
-      const sil = this._sil && this._sil.width === bw && this._sil.height === bh ? this._sil : (this._sil = Object.assign(document.createElement('canvas'), { width: bw, height: bh }));
+      const sil =this._sil && this._sil.width === bw && this._sil.height === bh ? this._sil : (this._sil = Object.assign(document.createElement('canvas'), { width: bw, height: bh }));
       const t = sil.getContext('2d'); t.clearRect(0, 0, bw, bh);
       for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
         const cl = board.grid[r][q]; if (!cl) continue;
@@ -359,6 +395,8 @@ export class Renderer {
       c.fillStyle = gr; c.fillRect(x, ya, w, yb - ya);
     }
   }
+  // v211: menüde önceden hazırlama: doğuş yönündeki hareketli parça görüntüsü + gölge/ışıma katmanları
+  isitParca(type) { const s = this.s; getSprite(type, 0, false, s); this._parcaFx(activeSprite(type, 0, false, s), s); }
   get cellCss() { return this.s / this.dpr; }
   // v99: satır y'sinin (ya da tahtanın üstünün) tuval içindeki CSS konumu (Hüküm yazısını yerleştirmek için)
   rowCss(y) { return (this.by + (y + 0.5) * this.s) / this.dpr; }
@@ -372,16 +410,71 @@ export class Renderer {
     const nowT = performance.now(), sx = !kSil && g.bursts && g.bursts.length ? shakeX(g.bursts, nowT, s) : 0;
     let sy = 0; if (this.shk) { const u = (nowT - this.shk) / this.shkD; if (u >= 1 || REDUCED.matches) this.shk = 0; else sy = Math.sin(u * Math.PI * 3) * (1 - u) * 0.09 * s * this.shkA; }
     c.save(); if (sx || sy) c.translate(sx, sy);
-    if (!K.has('cerceve')) this.drawFrame(c, s, W, H);
-    // Roma mekân arka planı (ızgaranın arkasında; seviye geçişinde çapraz solma; renkli sürüm ilerlemeye göre açılır)
-    {
-      const f = levelFade(), bw = COLS * s, bh = ROWS * s, dt = this.lastT ? Math.min(100, nowT - this.lastT) : 0; this.lastT = nowT;
+    // v211: katmanlı tahta: çerçeve + mekân + gölge + ızgara + yerleşmiş taşlar animasyon yokken bir kez ayrı tuvale çizilir,
+    // her karede tek kopya (J8: ileri seviyelerde yüksek yığın her karede baştan çiziliyordu; uzun kareler ana iş %0 = GPU).
+    // Bir animasyon sürerken (mermere dönüş, aşama/mekân geçişi, ilerleme açılması, ışık, kademe) eski yol: doğrudan çizim.
+    {   // her karede güncellenen durum (durağan katman kopyalansa da ilerler)
+      const f = levelFade(), dt = this.lastT ? Math.min(100, nowT - this.lastT) : 0; this.lastT = nowT;
       for (const k in this.progT) {   // gösterilen ilerleme hedefe yumuşakça yaklaşır
         const d = this.progT[k] - (this.prog[k] || 0);
         this.prog[k] = Math.abs(d) < 0.004 ? this.progT[k] : (this.prog[k] || 0) + d * (1 - Math.exp(-dt / 260));
       }
       for (let i = this.flashes.length - 1; i >= 0; i--) if (nowT - this.flashes[i].t0 >= this.flashes[i].dur) this.flashes.splice(i, 1);
       if (this._wl !== f.b) { this._wl = f.b; sahne.want(f.b, [f.a]); }
+    }
+    if (KATMAN()) this._katmanli(c, g, s, W, H, nowT);
+    else this._statik(c, g, s, W, H, nowT);
+    this.flashAge = g.flash ? performance.now() - g.flash.t0 : Infinity;
+    this.flashId = g.flash ? g.flash.id : 0;
+    this._dinamik(c, g, s, nowT, kSil);
+    c.restore();
+  }
+
+  // durağan katmanın anahtarı: değişirse yeniden çizilir (animasyonlar ayrıca _dyn ile işaretlenir)
+  _katmanAnahtar(g, s, W, H) {
+    const b = g.board.grid; let h = 0;
+    for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const cl = b[r][q]; h = (Math.imul(h, 31) + (cl ? cl.id * 7 + cl.lx * 11 + cl.ly * 13 + cl.rot * 17 + (cl.golden ? 5 : 0) + (cl.type.charCodeAt(0) | 0) + 1 : 0)) | 0; }
+    const f = levelFade();
+    return [h, s, W, H, f.a, f.b, f.e, TH.f, TH.fD, TH.bg, TH.band, TH.grid, KAPAT.size, Math.round((this.prog[f.b] || 0) * 1000), this._frmK].join('|');
+  }
+  _katmanli(c, g, s, W, H, nowT) {
+    const key = this._katmanAnahtar(g, s, W, H), L = this._ktm || (this._ktm = { key: '', ok: false, temiz: false, cv: null, ayri: [] });
+    const cvOk = L.cv && L.cv.width === W && L.cv.height === H;
+    if (L.key === key && L.ok && cvOk) { c.drawImage(L.cv, 0, 0); this._ayriCiz(c, g, L.ayri); return; }
+    if (L.key !== key || L.temiz || !cvOk) {   // durağan tuvali kur: o an mermere dönen / altın ışıklı taşlar ayrı (her karede üstte çizilir)
+      if (!cvOk) L.cv = Object.assign(document.createElement('canvas'), { width: W, height: H });
+      const x = L.cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, W, H);
+      L.ayri = []; this._ayir = { liste: L.ayri, flash: g.flash && performance.now() - g.flash.t0 < FLASH_MS ? g.flash.id : -1 };
+      let dyn = true; try { dyn = this._statik(x, g, s, W, H, nowT); } finally { this._ayir = null; }
+      L.key = key; L.ok = !dyn; L.temiz = false;
+      c.drawImage(L.cv, 0, 0); this._ayriCiz(c, g, L.ayri);
+      return;
+    }
+    // aynı tahta ama zamana bağlı bir şey sürüyor (mekân yükleniyor, aşama/mekân geçişi...): doğrudan çizim, bitince yeniden kurulur
+    L.temiz = !this._statik(c, g, s, W, H, nowT);
+  }
+  _ayriCiz(c, g, liste) {
+    for (const [q, r] of liste) { const cell = g.board.grid[r][q]; if (cell) this.drawCell(c, g.board, cell, q, r); }
+  }
+  // taş şu an zamana bağlı mı çiziliyor (mermere dönüş, mermer henüz hazır değil, altın ışık)
+  _hucreAnim(cell, flashId) {
+    if (cell.id === flashId || (cell.id === this.flashId && this.flashAge < FLASH_MS)) return true;
+    if (!MERMER || cell.type === 'plain') return false;
+    const t0 = this._seen && this._seen.get(cell.id);
+    return t0 === undefined || performance.now() - t0 < 250 || !marbleVarsa(cell.type, cell.rot, this.s);
+  }
+
+  // çerçeve + mekân + gölge + ızgara + yerleşmiş taşlar; döner: bu karede zamana bağlı bir şey çizildi mi
+  _statik(c, g, s, W, H, nowT) {
+    const K = KAPAT;
+    this._dyn = false;
+    if (!K.has('cerceve')) this.drawFrame(c, s, W, H);
+    // Roma mekân arka planı (ızgaranın arkasında; seviye geçişinde çapraz solma; renkli sürüm ilerlemeye göre açılır)
+    {
+      const f = levelFade(), bw = COLS * s, bh = ROWS * s;
+      if (f.e < 1 && f.a !== f.b) this._dyn = true;
+      if (this.flashes.length) this._dyn = true;
+      if (this.prog[f.b] !== this.progT[f.b] || (f.a !== f.b && this.prog[f.a] !== this.progT[f.a])) this._dyn = true;
       c.save(); c.beginPath(); c.rect(this.bx, this.by, bw, bh); c.clip();
       if (!K.has('sahne')) {
         if (f.e < 1 && f.a !== f.b) this.paintLevel(c, f.a, 1 - f.e, nowT);
@@ -416,8 +509,17 @@ export class Renderer {
     // kilitli hücreler
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) {
       const cell = g.board.grid[r][q];
-      if (cell) this.drawCell(c, g.board, cell, q, r);
+      if (!cell) continue;
+      if (this._ayir && this._hucreAnim(cell, this._ayir.flash)) { this._ayir.liste.push([q, r]); continue; }
+      this.drawCell(c, g.board, cell, q, r);
     }
+    if (!this._ayir && (this.flashAge < FLASH_MS || (g.flash && performance.now() - g.flash.t0 < FLASH_MS))) this._dyn = true;
+    return this._dyn;
+  }
+
+  // her karede: hayalet, aktif parça, iz, kırıntılar, terazi ışıması
+  _dinamik(c, g, s, nowT, kSil) {
+    const K = KAPAT;
     // hayalet + aktif parça
     const p = g.piece;
     if (p) {
@@ -460,15 +562,12 @@ export class Renderer {
       c.restore();
     }
     this.drawTrail(c, s, nowT);
-    // altın parça etkisini gösterince: kilit hücrelerinde kısa altın sönme
-    this.flashAge = g.flash ? performance.now() - g.flash.t0 : Infinity;
-    this.flashId = g.flash ? g.flash.id : 0;
+    // (altın parça etkisinin kilit hücrelerindeki sönmesi: flashAge/flashId draw'da güncellenir)
     if (g.bursts && g.bursts.length && !kSil) this.drawBursts(c, g.bursts);
     // Terazi: yavaşlama süresince sakin ışıma; bitince 0.5 sn'de söner
     const dtc = this.calmT ? Math.min(100, nowT - this.calmT) : 0; this.calmT = nowT;
     this.calm = Math.max(0, Math.min(1, this.calm + (g.slow ? dtc : -dtc) / 500));
     drawCalm(c, { bx: this.bx, by: this.by, cols: COLS, rows: ROWS, s }, this.calm, nowT / 1000);
-    c.restore();
   }
 
   // Aktif parçanın gölge/ışıma katmanları: shadowBlur bir kez, parça/boyut başına (koyu gölge + halka, yalnız altın ışıma; ışıma opaklığı kare başına globalAlpha ile)
@@ -612,6 +711,7 @@ export class Renderer {
       // v200: mermer henüz hazır değilse (işçide) taş renkli kalır; hazır olunca geçiş o andan başlar
       const m = marbleVarsa(cell.type, cell.rot, s);
       const k = m ? Math.min(1, (now - t0) / 250) : 0;
+      if (!m || k < 1) this._dyn = true;
       if (!m) { seen.set(cell.id, now); c.drawImage(col, cell.lx * s, cell.ly * s, s, s, x, y, s, s); }
       else if (k < 1 && !REDUCED.matches) {
         c.drawImage(col, cell.lx * s, cell.ly * s, s, s, x, y, s, s);
@@ -656,6 +756,7 @@ export class Renderer {
       ft.g = step(ft.g, ft.tg); ft.m = step(ft.m, ft.tm);
     }
     ft.last = now;
+    if (ft.g !== ft.tg || ft.m !== ft.tm || ft.glint) this._dyn = true;
     const key = [s, W, H, TH.f, TH.fD, TH.bg, TH.band, ft.g.toFixed(3), ft.m.toFixed(3)].join('|');
     if (!this._frm || this._frmK !== key) {
       const cv = this._frm || (this._frm = document.createElement('canvas'));

@@ -83,7 +83,7 @@ function finish(cause) {
     hm: c.hmax, hi: Math.round(c.hi / 1000), hh: c.hs ? +(c.hsum / c.hs).toFixed(1) : 0, hx: c.hmx,
     ch: c.ch, mk: c.mk, tm: c.tm, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
   };
-  if (c.uk) g.uk = c.uk;
+  if (c.uk) g.uk = c.uk; if (c.um) g.um = c.um; if (c.uh) g.uh = c.uh;
   if (perf.n > 30) {
     g.pf = { fps: Math.round(1000 / (perf.sum / perf.n)), p5: Math.round(1000 / Math.max(1, histP(0.95))), lg: perf.long, w: Math.round(perf.worst), hp: perf.heapMax ? Math.round(perf.heapMax / 1048576) : 0 };
   }
@@ -148,7 +148,13 @@ export const deneme = {
     if (dt > 100) {
       const k = olayBul(performance.now());
       const u = (cur.uk || (cur.uk = {}))[k] || (cur.uk[k] = [0, 0, 0, 0]); u[0]++; u[1] = Math.max(u[1], Math.round(dt));
-      bekleyen.push([t - dt, t, u]);   // ana iş payı uzun görev kayıtları gelince (~300 ms sonra) eklenir
+      bekleyen.push([t - dt, t, u]);
+      // v211: uzun karenin mekânı ve yığın yüksekliği (sorunun hangi seviyede başladığı)
+      try {
+        const sn = cfg.snap(), h = boardStats().height, um = cur.um || (cur.um = {}), uh = cur.uh || (cur.uh = [[0, 0], [0, 0], [0, 0]]);
+        const m = um[sn.place] || (um[sn.place] = [0, 0]); m[0]++; m[1] += Math.round(dt);
+        const b = uh[h >= 12 ? 2 : h >= 6 ? 1 : 0]; b[0]++; b[1] += Math.round(dt);
+      } catch (_) { /* yoksay */ }   // ana iş payı uzun görev kayıtları gelince (~300 ms sonra) eklenir
     }
     while (bekleyen.length && t - bekleyen[0][1] > 300) {
       const [a, b, u] = bekleyen.shift(); u[2] = (u[2] || 0) + (b - a); u[3] = (u[3] || 0) + anaIs(a, b);
@@ -270,6 +276,8 @@ function gameLine(g, i) {
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
+  if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
+  if (g.uh) s += ' | yığına göre 0-5/6-11/12+: ' + g.uh.map((v) => `${v[0]}/${v[1]}`).join(', ');
   const tl = tmList(g);
   tl.forEach((m, k) => { const sonraki = tl[k + 1]; s += ` | ${m.h || 'temyiz'} ${mmss(m.t)} ${pStage(m.pl, m.st)} ${m.sp}ms yığın ${m.sk} boşluk ${m.ho} → ${m.s}${m.s !== 'red' ? ', sonra ' + mmss(Math.max(0, (sonraki ? sonraki.t : g.d) - m.t)) + ' yaşadı' : ''}`; });
   if (g.mk && g.mk.length) s += ` | ⚑ ` + g.mk.map((k) => `${mmss(k[0])} ${pStage(k[1], k[2])} ${k[3]}ms yığın ${k[4]} boşluk ${k[5]} ${k[6]}p`).join('; ');
