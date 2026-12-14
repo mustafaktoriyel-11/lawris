@@ -1,6 +1,11 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v215 + APK v215** (14 Ara ~14:10). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v216 + APK v216** (14 Ara ~14:30). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v216 (14 Ara ~14:30) — ekran kartı ısınması (ilk silmeler, oyunun ilk kareleri)
+- **J8 otomatik oyun raporu (14:04, v215, bot 8:18 Concilium 6 I, 12,8 sat/dk):** 100 ms+ kare **36 (~4,3/dk**; v214 5,5/dk). Forum 13 → **8**. `ilk uzun kareler`: 0:00 ucus 184/400, **0:08–0:11 ilk silmeler sil1 333/300/150/133 (ana iş %0)**, 0:42 kilit 284; sonrakiler ~100–150. Sonraki mekânlar 1–4.
+- Yorum: yalnız ilk kez uzun + ana iş %0 → tuval çizim türlerinin GPU programları (shader) ilk kullanımda derleniyor (Adreno). `renderer.isitGpu()`: sahte tahta (her tür taş, kesik kenarlar, düz taşlar), düşen + altın parça, hayalet, her türün silme imzası, altın sütun/kanun, terazi ışıması, altın sönme → gerçek tuvale 3 yaşta (60/260/520 ms) çizilir, `getImageData(0,0,1,1)` ile yürütülür. Hazırlık perdesinin son işi. Sonra `calm/trl/shk/vz` sıfırlanır; ilk gerçek kare temiz (ekran görüntüsü).
+- Benzetim CPU 6x: perde ~3,4 sn; perdeden sonra ilk 60 sn'de 100 ms+ kare yok.
 
 ## v215 (14 Ara ~14:10) — 2 GB'de ilk Oyna'da "Duruşma hazırlanıyor…" perdesi, ilk dakika takılmaları
 - **J8 APK otomatik oyun raporu (13:34, v214, bot 6:43 Concilium 2 III, 11,8 sat/dk):** 100 ms+ kare 37 (~5,5/dk; kullanıcının v211 oyunu 4,8/dk, bot daha hızlı oynuyor), en kötü 400 (`ucus`, oyun başı). **Forum 13/37 (toplam 2286 ms)**, sonraki mekânlar 1–5 (çoğu 100–130 ms). Yığın 0–5'te 25/37.

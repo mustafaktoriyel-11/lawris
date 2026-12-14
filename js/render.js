@@ -435,7 +435,30 @@ export class Renderer {
         }
       });
     }
+    // v216: ekran kartı ısınması: J8 raporunda ilk silmeler (0:08–0:11 sil1 333/300/150/133, ana iş %0) ve oyunun ilk kareleri
+    // (ucus 400) yalnız ilk kez uzun: tuval çizim türlerinin GPU programları ilk kullanımda derleniyor. Sahte bir tahta
+    // (kesik kenarlı taşlar, düşen/altın parça, hayalet, her türün silme imzası, altın sütun, terazi ışıması) gerçek tuvale
+    // birkaç yaşta çizilir, getImageData ile hemen yürütülür. Sonraki gerçek kare her şeyi baştan kurar (anahtar değişir).
+    is.push(() => { if (this.s === s) this.isitGpu(); });
     return is;
+  }
+  isitGpu() {
+    const grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null)); let id = -1000;
+    const koy = (type, rot, x, y, golden) => { for (const [lx, ly] of cellsOf(type, rot)) { const gx = x + lx, gy = y + ly; if (gx >= 0 && gx < COLS && gy >= 0 && gy < ROWS) grid[gy][gx] = { type, rot, lx, ly, id, golden: !!golden }; } id--; };
+    let x = 0, y = ROWS - 3;
+    for (const type of TYPES) { koy(type, type === 'kanun' ? 0 : 1, x, y); x += 3; if (x > COLS - 3) { x = 0; y -= 3; } }
+    for (let q = 0; q < COLS; q++) if (!grid[ROWS - 1][q]) grid[ROWS - 1][q] = { type: 'plain', rot: 0, lx: 0, ly: 0, id: id--, golden: false };
+    grid[ROWS - 2][1] = null; grid[ROWS - 3][4] = null;   // kesik kenarlar
+    const board = { grid }, now = performance.now(), satir = [grid[ROWS - 1].slice()];
+    const yap = (age) => [...TYPES.map((kind) => ({ rows: [ROWS - 1], kind, clear: true, cells: satir, t0: now - age })),
+      { cols: [2, 3], from: ROWS - 6, gold: true, kind: 'sutun', t0: now - age }, { rows: [ROWS - 2], gold: true, kind: 'kanun', clear: true, cells: satir, t0: now - age }];
+    const eskiCalm = this.calm;
+    for (const [i, age] of [60, 260, 520].entries()) {
+      const p = { type: TYPES[i % TYPES.length], rot: 0, x: 3, y: 2, id: -1 - i, golden: i === 1 };
+      this.draw({ board, piece: p, ghostY: 6, flash: { id: -1000, t0: now - 100 }, bursts: yap(age), slow: true, clock: age, f: 0.5 });
+    }
+    try { this.ctx.getImageData(0, 0, 1, 1); } catch (_) { /* yoksay */ }
+    this.calm = eskiCalm; this.trl = null; this.shk = 0; this.vz.id = -1;
   }
   get cellCss() { return this.s / this.dpr; }
   // v99: satır y'sinin (ya da tahtanın üstünün) tuval içindeki CSS konumu (Hüküm yazısını yerleştirmek için)
