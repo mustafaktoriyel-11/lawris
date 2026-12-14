@@ -72,7 +72,8 @@ const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
 // sahne, izgara, golge, parca (parça gölge/parlaması), silme (kırıntı/imza/parlama/sarsıntı; ayrı ayrı: parlama, imza, kirinti), cerceve, zemin ve hud (CSS), opak (saydam olmayan tuval)
 const AZ = !!window.__lsAzBellek;   // v111: düşük bellekli cihaz (00-android.js)
 // v220 hafif kip: 2 GB telefonlarda çözünürlük 1x, yığının yumuşak halesi yok (ince sıkı gölge kalır). ?hafif=0 kapatır, ?hafif=1 açar
-const HAFIF = (() => { try { const q = new URLSearchParams(location.search).get('hafif'); return q === '1' ? true : q === '0' ? false : AZ; } catch (_) { return AZ; } })();
+// v221: geri alındı (J8 v220 raporunda hiçbir fark yok, 100 ms+ ~4,3/dk aynı; kullanıcı kaldırılmasını istedi). Yalnız ?hafif=1 ile.
+const HAFIF = (() => { try { return new URLSearchParams(location.search).get('hafif') === '1'; } catch (_) { return false; } })();
 const DUSUK = () => !!window.__lsGrafikDusuk;   // v117: Ayarlar > Grafik (Düşük ya da Otomatik→Düşük)
 // v211: katmanlı tahta Orta grafikte (J8); ?katman=1 her cihazda açar, ?katman=0 kapatır
 const KATMAN_Q = (() => { try { return new URLSearchParams(location.search).get('katman'); } catch (_) { return null; } })();

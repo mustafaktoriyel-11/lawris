@@ -1,6 +1,35 @@
-# Lex Stack — Devir notu (14 Aralık 2026, 13:00)
+# Lex Stack — Devir notu (14 Aralık 2026, 15:30)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v220 + APK v220** (14 Ara ~15:15). 2 GB'de **hafif kip** açık. **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+
+## 14 Ara öğleden sonra oturum özeti (v211 → v221) — BURADAN BAŞLA
+**Kullanıcının durumu:** çok yoruldu, J8 performans işi günlerdir sürüyor, "milim milim gitmekten" bıktı, oynamaktan midesi bulandı. **Ona oyun oynatma; uzun soru listesi verme.** Ölçüm için yalnız "Otomatik oyun" (aşağıda). Yeni sohbete "dur, çok yoruldum" diyerek geçti: önce nasıl olduğunu sor, performansa kendisi dönmek isterse devam et.
+
+**J8 (SM-J810F, Android 10, 2 GB) ölçüm sonuçları (100 ms+ kare / dk, Deneme raporu):**
+| Sürüm | Kaynak | 100 ms+ | /dk | En kötü | Not |
+|---|---|---|---|---|---|
+| v210 | kullanıcı | 64 (7:39) | 8,4 | 817 | başlangıç |
+| v211 | kullanıcı | 30 (6:15) | 4,8 | 250 | katmanlı tahta + gölge damgası |
+| v214 | bot (APK) | 37 (6:43) | 5,5 | 400 | Forum 13 |
+| v215 | bot | 36 (8:18) | 4,3 | 400 | hazırlık perdesi; Forum 8 |
+| v218 | bot | 93 (8:18) | 11,2 | 602 | 60 kare denemesi → geri alındı (v219) |
+| v220 | bot | 33 (7:37) | 4,3 | 802 | hafif kip (1x, hale yok) → **hiç fark yok** → geri alındı (v221) |
+- **Sonuç:** oyun içi takılma ~4,3/dk'da (çoğu 100–150 ms, ana iş %0) sabitlendi. Çizim işini büyük ölçüde azaltmak (çözünürlük −%36, hale yok) sayıyı değiştirmedi; rAF ortalaması 60 yerine 43. → Kalan darboğaz büyük ihtimalle **J8/WebView/sistem** (bellek baskısı, Android 10 WebView), oyunun çizdikleri değil. **Kanıtlanmadı.**
+- A35'te sorun yok (57 fps). Kullanıcı hedefi: "A35'teki gibi kaymak gibi". Ona dürüstçe söylendi: bu teknolojiyle J8'de muhtemelen mümkün değil; ilk güne göre belirgin iyi.
+
+**Bekleyen (kullanıcı isterse, sırayla):**
+1. **J8'de WebView güncellemesi** (Play Store → Android System WebView → Güncelle; Chrome da). Tarif kullanıcıya verildi; yapıp yapmadığı bilinmiyor.
+2. **Teşhis testi** (önerildi, kullanıcı karar vermedi): Deneme'ye "Otomatik oyun (teşhis)" düğmesi: bot aynı oynar ama `oyunKapat(OYUN_KATMAN)` ile tahta/oyun ekranı çizilmez (`render.js` KAPAT). Takılmalar aynı kalırsa sorun J8/WebView → dur. Kaybolursa sorun Canvas 2D çizim yolu → **WebGL'e geçiş** (render.js'in tahta kısmı; birkaç günlük iş) konuşulur.
+3. Daha temsilî ucuz cihazda (Galaxy A06 sınıfı; Latin Amerika'nın en çok satanı) deneme. Kullanıcı Latin Amerika/Hindistan cihazlarını sordu: çoğu < 200 $, 4 GB, zayıf GPU; J8 makul alt sınır.
+
+**Bu oturumda yapılanlar (hepsi yayında, ayrıntı aşağıdaki bölümlerde):** v211 katmanlı tahta (durağan katman önbelleği, Orta grafikte) + gölge damgası + menü→oyun ön hazırlığı + rapora mekân/yığın kırılımı · v212 artımlı gölge, dil seçici gözlemcisi ucuz · v213 `?oto=1` otomatik oyun bağlantısı (web) · v214 Deneme modunda menüde **"Otomatik oyun"** düğmesi (APK'da bot oynar, sonunda rapor Paylaş/Kopyala) · v215 2 GB'de ilk Oyna'da **"Duruşma hazırlanıyor…"** perdesi (ön hazırlık işleri), rapora "ilk uzun kareler" · v216 perdede ekran kartı ısınması (`isitGpu`) · v217 katmanlı kipte sahne doğrudan durağan katmana, AZ'de `_colVeil` yok · v218 60 kare denemesi (v219'da geri alındı) · `fitLevel` tek adım · v220 hafif kip (v221'de geri alındı; `?hafif=1` ile duruyor).
+
+**Ölçüm araçları:** Deneme modu (sürüm yazısına 7 dokunuş) → menüde "Otomatik oyun" → Başlat → ~6–10 dk → rapor. Benzetim betikleri `/home/claude/test/j8/` (oturuma özel, kaybolabilir): `ilkdk.py` (soğuk açılış + ilk dakika, CPU 6x), `kilit.py` (araclar/olcum, oyun ortası), `katman.py` (piksel karşılaştırma), `perde.py`, `oto-dene.py`, `mekan.py`, `css-tara.py`. Yerel sunucu `python3 -m http.server 8765` tur aralarında kapanıyor: önce `curl` ile kontrol et.
+
+**Çalışma düzeni hatırlatma:** push ve APK bu oturumda sorunsuz geçti (kullanıcı "devam et, düzelsin" dedikten sonra her sürüm `[apk]` ile derlendi). APK derlenirken başka push yok.
+
+## v221 (14 Ara ~15:30) — hafif kip geri alındı
+- Kullanıcı: "son kipi geri al". `HAFIF` artık yalnız `?hafif=1` ile (2 GB'de varsayılan kapalı): çözünürlük yine Orta grafikte 1,25x, hale geri.
 
 ## v220 (14 Ara ~15:15) — 2 GB telefonlarda hafif kip (kullanıcı onayı: "Dediğin versiyonu deneyelim")
 - `render.js` `HAFIF` (= `__lsAzBellek`; `?hafif=0|1`): tahta çözünürlüğü en çok **1x** (Orta grafikte 1,25x idi; J8'de ~%36 az piksel), yığının yumuşak **halesi yok** (damga da basılmaz/ısıtılmaz), ince sıkı gölge (`drop`) kalır. Mekân resimleri, efektler, 30 kare aynı. Güçlü cihazlar değişmedi.
