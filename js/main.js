@@ -1033,6 +1033,8 @@ kediMenu();
 dailyMenu();
 layout();
 requestAnimationFrame((t) => { last = t; frame(t); });
+// v213 otomatik oyun (?oto=1): bot gerçek oyunu oynar, sonunda Deneme raporu
+if (/[?&]oto=1(&|$)/.test(location.search)) import('./otobot.js').then((m) => m.hazirla()).catch((e) => console.error('oto', e));
 if (/[?&]olcum=1(&|$)/.test(location.search)) import('./olcum.js').then((m) => m.hazirla()).catch((e) => console.error('olcum', e));
 // v104 otomatik ölçüm (?olcum=1): satır silmeyi oyundakiyle aynı görsel/ses yoluyla tetikler (puan/seviye değişmez, titreşim yok)
 function olcumSil(n, kind, ilerlet) {

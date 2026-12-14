@@ -1,6 +1,11 @@
 # Lex Stack — Devir notu (14 Aralık 2026, 13:00)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v212 + APK v212** (14 Ara ~13:00). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v213, APK v212** (14 Ara ~13:15). **Kullanıcı artık oynamıyor: ölçüm için `https://lexstack.lexodak.com/?oto=1&deneme=1` (bot oynar, rapor çıkar).** Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte, v210'dan geriye).
+
+## v213 (14 Ara ~13:15) — otomatik oyun bağlantısı (?oto=1): kullanıcı oynamadan gerçek cihaz raporu
+- Kullanıcı oynamaktan yoruldu/midesi bulandı; "bağlantı açsam otomatik oynasa" dedi. `?olcum=1` yapay (tek mekânda zorla silme) → yeni **`js/otobot.js`** (`main.js`'ten `?oto=1` ile yüklenir, importmap'te; sw CORE'da değil, olcum gibi): Başlat penceresi (`#olcum` stilleri), bot gerçek oyunu oynar: yerleşim sezgisi (yükseklik/boşluk/pürüz/silinen satır ağırlıkları, her yön × x), tepki 180–380 ms, düşünme 0,9–1,7 sn, %33 sert bırakma, kalanı yumuşak düşüş (32 ms aralıkla aşağı), kanun yolu kartında "Vazgeç" (`#tmVazgec`), en çok 11 dk. Oyun bitince `buildReport()` metni Paylaş/Kopyala ile. Deneme modu adresle açılır: **`https://lexstack.lexodak.com/?oto=1&deneme=1`**.
+- Benzetimde (normal hız): Concilium 1'e 6:06'da (kullanıcının oyunuyla aynı tempo), 9:04'te Concilium 8 II'de öldü, 13,6 satır/dk. Test `/home/claude/test/j8/oto-dene.py`.
+- Not: web sürümü telefonda Chrome'da çalışır (APK WebView değil; aynı GPU, düşük bellek kipi `deviceMemory` ile açılır).
 
 ## v212 (14 Ara ~13:00) — J8: oyun başındaki takılmalar (ilk kez üretimler menüye)
 - **J8 v211 raporu (12:24, 6:15 Concilium 1 I, 43 fps):** 100 ms+ kareler v210'da 64 (7:39) → **30**; en kötü 817 → **250**; kilit x7, sil1 x5. Yeni kırılım: **Forum 10/30**, yığın 0–5'te 20/30 → kalan sorun oyunun ilk dakikası. Kullanıcı "hâlâ takılıyor, tamamen geçmedi", oynamaktan midesi bulandı, çok yorgun: **bundan sonra ölçümler otomatik, telefonda yalnız en sonda tek deneme.**
