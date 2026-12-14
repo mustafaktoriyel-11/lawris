@@ -96,7 +96,8 @@ function grade(c, w, h, stage) {
 }
 // { col: tam renkli, mut: oyun sırasındaki okunaklı sürüm } (aşamaya göre derecelenmiş) ya da hazır değilse null
 // keep: bu çağrıda ayrıca bellekte tutulacak aşamalar (örn. solmakta olan eski aşama); yalnız şimdiki + sıradaki dereceler saklanır
-export function variants(lv, w, h, stage, keep) {
+// bekle: önceden hazırlama çağrısı: taban henüz yoksa ve arka plan bitmap'i hazır değilse eşzamanlı kurma, null dön (v208)
+export function variants(lv, w, h, stage, keep, bekle) {
   lv = mod(lv); stage = stage === 0 || stage === 2 ? stage : 1;
   if (isNight(lv)) stage = 1;   // gece görseli kendi ışığıyla: sabah/ikindi derecesi uygulanmaz
   // v133: Orta grafikte (J8 gibi telefonlarda Otomatik) sabah/ikindi derecesi pişirilmez: her pişirme J8'de 100–200 ms takılmaydı (Deneme raporu önPişirme x8)
@@ -105,11 +106,16 @@ export function variants(lv, w, h, stage, keep) {
   if (e.s !== 'ok') return null;
   const key = w + 'x' + h;
   let v = cache[lv];
+  if ((!v || v.key !== key) && bekle && !(e.bm && e.bmKey === Math.max(1, Math.round(w)) + 'x' + Math.max(1, Math.round(h)))) {
+    if (!hedef || hedef.w !== w || hedef.h !== h) hedef = { w, h };
+    olcekle(e); return null;
+  }
   if (!v || v.key !== key) {
     if (!hedef || hedef.w !== w || hedef.h !== h) { hedef = { w, h }; for (const k in st) olcekle(st[k]); }
     const tb = performance.now(); const base = mk(w, h), bc = base.getContext('2d');
-    if (e.bm && e.bmKey === base.width + 'x' + base.height) bc.drawImage(e.bm, 0, 0); else cover(bc, e.img, base.width, base.height);
-    if (window.__lsOlay) window.__lsOlay('sahneTaban' + Math.round(performance.now() - tb));
+    const bmVar = !!(e.bm && e.bmKey === base.width + 'x' + base.height);
+    if (bmVar) bc.drawImage(e.bm, 0, 0); else cover(bc, e.img, base.width, base.height);
+    if (window.__lsOlay) window.__lsOlay('sahneTaban' + (bmVar ? 'B' : 'K') + Math.round(performance.now() - tb));   // v208 tanı: B arka plan, K eşzamanlı
     v = cache[lv] = { key, base, g: {} };
   }
   // sıradaki aşama da saklanır; son aşamada sıradaki mekân yoksa (Concilium: sonsuz turlar aynı sahnede) yeni turun sabahı
@@ -123,7 +129,7 @@ export function variants(lv, w, h, stage, keep) {
   // v199: Orta grafikte ayrı 'mut' tuvali yok: gölge degradesi doğrudan taban tuvaline (tam boy tuval + kopya J8'de 'sahneRengi' 300 ms);
   // silme parlamasının açtığı renk de bu yüzden alt kısımda hafif koyu (fark çok az)
   let dusuk = false; try { dusuk = !!window.__lsGrafikDusuk; } catch (_) { /* yoksay */ }
-  if (!dusuk && v.grad) { delete cache[lv]; return variants(lv, w, h, stage, keep); }   // Yüksek'e geçildi: degradeli taban yeniden kurulur
+  if (!dusuk && v.grad) { delete cache[lv]; return variants(lv, w, h, stage, keep, bekle); }   // Yüksek'e geçildi: degradeli taban yeniden kurulur
   const ust = dusuk && stage === 1, mut = ust ? col : mk(w, h), c = mut.getContext('2d');
   if (mut !== col) c.drawImage(col, 0, 0);
   if (ust && v.grad) return (v.g[stage] = { col, mut });   // degrade zaten tabanda: ikinci kez binmesin
@@ -132,7 +138,7 @@ export function variants(lv, w, h, stage, keep) {
   const g = c.createLinearGradient(0, 0, 0, h);
   g.addColorStop(0, 'rgba(6,12,34,0.10)'); g.addColorStop(0.45, 'rgba(6,12,34,0.04)'); g.addColorStop(0.72, 'rgba(6,12,34,0.22)'); g.addColorStop(1, 'rgba(6,12,34,0.38)');
   c.fillStyle = g; c.fillRect(0, 0, w, h);
-  if (window.__lsOlay) window.__lsOlay('sahneRengi' + Math.round(performance.now() - t0));
+  { const d = performance.now() - t0; if (window.__lsOlay && d >= 20) window.__lsOlay('sahneRengi' + Math.round(d)); }   // v208: kısaysa taban işareti görünsün
   return (v.g[stage] = { col, mut });
 }
 export function dropCache() { for (const k in cache) delete cache[k]; }
