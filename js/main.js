@@ -1,7 +1,7 @@
 // Lex Stack - oyun mantığı
 import { Board, COLS, ROWS, nextId } from './board.js';
 import { TYPES, WEIGHTS, cellsOf, sizeOf, clearSpriteCache } from './pieces.js';
-import { Renderer } from './render.js';
+import { Renderer, oyunKapat } from './render.js';
 import { CONCILIUM } from './sahne.js';
 import { setLevelColors, tickColors } from './theme.js';
 import { initInput } from './input.js';
@@ -766,7 +766,12 @@ function frame(t) {
   // J8'de takılmaların kaynağı JS değil ekran kartı (her kare tam tahta); yük yarıya iner, ani yükler (yerleşme, silme) payın içinde kalır.
   // Test: ?kare=60 sınırı kapatır, ?kare=30 her cihazda açar.
   // v223 kare testi (Deneme > Otomatik oyun (kare testi)): oyun süresince 45 sn'de bir 30 ⇄ 15 kare; takılma kare sayısıyla mı artıyor
-  const kt = window.__lsKareTest ? (Math.floor(playMs / 45000) % 2 ? 15 : 30) : 0; window.__lsKtMod = kt;
+  const kt = window.__lsKareTest ? (Math.floor(playMs / 45000) % 2 ? 15 : 30) : 0; if (kt) window.__lsKtMod = kt;
+  // v224 arka plan testi: 45 sn'de bir normal ⇄ arka plansız (çerçeve, mekân, gölge, ızgara çizilmez; yalnız taşlar): olay anı takılmaları nereden
+  if (window.__lsArkaTest && state === 'play') {
+    const md = Math.floor(playMs / 45000) % 2 ? 'arkasız' : 'normal';
+    if (window.__lsKtMod !== md) { oyunKapat(md === 'arkasız' ? ['cerceve', 'sahne', 'golge', 'izgara'] : []); window.__lsKtMod = md; }
+  }
   if ((KARE30() || kt) && t - cizMs < (kt === 15 ? 61 : 28)) { requestAnimationFrame(frame); return; }
   cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }

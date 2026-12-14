@@ -246,6 +246,12 @@ function enableUi() {
     q.style.cssText = b.style.cssText; q.style.bottom = 'calc(74px + env(safe-area-inset-bottom))';
     q.addEventListener('click', (e) => { e.stopPropagation(); window.__lsKareTest = true; import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
     menu.appendChild(q);
+    // v224: arka plan testi: 45 sn'de bir normal ⇄ arka plansız (yalnız taşlar); rapor iki kipin 100 ms+ karelerini ayrı sayar
+    const a = document.createElement('button');
+    a.type = 'button'; a.id = 'denemeOtoA'; a.className = 'deneme-ui'; a.textContent = 'Otomatik oyun (arka plan testi)';
+    a.style.cssText = b.style.cssText; a.style.bottom = 'calc(108px + env(safe-area-inset-bottom))';
+    a.addEventListener('click', (e) => { e.stopPropagation(); window.__lsArkaTest = true; import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
+    menu.appendChild(a);
   }
   syncFlag();
 }
@@ -253,6 +259,7 @@ function disableUi() {
   { const b = $('denemeOto'); if (b) b.remove(); }
   { const b = $('denemeOtoT'); if (b) b.remove(); }
   { const b = $('denemeOtoK'); if (b) b.remove(); }
+  { const b = $('denemeOtoA'); if (b) b.remove(); }
   document.documentElement.classList.remove('deneme-on');
   document.querySelectorAll('.deneme-row').forEach((e) => e.remove());
   if (flagBtn) { flagBtn.remove(); flagBtn = null; }
@@ -304,7 +311,7 @@ function gameLine(g, i) {
   s += ` | karar ort ${(g.dv / 1000).toFixed(1)}s p90 ${(g.d9 / 1000).toFixed(1)}s | yığın maks ${g.hm}/18 >=12: ${g.hi}s boşluk ort ${g.hh} maks ${g.hx}`;
   s += ` | son: ${g.ov.c} hız ${g.ov.sp}ms yığın ${g.ov.sk} boşluk ${g.ov.ho}`;
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
-  if (g.kt) s += ' | KARE TESTİ: ' + Object.entries(g.kt).map(([k, v]) => `${k} kare ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)`).join(', ');
+  if (g.kt) s += (window.__lsArkaTest ? ' | ARKA PLAN TESTİ: ' : ' | KARE TESTİ: ') + Object.entries(g.kt).map(([k, v]) => `${k}${/^\d+$/.test(k) ? ' kare' : ''} ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? ' çizim 30' : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
@@ -321,6 +328,7 @@ export function buildReport() {
   const dt = new Date();
   L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
   L.push('Cihaz: ' + deviceInfo());
+  if (window.__lsArkaTest) L.push('ARKA PLAN TESTİ: oyun 45 sn\'de bir normal ⇄ arka plansız (çerçeve, mekân, gölge, ızgara yok) çizildi');
   if (window.__lsKareTest) L.push('KARE TESTİ: oyun 45 sn\'de bir 30 ⇄ 15 kare çizildi');
   if (window.__lsTeshis) L.push('TEŞHİS: tahta ve üst bilgi çizilmedi (oyun mantığı, ses, bot aynı)');
   const img = imgInfo(); if (img) L.push(img);

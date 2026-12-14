@@ -2,10 +2,15 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
+## v224 (14 Ara ~23:00) — kare testi sonucu + arka plan testi
+- **J8 kare testi (22:42, v223):** 15 kare 4,1/dk, 30 kare 5,3/dk → çizim sayısını yarıya indirmek yalnız ~%20 → **sunum sayısı hipotezi büyük ölçüde yanlış.** Uzun karelerin ~hepsi **olay anında**: sil1 x9 (267, %0), sil1 mekân x7, sil1 aşama x7, kilit x6 (%0), maskot x4, ucus x2 (535); olaysız yalnız x1. Kullanıcı gözlemiyle uyumlu: sorun **yerleşme/silmede durağan katmanın yeniden kurulması** (ve silme animasyonunda doğrudan çizim).
+- **Arka plan testi** (Deneme: "Otomatik oyun (arka plan testi)", `window.__lsArkaTest`, `main.js` frame): 45 sn'de bir normal ⇄ arkasız (`oyunKapat(['cerceve','sahne','golge','izgara'])`, yalnız taşlar + parça). Rapor `ARKA PLAN TESTİ: arkasız … (x/dk), normal …`. Arkasızda olay takılmaları belirgin düşerse → arka planı (çerçeve + mekân + ızgara) ayrı önbellek tuvaline al, yeniden kurulumda tek kopya. Düşmezse → taş çizimi (drawCell, ~100 sprite) suçlu → yerleşen taşları artımlı ekle / silmede yalnız kayan bölgeyi kur.
+
 ## v223 (14 Ara ~22:30) — J8 teşhis sonucu + kare testi
 - **J8 teşhis raporu (21:48, v222, bot 8:11 Concilium 7 I):** tahta çizilmeyince 100 ms+ kare **6 (0,7/dk; normalde ~4,3/dk)**, kalanlar ana iş %84–99 (JS). → Takılmaların ~%85'i **tahta tuvalinin çizimi/sunumu** (GPU). WebView/telefon masum.
 - **Benzetim (yazılım çizimi, `/home/claude/test/j8/parca.py`, tüm Chrome CPU'su):** tam 31% · hud kapalı 28% · tahta kapalı 20–23% · dinamik (parça/hayalet/efekt) kapalı 31% · durağan kopya kapalı 34% · kopya+dinamik kapalı 28%. Çizilen içerik değil, **tuvalin her karede değişip yeniden sunulması** pahalı. v220 hafif kipi (−%36 piksel) fark etmemişti, v218 60 kare takılmayı 2,6 kat artırmıştı → hipotez: takılma **sunum sayısıyla** orantılı.
 - **Kare testi** (Deneme menüsünde "Otomatik oyun (kare testi)", `window.__lsKareTest`): 45 sn'de bir 30 ⇄ 15 kare; raporda `KARE TESTİ: 15 kare … (x/dk), 30 kare …`. 15'te ≈yarısıysa → **düşen parça + hayalet ayrı DOM öğesi (CSS transform), tahta tuvali yalnız olaylarda çizilir.** Azalmazsa → WebGL konuşulur.
+- Kullanıcı gözlemi (22:37): asıl takılmalar **satır silmelerde, özellikle altın sütun 6-7 satır sildiğinde**. Benzetim (`/home/claude/test/j8/buyuksil.py N altın`, CPU 6x, dolu tahta): 1 satır → 100 ms+ kare yok; altın 7 satır → yalnız ilk kare ~110 ms (JS ~49 + stil/yerleşim/boyama ~56: aslan yazısı/flash + HUD), sonrası temiz. J8'deki silme kareleri ana iş %0 → **GPU tarafı** (silme animasyonu süresince her karede tam tahta + efektler); benzetimde görünmüyor. Kare testinden sonra ele alınacak.
 - Test anahtarları (adres): `?oyunkapat=kopya`, `?oyunkapat=dinamik`. Deneme düğmeleri üst üste (bottom 6/40/74 px; v222'de biniyordu).
 
 ## v222 (14 Ara ~20:55) — teşhis düğmesi + menü açılışı takılması (A35'te bile)
