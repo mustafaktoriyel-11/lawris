@@ -2,7 +2,11 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 14 Ara öğleden sonra oturum özeti (v211 → v221) — BURADAN BAŞLA
+## v222 (14 Ara ~20:55) — teşhis düğmesi + menü açılışı takılması (A35'te bile)
+- **Deneme modunda menüde "Otomatik oyun (teşhis)"** (`deneme.js` `#denemeOtoT`): `oyunKapat(['tahta','hud'])` → `render.js` `draw()` başta döner (tek seferlik koyu zemin), üst bilgi gizli; bot, ses, oyun mantığı aynı. Raporda `TEŞHİS:` satırı. **J8'de yapılacak:** teşhis raporunu v221 normal raporuyla (~4,3/dk 100 ms+) karşılaştır. Aynıysa sorun J8/WebView → dur; belirgin düşükse Canvas 2D → WebGL konuşulur.
+- **Menü ilk açılış takılması (kullanıcı: A35'te de hafif):** benzetim (CPU 4x, `/home/claude/test/j8/menuacilis2.py`): (1) menü yalnız `ac-net`'te görünür olup ilk kez çiziliyordu (menuyigin/menucanli ilk kareleri ~100 ms render) → artık `ac-hazir` sınıfı: logo yerine çıkarken (650 ms, compositor) perde arkasında çizilir. (2) `oyunIsit` ilk tahta çizimi (`main.js:is`, 300–400 ms @4x) netleşme anına denk geliyordu → açılış sürerken `lex-acilis` + 1,5 sn bekler. Pencerede (net−0,8 sn … açılış+1,3 sn) 100 ms+ LoAF'lar perde arkasına kaydı, `is` kayboldu. Cihazda doğrulanmadı.
+
+## 14 Ara öğleden sonra oturum özeti (v211 → v221)
 **Kullanıcının durumu:** çok yoruldu, J8 performans işi günlerdir sürüyor, "milim milim gitmekten" bıktı, oynamaktan midesi bulandı. **Ona oyun oynatma; uzun soru listesi verme.** Ölçüm için yalnız "Otomatik oyun" (aşağıda). Yeni sohbete "dur, çok yoruldum" diyerek geçti: önce nasıl olduğunu sor, performansa kendisi dönmek isterse devam et.
 
 **J8 (SM-J810F, Android 10, 2 GB) ölçüm sonuçları (100 ms+ kare / dk, Deneme raporu):**

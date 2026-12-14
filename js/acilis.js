@@ -13,7 +13,7 @@ const az = false;
 const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 6500;   // ms
 
 function kapat() {
-  root.classList.remove('acilis', 'ac-net');
+  root.classList.remove('acilis', 'ac-net', 'ac-hazir');
   if (ov) ov.classList.add('bitti');
   dispatchEvent(new Event('lex-acilis'));
 }
@@ -66,7 +66,9 @@ else {
   const bitir = (hizli) => {
     if (bitiyor) return; bitiyor = true;
     clearTimeout(sesTm);
-    root.classList.add('ac-basla');
+    // v222: menü, logo yerine çıkarken (ekran kartında oynayan hareket) bordo perdenin arkasında ilk kez çizilir;
+    // eskiden perde açıldığı anda çiziliyordu (A35'te bile menü açılışında kısa takılma)
+    root.classList.add('ac-basla', 'ac-hazir');
     for (const an of logo.getAnimations ? logo.getAnimations({ subtree: true }) : []) try { an.finish(); } catch (_) { /* yoksay */ }   // #acilis'in kendi yedek kapanışı değil, yalnız logo
     const cik = az ? 0 : hizli ? 360 : CIK, net = az ? 250 : hizli ? 380 : NET;
     const sonra = () => {

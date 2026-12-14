@@ -365,7 +365,7 @@ function kareCiz(dt, now) {
 }
 
 // Açılış animasyonu sürerken (menü perde arkasında) hiçbir şey çizilmez; ilk kareler takılmasın (v78)
-const perde = () => { const c = document.documentElement.classList; return c.contains('acilis') && !c.contains('ac-net'); };
+const perde = () => { const c = document.documentElement.classList; return c.contains('acilis') && !c.contains('ac-net') && !c.contains('ac-hazir'); };
 function kare(now) {
   requestAnimationFrame(kare);
   if (menu.hidden || document.hidden || perde()) {

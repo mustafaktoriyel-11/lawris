@@ -869,6 +869,11 @@ function oyunIsit() {
       bos(adim);
     };
     const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 1500 }) : (f) => setTimeout(f, 50);
+    // v222: açılış sürerken bekle: ilk tahta çizimi (~80 ms, A35) menünün netleştiği ana denk gelip açılışta takılma yapıyordu
+    if (document.documentElement.classList.contains('acilis')) {
+      if (!oyunIsit.bekliyor) { oyunIsit.bekliyor = true; addEventListener('lex-acilis', () => { oyunIsit.bekliyor = false; isitTm = setTimeout(() => bos(is), 1500); }, { once: true }); }
+      return;
+    }
     bos(is);
   }, 2500);
 }

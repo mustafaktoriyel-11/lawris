@@ -477,6 +477,8 @@ export class Renderer {
 
   draw(g) {
     const c = this.ctx, s = this.s, W = this.cv.width, H = this.cv.height;
+    // v222 teşhis: tahta hiç çizilmez (tek seferlik koyu zemin); takılma sürerse sorun çizimde değil
+    if (KAPAT.has('tahta')) { if (this._tkW !== W + 'x' + H) { this._tkW = W + 'x' + H; c.fillStyle = '#120a0c'; c.fillRect(0, 0, W, H); } return; }
     if (ZEMIN && !this.opak) c.clearRect(0, 0, W, H); else { c.fillStyle = TH.bg; c.fillRect(0, 0, W, H); }
     const K = KAPAT, kSil = K.has('silme');
     if (kSil || K.has('parlama')) this.flashes.length = 0;

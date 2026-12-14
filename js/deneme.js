@@ -229,11 +229,22 @@ function enableUi() {
     b.style.cssText = 'position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;font:12px system-ui,sans-serif;padding:6px 12px;border-radius:14px;border:1px solid #c9a227;background:rgba(40,14,18,.85);color:#f3e6c4';
     b.addEventListener('click', (e) => { e.stopPropagation(); import('./otobot.js').then((m) => m.hazirla()).catch(() => { /* yoksay */ }); });
     menu.appendChild(b);
+    // v222: teşhis: bot aynı oynar ama tahta ve üst bilgi çizilmez (sorun çizimde mi, telefonda mı)
+    const t = document.createElement('button');
+    t.type = 'button'; t.id = 'denemeOtoT'; t.className = 'deneme-ui'; t.textContent = 'Otomatik oyun (teşhis)';
+    t.style.cssText = b.style.cssText.replace('bottom:calc(6px', 'bottom:calc(44px');
+    t.addEventListener('click', (e) => {
+      e.stopPropagation();
+      import('./render.js').then((r) => { r.oyunKapat(['tahta', 'hud']); window.__lsTeshis = true; return import('./otobot.js'); })
+        .then((m) => m.hazirla()).catch(() => { /* yoksay */ });
+    });
+    menu.appendChild(t);
   }
   syncFlag();
 }
 function disableUi() {
   { const b = $('denemeOto'); if (b) b.remove(); }
+  { const b = $('denemeOtoT'); if (b) b.remove(); }
   document.documentElement.classList.remove('deneme-on');
   document.querySelectorAll('.deneme-row').forEach((e) => e.remove());
   if (flagBtn) { flagBtn.remove(); flagBtn = null; }
@@ -301,6 +312,7 @@ export function buildReport() {
   const dt = new Date();
   L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
   L.push('Cihaz: ' + deviceInfo());
+  if (window.__lsTeshis) L.push('TEŞHİS: tahta ve üst bilgi çizilmedi (oyun mantığı, ses, bot aynı)');
   const img = imgInfo(); if (img) L.push(img);
   if (cur) L.push('(devam eden oyun rapora dahil değil)');
   if (!hepsi.length) { L.push('Kayıtlı oyun yok.'); return L.join('\n'); }

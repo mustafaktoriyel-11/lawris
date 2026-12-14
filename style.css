@@ -1234,7 +1234,7 @@ html.acilis #menu .mm-title { visibility: hidden; }
 /* v77: animasyon Android açılış ekranı kalkıp logolar yüklenince başlar (html.ac-basla); o zamana dek ilk kare bekler */
 html:not(.ac-basla) .ac-tas, html:not(.ac-basla) .ac-a { animation-play-state: paused; }
 /* Bitiş: önce logo bordo zeminde yerine çıkar, sonra menü soluk/bulanık hâlden netleşir (html.ac-net) */
-html.acilis:not(.ac-net) #menu { visibility: hidden; }   /* v78: logo yerine çıkana dek menü hiç çizilmez (perde arkasındaki çizim ilk kareleri takıltıyordu) */
+html.acilis:not(.ac-net):not(.ac-hazir) #menu { visibility: hidden; }   /* v78: logo yerine çıkana dek menü hiç çizilmez (perde arkasındaki çizim ilk kareleri takıltıyordu); v222: logo yerine çıkarken (ac-hazir) perde arkasında çizilir, ilk görünür kare hazır olsun */
 html.acilis #menu .mm-bg { filter: blur(7px) brightness(.62) saturate(.8); transition: filter var(--ac-net, .75s) ease; }
 html.acilis.ac-net #menu .mm-bg { filter: none; }
 
