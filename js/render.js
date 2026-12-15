@@ -881,7 +881,44 @@ export class Renderer {
     const base = F ? mix(F.base, F.mBase, m) : mix(mix(TH.f, '#DCCBA8', 0.3), '#9C7742', m);
     const L0 = F ? mix(F.L0, F.mL0, m) : mix('#FFFBF0', '#FFE3A0', m), D0 = F ? mix(F.D0, F.mD0, m) : mix('#3B2C1C', '#23150A', m);
     const mot = F ? mix(F.motif, F.mMotif, m) : null;
-    const KARO = !!F && F.desen === 'karo';   // çerçeve deseni temadan (F.desen); yeni malzeme = yeni desen dalı
+    // çerçeve deseni temadan (F.desen); yeni malzeme = yeni desen dalı
+    const BIZANS = !!F && F.desen === 'bizans';   // v234 Constantinopolis: yeşil Tesalya mermeri sütun, sepet başlık, altın mozaik friz, omphalion kakmaları
+    // Tesalya mermeri (verde antico): koyu yeşil zeminde açık yeşil, beyaz ve siyaha çalan köşeli kırıklar (sabit tohum)
+    const tesalya = (L, T, w, h, tohum) => {
+      let t = tohum; const R = () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; };
+      const G = mix(F.sutun, F.mBase, m * 0.25);
+      c.fillStyle = G; c.fillRect(L, T, w, h);
+      const n = Math.round((w * h) / (s * s) * 34);
+      for (let i = 0; i < n; i++) {
+        const x = L + R() * w, y = T + R() * h, v = R(), r = s * (v < 0.06 ? 0.05 + R() * 0.05 : 0.025 + R() * 0.07), k = 4 + ((R() * 3) | 0), a0 = R() * 6.3;
+        c.fillStyle = v < 0.06 ? 'rgba(214,228,216,0.62)' : v < 0.45 ? 'rgba(130,172,146,0.5)' : v < 0.8 ? 'rgba(14,38,32,0.5)' : 'rgba(84,130,106,0.6)';
+        c.beginPath();
+        for (let j = 0; j < k; j++) { const a = a0 + j / k * 6.283, q = r * (0.6 + R() * 0.5); j ? c.lineTo(x + Math.cos(a) * q * 0.8, y + Math.sin(a) * q * 1.3) : c.moveTo(x + Math.cos(a) * q * 0.8, y + Math.sin(a) * q * 1.3); }
+        c.closePath(); c.fill();
+      }
+    };
+    // altın mozaik şeridi: küçük cam küpler, küpten küpe ton farkı; aralıklarla porfir baklava
+    const mozaik = (x0, x1, y, h) => {
+      let t = 97; const R = () => { t = (t * 16807) % 2147483647; return (t - 1) / 2147483646; };
+      const sr = Math.max(2, Math.round(h / Math.max(2.4, s * 0.05))), q = h / sr, ara = Math.max(0.5, q * 0.14), adim = sr * 3 + 1;
+      c.fillStyle = 'rgba(' + F.shade + ',0.85)'; c.fillRect(x0, y, x1 - x0, h);
+      for (let i = 0; x0 + i * q < x1; i++) for (let j = 0; j < sr; j++) {
+        const v = R(), bx = Math.abs((i % adim) - (adim >> 1)), by = Math.abs(j - (sr - 1) / 2);
+        c.fillStyle = bx + by <= sr / 2 - 0.2 ? (v < 0.5 ? '#7A2A3C' : '#93394A') : v < 0.3 ? '#B98A34' : v < 0.62 ? '#CFA24A' : v < 0.9 ? '#DDB75F' : '#F2DC9A';
+        c.fillRect(x0 + i * q, y + j * q, q - ara, q - ara);
+      }
+    };
+    // omphalion: mermer zeminde sırayla porfir ve yeşil yuvarlaklar, çevreleri ince açık halka, aralarda küçük noktalar
+    const omphalion = (x0, x1, y, h) => {
+      const r = h * 0.44, n = Math.max(3, Math.round((x1 - x0) / (r * 3.3)) | 1), st = (x1 - x0) / n, cy = y + h / 2;
+      for (let i = 0; i < n; i++) {
+        const cx = x0 + st * (i + 0.5);
+        c.fillStyle = 'rgba(' + F.shade + ',0.4)'; c.beginPath(); c.arc(cx, cy, r, 0, 6.283); c.fill();
+        c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.arc(cx, cy, r * 0.82, 0, 6.283); c.fill();
+        c.strokeStyle = 'rgba(255,253,250,0.5)'; c.lineWidth = Math.max(0.8, px * 0.7); c.beginPath(); c.arc(cx, cy, r * 0.46, 0, 6.283); c.stroke();
+        if (i) { c.fillStyle = i % 2 ? mot : F.dot; c.beginPath(); c.arc(cx - st / 2, cy, r * 0.2, 0, 6.283); c.fill(); }
+      }
+    };
     const MEANDER = !!F && F.desen === 'meander';   // v158 Ephesus: İon başlık + meander (Grek anahtarı) friz
     // meander şeridi: üst/alt sınır çizgisi + her birimde içe kıvrılan kanca; oyma görünümü için önce açık (ışık) sonra koyu çizgi
     // v233 Efes (karakter dosyası): frizde Asya gümrük kanunu yazıtını (Monumentum Ephesenum, Efes, MS 62) andıran oyma Yunanca satır;
@@ -1043,16 +1080,6 @@ export class Renderer {
         c.fillStyle = gk(0.4); c.beginPath(); c.moveTo(x + uw / 2, y); c.lineTo(x + uw / 2, y + h); c.lineTo(x + uw, y); c.closePath(); c.fill();
       }
     };
-    // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
-    const karo = (x, y, w, h) => {
-      c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
-      const cx0 = x + w / 2, cy0 = y + h / 2, r = Math.min(w, h) * 0.3;
-      c.fillStyle = mot; c.beginPath(); c.moveTo(cx0, cy0 - r); c.lineTo(cx0 + r * 0.8, cy0); c.lineTo(cx0, cy0 + r); c.lineTo(cx0 - r * 0.8, cy0); c.closePath(); c.fill();
-      if (g > 0) { c.strokeStyle = 'rgba(226,186,84,' + (0.9 * g).toFixed(3) + ')'; c.lineWidth = px; c.stroke(); }
-      c.fillStyle = F.dot; c.beginPath(); c.arc(cx0, cy0, r * 0.32, 0, Math.PI * 2); c.fill();
-      c.fillStyle = mot; const q = Math.min(w, h) * 0.2;
-      for (const [qx, qy, a0] of [[x, y, 0], [x + w, y, 0.5], [x + w, y + h, 1], [x, y + h, 1.5]]) { c.beginPath(); c.moveTo(qx, qy); c.arc(qx, qy, q, a0 * Math.PI, (a0 + 0.5) * Math.PI); c.closePath(); c.fill(); }
-    };
     const lt = (k) => mix(base, L0, k), dk = (k) => mix(base, D0, k);
     const gl = (k) => mix(lt(k), '#F2CF72', 0.75 * g), gk = (k) => mix(dk(k), '#8A6414', 0.75 * g), gb = mix(base, '#D4AC45', 0.75 * g);
     const vgrad = (y0, y1, stops) => { const gr = c.createLinearGradient(0, y0, 0, y1); for (const [o, col] of stops) gr.addColorStop(o, col); return gr; };
@@ -1092,10 +1119,8 @@ export class Renderer {
     }
     const fy = eY + 0.27 * s, fh = eH - 0.27 * s;   // arşitrav
     c.fillStyle = vgrad(fy, fy + fh, [[0, base], [0.5, lt(0.15)], [1, dk(0.18)]]); c.fillRect(0, fy, W, fh);
-    if (KARO) { // arşitravda küçük kobalt-firuze dörtgen dizisi
-      const yy = fy + fh * 0.5, r = fh * 0.28, st = r * 3.2;
-      for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
-    } else if (MEANDER) yazit(0, W, fy + fh * 0.12, fh * 0.76);
+    if (BIZANS) mozaik(0, W, fy + fh * 0.08, fh * 0.84);
+    else if (MEANDER) yazit(0, W, fy + fh * 0.12, fh * 0.76);
     else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
     else if (NEBATI) basamak(0, W, fy + fh * 0.08, fh * 0.8);
     else if (MUDEJAR) geceme(0, W, fy + fh * 0.06, fh * 0.88);
@@ -1126,12 +1151,12 @@ export class Renderer {
       // gövde: soldan ışık alan silindir
       c.fillStyle = hgrad(L, R, [[0, dk(0.35)], [0.22, lt(0.35)], [0.42, lt(0.15)], [0.75, dk(0.12)], [1, dk(0.45)]]);
       c.fillRect(L, sy0, R - L, sy1 - sy0);
-      if (KARO) { // çini kaplı gövde: kare karolar, üstüne silindir gölgesi
-        const tw = R - L, n = Math.max(1, Math.round((sy1 - sy0) / tw)), th = (sy1 - sy0) / n;
-        c.save(); c.beginPath(); c.rect(L, sy0, tw, sy1 - sy0); c.clip();
-        for (let i = 0; i < n; i++) karo(L, sy0 + i * th, tw, th);
-        c.fillStyle = hgrad(L, R, [[0, 'rgba(' + F.shade + ',0.42)'], [0.22, 'rgba(255,255,255,0.18)'], [0.45, 'rgba(255,255,255,0)'], [0.78, 'rgba(' + F.shade + ',0.12)'], [1, 'rgba(' + F.shade + ',0.48)']]);
-        c.fillRect(L, sy0, tw, sy1 - sy0);
+      if (BIZANS) { // tek parça yeşil Tesalya mermeri gövde, cilalı: dar parlak çizgi + silindir gölgesi
+        c.save(); c.beginPath(); c.rect(L, sy0, R - L, sy1 - sy0); c.clip();
+        tesalya(L, sy0, R - L, sy1 - sy0, cx === 0 ? 23 : 61);
+        c.fillStyle = hgrad(L, R, [[0, 'rgba(6,18,16,0.55)'], [0.2, 'rgba(255,255,255,0.12)'], [0.29, 'rgba(255,255,255,0.42)'], [0.38, 'rgba(255,255,255,0.06)'], [0.72, 'rgba(6,18,16,0.14)'], [1, 'rgba(6,18,16,0.62)']]);
+        c.fillRect(L, sy0, R - L, sy1 - sy0);
+        if (g > 0) { c.strokeStyle = 'rgba(226,186,84,' + (0.7 * g).toFixed(3) + ')'; c.lineWidth = px; c.strokeRect(L + px, sy0, R - L - 2 * px, sy1 - sy0); }
         c.restore();
       }
       // oluklar: her oluğun solunda gölge, sağında ışık; kenarlara doğru daralır
@@ -1156,7 +1181,7 @@ export class Renderer {
         c.fillRect(L, sy0, R - L, sy1 - sy0);
         c.restore();
       }
-      const n = KARO || NEBATI || MUDEJAR ? 0 : 5;
+      const n = BIZANS || NEBATI || MUDEJAR ? 0 : 5;
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
         const fw = Math.max(1, s * 0.055 * edge);
@@ -1196,6 +1221,17 @@ export class Renderer {
           c.fillStyle = mot; c.beginPath(); c.arc(vx, vy, vr * 0.16, 0, Math.PI * 2); c.fill();
         }
       }
+      if (BIZANS) { // sepet başlık: matkapla delinmiş dantel örgü (koyu oyuklar arasında mermer yapraklar), iki köşede küçük volüt
+        const y0 = top + 0.13 * s, y1 = sy0 - 0.06 * s, sat = 3, hh = (y1 - y0) / sat;
+        for (let r = 0; r < sat; r++) {
+          const u = (r + 0.5) / sat, yy = y0 + hh * (r + 0.5), yar = (0.44 - 0.1 * u) * s, k = 6 - (r % 2), dx = yar * 2 / k;
+          for (let i = 0; i < k; i++) { c.fillStyle = 'rgba(' + F.shade + ',0.72)'; c.beginPath(); c.ellipse(ax + aw / 2 - yar + dx * (i + 0.5), yy, dx * 0.27, hh * 0.36, 0, 0, 6.283); c.fill(); }
+        }
+        for (const vx of [ax + 0.07 * s, ax + aw - 0.07 * s]) {
+          c.fillStyle = gl(0.5); c.beginPath(); c.arc(vx, y0 + 0.05 * s, 0.065 * s, 0, 6.283); c.fill();
+          c.fillStyle = mot; c.beginPath(); c.arc(vx, y0 + 0.05 * s, 0.026 * s, 0, 6.283); c.fill();
+        }
+      }
       if (MERCAN) kabuk(ax + aw / 2, top + 0.24 * s, 0.2 * s);   // başlıkta tarak kabuğu
       if (MUDEJAR) testere(ax, ax + aw, top + 0.13 * s, 0.1 * s);   // abakusun altında testere dişi tuğla sırası
       if (NEBATI) { // Nebati boynuzlu başlık: abakusun iki köşesinden dışa ve yukarı kıvrılan sade boynuzlar
@@ -1229,10 +1265,7 @@ export class Renderer {
     if (MEANDER) meander(0, W, ky + kh * 0.45 * 0.2, kh * 0.45 * 0.6);   // stilobat üst basamağında meander
     if (NEBATI) basamak(0, W, ky + kh * 0.45 * 0.12, kh * 0.45 * 0.72);   // stilobat üst basamağında basamaklı mazgal
     if (MUDEJAR) geceme(0, W, ky + kh * 0.45 * 0.1, kh * 0.45 * 0.8);   // stilobat üst basamağında yıldız geçme
-    if (KARO) { // stilobat üst basamağında karo şeridi
-      const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
-      for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);
-    }
+    if (BIZANS) omphalion(0, W, ky + kh * 0.45 * 0.12, kh * 0.45 * 0.76);   // stilobat üst basamağında porfir/yeşil yuvarlak kakmalar
     c.fillStyle = C.goldD; c.fillRect(this.bx, this.by - 0.05 * s, COLS * s, 0.05 * s);
   }
 

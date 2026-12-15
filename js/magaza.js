@@ -63,7 +63,7 @@ function temaSec(id) {
 // satın alınan VIP temanın görselleri arka planda iner (önbellek-önce): ilk açılışta beklenmesin
 // Tema tablosu: VIP tema kodu -> menü görseli öneki (menupisir.js GORSEL ile aynı) + Vestiarium küçük resminin kırpımı
 const VIP_GORSEL = {
-  constantinopolis: { onek: 'ays', boyut: '170% auto', konum: '50% 44%' },   // küçük resimde Ayasofya'nın kubbesi
+  constantinopolis: { onek: 'ays', boyut: '150% auto', konum: '50% 45%' },   // küçük resimde kubbe + büyük kemer
   ephesus: { onek: 'efs', boyut: '170% auto', konum: '50% 50%' },   // Celsus cephesi
   atlantis: { onek: 'atl', boyut: '170% auto', konum: '50% 50%' },   // deniz kabuğu kapı
   petra: { onek: 'ptr', boyut: '170% auto', konum: '50% 46%' },   // dağa oyulmuş Manastır

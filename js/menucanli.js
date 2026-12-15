@@ -108,14 +108,15 @@ const PX = (u) => ix + u * iw, PY = (v) => v * H;
 
 // Elle boyanmış gece görseli var mı? (yaz gecesi: evet; kış gecesi resmi gelince burası true olur)
 const boyaliGece = () => true;   // yaz ve kış gecesi elle boyanmış görsel
-// v132: VIP tema görselinin kendi ayı ve mangalları (Constantinopolis: ay sol üstte, duvarlarda mangal yok)
+// v132: VIP tema görselinin kendi ayı ve mangalları
 const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''; } })();
 // Tema tablosu: VIP tema kodu -> gece menüsünün canlı öğeleri.
 //   ay: resimdeki boyalı ay (merkez u,v; yarıçap = resim genişliği oranı; yıldızlar ondan kaçar)
 //   mangal: MANGAL içindeki alev yeri anahtarı; deniz: dalga ışıltısı çokgeni (1080x1935 çerçeve, piksel) ya da null
 const GECE = {
-  constantinopolis: { ay: { u: 0.188, v: 0.291, r: 0.043 }, mangal: 'cpl',
-    deniz: [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]] },
+  // v234 Constantinopolis (karakter dosyası): ay, meşale, Samanyolu yok. Işık içeriden: Ayasofya'nın kandilli pencereleri (görselde boyalı); kod kubbe halkası, büyük kemer ve
+  // cephe pencerelerinin üstünde, bir de ıslak mermerdeki iki yansımada ışığı titretir. Kıvılcım yok (pencere ışığı, alev değil)
+  constantinopolis: { ay: null, mangal: null, deniz: null, zerre: false, mum: [[576,959,17],[623,956,18],[670,954,19],[718,953,20],[766,954,19],[813,956,18],[858,959,17],[719,1160,34],[667,1168,27],[772,1168,27],[611,1185,24],[828,1185,24],[560,1256,24],[612,1256,24],[666,1256,24],[720,1256,24],[773,1256,24],[828,1256,24],[880,1256,24],[573,1368,34],[873,1368,34],[573,1446,40],[873,1446,40],[215,1360,32],[1240,1356,30],[574,1578,24],[872,1578,24],[576,1676,32],[871,1676,32],[575,1800,34],[871,1800,34]] },
   // v233 Efes (karakter dosyası): ay, Samanyolu ve meşale yok. Liman Caddesi'nin antik sokak aydınlatmasından esinle Celsus basamaklarında ve
   // kürsünün arkasındaki mermerde iki sıra küçük kil kandil (görselde boyalı); kod her kandilin üstünde ışık lekesini titretir (Petra'nın kese mumu düzeneği)
   ephesus: { ay: null, mangal: null, deniz: null, mum: [[1110,1624,16],[319,1625,16],[580,1625,16],[532,1626,16],[915,1626,16],[860,1633,17],[499,1649,18],[931,1660,19],[308,1676,21],[1118,1680,21],[1034,1746,27],[404,1747,27],[1076,1762,29],[363,1765,29],[311,1786,31],[1122,1790,31],[1183,1814,33],[249,1815,33],[63,1891,40],[1373,1892,40]] },
@@ -130,12 +131,11 @@ const GECE = {
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
 // v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
-const GUNDUZ = { ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true } };
+const GUNDUZ = { constantinopolis: { yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true } };
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
 const BALIK = (GUNDUZ[VIPM] || {}).kus === 'balik';
 const SUALTI = !!(GUNDUZ[VIPM] || {}).sualti;
 const AY = VG ? (VG.ay || { u: -9, v: -9, r: 0 }) : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
-// v135: Constantinopolis gecesinde duvar mangalı yok; kapının iki yanındaki boyalı meşalelere küçük canlı alev (MANGAL.cpl, ol = ışık/duman/kıvılcım ölçeği)
 const MANGALSIZ = false;
 const ALEV_Q = (() => { try { return new URLSearchParams(location.search).get('alev'); } catch (_) { return null; } })();
 
@@ -344,9 +344,8 @@ const MANGAL = {
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
   efs: { cx: [515, 921], y0: 1468, kok: 1472, hw: 18, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v190: büyük Celsus gecesi (v157: eski küçük Celsus)
   atl: { cx: [422.9, 1019.0], y0: 1343, kok: 1347, hw: 26, sag: 4, h: 52, ol: 0.35, stil: 'damla', dumansiz: true, renk: 'mavi' },   // v167 Atlantis: kabuk kapısının iki yanındaki kandiller, mavi alev
-  cpl: { cx: [539.4, 900.6], y0: 1352, kok: 1356, hw: 23, sag: 4, h: 54, ol: 0.35, stil: 'damla', dumansiz: true },   // v153: kullanıcı tek dili seçti; v154: duman yok (küçük boyutta leke gibi duruyordu)   // v151: Ayasofya gecesi, kapının iki yanındaki meşale ayakları
 };
-// v135: Constantinopolis'te arkadaki Boğaz'da hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
+// v135: arkadaki denizde (GECE.deniz) hafif dalga ışıltısı (gündüz güneş, gece ay ışığı). Görsel koordinatı (1080x1935 çerçeve, u = x/1080, v = y/1935).
 // Ucuz: ~14 kısa ışık çizgisi, deniz çokgenine kırpılır; azaltılmış harekette yok.
 const DENIZ = VG && VG.deniz ? VG.deniz.map(([x, y]) => [x / 1080, y / 1935]) : null;
 let dalga = null;
@@ -447,8 +446,29 @@ function mumlar(dt) {
     const R = w * 1.25 * q, X = PX(x / 1438), Y = PY(y / 2576);
     c.drawImage(mumG, X - R, Y - R * 0.9, 2 * R, 2 * R);
   });
-  zerreler(dt, q, ga);
+  if (VG.zerre !== false) zerreler(dt, q, ga);
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+}
+// ---- v234 Constantinopolis: erguvan yaprakları ----
+// Sağdaki ağacın dallarından (u,v) seyrek yaprak kopar, salınıp dönerek sola süzülür, mermere yaklaşınca söner. Kare başına en çok 8 küçük elips.
+const YAPRAK = !!(GUNDUZ[VIPM] || {}).yaprak;
+let yap = [], yapBekle = 1;
+function yapraklar(dt) {
+  if (!YAPRAK || azHareket || !dt) return;
+  yapBekle -= dt;
+  if (yap.length < (AZ ? 4 : 8) && yapBekle <= 0) {
+    yap.push({ u: rnd(0.76, 0.93), v: rnd(0.55, 0.62), yer: rnd(0.69, 0.725), hu: rnd(0.012, 0.034), hv: rnd(0.011, 0.018), f: rnd(1.1, 1.9), p: rnd(0, TAU), d: rnd(0.8, 2), b: rnd(0.85, 1.25), t: 0, k: Math.random() < 0.5 });
+    yapBekle = rnd(0.7, 2.4);
+  }
+  for (let i = yap.length - 1; i >= 0; i--) {
+    const y = yap[i], es = Math.sin(y.t * y.f + y.p); y.t += dt;
+    y.u -= (y.hu + es * 0.012) * dt; y.v += y.hv * (1 + 0.45 * es) * dt;
+    if (y.v >= y.yer) { yap.splice(i, 1); continue; }
+    const R = iw * 0.0058 * y.b, al = Math.min(1, y.t * 1.5, (y.yer - y.v) / 0.012);
+    c.globalAlpha = al * (0.95 - 0.35 * geceA); c.fillStyle = geceA > 0.5 ? (y.k ? '#b5629f' : '#96498a') : y.k ? '#e27fbd' : '#c9569f';
+    c.beginPath(); c.ellipse(PX(y.u), PY(y.v), R, R * (0.3 + 0.35 * Math.abs(Math.cos(y.t * y.d))), y.p + es * 0.9, 0, TAU); c.fill();
+  }
+  c.globalAlpha = 1;
 }
 function ates(dt) {
   if (geceA < 0.01 || MANGALSIZ) return;
@@ -593,6 +613,7 @@ function ciz(dt) {
   if (SUALTI) kabarciklar(dt);
   ates(dt);   // v138: Boğaz dalgası (deniz) kullanıcı isteğiyle kapalı: abartılı bulundu; işlev saklı
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+  yapraklar(dt);
   // Kuşlar
   if (!flock && geceH) nextBird = Math.max(nextBird, 3);
   if (!flock && !geceH) { nextBird -= dt; if (nextBird <= 0) birds(); }

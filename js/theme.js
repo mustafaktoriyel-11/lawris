@@ -24,13 +24,12 @@ const LEVEL_COLORS = [
   { bg: '#25213F', grid: '#352F58' }, // 6 Palatin: alacakaranlık (koyu mor)
   { bg: '#12162E', grid: '#1D2445' }, // 7 Pantheon: gece
 ];
-// v149: Constantinopolis teması: dış zemin lacivert ailesinde kalır (Senato/Kapitol'ün kızıl-kahvesi çini çerçeveyle sıcak kaçıyordu);
-// günün saati sırası tonda korunur (şafak çelik mavisi -> deniz -> serülen -> gün batımı menekşesi -> gece)
 // Tema tablosu: VIP tema kodu -> 8 mekânın dış zemini (LEVEL_COLORS sırasıyla). Tabloda olmayan tema klasik diziyi kullanır.
 const ZEMINLER = {
+  // v234 Constantinopolis: Boğaz sisi (sabah) -> erguvan moru (akşam) -> gece; lacivert çini ailesi kalktı. Gün sırası tonda korunur
   constantinopolis: [
-    { bg: '#16233F', grid: '#22355C' }, { bg: '#122A40', grid: '#1D3D59' }, { bg: '#122A48', grid: '#1C3E63' }, { bg: '#18253F', grid: '#253757' },
-    { bg: '#221F3F', grid: '#332E59' }, { bg: '#1C2140', grid: '#2B3159' }, { bg: '#1D1C40', grid: '#2C2A5C' }, { bg: '#10162E', grid: '#1B2445' },
+    { bg: '#2B2A38', grid: '#3E3C50' }, { bg: '#26303A', grid: '#384552' }, { bg: '#243240', grid: '#35485A' }, { bg: '#2C2A33', grid: '#403D4A' },
+    { bg: '#35202F', grid: '#4E3046' }, { bg: '#2F2028', grid: '#46303B' }, { bg: '#281D35', grid: '#3B2C4E' }, { bg: '#171427', grid: '#25213C' },
   ],
   // v158 Ephesus: Ege mavisi–turkuaz–zeytin ailesi (kızıl yok: pembe mermer taşlarla çatışmasın); gün sırası tonda korunur
   ephesus: [

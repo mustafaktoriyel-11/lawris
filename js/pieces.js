@@ -67,20 +67,19 @@ const GOLDEN = { main: C.gold, dark: C.goldD, acc: C.ink, accD: '#A89C74', grip:
 // Kurallar: semboller değişmez; her parça ayırt edilebilir renkte kalır; altın parçalar (GOLDEN) her temada altın.
 // ramp: kilitli taşın koyu→orta→açık tonu (oyulan sembol koyu uca düşer); edge: taş dış hattı; ring: düşen parçanın [dış, iç] kenarı.
 const VIP_TEMA = {
-  // Constantinopolis: İznik çinisi (v132, belirgin): mercan kırmızısı, firuze, sırlı beyaz, seladon, İznik yeşili, kobalt, manganez kahvesi.
-  // Kilitli taşlar sırlı beyaz çini, semboller kobalt mavisi; düşen parça altın kenarlı. Sarı/safran kullanılmaz (altın parçayla karışır).
+  // Constantinopolis (v234 karakter yenilemesi): Iustinianus'un şehri. İznik çinisi (Osmanlı, 16. yy) kalktı.
+  // Kilitli taşlar Ayasofya'nın duvarlarındaki "kitap açılımı" mermer: damarlar taşın ortasında ayna gibi katlanır (`kitap`); semboller porfir kızılı oyma.
   constantinopolis: {
-    ramp: [[0x1B, 0x33, 0x7C], [0x93, 0xAC, 0xD6], [0xF2, 0xF4, 0xEF]],
-    edge: [0x1A, 0x2B, 0x60], hi: [0xFF, 0xFF, 0xFF], veins: false, tint: {},
-    ring: ['rgba(8,18,52,0.9)', '#E8C25A'],
-    plain: ['#F3F5F1', '#D9E1EA'],
-    // oyun çerçevesi (render.js _paintFrame): sırlı beyaz çini, kobalt desen, firuze nokta; m (8+ kademe) zemini kobalta, deseni altına çeker
-    // desen: render.js'teki çerçeve deseni ('karo' = çini karolar; yoksa klasik oluklu mermer biçimi, yalnız renkler temadan)
-    frame: { desen: 'karo', base: '#E6ECF1', L0: '#FFFFFF', D0: '#14234C', mBase: '#22408C', mL0: '#B9CBEF', mD0: '#0A1230',
-      motif: '#2447A0', mMotif: '#D9B04A', dot: '#33A8A5', shade: '12,22,58' },
-    // kilitli taş oyma ayarları (çiniye özgü): kalemin tüyü kenar çizgisiyle (v146), LEX'te hafif oyma/kabartma (v147)
-    // v163: altın oyma tonu kobalt çinide gri leke gibiydi (tokmağın başı, kılıcın kabzası, §): kapalı, semboller tek tonda kobalt; düz taş gölgesi mavimsi
-    oyma: { kalemCizgi: true, lexHafif: true, altin: false, golge: 'rgba(30,52,120,0.26)' },
+    ramp: [[0x4E, 0x14, 0x2A], [0x9A, 0xA2, 0xB0], [0xEE, 0xF1, 0xF3]],
+    edge: [0x34, 0x2C, 0x40], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    kitap: { koyu: '52,66,96', orta: '112,128,154', acik: '255,255,255', k: 1.15 },
+    ring: ['rgba(34,14,24,0.9)', '#E8C25A'],
+    plain: ['#EEF1F3', '#C9D0D8'],
+    // çerçeve: Marmara mermeri; gövdeler Ayasofya'nın yeşil Tesalya mermeri sütunları (`sutun`), başlık dantel gibi delikli Bizans sepeti, frizde altın mozaik,
+    // stilobatta porfir ve yeşil yuvarlak kakmalar (omphalion); 8+ kademede mermer porfire döner
+    frame: { desen: 'bizans', base: '#DAD5D0', L0: '#FFFDFA', D0: '#2C2228', mBase: '#6A2A3A', mL0: '#D9A3A6', mD0: '#1E080F',
+      motif: '#6E2434', mMotif: '#D9B04A', dot: '#2F5E4C', sutun: '#3F6E5A', shade: '34,22,30' },
+    oyma: { altin: false, kenarIsik: [0xFC, 0xFE, 0xFF], golge: 'rgba(60,70,96,0.28)' },
   },
   // Ephesus (v158 taslak): Ege renkleri. Parçalar: terakota, Ege turkuazı, krem mermer, açık Ege mavisi (LEX laciverti), zeytin, Ege laciverti, menekşe.
   // Kilitli taşlar pembe damarlı mermer (Efes'in renkli mermerleri), semboller koyu gül-kahve oyma. Pembe/gül tonlu parça yok (taşla karışır), sarı yok (altınla karışır).
@@ -541,7 +540,24 @@ function benekler(cv, seed, s) {
     else { c.fillStyle = 'rgba(' + B.mika + ',0.7)'; c.fillRect(x, y, 1, 1); }
   }
 }
+// v234 Constantinopolis: kitap açılımı mermer. Aynı bloktan kesilen iki levha yan yana açılır: damarlar orta eksende ayna gibi katlanır, iç içe V ve göz biçimleri kurar
+const KITAP = VIP && VIP.kitap;
+function kitap(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 11 + 5), w = cv.width, h = cv.height, K = KITAP, ox = w / 2;
+  const yon = R() < 0.5 ? -1 : 1, egim = 0.55 + R() * 0.5, f1 = (2.2 + R()) / s, f2 = (4.6 + R() * 2) / s, p1 = R() * 6.3, p2 = R() * 6.3;
+  const Y = (d, y0) => y0 + yon * (egim * d + s * 0.13 * Math.sin(d * f1 + p1) + s * 0.05 * Math.sin(d * f2 + p2 + y0 * 0.9 / s));   // d: eksene uzaklık
+  const st = Math.max(2, s * 0.07), pay = egim * ox + s * 0.4;
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  for (let y = -pay - s * R() * 0.4; y < h + pay; y += s * (0.16 + R() * 0.24)) {
+    const v = R(), kal = v < 0.28 ? s * (0.07 + R() * 0.09) : s * (0.014 + R() * 0.024);   // seyrek geniş bant, sık ince damar
+    c.beginPath();
+    for (let x = -st; x <= w + st; x += st) { const yy = Y(Math.abs(x - ox), y); x < 0 ? c.moveTo(x, yy) : c.lineTo(x, yy); }
+    c.strokeStyle = v < 0.28 ? 'rgba(' + K.orta + ',' + ((0.2 + R() * 0.14) * K.k).toFixed(3) + ')' : v < 0.82 ? 'rgba(' + K.koyu + ',' + ((0.26 + R() * 0.2) * K.k).toFixed(3) + ')' : 'rgba(' + K.acik + ',0.16)';
+    c.lineWidth = Math.max(0.7, kal); c.stroke();
+  }
+}
 function veins(cv, seed, s) {
+  if (KITAP) return kitap(cv, seed, s);
   if (BENEK) return benekler(cv, seed, s);
   if (BANT) return bantlar(cv, seed, s);
   const c = cv.getContext('2d'), R = seeded(seed), w = cv.width, h = cv.height;
