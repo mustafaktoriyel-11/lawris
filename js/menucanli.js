@@ -131,8 +131,9 @@ const GECE = {
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
 // v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
-const GUNDUZ = { constantinopolis: { yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true } };
+const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true } };
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
+const MARTI = (GUNDUZ[VIPM] || {}).kus === 'marti';   // v236 Constantinopolis: Boğaz martısı
 const BALIK = (GUNDUZ[VIPM] || {}).kus === 'balik';
 const SUALTI = !!(GUNDUZ[VIPM] || {}).sualti;
 const AY = VG ? (VG.ay || { u: -9, v: -9, r: 0 }) : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
@@ -187,6 +188,12 @@ function birds(n) {
       b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.07, 0.11), oy: (i % 2 ? 1 : -1) * rnd(0.01, 0.03) + rnd(-0.005, 0.005), s: rnd(0.85, 1.1), fph: rnd(0, TAU), ff: rnd(2.2, 2.8), gph: rnd(0, TAU) })) };
     return;
   }
+  if (MARTI) {   // 1–3 martı, dağınık; çoğunlukla kanat açık süzülür, yükselip alçalarak kubbenin önünden/üstünden geçer
+    const sol = Math.random() < 0.5, k = n || 1 + ((Math.random() * 3) | 0);
+    flock = { marti: true, dir: sol ? 1 : -1, t: 0, sure: rnd(13, 18), y0: rnd(0.245, 0.285), amp: 0, f: 0, ph: 0, sz: rnd(1.25, 1.5),
+      b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.09, 0.16), oy: i ? rnd(-0.03, 0.035) : 0, s: rnd(0.8, 1.1), fph: rnd(0, TAU), ff: rnd(5.5, 7), gph: rnd(0, TAU), am: rnd(0.01, 0.02), yf: rnd(0.7, 1.2) })) };
+    return;
+  }
   const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 4) | 0), sure = rnd(9, 14), y0 = rnd(0.12, 0.25);
   flock = { dir: sol ? 1 : -1, t: 0, sure, y0, amp: rnd(0.008, 0.016), f: rnd(0.6, 1.1), ph: rnd(0, TAU), sz: rnd(0.9, 1.2),
     b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.035, 0.06), oy: (i % 2 ? 1 : -1) * rnd(0.004, 0.02) * (i + 1) * 0.6 + rnd(-0.004, 0.004), s: rnd(0.75, 1.15), fph: rnd(0, TAU), ff: rnd(4.2, 6) })) };
@@ -222,6 +229,32 @@ function leylek(x, y, s, flap, yon) {
     c.globalAlpha /= a;
   };
   kanat(0.9 * s, 0.75); kanat(0, 1);
+  c.restore();
+}
+
+// v236 martı (yandan, biraz aşağıdan): tok beyaz gövde, kısa kuyruk, sarı gaga; bilekten kırık, geriye süzülen ince kanat: gri sırt, siyah uç.
+// flap -1..1 kanat yüksekliği; yon +1 sağa, -1 sola; egim: süzülüşün yukarı/aşağı eğimi (rad)
+function marti(x, y, s, flap, yon, egim) {
+  c.save(); c.translate(x, y); c.scale(yon, 1); c.rotate(egim);
+  const B = '#FCFBF7', G = '#A3AFBD', K = '#23262D', C = 'rgba(52,64,82,0.6)', L = Math.max(0.6, s * 0.28);
+  c.lineJoin = 'round'; c.lineCap = 'round';
+  // kanat eni (veter) gövde yönünde sabit kalır, yalnız yükseklik flap ile değişir: aşağı vuruşta da biçimi bozulmaz
+  const kanat = (ox, bx, ux, renk) => {   // ox omuz, bx bilek, ux uç (x)
+    const oy = -0.5 * s, by = oy - 5.6 * s * flap - 0.5 * s, uy = oy - 12.6 * s * flap + 1.1 * s;
+    const on = (t) => [bx + 0.9 * s + (ux - bx - 0.9 * s) * t, by + (uy - by) * t], ar = (t) => [bx - 1.5 * s + (ux - bx + 1.5 * s) * t, by + 0.5 * s + (uy - by - 0.5 * s) * t];
+    c.beginPath(); c.moveTo(ox + 1.5 * s, oy); c.quadraticCurveTo(bx + 1.5 * s, (oy + by) / 2, bx + 0.9 * s, by); c.lineTo(ux, uy);
+    c.lineTo(bx - 1.5 * s, by + 0.5 * s); c.quadraticCurveTo(bx - 1.6 * s, (oy + by) / 2 + 0.4 * s, ox - 1.7 * s, oy + 0.4 * s); c.closePath();
+    c.fillStyle = renk; c.fill(); c.strokeStyle = C; c.lineWidth = L; c.stroke();
+    const a = on(0.66), b = ar(0.72);
+    c.fillStyle = K; c.beginPath(); c.moveTo(ux, uy); c.lineTo(a[0], a[1]); c.lineTo(b[0], b[1]); c.closePath(); c.fill(); c.strokeStyle = K; c.stroke();
+  };
+  kanat(0.9 * s, 3.6 * s, 0.2 * s, '#C6CED7');   // uzaktaki kanat
+  c.beginPath(); c.moveTo(5.3 * s, -0.5 * s); c.quadraticCurveTo(4.6 * s, -1.75 * s, 3.2 * s, -1.3 * s); c.quadraticCurveTo(0.5 * s, -1.6 * s, -3 * s, -0.4 * s);
+  c.lineTo(-5.9 * s, -0.5 * s); c.lineTo(-5.6 * s, 0.5 * s); c.lineTo(-3 * s, 0.6 * s); c.quadraticCurveTo(0.6 * s, 1.5 * s, 3.4 * s, 0.5 * s); c.quadraticCurveTo(4.9 * s, 0.4 * s, 5.3 * s, -0.5 * s); c.closePath();
+  c.fillStyle = B; c.fill(); c.strokeStyle = C; c.lineWidth = L; c.stroke();
+  c.strokeStyle = '#E2A52A'; c.lineWidth = Math.max(0.9, s * 0.55); c.beginPath(); c.moveTo(5.3 * s, -0.4 * s); c.lineTo(6.7 * s, -0.05 * s); c.stroke();
+  c.fillStyle = K; c.beginPath(); c.arc(4.35 * s, -0.75 * s, Math.max(0.4, 0.24 * s), 0, TAU); c.fill();
+  kanat(0, -0.6 * s, -8.4 * s, G);               // yakındaki kanat
   c.restore();
 }
 
@@ -628,6 +661,18 @@ function ciz(dt) {
         if (pp < -0.05 || pp > 1.05) continue;
         const v = f.y0 + b.oy + Math.sin(p * TAU * f.f + f.ph + b.ox * 9) * f.amp, edge = Math.min(1, (1.05 - pp) * 12, (pp + 0.05) * 12);
         c.globalAlpha = Math.max(0, edge) * gd; balik(PX(pp), PY(v), f.sz * b.s * (iw / 420), Math.sin(T * b.ff + b.fph) * 1.3, f.dir);
+      }
+      c.globalAlpha = 1; return;
+    }
+    if (f.marti) {
+      for (const b of f.b) {
+        const pp = (f.dir > 0 ? p * 1.15 - 0.05 + b.ox : 1 - (p * 1.15 - 0.05) - b.ox);
+        if (pp < -0.08 || pp > 1.08) continue;
+        const a = p * TAU * b.yf + b.gph, v = f.y0 + b.oy + Math.sin(a) * b.am, egim = Math.cos(a) * 0.16;
+        // yükselirken birkaç hızlı çırpış, sonra uzun süzülme (kanat neredeyse kıpırtısız)
+        const ck = Math.max(0, Math.min(1, (Math.sin(T * 0.9 + b.gph) - 0.45) * 4)), fl = (1 - ck) * (0.5 + 0.06 * Math.sin(T * 1.1 + b.fph)) + ck * (0.22 + 0.62 * Math.sin(T * b.ff + b.fph));
+        const edge = Math.min(1, (1.08 - pp) * 12, (pp + 0.08) * 12);
+        c.globalAlpha = Math.max(0, edge) * gd; marti(PX(pp), PY(v), f.sz * b.s * (iw / 330), fl, f.dir, egim);
       }
       c.globalAlpha = 1; return;
     }

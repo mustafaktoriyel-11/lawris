@@ -12,6 +12,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), her gönderim/derleme için kullanıcıdan açık "gönder/derle" onayı al. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
 
+## v236 (15 Ara ~19:20) — Constantinopolis gündüz menüsünde martı
+- Klasikteki sıradan kuşların yerine Boğaz martısı (`GUNDUZ.constantinopolis.kus: 'marti'`, `menucanli.js` `marti()`): 1–3 martı, çoğunlukla süzülür, ara sıra hızlı çırpar, kubbenin üstünden geçer; 15–35 sn'de bir, yalnız gündüz.
+
 ## v235 (15 Ara ~19:15) — ölçüm araçları kapatıldı (silinmedi)
 - `js/deneme.js` `OLCUM_ACIK` anahtarı: kapalıyken Deneme modunda "Otomatik oyun" ve beş testi (teşhis, kare, arka plan, üst bilgi/efekt, efekt) görünmez; kare süresi, uzun kare ve uzun görev kaydı tutulmaz. Deneme modunun oyun/zorluk raporu ve işaret düğmesi aynen çalışır.
 - Yalnız adresle açılan web araçları (`?oto=1`, `?olcum=1`, `?fps=1`) oyuncuya görünmediği için yerinde; `?oto=1` anahtarı o sayfa için açar.
