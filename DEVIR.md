@@ -1,6 +1,6 @@
-# Lex Stack — Devir notu (15 Aralık 2026, 19:15)
+# Lex Stack — Devir notu (15 Aralık 2026, 19:26)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v235, APK v234** (15 Ara ~19:15; kullanıcı: "web'e gönder, APK dursun"). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v236, APK v234** (15 Ara ~19:26; kullanıcı: "web'e gönder, APK dursun"). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
 ## 15 Ara 13:35 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **Şu anki iş: temaları karakterle yeniden ele almak.** Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum." Rehber: **tema karakter dosyası** https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e (her tema: kimlik, hukuk bağı, doku, gündüz saati, gece ışık kaynağı, şimdiki durum, öneri; ayrışma haritası tablosu; görsel tarifi kuralları). Önce onu oku.
