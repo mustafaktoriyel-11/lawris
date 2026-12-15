@@ -10,7 +10,8 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   4. **Yeni renk ekleme.** Önce ekrandaki bütün renkleri say; Efes'te pembe taş, krem çerçeve, yeşil bronz, turkuaz zaten var. Krem mermer + kırmızı yazı "çift renk" oldu.
   5. **Karar verildiyse dönme.** "Yap" dendikten sonra yeni seçenek açma, fikir değiştirme. Soru gelirse kısa cevap ver, sonra kararlaştırılanı yap.
   6. **Durdurulduysa önce dinle.** "Dur" / "olmamış" denince hemen yeni öneri sıralama; ne demek istediğini anla. Anlamadıysan tek kısa soru sor.
-  7. **Kısa yaz, resim göster.** Görsel işte uzun tarif yerine tek ekran görüntüsü. Aynı şeyi iki kez anlatma.
+  7. **"Düzeltelim / değiştirelim" denince kafana göre iş yapma** (kullanıcı, 15 Ara 20:30, v240'tan sonra: "Neyi düzelteceğini bile anlamadın"). Önce neyi kastettiğini sor ya da ekran görüntüsüyle teyit et; açık kalmış eski bir işi tahmin edip yapma.
+  8. **Kısa yaz, resim göster.** Görsel işte uzun tarif yerine tek ekran görüntüsü. Aynı şeyi iki kez anlatma.
 - **İLK İŞ: Segovia'nın gündüz tarifini kullanıcıya ver** (hazır taslak aşağıda, "Segovia başlangıç planı"). Kullanıcı görselleri Gemini'de üretip gönderiyor; gerisi (seçim, işleme, kod, web'e gönderme) Claude'da.
 - **Şu anki iş: temaları karakterle yeniden ele almak.** Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum." Rehber: **tema karakter dosyası** https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e (her tema: kimlik, hukuk bağı, doku, gündüz saati, gece ışık kaynağı, şimdiki durum, öneri; ayrışma haritası tablosu; görsel tarifi kuralları). Önce onu oku.
 - **Bitti: Efes (v233) ve Constantinopolis (v234), web'de ve v234 APK'da.** Ayrıntı aşağıdaki kayıtlarda. Kullanıcı telefonda henüz yorum yapmadı; menüdeki Gündüz/Gece düğmesiyle (v237, Deneme modu) inceleyip düzeltme söyleyebilir. Söylerse önce o yapılır.
