@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (15 Aralık 2026, 20:30)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v239 + APK v239** (15 Ara ~20:23). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v240, APK v239** (15 Ara ~20:35). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
 ## 15 Ara 20:30 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
@@ -21,6 +21,10 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
 
+## v240 (15 Ara ~20:35) — Efes oyun çerçevesi: frizdeki yazı şeridin üstünde
+- Kullanıcı: "Önce Efes'in sütun oyun çerçevesini düzeltelim." Frizdeki ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ yazısının alt yarısını altın şerit (1,62s) kapatıyordu. `render.js`: MEANDER kolunda yazı frizin şeridin üstünde kalan kısmına sığdırıldı (`yb = 1.62 * s`), `yazit` yazı boyu `h * 0.92`. Başka bir şey değişmedi.
+- Devir notundaki "Açık küçük iş" bununla kapandı.
+
 ## v238 (15 Ara ~20:20) — Efes pencereleri: kanunun başlığı
 - Kullanıcı: pencerelere Efes'e özgü karakter katacak küçük dokunuş. Bütün temalarda aynı olan çift altın şerit ve köşebentler Efes'te kalktı; yerine gümrük kanununun başlığı, her kenarda BİR kez (tekrar eden desen değil): üst ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ, sol ΕΙΣΑΓΩΓΗΣ (giriş), sağ ΕΞΑΓΩΓΗΣ (çıkış), alt ΚΑΤΑ ΓΗΝ ΚΑΙ ΚΑΤΑ ΘΑΛΑΣΣΑΝ (karadan ve denizden). Sönük altın, harfler yol olarak çizili. Turkuaz zemin, üst şerit, düğmeler DEĞİŞMEDİ.
 - `style.css` `html.vip-ephesus.ui-mix .overlay`: `--ysol` / `--ysag` yan yazılar; `#rehber`'de yan yazı yok (kutular kenara dayanıyor), Ayarlar panelinde yazı yok. Üst/alt boşluklar yazıya yer açacak kadar arttı.
@@ -28,7 +32,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Denenip bırakılanlar (yeniden önerme):** dört kenarda tekrar eden yazı + çekiç izli bronz + çiviler; krem mermer + kırmızı yazı; krem + yeşil yazı; üst şeritle aynı yeşil; başlık altında altın arı; yalnız şeridi silmek; sırayla yanan kandiller (yalnız konuşuldu).
 - Araçlar: `araclar/olcum/pencereler.py <tema>` bütün pencereleri çeker.
 
-- **Açık küçük iş (soruldu, cevap gelmedi):** Efes çerçevesinin frizindeki Yunanca yazının alt yarısını altındaki altın çizgi kapatıyor (`render.js` `yazit`); kullanıcı isterse biraz yukarı alınır.
+- **(v240'ta kapandı)** Açık küçük iş: Efes çerçevesinin frizindeki Yunanca yazının alt yarısını altındaki altın çizgi kapatıyor (`render.js` `yazit`); kullanıcı isterse biraz yukarı alınır.
 
 ## Segovia başlangıç planı (15 Ara 19:40; tarif henüz kullanıcıya VERİLMEDİ)
 - Kaynak: karakter dosyasındaki Segovia bölümü. Kimlik: suyun hukukla paylaşıldığı yer (Tabula Contrebiensis, MÖ 87; Lex rivi Hiberiensis).

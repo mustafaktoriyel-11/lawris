@@ -924,7 +924,7 @@ export class Renderer {
     // v233 Efes (karakter dosyası): frizde Asya gümrük kanunu yazıtını (Monumentum Ephesenum, Efes, MS 62) andıran oyma Yunanca satır;
     // sütun gövdelerinde Celsus cephesindeki gibi nişler ve içlerinde dört erdemin (Sophia, Arete, Ennoia, Episteme) heykel silueti
     const yazit = (x0, x1, y, h) => {
-      const fs = Math.max(6, Math.round(h * 0.78)), satir = 'ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ · ';
+      const fs = Math.max(6, Math.round(h * 0.92)), satir = 'ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ · ';
       c.save(); c.beginPath(); c.rect(x0, y, x1 - x0, h); c.clip();
       c.font = fs + 'px Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
       const w = c.measureText(satir).width, yy = y + h * 0.54;
@@ -1120,7 +1120,7 @@ export class Renderer {
     const fy = eY + 0.27 * s, fh = eH - 0.27 * s;   // arşitrav
     c.fillStyle = vgrad(fy, fy + fh, [[0, base], [0.5, lt(0.15)], [1, dk(0.18)]]); c.fillRect(0, fy, W, fh);
     if (BIZANS) mozaik(0, W, fy + fh * 0.08, fh * 0.84);
-    else if (MEANDER) yazit(0, W, fy + fh * 0.12, fh * 0.76);
+    else if (MEANDER) { const yb = TH.band ? 1.62 * s : fy + fh; yazit(0, W, fy + px * 0.5, yb - fy - px * 0.5); }   // v240: yazı altın şeridin üstünde kalır (önce alt yarısı şeridin altındaydı)
     else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
     else if (NEBATI) basamak(0, W, fy + fh * 0.08, fh * 0.8);
     else if (MUDEJAR) geceme(0, W, fy + fh * 0.06, fh * 0.88);
