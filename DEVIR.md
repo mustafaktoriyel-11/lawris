@@ -22,6 +22,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir; **APK'yı hiç sorma/önerme** (kullanıcı, 15 Ara 20:54: "Apk güncellemesini ben söylemediğim sürece sorma"). Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
 
+## Deneme (15 Ara ~21:00, oyuna girmedi): Gemini çizimi gerçekçi parçalar — BEĞENİLMEDİ
+- LEX (beyaz + altın) ve Sütun görselleri Gemini'de çizdirildi, taslakta (`/tmp/taslak/L`, oturuma özel) sprite yerine konuldu; ızgaraya oturma, döndürme ve satır silmede bölünme çalıştı.
+- Kullanıcı: "Bu parçalar oyuna ait durmuyor. Renkleri dikkat çekici değil. Gerçek mermer üstündeki parçanın efekti de ona göre olmalı. Arka plan çizgi film gibi kalıyor. Daha pek çok sorun var." → gerçekçi tek parça görseli tek başına olmaz; yeniden önerme (kullanıcı kendisi açarsa konuşulur).
+- Diğer parçaların Gemini tarifleri o sohbette verildi (tokmak, terazi, paragraf, kılıç, kalem, altın sütun).
+- **Izgara (açık soru):** kullanıcı ızgarayı kaldırmayı sordu; taslakta şimdiki / ızgarasız / yalnız kesişim noktaları gösterildi (önerilen: noktalar). Karar verilmedi; oyunda ızgara değişmedi.
+
 ## v241 (15 Ara ~20:55) — Efes oyun sütunları: nişler yerine columna caelata
 - Kullanıcı: sütunlardaki nişli heykel siluetleri "ne olduğu meçhul, ucube gibi". Üç taslak çizildi (oyuna eklenmeden, `/tmp/taslak`, oturuma özel): A kabartmalı tambur, B Efes tipi İon kaidesi + yumurta-ok, C Efes Nike'si. Kullanıcı A'yı seçti.
 - A2 (daha büyük, ayrıntılı kodla çizim) ve Gemini kabartma görselinin tambura yerleştirilmesi (fotoğraf gibi durdu; mermer tonlarına stilize edilmiş hâli de "olmadı") denendi, BIRAKILDI. Kullanıcı: "A'nın ilk hâlini yapalım, zorlama." → **yeniden önerme.**
