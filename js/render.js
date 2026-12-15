@@ -924,7 +924,7 @@ export class Renderer {
     // v233 Efes (karakter dosyası): frizde Asya gümrük kanunu yazıtını (Monumentum Ephesenum, Efes, MS 62) andıran oyma Yunanca satır;
     // sütun gövdelerinde Celsus cephesindeki gibi nişler ve içlerinde dört erdemin (Sophia, Arete, Ennoia, Episteme) heykel silueti
     const yazit = (x0, x1, y, h) => {
-      const fs = Math.max(6, Math.round(h * 0.78)), satir = 'ΝΟΜΟΣ ΤΕΛΩΝΙΟΥ ΑΣΙΑΣ · ';
+      const fs = Math.max(6, Math.round(h * 0.78)), satir = 'ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ · ';
       c.save(); c.beginPath(); c.rect(x0, y, x1 - x0, h); c.clip();
       c.font = fs + 'px Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
       const w = c.measureText(satir).width, yy = y + h * 0.54;

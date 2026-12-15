@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (15 Aralık 2026, 20:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v238, APK v234** (15 Ara ~20:20; v235–v238 henüz APK'da yok: ölçüm düğmeleri kapalı, martı, Gündüz/Gece düğmesi, Efes pencereleri). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v239, APK v234** (15 Ara ~20:25; v235–v239 henüz APK'da yok: ölçüm düğmeleri kapalı, martı, Gündüz/Gece düğmesi, Efes pencereleri). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
 ## 15 Ara 20:20 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
@@ -24,7 +24,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 ## v238 (15 Ara ~20:20) — Efes pencereleri: kanunun başlığı
 - Kullanıcı: pencerelere Efes'e özgü karakter katacak küçük dokunuş. Bütün temalarda aynı olan çift altın şerit ve köşebentler Efes'te kalktı; yerine gümrük kanununun başlığı, her kenarda BİR kez (tekrar eden desen değil): üst ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ, sol ΕΙΣΑΓΩΓΗΣ (giriş), sağ ΕΞΑΓΩΓΗΣ (çıkış), alt ΚΑΤΑ ΓΗΝ ΚΑΙ ΚΑΤΑ ΘΑΛΑΣΣΑΝ (karadan ve denizden). Sönük altın, harfler yol olarak çizili. Turkuaz zemin, üst şerit, düğmeler DEĞİŞMEDİ.
 - `style.css` `html.vip-ephesus.ui-mix .overlay`: `--ysol` / `--ysag` yan yazılar; `#rehber`'de yan yazı yok (kutular kenara dayanıyor), Ayarlar panelinde yazı yok. Üst/alt boşluklar yazıya yer açacak kadar arttı.
-- Kaynak: "νόμος τέλους Ἀσίας" yazıtın Yunancasında doğrulandı (PHI 247711); giriş/çıkış ve kara/deniz kısmı İngilizce çeviriye göre yazıldı (attalus.org, satır 7), Yunancası harfi harfine kontrol edilmedi. **Oyun çerçevesinin frizinde hâlâ "ΝΟΜΟΣ ΤΕΛΩΝΙΟΥ ΑΣΙΑΣ" var (v233); özgün başlık ΤΕΛΟΥΣ. Kullanıcıya söylenip düzeltilebilir.**
+- Kaynak: "νόμος τέλους Ἀσίας" yazıtın Yunancasında doğrulandı (PHI 247711); giriş/çıkış ve kara/deniz kısmı İngilizce çeviriye göre yazıldı (attalus.org, satır 7), Yunancası harfi harfine kontrol edilmedi. Oyun çerçevesinin frizindeki "ΤΕΛΩΝΙΟΥ" da v239'da özgün "ΤΕΛΟΥΣ" yapıldı.
 - **Denenip bırakılanlar (yeniden önerme):** dört kenarda tekrar eden yazı + çekiç izli bronz + çiviler; krem mermer + kırmızı yazı; krem + yeşil yazı; üst şeritle aynı yeşil; başlık altında altın arı; yalnız şeridi silmek; sırayla yanan kandiller (yalnız konuşuldu).
 - Araçlar: `araclar/olcum/pencereler.py <tema>` bütün pencereleri çeker.
 
