@@ -1,6 +1,24 @@
-# Lex Stack — Devir notu (15 Aralık 2026, 20:30)
+# Lex Stack — Devir notu (16 Aralık 2026, 01:15)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v245, APK v239** (15 Ara ~22:50). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v247, APK v239** (16 Ara ~01:15). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+
+## 16 Ara 01:15 — EFES GECESİ: DURUM VE DÜZELTİLECEKLER (ÖNCE BUNU OKU)
+- **Kullanıcı (16 Ara 01:13): "Pek çok şeyi düzeltmemiz gerekecek."** Listeyi kullanıcı verecek; kendi tahminle düzeltmeye başlama. Aşağıdaki açık işler bilinenler; hangisinin ne zaman yapılacağını o söyler.
+- **Bu gece kullanıcıyı çok yordum ve kotasını harcattım** (kullanıcının sözü: "kotanın anasını ağlattın", "seninle çalışmayı sonlandırmayı düşünmeye başladım"). Hataların hepsini kullanıcı yakaladı; sebebi kontrolleri sona bırakmak ve tek cümleden genelleme yapmaktı. Aşağıdaki dersler pazarlık konusu değil.
+- **Bu gecenin dersleri:**
+  1. **Her Gemini görselinde İLK iş telefon kadrajı.** Telefonda menü görselin iki yanından ~%9 keser: 1438 genişlikte görünen x ≈ 124–1312 (1080 çerçevede 94–986). Kenardaki öğe (Efes'te Bülbül Dağı) kaybolur. Ayrıntıya ancak kadrajdan sonra geç.
+  2. **Kimlik öğesini tek cümleden genelleme.** Kaynağın tam cümlesini oku; emin değilsen "emin değilim" de. (Üst kat "yalnız üç çift sütun" dedim → yanlış, Strocka: üst katta 8 sütun, 1. ve 8. "fazladan". Mazeus kapısı "bütün yüzü koyu" dedim → yanlış, yalnız tonozların/kemerlerin ön yüzü siyah mermer.)
+  3. **Claude fotoğrafları göremiyor:** image_search sonuçları yalnız kullanıcıya görünüyor. Görsel doğrulama gerekiyorsa kullanıcıya sor ("senin fotoğrafında nasıl?").
+  4. **İki heykelin İKİSİNİN de yüzüne bak** (Efes'te yalnız magistratı kontrol ettim; Iustitia'nın yüzü Gemini'de sertleşmiş, web'e öyle gitti — kullanıcı yakaladı). Terazi, tomar gibi el öğelerine de bak.
+  5. **Gemini "küçült" deyince ölçek değiştirmiyor, parça kesiyor** (Celsus'un sol bölümünü sildi: alınlık + kapı gitti). "Biraz küçült" gibi ölçüsüz tarif verme.
+  6. **Göstermeden web'e gönderme hissi:** "gönder ve sorma" kuralı geçerli, ama göndermeden önce kendi kontrolünü eksiksiz yap; gönderdikten sonra telefon boyutundaki ekran görüntüsünü kullanıcıya göster.
+  7. Kullanıcının tercihi: işleri alt ajanlarla (Sonnet/Haiku) bölerek kotayı koru — bu gece hiç uygulanmadı.
+- **Efes açık işleri (v247 itibarıyla, web'de):**
+  - **Iustitia'nın yüzü** gündüz ve gecede Gemini'nin sert yüzü; klasikteki yumuşak yüzün taşınması önerildi, kullanıcı henüz "yap" demedi.
+  - **Kompozisyon sıkışık:** kütüphane neredeyse bütün genişliği kaplıyor, telefonda Bülbül Dağı görünmüyor, sağdaki kapı heykelle kütüphane arasına sıkışmış. "Küçült" iki kez denendi, ikisi de reddedildi (biri tam karşıdan + yığma duvar geri geldi + Iustitia değişti; diğeri sol bölümü kesti). Denenmemiş öneri: "Kamerayı biraz geri çek…" (tutacağı belirsiz); tutmazsa sıfırdan tek, eksiksiz tarif.
+  - Sağdaki üst alınlık Gemini'de yarı yıkık; gerçek durumu bilinmiyor, kullanıcı "mevcut görseli kullan, sorun yok" dedi.
+  - Kütüphanenin sağ ucunda Gemini'nin taş merdiveni (önce tahta merdivendi); gerçekte var mı bilinmiyor, kullanıcıya soruldu, cevap yok.
+  - Sol üst pencerenin lentosu hafif kızıl (yazı değil, dişli süs); kapı atiğinde silik yazı izleri — dokunulmadı.
 
 ## 15 Ara 20:30 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
@@ -31,6 +49,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Ölçümler (J8 dahil) EN SON (kullanıcı, 15 Ara 19:08: "Ölçümleri en son yapacağız, ölçüm modellerini kapat fakat silme"):** kullanıcıdan ölçüm/otomatik oyun İSTEME. Araçlar kapalı, kod duruyor: `js/deneme.js` `OLCUM_ACIK = false` → `true` yapınca 6 test düğmesi ve kare kaydı geri gelir. O gün yapılacak: efekt testi (kapalı → ışık → geçiş → tomar, 45 sn, Orta grafik); karar kuralı ve önceki sonuçlar v232 kaydında. Orta grafik J8'de kalır (Yüksek ölçüldü: 38 fps).
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir; **APK'yı hiç sorma/önerme** (kullanıcı, 15 Ara 20:54: "Apk güncellemesini ben söylemediğim sürece sorma"). Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
+
+## v246–v247 (15 Ara ~23:40) — Efes yeni gündüz/gece menü görselleri
+- Görsel: Celsus Kütüphanesi hafif soldan; alt kat dokuz basamak üstünde dört çift sütun, üç kapı + üstlerinde pencere, dört nişte heykel; üst kat 8 sütun (kapıların üstünde üç tabernakl + iki uçta birer sütun), alınlıklar yuvarlak–üçgen–yuvarlak (sağdaki yarı yıkık çizildi); solda Bülbül Dağı'nın kuru yamacı (telefonda görünmüyor); sağda Mazeus-Mitridat kapısı, açık renkli, yalnız kemerlerin ön yüzü koyu. Yaz sabahı (cephe doğuya bakar), bulutsuz gök.
+- Kaynaklar: Strocka 2003 (uni-freiburg freidok:4986) — üst kat ve alınlıklar; Mazeus kapısında siyah mermer yalnız kütüphaneye bakan tonoz yüzleri.
+- Claude'un rötuşları: magistrata klasik baş (renk maskesi: LAB b>137 veya L>120, baş çokgeni içinde; klasik × 1,3325, kaydırma (-1, -2), 1438×2576); tomarın yanındaki siyah leke silindi. Gecede baş ve Iustitia'nın terazisi gündüzden taşındı (yerel LAB nicelik eşlemesi, yumuşak kenarlı dikdörtgen).
+- Gece: yalnız ay ışığı, ay görünmez; kandil YOK (Efes'in 50 kandili Liman Caddesi'ndeydi, Celsus'ta değil; ayrıca Petra'nın mumlarına benzerdi). `menucanli.js` GECE.ephesus: `ay: null`, `mum` kaldırıldı, `atesBocegi: false`. Yıldızlar kodla.
+- Çalışma dosyaları yalnız oturumda kaldı (/tmp/efs); kullanıcıya efes-gunduz-temiz.jpg gönderildi.
 
 ## v244–v245 (15 Ara ~22:45) — Segovia BİTTİ: yeni gündüz/gece menü görselleri
 - Görsel: Azoguejo Meydanı, kemer soldan uzaktan sağ öne çapraz; iki kat tek düzlemde; iki kat arasında Roma yazıtı kuşağı (iki tam sütunun üstünde, iki yanda yarım kemer; pim delikleri, harf yok, niş/heykel yok); eski şehir, solda merdiven; kış öğlesi, bulutsuz derin mavi gök, gölgede kırağı. Kuşak boyunu Gemini'ye kullanıcı kendi kısa tarifiyle düzeltti.
