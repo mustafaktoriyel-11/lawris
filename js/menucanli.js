@@ -126,7 +126,7 @@ const GECE = {
   // kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, kese ortası y, kese genişliği] (1438x2576 kaynak)
   petra: { ay: null, mangal: null, deniz: null, mum: [[479,1568,10],[496,1568,12],[510,1568,10],[656,1568,11],[670,1568,11],[924,1568,14],[957,1568,10],[454,1582,12],[984,1584,13],[999,1606,14],[438,1607,13],[406,1629,13],[422,1632,14],[1013,1632,18],[408,1660,21],[1032,1662,15],[386,1692,17],[1052,1693,17],[364,1730,19],[1075,1731,18],[340,1771,26],[1102,1772,19],[348,1827,21],[464,1827,21],[974,1827,27],[1032,1827,27],[1088,1827,27],[1142,1827,27],[293,1828,20],[405,1828,20],[241,1839,26],[1197,1839,26],[1352,1878,22],[38,1902,21],[1400,1904,21],[1426,1909,25],[50,1966,23],[1390,1966,25],[36,2028,26],[1405,2028,28],[10,2034,20],[1264,2132,36],[178,2134,37],[1104,2170,39],[338,2178,42],[1339,2200,42],[101,2202,42],[1172,2255,48],[266,2256,48],[34,2288,49],[1405,2288,48],[1242,2338,79],[182,2342,56],[74,2464,67],[1364,2464,66]] },
   // v244 Segovia (Azoguejo, kış gecesi): ay yok; kemer ayakları alttan sıcak projektörle aydınlık, meydan soğuk mavi, kırağı (görselde, sabit); canlı alev yok
-  segovia: { ay: null, mangal: null, deniz: null },
+  segovia: { ay: null, mangal: null, deniz: null, atesBocegi: false },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
@@ -156,7 +156,7 @@ function kur() {
     u: rnd(lo, hi), v: Math.random() < 0.8 ? rnd(0.3, 0.62) : rnd(0.62, 0.76), r: rnd(1.1, 2.2), ph: rnd(0, TAU), sp: rnd(0.25, 0.6),
     vx: rnd(-0.004, 0.006), vy: rnd(-0.004, 0.0012), a: rnd(0.35, 0.8), dx: rnd(0, TAU), dy: rnd(0, TAU),
   }));
-  motes.forEach((m, i) => { m.ff = i < (SUALTI ? 8 : 4); });   // v167 su altında 8 plankton   // ilk 4 zerre gece 'ateş böceği' olarak kalır
+  motes.forEach((m, i) => { m.ff = !(VG && VG.atesBocegi === false) && i < (SUALTI ? 8 : 4); });   // v245: Segovia kış gecesi, ateş böceği yok   // v167 su altında 8 plankton   // ilk 4 zerre gece 'ateş böceği' olarak kalır
   if (kisMi) {
     const n = azHareket ? 10 : Math.max(35, Math.min(60, Math.round(45 * W * H / (412 * 915))));
     flakes = Array.from({ length: n }, () => yeniFlake(rnd(0, H)));
