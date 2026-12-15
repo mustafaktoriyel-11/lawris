@@ -122,7 +122,8 @@ window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia'];
 (function(){
   var L=['sabah','gun','aksam','gece'];
   function bul(){
-    try{var q=/[?&]saat=(sabah|gun|aksam|gece)/.exec(location.search);if(q)return q[1];}catch(e){}
+    try{var q=/[?&]saat=(sabah|gun|aksam|gece)/.exec(location.search);if(q)return q[1];
+      if(localStorage.getItem('lexstack.deneme')==='1'){var z=localStorage.getItem('lexstack.saatTest');if(z==='gun'||z==='gece')return z;}}catch(e){}   // v237: Deneme modundaki Gündüz/Gece düğmesi
     var d=new Date(),t=d.getHours()*60+d.getMinutes();
     var mo=d.getMonth(),w=mo===11||mo===0||mo===1;   // gün ışığı saatleri temaya değil gerçek mevsime bağlı
     if(w)return t>=420&&t<600?'sabah':t>=600&&t<960?'gun':t>=960&&t<1080?'aksam':'gece';   // kış: 07-10 sabah, 10-16 gün, 16-18 akşam, 18-07 gece

@@ -12,6 +12,9 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), her gönderim/derleme için kullanıcıdan açık "gönder/derle" onayı al. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
 
+## v237 (15 Ara ~19:35) — Deneme modunda Gündüz/Gece düğmesi
+- Kullanıcı: "Temaların gece ve gündüz versiyonlarını kontrol edebilmek istiyorum. Düğme koy." Menünün altında `#denemeSaat`: Otomatik saat → Gündüz → Gece (`lexstack.saatTest`; `00-android.js` `bul()` yalnız `lexstack.deneme=1` iken okur; `ls-saat` olayı menüyü anında yeniler). Tema değişince seçim korunur; Deneme modu kapanınca gerçek saat geçerli.
+
 ## v236 (15 Ara ~19:20) — Constantinopolis gündüz menüsünde martı
 - Klasikteki sıradan kuşların yerine Boğaz martısı (`GUNDUZ.constantinopolis.kus: 'marti'`, `menucanli.js` `marti()`): 1–3 martı, çoğunlukla süzülür, ara sıra hızlı çırpar, kubbenin üstünden geçer; 15–35 sn'de bir, yalnız gündüz.
 

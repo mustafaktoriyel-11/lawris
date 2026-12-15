@@ -3,7 +3,7 @@
 import { DICT, t } from './i18n.js';
 
 const VERSION = '1.0.0';   // VERSION dosyasıyla aynı tutulur
-const KEY_ON = 'lexstack.deneme', KEY_LOG = 'lexstack.deneme.log';
+const KEY_ON = 'lexstack.deneme', KEY_LOG = 'lexstack.deneme.log', KEY_SAAT = 'lexstack.saatTest';
 const MAX_GAMES = 20, SAMPLE_MS = 2000, HI_ROWS = 12, ROMAN = ['I', 'II', 'III'];
 const $ = (id) => document.getElementById(id);
 
@@ -230,6 +230,15 @@ function enableUi() {
     wrap.appendChild(mkBtn('alt', 'deneme.clear', function () { clearLog(this); }));
     box.insertBefore(wrap, id === 'pause' ? $('vibBtn') : $('overMenu'));
   }
+  // v237: menüde Gündüz / Gece / Otomatik düğmesi: temaların iki halini saati beklemeden görmek için (yalnız Deneme modu açıkken geçerli)
+  if ($('menu') && !$('denemeSaat')) {
+    const d = document.createElement('button'), AD = { gun: '☀ Gündüz', gece: '☾ Gece', oto: '◷ Otomatik saat' }, SIRA = { oto: 'gun', gun: 'gece', gece: 'oto' };
+    const al = () => { const z = ls.get(KEY_SAAT); return z === 'gun' || z === 'gece' ? z : 'oto'; };
+    const yaz = () => { d.textContent = AD[al()]; };
+    d.type = 'button'; d.id = 'denemeSaat'; d.className = 'deneme-ui';
+    d.addEventListener('click', (e) => { e.stopPropagation(); const y = SIRA[al()]; if (y === 'oto') ls.del(KEY_SAAT); else ls.set(KEY_SAAT, y); yaz(); saatUygula(); });
+    yaz(); $('menu').appendChild(d); saatUygula();
+  }
   // v213: menüde "Otomatik oyun" (uygulamada adres parametresi verilemiyor): bot oynar, sonunda rapor (otobot.js)
   const menu = $('menu');
   if (OLCUM_ACIK && menu && !$('denemeOto')) {
@@ -275,7 +284,10 @@ function enableUi() {
   }
   syncFlag();
 }
+function saatUygula() { if (window.__lsSaat) window.__lsSaat(); dispatchEvent(new Event('ls-saat')); }
 function disableUi() {
+  { const b = $('denemeSaat'); if (b) b.remove(); }
+  saatUygula();   // anahtar kapalıyken gerçek saate döner
   { const b = $('denemeOto'); if (b) b.remove(); }
   { const b = $('denemeOtoT'); if (b) b.remove(); }
   { const b = $('denemeOtoK'); if (b) b.remove(); }

@@ -753,6 +753,7 @@ function guncelle() {
 nextBird = rnd(4, 9);
 saat = window.__lsSaat ? window.__lsSaat() : 'aksam'; geceH = geceA = saat === 'gece' ? 1 : 0;
 setInterval(() => { if (gorunur()) guncelle(); else saatBak(); }, 60000);
+addEventListener('ls-saat', () => { if (gorunur()) guncelle(); else saatBak(); });   // v237: Deneme modu Gündüz/Gece düğmesi
 kisMi = window.__lsMevsim ? window.__lsMevsim() : false; yilMi = document.documentElement.classList.contains('yilbasi');
 new MutationObserver(guncelle).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
 document.addEventListener('visibilitychange', guncelle);
