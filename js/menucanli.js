@@ -125,8 +125,8 @@ const GECE = {
   // v178 Petra: Petra by Night (v181: Manastır, mumlar merdiven kenarlarında ve meydanda). Ay ve meşale yok; yerdeki kese mumlarının ışığı görsele işlendi (menu-ptr-gece.webp),
   // kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, kese ortası y, kese genişliği] (1438x2576 kaynak)
   petra: { ay: null, mangal: null, deniz: null, mum: [[479,1568,10],[496,1568,12],[510,1568,10],[656,1568,11],[670,1568,11],[924,1568,14],[957,1568,10],[454,1582,12],[984,1584,13],[999,1606,14],[438,1607,13],[406,1629,13],[422,1632,14],[1013,1632,18],[408,1660,21],[1032,1662,15],[386,1692,17],[1052,1693,17],[364,1730,19],[1075,1731,18],[340,1771,26],[1102,1772,19],[348,1827,21],[464,1827,21],[974,1827,27],[1032,1827,27],[1088,1827,27],[1142,1827,27],[293,1828,20],[405,1828,20],[241,1839,26],[1197,1839,26],[1352,1878,22],[38,1902,21],[1400,1904,21],[1426,1909,25],[50,1966,23],[1390,1966,25],[36,2028,26],[1405,2028,28],[10,2034,20],[1264,2132,36],[178,2134,37],[1104,2170,39],[338,2178,42],[1339,2200,42],[101,2202,42],[1172,2255,48],[266,2256,48],[34,2288,49],[1405,2288,48],[1242,2338,79],[182,2342,56],[74,2464,67],[1364,2464,66]] },
-  // Segovia: ay sol-ortadaki üst kemerin içinde; kemer ayakları alttan projektörle aydınlık (görselde, sabit); canlı alev yok
-  segovia: { ay: { u: 0.3532, v: 0.3545, r: 0.0338 }, mangal: null, deniz: null },
+  // v244 Segovia (Azoguejo, kış gecesi): ay yok; kemer ayakları alttan sıcak projektörle aydınlık, meydan soğuk mavi, kırağı (görselde, sabit); canlı alev yok
+  segovia: { ay: null, mangal: null, deniz: null },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
