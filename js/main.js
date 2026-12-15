@@ -302,7 +302,7 @@ function ilerle(n) {
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
       clearTimeout(levelTimer);
       // v201 (kullanıcı seçimi): 2 GB telefonlarda (J8) mekân geçiş efekti yok: eski mekânın renklenip parlaması ve 0,7 sn bekleme atlanır, yeni mekân doğrudan gelir
-      if (window.__lsAzBellek && !window.__lsEfAcik) { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }
+      if (window.__lsAzBellek && !window.__lsEfGecis) { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }
       else {
         const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
         levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
@@ -397,7 +397,8 @@ function startGame(d) {
   daily = d;
   rng = d ? gunluk.mulberry32(d.seed) : Math.random;
   document.documentElement.classList.toggle('daily-mode', !!d);
-  playMs = 0; sureSn = -1; $('sure').textContent = d && !d.mag ? fmtSure(gunluk.DURATION_MS) : '00:00';   // Liberati'de süre sınırı yok
+  playMs = 0; sureSn = -1; if (window.__lsEfektTest) efKip('kapalı');   // v232: önceki oyunun kipi yeni oyuna taşınmasın
+  $('sure').textContent = d && !d.mag ? fmtSure(gunluk.DURATION_MS) : '00:00';   // Liberati'de süre sınırı yok
   $('sure').classList.remove('tl');
   maskotReset();
   music.init();
@@ -721,6 +722,13 @@ const kare60 = { n: 0, kac: 0 };
 // v219: J8 raporu (14:55): 60 karede taşınamadı (100 ms+ kare 36 → 93, p5 15 fps) → Orta grafikte yine 30 kare (v197 davranışı)
 // v230: aslan düzeltmesinden (v228) sonra J8 kare testi: 60 karede 100 ms+ 1,9/dk, 30'da 2,1/dk, ort. 59 fps → Orta grafikte de 60;
 // oyunda taşınamazsa kareIzle oturum boyu 30'a düşürür.
+// v232 efekt testi kipleri (2 GB'de kapalı efektler tek tek açılır)
+const EF_KIPLER = ['kapalı', 'ışık', 'geçiş', 'tomar'];
+function efKip(md) {
+  window.__lsEfIsik = md === 'ışık'; window.__lsEfGecis = md === 'geçiş';
+  document.documentElement.classList.toggle('ef-tomar', md === 'tomar');
+  window.__lsKtMod = md;
+}
 const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk && !!window.__lsKare30);
 function kareIzle(dt) {
   if (KARE_Q || window.__lsKareTest || !window.__lsGrafikDusuk || window.__lsKare30 || dt >= 100) return;   // v230: yeniden açık
@@ -788,10 +796,10 @@ function frame(t) {
     const md = ['normal', 'hudsuz', 'efektsiz'][Math.floor(playMs / 45000) % 3];
     if (window.__lsKtMod !== md) { oyunKapat(md === 'hudsuz' ? ['hud'] : md === 'efektsiz' ? ['silme', 'parlama'] : []); window.__lsKtMod = md; }
   }
-  // v231 efekt testi: 45 sn'de bir kapalı ⇄ açık (2 GB/Düşük grafikte kapatılan silme sarsıntısı + ışık v208, mekân geçişi v201, tomar makarası v228)
+  // v232 efekt testi: 45 sn'de bir kapalı → ışık (silme ışığı + sarsıntı, v208) → geçiş (mekân geçişi, v201) → tomar (makara, v228)
   if (window.__lsEfektTest && state === 'play') {
-    const md = Math.floor(playMs / 45000) % 2 ? 'açık' : 'kapalı';
-    if (window.__lsKtMod !== md) { window.__lsEfAcik = md === 'açık'; document.documentElement.classList.toggle('ef-acik', window.__lsEfAcik); window.__lsKtMod = md; }
+    const md = EF_KIPLER[Math.floor(playMs / 45000) % EF_KIPLER.length];
+    if (window.__lsKtMod !== md) efKip(md);
   }
   if ((kt ? kt === 30 : KARE30()) && t - cizMs < 28) { requestAnimationFrame(frame); return; }
   cizMs = t;

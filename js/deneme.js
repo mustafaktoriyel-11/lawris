@@ -341,7 +341,7 @@ export function buildReport() {
   const dt = new Date();
   L.push(`Lex Stack deneme raporu v${VERSION} · ${dt.getDate()}.${dt.getMonth() + 1}.${dt.getFullYear()} ${String(dt.getHours()).padStart(2, '0')}:${String(dt.getMinutes()).padStart(2, '0')}`);
   L.push('Cihaz: ' + deviceInfo());
-  if (window.__lsEfektTest) L.push('EFEKT TESTİ: 45 sn\'de bir kapalı ⇄ açık (silmede sarsıntı + ışık, mekân geçişi, tomar makarası); 100ms+ olaylar kipe göre');
+  if (window.__lsEfektTest) L.push('EFEKT TESTİ: 45 sn\'de bir kapalı → ışık (silme ışığı + sarsıntı) → geçiş (mekân geçişi) → tomar (makara); 50ms+ ve 100ms+ kipe göre');
   if (window.__lsHudTest) L.push('ÜST BİLGİ/EFEKT TESTİ: 45 sn\'de bir normal → hudsuz (üst çubuk, bildirim, aslan gizli) → efektsiz (silme efektleri yok)');
   if (window.__lsArkaTest) L.push('ARKA PLAN TESTİ: oyun 45 sn\'de bir normal ⇄ arka plansız (çerçeve, mekân, gölge, ızgara yok) çizildi');
   if (window.__lsKareTest) L.push('KARE TESTİ: oyun 45 sn\'de bir 60 ⇄ 30 kare çizildi');

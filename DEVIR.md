@@ -2,7 +2,7 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 15 Ara 01:40 — DURUM ÖZETİ (BURADAN BAŞLA) — v231: üç efekt için tek oyunluk "efekt testi" hazır, J8 sonucu bekleniyor
+## 15 Ara 01:40 — DURUM ÖZETİ (BURADAN BAŞLA) — 03:25 güncel: v232 APK'da efektler tek tek; kullanıcı 15 Ara gündüz ölçecek
 - **J8 performans sorunu çözüldü.** Asıl sebep: oyunda görünmeyen aslanın (`#mf-aslan` sembolü ve `<use>` kopyaları) CSS animasyonları her karede sayfanın kök katmanını (üst çubuk dahil) yeniden boyatıyordu. Düzeltmeler v226 (html.aslan-dur), **v228 (sembol içi `.ls-lion.dur` → kopyalara geçer; Düşük grafikte tomar makarasız; `#bonus` katmanı)**, v227 (#hud kendi katmanında).
 - **J8 v230 raporu (01:29, normal otomatik oyun):** `çizim 60` (30'a düşmedi), ort. **58 fps, p5 59**, 50 ms+ 75, 100 ms+ 14 / 7:39 = **1,8/dk** (2'si oyun başı `toz`/`ucus` ~470). Kalan: sil2 mekân x4 (467), sil1 x3, sil1 mekân x3, kilit x1, olaysız x1. Başlangıç (v210): 8,4/dk, 30 kare, ~42 fps.
 - Kullanıcı yorgun ama istekli ("devam edelim"); bu gece J8'i baştan sona çözdük. Ona her zaman önce nasıl olduğunu sor.
@@ -13,6 +13,14 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
   4. Oyun başı tek seferlik `ucus`/`toz` (~470–630 ms): hazırlık perdesi arkasına almak.
 - **Yayın hazırlığı (bekliyor):** mağaza sayfası 4 dil; Tetris benzerliği için Ankara Ü. Fikri ve Sınai Haklar Araştırma ve Uygulama Merkezi / ticaret hukuku hocasına e-posta (taslak önerildi); ön kayıt; reklam/ödeme bağlantısı yok (gizlilik sayfaları "reklam yok" diyor). Ankara Hukuk göndermeli "Ancyra" teması fikri: logo yok (kullanıcı kararı), 1925 / Birinci Meclis / Cebeci binası siluet göndermesi.
 - Çalışma biçimi: uzun soru listesi verme, telefonda yalnız otomatik oyun iste, her gönderim için kullanıcıdan açık "gönder/derle" onayı al (oto mod sınıflandırıcısı istiyor).
+
+## v232 (15 Ara ~03:25, APK) — efektler tek tek + J8 v231 sonuçları + yol haritası
+- **J8 v231 efekt testi (Orta, 03:04, 9:15, Concilium 9):** 100 ms+ kapalı 0,6/dk, açık 0,9/dk (oyun başı `ucus` x2 hariç) → büyük takılma getirmiyor. **50 ms+ kapalı 46, açık 281 (×6)**, p5 30 fps. Kapalı kip J8'in en iyi hali. 02:29 oyunu da aynı (50 ms+ 28 → 82).
+- **Yüksek grafik (02:52):** 38 fps, p5 20, 50 ms+ 1635 → **Orta J8'de kalır (kullanıcı kararı: "Ortayı kaldırmamalıyız").** Kullanıcı Yüksek'te elle oynayınca "nadiren takılıyor" dedi ama ölçüm Orta'yı doğruladı.
+- **v232:** efekt testi 45 sn'de bir `kapalı → ışık → geçiş → tomar` (`main.js` `EF_KIPLER`/`efKip`; bayraklar `__lsEfIsik` (silme ışığı + sarsıntı, ışık örtüsü önceden pişirme de açılır), `__lsEfGecis`, `html.ef-tomar`). Raporda kip başına 100 ms+ ve 50 ms+. Yeni oyunda kip 'kapalı'ya sıfırlanır (v231'de önceki oyunun kipi oyun başı karelerine yazılıyordu). Sarsıntı 3+ satırda, nadir → ışıkla aynı kipte.
+- Karar kuralı: bir kipte 50 ms+ kapalıya yakınsa o efekt 2 GB'de geri açılır; belirgin artıranlar kapalı kalır.
+- **Oyun başı takılması (4. iş) yapılmadı:** etiket `ucus`/`toz`/`silme` menüdeki taş yığını animasyonundan (menuyigin.js), asıl maliyet menü → oyun ilk karesi (~500 ms). Ayrı profil gerekiyor.
+- **Yol haritası (15 Ara 02:31 kullanıcı):** J8 bitince → **yeni tema: Portekiz, Évora Roma tapınağı** (Liberalitas Iulia; pt/Brezilya pazarı; ikinci İspanya teması gerekmez, Segovia var) → mevcut temalara rötuş → Play Store hazırlığı. **Asya:** şimdilik yok (oyun dilleri tr/en/es/pt; bölgesellik); ileride bir Asya dili eklenirse **Japonca** + tema. Tetris konusu: kullanıcı aynı türde çok oyun olduğunu, tekrar uyarı istemediğini söyledi; hocaya e-posta planı duruyor, konuyu tekrar açma.
 
 ## v231 (15 Ara ~01:55) — efekt testi: üç efekt tek oyunda (kullanıcı: "hepsini tek oyunda ölçemez misin?")
 - Deneme menüsünde **"Otomatik oyun (efekt testi)"** (`#denemeOtoE`, `window.__lsEfektTest`): 45 sn'de bir **kapalı ⇄ açık**. Açıkta `window.__lsEfAcik` + `html.ef-acik`: silmede ışık süpürmesi + sarsıntı (`render.js` v208 kapıları), mekân geçiş efekti (`main.js` v201 kapısı), Düşük grafikte tomar makarası (`style.css` v228 kuralı `:not(.ef-acik)`).
