@@ -7,6 +7,9 @@ const KEY_ON = 'lexstack.deneme', KEY_LOG = 'lexstack.deneme.log';
 const MAX_GAMES = 20, SAMPLE_MS = 2000, HI_ROWS = 12, ROMAN = ['I', 'II', 'III'];
 const $ = (id) => document.getElementById(id);
 
+// v235: ÖLÇÜM ANAHTARI (kullanıcı, 15 Ara: ölçümler en son yapılacak; kapat ama silme). false iken menüdeki "Otomatik oyun…" test düğmeleri çıkmaz,
+// kare süresi / uzun kare kaydı tutulmaz. Yeniden açmak için yalnız bu satırı true yap. Web'de ?oto=1 ile açılan otomatik oyun ölçmeye devam eder.
+const OLCUM_ACIK = false || (typeof location !== 'undefined' && /[?&]oto=1(&|$)/.test(location.search));
 let on = false, cfg = null, cur = null, log = [];
 const OLCUM = typeof location !== 'undefined' && /[?&]olcum=1(&|$)/.test(location.search);
 let pt = 0, spawnPt = 0, keep = false, lastRaf = 0, wasPlaying = false, sampAcc = 0;
@@ -14,11 +17,11 @@ let hist = null, perf = null;
 // v130: uzun karelerin (100 ms+) nedeni: kareden önceki 1,2 sn içindeki son olay işareti (main/render/sahne'nin ?fps=1 işaretleri)
 // öncelik: sahne pişirme (300 ms içinde) > satır silme (1,2 sn) > diğer işaretler (1,2 sn) > olaysız
 const sonOlay = { pis: null, sil: null, diger: null };
-{ const eski = window.__lsOlay; window.__lsOlay = (a) => { a = String(a); const k = /^(sil\d)/.test(a) ? 'sil' : /^(önPişirme|sahneRengi|sahneTaban)/.test(a) ? 'pis' : 'diger'; sonOlay[k] = [performance.now(), a]; if (eski) eski(a); }; }
+if (OLCUM_ACIK) { const eski = window.__lsOlay; window.__lsOlay = (a) => { a = String(a); const k = /^(sil\d)/.test(a) ? 'sil' : /^(önPişirme|sahneRengi|sahneTaban)/.test(a) ? 'pis' : 'diger'; sonOlay[k] = [performance.now(), a]; if (eski) eski(a); }; }
 const olayEtiket = (a) => (a.startsWith('sil') ? a.split(' ')[0] + (a.includes('seviye') ? ' mekân' : a.includes('aşama') ? ' aşama' : '') : a.replace(/\d+$/, ''));
 // v133: uzun karede ana iş parçacığı payı (Long Tasks API: JS + stil + yerleşim + boyama); kalanı GPU/raster ya da bekleme
 const uzunIs = [], bekleyen = [];
-try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { uzunIs.push([e.startTime, e.duration]); if (uzunIs.length > 40) uzunIs.shift(); } }).observe({ type: 'longtask' }); } catch (_) { /* desteklenmiyor */ }
+if (OLCUM_ACIK) try { new PerformanceObserver((l) => { for (const e of l.getEntries()) { uzunIs.push([e.startTime, e.duration]); if (uzunIs.length > 40) uzunIs.shift(); } }).observe({ type: 'longtask' }); } catch (_) { /* desteklenmiyor */ }
 function anaIs(t0, t1) { let s = 0; for (const [a, d] of uzunIs) s += Math.max(0, Math.min(t1, a + d) - Math.max(t0, a)); return s; }
 function olayBul(now) {
   const o = sonOlay, yakin = (e, ms) => e && now - e[0] < ms;
@@ -144,6 +147,14 @@ export const deneme = {
     if (!wasPlaying) { wasPlaying = true; return; }   // duraklatmadan dönüşteki ilk kare sayılmaz
     if (dt > 1000) return;
     pt += Math.min(100, dt);
+    if (OLCUM_ACIK) kareOlc(t, dt);
+    sampAcc += dt;
+    if (sampAcc >= SAMPLE_MS) { sampAcc -= SAMPLE_MS; sample(); }
+  },
+};
+
+// kare süresi ölçümü (yalnız OLCUM_ACIK iken)
+function kareOlc(t, dt) {
     if (window.__lsKtMod) { const kt = cur.kt || (cur.kt = {}), e = kt[window.__lsKtMod] || (kt[window.__lsKtMod] = [0, 0, 0]); e[0] += Math.min(100, dt); if (dt > 100) e[1]++; if (dt > 50) e[2] = (e[2] || 0) + 1; }   // v223 kare testi
     perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
     if (dt > 100) {
@@ -162,10 +173,7 @@ export const deneme = {
       const [a, b, u] = bekleyen.shift(); u[2] = (u[2] || 0) + (b - a); u[3] = (u[3] || 0) + anaIs(a, b);
     }
     hist[Math.min(200, Math.round(dt))]++;
-    sampAcc += dt;
-    if (sampAcc >= SAMPLE_MS) { sampAcc -= SAMPLE_MS; sample(); }
-  },
-};
+}
 
 // ---- açma/kapama (7 dokunuş) ----
 let tapT = [];
@@ -224,7 +232,7 @@ function enableUi() {
   }
   // v213: menüde "Otomatik oyun" (uygulamada adres parametresi verilemiyor): bot oynar, sonunda rapor (otobot.js)
   const menu = $('menu');
-  if (menu && !$('denemeOto')) {
+  if (OLCUM_ACIK && menu && !$('denemeOto')) {
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'denemeOto'; b.className = 'deneme-ui'; b.textContent = 'Otomatik oyun';
     b.style.cssText = 'position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;font:12px system-ui,sans-serif;padding:6px 12px;border-radius:14px;border:1px solid #c9a227;background:rgba(40,14,18,.85);color:#f3e6c4';
@@ -273,6 +281,7 @@ function disableUi() {
   { const b = $('denemeOtoK'); if (b) b.remove(); }
   { const b = $('denemeOtoA'); if (b) b.remove(); }
   { const b = $('denemeOtoH'); if (b) b.remove(); }
+  { const b = $('denemeOtoE'); if (b) b.remove(); }
   document.documentElement.classList.remove('deneme-on');
   document.querySelectorAll('.deneme-row').forEach((e) => e.remove());
   if (flagBtn) { flagBtn.remove(); flagBtn = null; }
