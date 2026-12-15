@@ -137,10 +137,7 @@ export function createDemo(canvas, nameEl, textEl) {
     c.clearRect(0, 0, canvas.width, canvas.height);
     c.fillStyle = TH.bg; c.fillRect(0, 0, canvas.width, canvas.height);
     c.save(); if (sh) c.translate(sh, 0);
-    c.strokeStyle = TH.grid; c.lineWidth = 1; c.beginPath();
-    for (let x = 0; x <= COLS; x++) { c.moveTo(x * s + 0.5, 0); c.lineTo(x * s + 0.5, ROWS * s); }
-    for (let y = 0; y <= ROWS; y++) { c.moveTo(0, y * s + 0.5); c.lineTo(COLS * s, y * s + 0.5); }
-    c.stroke();
+    // v243: oyundaki gibi ızgara yok
     if (!scene.done && el >= FX_AT) { scene.done = true; apply(t); }
     scene.grid.forEach((row, y) => row.forEach((cell, x) => { if (cell) drawCell(cell, x, y, t); }));
     // düşen altın parça

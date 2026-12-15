@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (15 Aralık 2026, 20:30)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v242, APK v239** (15 Ara ~21:15). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v243, APK v239** (15 Ara ~21:25). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
 ## 15 Ara 20:30 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
@@ -22,9 +22,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir; **APK'yı hiç sorma/önerme** (kullanıcı, 15 Ara 20:54: "Apk güncellemesini ben söylemediğim sürece sorma"). Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
 
+## Deneme raporu (15 Ara 21:23, web, 8 GB cihaz)
+- #20: 7:42, Concilium 6 I, 124.854 puan (en iyi). Uzun oyunlar hep 6–8. dk'da Concilium'da hızla bitiyor (ölüm hızı ortanca 54 ms/satır, karar ort. 1,8 sn). Concilium'da hız dalgalanıyor (1 III 60 → 2 I 103, 3 I 88, 4 III 68 ms) — kasıt mı hata mı bakılmadı. Kullanıcıya ne yapılacağı soruldu; cevap gelmedi.
+
 ## v242 (15 Ara ~21:15) — oyun tahtasında ızgara yok
 - Kullanıcı: "Izgarayı kaldırıyoruz." (Taslakta noktalı hâl de gösterilmişti; tamamen kaldırılmasını seçti.) `render.js`: ızgara çizimi yalnız `?izgara=1` ile. Tahta yine 9×18. Sorduğu: Tetris benzerliğini artırmaz (ızgara işlevsel öğe), 9×18'i bozmaz.
-- Dokunulmadı: "Nasıl oynanır" mini gösterimindeki (`demo.js`) küçük ızgara.
+- v243: "Nasıl oynanır" gösteriminden (`demo.js`) de kaldırıldı. Kullanıcı (21:24): "Izgarasız oyun zorlaşmadı."
 
 ## Deneme (15 Ara ~21:00, oyuna girmedi): Gemini çizimi gerçekçi parçalar — BEĞENİLMEDİ
 - LEX (beyaz + altın) ve Sütun görselleri Gemini'de çizdirildi, taslakta (`/tmp/taslak/L`, oturuma özel) sprite yerine konuldu; ızgaraya oturma, döndürme ve satır silmede bölünme çalıştı.
