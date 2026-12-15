@@ -1,8 +1,16 @@
-# Lex Stack — Devir notu (15 Aralık 2026, 19:40)
+# Lex Stack — Devir notu (15 Aralık 2026, 20:20)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v237, APK v234** (15 Ara ~19:30; v235–v237 henüz APK'da yok: ölçüm düğmeleri kapalı, martı, Gündüz/Gece düğmesi). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v238, APK v234** (15 Ara ~20:20; v235–v238 henüz APK'da yok: ölçüm düğmeleri kapalı, martı, Gündüz/Gece düğmesi, Efes pencereleri). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 15 Ara 19:40 — DURUM ÖZETİ (BURADAN BAŞLA)
+## 15 Ara 20:20 — DURUM ÖZETİ (BURADAN BAŞLA)
+- **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
+  1. **Yalnız söyleneni değiştir.** "Pencerelere küçük dokunuş" = yalnız pencere, yalnız küçük. Üst şerit, düğme, zemin rengi, yazı rengi söylenmediyse ELLENMEZ. ("Altını üstüne getiriyorsun her şeyin.")
+  2. **Fotokopi yapma.** Bir temada tutan çözüm başka temaya taşınmaz (Constantinopolis'in mozaik kenarı → Efes'e yazılı kenar + doku + çivi yapmak gibi). "Kenara, zemine, köşeye ne koyayım?" diye sorma; "burada olup başka hiçbir yerde olmayan ne var, bu pencerede nasıl görünür?" diye sor. Her temada tekrar eden ortak öğe (çift altın şerit, köşebent) fotokopi hissinin kaynağıdır.
+  3. **Boş bırakmak da çözüm değil.** Ortak öğeyi kaldırıp yerine hiçbir şey koymamak yetmez. ("Hiçbir şey yapmamak bir şey yapmak değildir.")
+  4. **Yeni renk ekleme.** Önce ekrandaki bütün renkleri say; Efes'te pembe taş, krem çerçeve, yeşil bronz, turkuaz zaten var. Krem mermer + kırmızı yazı "çift renk" oldu.
+  5. **Karar verildiyse dönme.** "Yap" dendikten sonra yeni seçenek açma, fikir değiştirme. Soru gelirse kısa cevap ver, sonra kararlaştırılanı yap.
+  6. **Durdurulduysa önce dinle.** "Dur" / "olmamış" denince hemen yeni öneri sıralama; ne demek istediğini anla. Anlamadıysan tek kısa soru sor.
+  7. **Kısa yaz, resim göster.** Görsel işte uzun tarif yerine tek ekran görüntüsü. Aynı şeyi iki kez anlatma.
 - **İLK İŞ: Segovia'nın gündüz tarifini kullanıcıya ver** (hazır taslak aşağıda, "Segovia başlangıç planı"). Kullanıcı görselleri Gemini'de üretip gönderiyor; gerisi (seçim, işleme, kod, web'e gönderme) Claude'da.
 - **Şu anki iş: temaları karakterle yeniden ele almak.** Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum." Rehber: **tema karakter dosyası** https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e (her tema: kimlik, hukuk bağı, doku, gündüz saati, gece ışık kaynağı, şimdiki durum, öneri; ayrışma haritası tablosu; görsel tarifi kuralları). Önce onu oku.
 - **Bitti: Efes (v233) ve Constantinopolis (v234), web'de ve v234 APK'da.** Ayrıntı aşağıdaki kayıtlarda. Kullanıcı telefonda henüz yorum yapmadı; menüdeki Gündüz/Gece düğmesiyle (v237, Deneme modu) inceleyip düzeltme söyleyebilir. Söylerse önce o yapılır.
@@ -12,6 +20,13 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Ölçümler (J8 dahil) EN SON (kullanıcı, 15 Ara 19:08: "Ölçümleri en son yapacağız, ölçüm modellerini kapat fakat silme"):** kullanıcıdan ölçüm/otomatik oyun İSTEME. Araçlar kapalı, kod duruyor: `js/deneme.js` `OLCUM_ACIK = false` → `true` yapınca 6 test düğmesi ve kare kaydı geri gelir. O gün yapılacak: efekt testi (kapalı → ışık → geçiş → tomar, 45 sn, Orta grafik); karar kuralı ve önceki sonuçlar v232 kaydında. Orta grafik J8'de kalır (Yüksek ölçüldü: 38 fps).
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
+
+## v238 (15 Ara ~20:20) — Efes pencereleri: kanunun başlığı
+- Kullanıcı: pencerelere Efes'e özgü karakter katacak küçük dokunuş. Bütün temalarda aynı olan çift altın şerit ve köşebentler Efes'te kalktı; yerine gümrük kanununun başlığı, her kenarda BİR kez (tekrar eden desen değil): üst ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ, sol ΕΙΣΑΓΩΓΗΣ (giriş), sağ ΕΞΑΓΩΓΗΣ (çıkış), alt ΚΑΤΑ ΓΗΝ ΚΑΙ ΚΑΤΑ ΘΑΛΑΣΣΑΝ (karadan ve denizden). Sönük altın, harfler yol olarak çizili. Turkuaz zemin, üst şerit, düğmeler DEĞİŞMEDİ.
+- `style.css` `html.vip-ephesus.ui-mix .overlay`: `--ysol` / `--ysag` yan yazılar; `#rehber`'de yan yazı yok (kutular kenara dayanıyor), Ayarlar panelinde yazı yok. Üst/alt boşluklar yazıya yer açacak kadar arttı.
+- Kaynak: "νόμος τέλους Ἀσίας" yazıtın Yunancasında doğrulandı (PHI 247711); giriş/çıkış ve kara/deniz kısmı İngilizce çeviriye göre yazıldı (attalus.org, satır 7), Yunancası harfi harfine kontrol edilmedi. **Oyun çerçevesinin frizinde hâlâ "ΝΟΜΟΣ ΤΕΛΩΝΙΟΥ ΑΣΙΑΣ" var (v233); özgün başlık ΤΕΛΟΥΣ. Kullanıcıya söylenip düzeltilebilir.**
+- **Denenip bırakılanlar (yeniden önerme):** dört kenarda tekrar eden yazı + çekiç izli bronz + çiviler; krem mermer + kırmızı yazı; krem + yeşil yazı; üst şeritle aynı yeşil; başlık altında altın arı; yalnız şeridi silmek; sırayla yanan kandiller (yalnız konuşuldu).
+- Araçlar: `araclar/olcum/pencereler.py <tema>` bütün pencereleri çeker.
 
 ## Segovia başlangıç planı (15 Ara 19:40; tarif henüz kullanıcıya VERİLMEDİ)
 - Kaynak: karakter dosyasındaki Segovia bölümü. Kimlik: suyun hukukla paylaşıldığı yer (Tabula Contrebiensis, MÖ 87; Lex rivi Hiberiensis).
