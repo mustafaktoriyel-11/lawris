@@ -576,7 +576,8 @@ export class Renderer {
     }
     // ızgara
     // iki tonlu çizgi: koyu çizgi + yanında ince açık çizgi + tema rengi; hem açık hem koyu fresko üzerinde görünür
-    if (!K.has('izgara')) for (const [col, off] of [[TH.grid, 0.5], ['rgba(255,255,255,0.14)', 0.5], ['rgba(6,12,38,0.30)', 1.5]]) {
+    // v242 (kullanıcı, 15 Ara 21:13): oyun tahtasında ızgara yok; tahta yine 9x18. Eski çizimi denemek için ?izgara=1
+    if (/[?&]izgara=1/.test(location.search) && !K.has('izgara')) for (const [col, off] of [[TH.grid, 0.5], ['rgba(255,255,255,0.14)', 0.5], ['rgba(6,12,38,0.30)', 1.5]]) {
       c.strokeStyle = col; c.lineWidth = 1; c.beginPath();
       for (let x = 0; x <= COLS; x++) { c.moveTo(this.bx + x * s + off, this.by); c.lineTo(this.bx + x * s + off, this.by + ROWS * s); }
       for (let y = 0; y <= ROWS; y++) { c.moveTo(this.bx, this.by + y * s + off); c.lineTo(this.bx + COLS * s, this.by + y * s + off); }
