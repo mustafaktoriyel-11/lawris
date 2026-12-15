@@ -1,0 +1,446 @@
+diff --git a/index.html b/index.html
+index 406e599..8273beb 100644
+--- a/index.html
++++ b/index.html
+@@ -9,7 +9,7 @@
+ <link rel="manifest" href="manifest.webmanifest">
+ <link rel="icon" href="icons/icon-192.png" type="image/png">
+ <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+-<script src="js/00-android.js?v=232"></script>
++<script src="js/00-android.js?v=233"></script>
+ <script>(function(){var m=/[?&]ui=([123])(&|$)/.exec(location.search);document.documentElement.classList.add(m?"ui-"+m[1]:"ui-mix");})();</script>
+ <!-- v84 performans ölçeri: ?fps=1 sol üstte yenileme hızı, atlanan kare, rAF içindeki JS süresi (geri çağrı adına göre), uzun görevler. Yalnız adreste verilirse -->
+ <script>(function(){if(!/[?&]fps=1(&|$)/.test(location.search))return;
+@@ -33,7 +33,7 @@ this.addEventListener('contextlost',function(){T.kayip++;T.olay.push(['kayip',pe
+ T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref();if(c){t+=c.width*c.height;k.push(r)}});T.ref=k;return t}})();</script>
+ <!-- v83/v88 performans testi: ?kapat=canli,yigin,aslan,parilti,soz,css,far,bg,isik,renk (hepsi = ilk altısı) menü katmanlarını kapatır; yalnız adreste verilirse -->
+ <script>(function(){try{var m=/[?&]kapat=([a-z,]+)/.exec(location.search);if(!m)return;var k=m[1].split(",");if(k.indexOf("hepsi")>=0)k=["canli","yigin","aslan","parilti","soz","css"];for(var i=0;i<k.length;i++)if(k[i])document.documentElement.classList.add("k-"+k[i]);}catch(e){}})();</script>
+-<link rel="stylesheet" href="style.css?v=232">
++<link rel="stylesheet" href="style.css?v=233">
+ <style id="aslan-css">
+ .ls-lion .ls-br{transform-box:fill-box;transform-origin:50% 100%;animation:ls-nefes 3.6s ease-in-out infinite}
+ .ls-lion .ls-kuyruk{transform-box:fill-box;transform-origin:0% 100%;animation:ls-kuyruk 2.8s ease-in-out infinite}
+@@ -50,7 +50,7 @@ html.aslan-dur .ls-lion .ls-br,html.aslan-dur .ls-lion .ls-kuyruk,html.aslan-dur
+ </head>
+ <body>
+ <!-- Açılış (v76): taş belirir, A düşer, tok sesi, logo menüdeki yerine kayar. Dokununca atlanır. Yönetim: js/acilis.js; JS çalışmazsa CSS 5 sn'de kendisi kapanır -->
+-<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=232" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=232" alt="" width="1300" height="451" decoding="sync"></div></div>
++<div id="acilis" aria-hidden="true"><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=233" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=233" alt="" width="1300" height="451" decoding="sync"></div></div>
+ <!-- v202: tema/aslan değişiminde yenileme örtüsü: bulanık ekran + aslan + yazı. Yenilemeden önce ve sonra aynı görünür (magaza.js uygula / gecisBitir) -->
+ <div id="gecis" hidden aria-live="polite"><svg class="gc-aslan" viewBox="0 0 240 240" aria-hidden="true"><use href="#mf-aslan"/></svg><p class="gc-yazi"></p></div>
+ <script>(function(){try{var g=JSON.parse(sessionStorage.getItem('lexstack.gecis')||'null');if(!g)return;if(Date.now()-g.t>20000){sessionStorage.removeItem('lexstack.gecis');return;}var e=document.getElementById('gecis');e.querySelector('.gc-yazi').textContent=g.y||'';e.hidden=false;var a=document.getElementById('acilis');if(a)a.classList.add('bitti');document.documentElement.classList.add('gecis');}catch(x){}})();</script>
+@@ -85,7 +85,7 @@ html.aslan-dur .ls-lion .ls-br,html.aslan-dur .ls-lion .ls-kuyruk,html.aslan-dur
+     <section id="menu" class="overlay mm">
+       <div class="mm-bg" aria-hidden="true"><i class="mm-far"></i><i class="mm-img"></i><i class="mm-far mm-nfar"></i><i class="mm-img mm-nimg"></i></div>
+       <p class="mm-yil" aria-hidden="true">MMXXVII</p>
+-      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=232" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
++      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=233" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
+       <div class="mm-lion" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#mf-aslan" width="240" height="240"/></svg></div>
+       <div id="mmSettings" class="mm-set" role="dialog" aria-labelledby="mmSetTitle" hidden>
+         <div class="mm-set-h"><b id="mmSetTitle" data-i18n="menu.settings">Ayarlar</b><button id="mmSetX" class="mm-x" type="button" data-i18n-attr="aria-label:aria.close" aria-label="Kapat">&times;</button></div>
+@@ -256,7 +256,7 @@ html.aslan-dur .ls-lion .ls-br,html.aslan-dur .ls-lion .ls-kuyruk,html.aslan-dur
+   </nav>
+ </div>
+ <!-- Sürüm eşleme: güncellemede v= değerini ve sw.js CACHE sürümünü birlikte artırın (eski sayfa + yeni dosya karışmasın) -->
+-<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=232","./js/olcum.js":"./js/olcum.js?v=232","./js/otobot.js":"./js/otobot.js?v=232","./js/deneme.js":"./js/deneme.js?v=232","./js/denarius.js":"./js/denarius.js?v=232","./js/demo.js":"./js/demo.js?v=232","./js/fx.js":"./js/fx.js?v=232","./js/gunluk.js":"./js/gunluk.js?v=232","./js/liberti.js":"./js/liberti.js?v=232","./js/magaza.js":"./js/magaza.js?v=232","./js/liberti-veri.js":"./js/liberti-veri.js?v=232","./js/album.js":"./js/album.js?v=232","./js/haptic.js":"./js/haptic.js?v=232","./js/i18n.js":"./js/i18n.js?v=232","./js/input.js":"./js/input.js?v=232","./js/langsw.js":"./js/langsw.js?v=232","./js/main.js":"./js/main.js?v=232","./js/maskot.js":"./js/maskot.js?v=232","./js/menucanli.js":"./js/menucanli.js?v=232","./js/acilis.js":"./js/acilis.js?v=232","./js/menupisir.js":"./js/menupisir.js?v=232","./js/menusoz.js":"./js/menusoz.js?v=232","./js/menuyigin.js":"./js/menuyigin.js?v=232","./js/music.js":"./js/music.js?v=232","./js/pieces.js":"./js/pieces.js?v=232","./js/mermer-oy.js":"./js/mermer-oy.js?v=232","./js/rehber.js":"./js/rehber.js?v=232","./js/render.js":"./js/render.js?v=232","./js/roma.js":"./js/roma.js?v=232","./js/sahne.js":"./js/sahne.js?v=232","./js/sfx.js":"./js/sfx.js?v=232","./js/skor.js":"./js/skor.js?v=232","./js/theme.js":"./js/theme.js?v=232"}}</script>
+-<script type="module" src="js/main.js?v=232"></script>
++<script type="importmap">{"imports":{"./js/board.js":"./js/board.js?v=233","./js/olcum.js":"./js/olcum.js?v=233","./js/otobot.js":"./js/otobot.js?v=233","./js/deneme.js":"./js/deneme.js?v=233","./js/denarius.js":"./js/denarius.js?v=233","./js/demo.js":"./js/demo.js?v=233","./js/fx.js":"./js/fx.js?v=233","./js/gunluk.js":"./js/gunluk.js?v=233","./js/liberti.js":"./js/liberti.js?v=233","./js/magaza.js":"./js/magaza.js?v=233","./js/liberti-veri.js":"./js/liberti-veri.js?v=233","./js/album.js":"./js/album.js?v=233","./js/haptic.js":"./js/haptic.js?v=233","./js/i18n.js":"./js/i18n.js?v=233","./js/input.js":"./js/input.js?v=233","./js/langsw.js":"./js/langsw.js?v=233","./js/main.js":"./js/main.js?v=233","./js/maskot.js":"./js/maskot.js?v=233","./js/menucanli.js":"./js/menucanli.js?v=233","./js/acilis.js":"./js/acilis.js?v=233","./js/menupisir.js":"./js/menupisir.js?v=233","./js/menusoz.js":"./js/menusoz.js?v=233","./js/menuyigin.js":"./js/menuyigin.js?v=233","./js/music.js":"./js/music.js?v=233","./js/pieces.js":"./js/pieces.js?v=233","./js/mermer-oy.js":"./js/mermer-oy.js?v=233","./js/rehber.js":"./js/rehber.js?v=233","./js/render.js":"./js/render.js?v=233","./js/roma.js":"./js/roma.js?v=233","./js/sahne.js":"./js/sahne.js?v=233","./js/sfx.js":"./js/sfx.js?v=233","./js/skor.js":"./js/skor.js?v=233","./js/theme.js":"./js/theme.js?v=233"}}</script>
++<script type="module" src="js/main.js?v=233"></script>
+ </body>
+ </html>
+diff --git a/js/00-android.js b/js/00-android.js
+index a4f5d7a..ebb0823 100644
+--- a/js/00-android.js
++++ b/js/00-android.js
+@@ -99,7 +99,7 @@
+ /* VIP tema (taslak, 12 Ara): arayüz + parça renkleri + çerçeve malzemesi. Satın alma/Hazine bağlantısı onaydan sonra.
+    Deneme: Ayarlar > "Tema dene" anahtarı (yalnız Deneme modu açıkken geçerli; v131) ya da adres ?vip=constantinopolis (?vip=0 kapatır).
+    <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur (sayfa yüklenirken; değişince sayfa yenilenir). */
+-window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia'];
++window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia','evora'];
+ (function(){
+   /* v150 sıra: adres ?vip= (test) > Deneme modundaki "Tema dene" (vipTest: 'klasik' ya da tema adı) > Vestiarium'daki 15 sn önizleme (sessionStorage)
+      > satın alınmış ve seçilmiş tema (lexstack.tema + sahiplik, __lsTema) */
+diff --git a/js/denarius.js b/js/denarius.js
+index 067ab73..6dafec6 100644
+--- a/js/denarius.js
++++ b/js/denarius.js
+@@ -14,7 +14,7 @@ export const EKSTRA = 20;         // günde bir kişi sınırını aşma: 'bugü
+ export const HOSGELDIN = 10;      // ilk açılışta bir kez
+ // Menü temaları (v71): klasik ücretsiz; diğerleri tek seferlik satın alınır. Eski 'kis' sahipliği 'yilbasi' sayılır.
+ // v150: Constantinopolis (VIP: menü + arayüz + parçalar + çerçeve + müzik) ◎300 = orta paket; reklamla ~2 hafta
+-export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'yilbasi', fiyat: 30 }, { id: 'constantinopolis', fiyat: 300, vip: true }, { id: 'ephesus', fiyat: 300, vip: true }, { id: 'atlantis', fiyat: 300, vip: true }, { id: 'petra', fiyat: 300, vip: true }, { id: 'segovia', fiyat: 300, vip: true }];
++export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'yilbasi', fiyat: 30 }, { id: 'constantinopolis', fiyat: 300, vip: true }, { id: 'ephesus', fiyat: 300, vip: true }, { id: 'atlantis', fiyat: 300, vip: true }, { id: 'petra', fiyat: 300, vip: true }, { id: 'segovia', fiyat: 300, vip: true }, { id: 'evora', fiyat: 300, vip: true }];
+ // v192 Adsessores (Taberna): aslanın görünümü. Sacerdos Iustitiae ücretsiz (varsayılan), Iudex = Lex Odak'ın cübbeli aslanı ◎200.
+ // v193 Liberator: Hukukun Ufku'nun Iurisconsultus giydirmesi + kırık zincir; satılmaz, Liberati'de 30 kişiyi kurtaran kazanır.
+ export const ADSESSORES = [{ id: 'sacerdos', fiyat: 0 }, { id: 'iudex', fiyat: 200 }, { id: 'liberator', fiyat: 0, kazan: 30 }];
+diff --git a/js/i18n.js b/js/i18n.js
+index 7196d00..7973df5 100644
+--- a/js/i18n.js
++++ b/js/i18n.js
+@@ -202,7 +202,7 @@ const tr = {
+   'toast.sutun': 'Altın Sütun: altındaki boşluklar mermerle dolduruldu.',
+   'toast.kanun': 'Altın Kanun: hüküm verildi, en alttaki 2 satır silindi.',
+   'tema.yilbasi': 'Yılbaşı 2027',
+-  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Harçsız taşlar iki bin yıldır ayakta; kemerlerde bir gitar yankılanır.", 'mg.tema.ephesus': "Ege rüzgârı Celsus'un tomarlarını karıştırır; mermer pembeye çalar.", 'mg.tema.petra': "Kızıl kayaya oyulmuş bir şehir; mumlar yanar, çöl rüzgârı susar.", 'mg.tema.atlantis': "Adaletini yitiren şehir sulara gömüldü; derinde bir harp hâlâ çalar.", 'mg.tema.constantinopolis': "Kubbenin altında Boğaz fısıldar; çiniler eski kanunları anar.", 'vs.title': 'Taberna', 'vs.temalar': 'Temalar', 'vs.karakterler': 'Karakterler', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'Defne taçlı, togalı aslan; elinde LEX levhası', 'mg.yrd.iudex': 'Siyah cübbeli hâkim aslan; elinde LEX kitabı', 'yrd.uyg': 'Aslan geliyor…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Yeşil defne, bordo pelerin; elinde kırık zincir. Satılmaz.', 'yrd.kilit': 'Liberati\'de {top} kişiyi kurtar · {n}/{top}', 'yrd.kazandin': 'Otuz kişi özgür. Liberator artık seninle; Taberna\'da seçebilirsin.', 'vs.yakinda': 'Yakında: Liberati\'de kurtardığın insanlar yol arkadaşın olabilecek.', 'vs.uyg': 'Teman hazırlanıyor…', 'oyun.hazir': 'Duruşma hazırlanıyor…',
++  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Harçsız taşlar iki bin yıldır ayakta; kemerlerde bir gitar yankılanır.", 'tema.evora': 'Évora', 'mg.tema.evora': "Granit sütunlar Alentejo ovasına bakar; rüzgârda bir Portekiz gitarı.", 'mg.tema.ephesus': "Ege rüzgârı Celsus'un tomarlarını karıştırır; mermer pembeye çalar.", 'mg.tema.petra': "Kızıl kayaya oyulmuş bir şehir; mumlar yanar, çöl rüzgârı susar.", 'mg.tema.atlantis': "Adaletini yitiren şehir sulara gömüldü; derinde bir harp hâlâ çalar.", 'mg.tema.constantinopolis': "Kubbenin altında Boğaz fısıldar; çiniler eski kanunları anar.", 'vs.title': 'Taberna', 'vs.temalar': 'Temalar', 'vs.karakterler': 'Karakterler', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'Defne taçlı, togalı aslan; elinde LEX levhası', 'mg.yrd.iudex': 'Siyah cübbeli hâkim aslan; elinde LEX kitabı', 'yrd.uyg': 'Aslan geliyor…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Yeşil defne, bordo pelerin; elinde kırık zincir. Satılmaz.', 'yrd.kilit': 'Liberati\'de {top} kişiyi kurtar · {n}/{top}', 'yrd.kazandin': 'Otuz kişi özgür. Liberator artık seninle; Taberna\'da seçebilirsin.', 'vs.yakinda': 'Yakında: Liberati\'de kurtardığın insanlar yol arkadaşın olabilecek.', 'vs.uyg': 'Teman hazırlanıyor…', 'oyun.hazir': 'Duruşma hazırlanıyor…',
+   'mg.title': 'Hazine',
+   'mg.kazan': 'Aureus kazan',
+   'mg.temalar': 'Temalar',
+@@ -432,7 +432,7 @@ const en = {
+   'toast.sutun': 'Golden Column: gaps below filled with marble.',
+   'toast.kanun': 'Golden Law Book: decree issued, the 2 bottom rows cleared.',
+   'tema.yilbasi': 'New Year 2027',
+-  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Stones without mortar, standing two thousand years; a guitar echoes in the arches.", 'mg.tema.ephesus': "The Aegean wind leafs through Celsus' scrolls; the marble blushes rose.", 'mg.tema.petra': "A city carved in red rock; candles burn and the desert wind falls still.", 'mg.tema.atlantis': "The city that lost its justice sank into the sea; a harp still plays below.", 'mg.tema.constantinopolis': "Beneath the dome the Bosphorus whispers; the tiles remember old laws.", 'vs.title': 'Taberna', 'vs.temalar': 'Themes', 'vs.karakterler': 'Characters', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'Laurel-crowned lion in a toga, holding the LEX tablet', 'mg.yrd.iudex': 'Lion judge in a black robe, holding the LEX book', 'yrd.uyg': 'The lion is coming…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Green laurel, crimson cloak, a broken chain in hand. Not for sale.', 'yrd.kilit': 'Free {top} people in Liberati · {n}/{top}', 'yrd.kazandin': 'Thirty people are free. Liberator is yours now; choose him in the Taberna.', 'vs.yakinda': 'Coming soon: the people you free in Liberati can become your companions.', 'vs.uyg': 'Preparing your theme…', 'oyun.hazir': 'Preparing the hearing…',
++  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Stones without mortar, standing two thousand years; a guitar echoes in the arches.", 'tema.evora': 'Évora', 'mg.tema.evora': "Granite columns above the Alentejo plain; a Portuguese guitar on the wind.", 'mg.tema.ephesus': "The Aegean wind leafs through Celsus' scrolls; the marble blushes rose.", 'mg.tema.petra': "A city carved in red rock; candles burn and the desert wind falls still.", 'mg.tema.atlantis': "The city that lost its justice sank into the sea; a harp still plays below.", 'mg.tema.constantinopolis': "Beneath the dome the Bosphorus whispers; the tiles remember old laws.", 'vs.title': 'Taberna', 'vs.temalar': 'Themes', 'vs.karakterler': 'Characters', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'Laurel-crowned lion in a toga, holding the LEX tablet', 'mg.yrd.iudex': 'Lion judge in a black robe, holding the LEX book', 'yrd.uyg': 'The lion is coming…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Green laurel, crimson cloak, a broken chain in hand. Not for sale.', 'yrd.kilit': 'Free {top} people in Liberati · {n}/{top}', 'yrd.kazandin': 'Thirty people are free. Liberator is yours now; choose him in the Taberna.', 'vs.yakinda': 'Coming soon: the people you free in Liberati can become your companions.', 'vs.uyg': 'Preparing your theme…', 'oyun.hazir': 'Preparing the hearing…',
+   'mg.title': 'Treasury',
+   'mg.kazan': 'Earn aurei',
+   'mg.temalar': 'Themes',
+@@ -631,7 +631,7 @@ const es = {
+   'toast.sutun': 'Columna Dorada: huecos inferiores rellenados con mármol.',
+   'toast.kanun': 'Libro de Leyes Dorado: decreto emitido, se borran las 2 filas inferiores.',
+   'tema.yilbasi': 'Año Nuevo 2027',
+-  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Piedras sin argamasa, en pie dos mil años; una guitarra resuena en los arcos.", 'mg.tema.ephesus': "El viento del Egeo hojea los rollos de Celso; el mármol se tiñe de rosa.", 'mg.tema.petra': "Una ciudad tallada en roca roja; arden las velas y calla el viento del desierto.", 'mg.tema.atlantis': "La ciudad que perdió su justicia se hundió en el mar; un arpa aún suena en el fondo.", 'mg.tema.constantinopolis': "Bajo la cúpula susurra el Bósforo; los azulejos recuerdan viejas leyes.", 'vs.title': 'Taberna', 'vs.temalar': 'Temas', 'vs.karakterler': 'Personajes', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'León con corona de laurel y toga, con la tabla LEX', 'mg.yrd.iudex': 'León juez con toga negra y el libro LEX', 'yrd.uyg': 'Llega el león…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Laurel verde, capa carmesí y una cadena rota. No se vende.', 'yrd.kilit': 'Libera a {top} personas en Liberati · {n}/{top}', 'yrd.kazandin': 'Treinta personas son libres. Liberator ya es tuyo; elígelo en la Taberna.', 'vs.yakinda': 'Próximamente: las personas que liberes en Liberati podrán acompañarte.', 'vs.uyg': 'Preparando tu tema…', 'oyun.hazir': 'Preparando la audiencia…',
++  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Piedras sin argamasa, en pie dos mil años; una guitarra resuena en los arcos.", 'tema.evora': 'Évora', 'mg.tema.evora': "Columnas de granito sobre la llanura del Alentejo; una guitarra portuguesa en el viento.", 'mg.tema.ephesus': "El viento del Egeo hojea los rollos de Celso; el mármol se tiñe de rosa.", 'mg.tema.petra': "Una ciudad tallada en roca roja; arden las velas y calla el viento del desierto.", 'mg.tema.atlantis': "La ciudad que perdió su justicia se hundió en el mar; un arpa aún suena en el fondo.", 'mg.tema.constantinopolis': "Bajo la cúpula susurra el Bósforo; los azulejos recuerdan viejas leyes.", 'vs.title': 'Taberna', 'vs.temalar': 'Temas', 'vs.karakterler': 'Personajes', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'León con corona de laurel y toga, con la tabla LEX', 'mg.yrd.iudex': 'León juez con toga negra y el libro LEX', 'yrd.uyg': 'Llega el león…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Laurel verde, capa carmesí y una cadena rota. No se vende.', 'yrd.kilit': 'Libera a {top} personas en Liberati · {n}/{top}', 'yrd.kazandin': 'Treinta personas son libres. Liberator ya es tuyo; elígelo en la Taberna.', 'vs.yakinda': 'Próximamente: las personas que liberes en Liberati podrán acompañarte.', 'vs.uyg': 'Preparando tu tema…', 'oyun.hazir': 'Preparando la audiencia…',
+   'mg.title': 'Tesoro',
+   'mg.kazan': 'Ganar áureos',
+   'mg.temalar': 'Temas',
+@@ -831,7 +831,7 @@ const pt = {
+   'toast.sutun': 'Coluna Dourada: vãos abaixo preenchidos com mármore.',
+   'toast.kanun': 'Livro de Leis Dourado: decreto emitido, as 2 linhas de baixo foram apagadas.',
+   'tema.yilbasi': 'Ano-Novo 2027',
+-  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Pedras sem argamassa, de pé há dois mil anos; um violão ecoa nos arcos.", 'mg.tema.ephesus': "O vento do Egeu folheia os rolos de Celso; o mármore cora em rosa.", 'mg.tema.petra': "Uma cidade esculpida na rocha vermelha; velas ardem e o vento do deserto se cala.", 'mg.tema.atlantis': "A cidade que perdeu a justiça afundou no mar; uma harpa ainda toca no fundo.", 'mg.tema.constantinopolis': "Sob a cúpula o Bósforo sussurra; os azulejos lembram velhas leis.", 'vs.title': 'Taberna', 'vs.temalar': 'Temas', 'vs.karakterler': 'Personagens', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'Leão com coroa de louros e toga, com a tábua LEX', 'mg.yrd.iudex': 'Leão juiz de toga preta, com o livro LEX', 'yrd.uyg': 'O leão está chegando…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Louro verde, capa carmesim e uma corrente partida. Não está à venda.', 'yrd.kilit': 'Liberte {top} pessoas no Liberati · {n}/{top}', 'yrd.kazandin': 'Trinta pessoas estão livres. Liberator agora é seu; escolha-o na Taberna.', 'vs.yakinda': 'Em breve: as pessoas que você libertar no Liberati poderão ser suas companheiras.', 'vs.uyg': 'Preparando seu tema…', 'oyun.hazir': 'Preparando a audiência…',
++  'tema.constantinopolis': 'Constantinopolis', 'tema.ephesus': 'Ephesus', 'tema.atlantis': 'Atlantis', 'tema.petra': 'Petra', 'tema.segovia': 'Segovia', 'mg.tema.segovia': "Pedras sem argamassa, de pé há dois mil anos; um violão ecoa nos arcos.", 'tema.evora': 'Évora', 'mg.tema.evora': "Colunas de granito sobre a planície alentejana; uma guitarra portuguesa ao vento.", 'mg.tema.ephesus': "O vento do Egeu folheia os rolos de Celso; o mármore cora em rosa.", 'mg.tema.petra': "Uma cidade esculpida na rocha vermelha; velas ardem e o vento do deserto se cala.", 'mg.tema.atlantis': "A cidade que perdeu a justiça afundou no mar; uma harpa ainda toca no fundo.", 'mg.tema.constantinopolis': "Sob a cúpula o Bósforo sussurra; os azulejos lembram velhas leis.", 'vs.title': 'Taberna', 'vs.temalar': 'Temas', 'vs.karakterler': 'Personagens', 'vs.yrd': 'Adsessores', 'yrd.sacerdos': 'Sacerdos Iustitiae', 'yrd.iudex': 'Iudex', 'mg.yrd.sacerdos': 'Leão com coroa de louros e toga, com a tábua LEX', 'mg.yrd.iudex': 'Leão juiz de toga preta, com o livro LEX', 'yrd.uyg': 'O leão está chegando…', 'yrd.liberator': 'Liberator', 'mg.yrd.liberator': 'Louro verde, capa carmesim e uma corrente partida. Não está à venda.', 'yrd.kilit': 'Liberte {top} pessoas no Liberati · {n}/{top}', 'yrd.kazandin': 'Trinta pessoas estão livres. Liberator agora é seu; escolha-o na Taberna.', 'vs.yakinda': 'Em breve: as pessoas que você libertar no Liberati poderão ser suas companheiras.', 'vs.uyg': 'Preparando seu tema…', 'oyun.hazir': 'Preparando a audiência…',
+   'mg.title': 'Tesouro',
+   'mg.kazan': 'Ganhar áureos',
+   'mg.temalar': 'Temas',
+diff --git a/js/magaza.js b/js/magaza.js
+index 20fd3cb..44d9846 100644
+--- a/js/magaza.js
++++ b/js/magaza.js
+@@ -68,6 +68,7 @@ const VIP_GORSEL = {
+   atlantis: { onek: 'atl', boyut: '170% auto', konum: '50% 50%' },   // deniz kabuğu kapı
+   petra: { onek: 'ptr', boyut: '170% auto', konum: '50% 46%' },   // dağa oyulmuş Manastır
+   segovia: { onek: 'sgv', boyut: '170% auto', konum: '50% 44%' },   // iki katlı su kemeri
++  evora: { onek: 'evr', boyut: '170% auto', konum: '50% 44%' },   // granit sütunlu Roma tapınağı
+ };
+ function onYukle(id) {
+   const g = VIP_GORSEL[id], K = g ? ['', '-uzak', '-gece', '-gece-uzak'].map((e) => 'img/menu-' + g.onek + e + '.webp') : [];
+diff --git a/js/main.js b/js/main.js
+index 06daf32..af39cab 100644
+--- a/js/main.js
++++ b/js/main.js
+@@ -971,14 +971,14 @@ $('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   /
+     });
+   }
+ }
+-// v168 Deneme: menüde doğrudan yapım aşamasındaki tema ⇄ Klasik (Tema dene anahtarıyla aynı kayıt); v179: Atlantis bitti, düğme Petra'ya geçti; v194: Segovia
++// v168 Deneme: menüde doğrudan yapım aşamasındaki tema ⇄ Klasik (Tema dene anahtarıyla aynı kayıt); v179: Atlantis bitti, düğme Petra'ya geçti; v194: Segovia; Évora
+ {
+   const b = $('mmPtr');
+   if (b) {
+-    const on = window.__lsVip === 'segovia';
+-    b.textContent = on ? t('tema.klasik') : t('tema.segovia');
++    const on = window.__lsVip === 'evora';
++    b.textContent = on ? t('tema.klasik') : t('tema.evora');
+     b.addEventListener('click', () => {
+-      try { localStorage.setItem('lexstack.vipTest', on ? 'klasik' : 'segovia'); } catch (_) { /* yoksay */ }
++      try { localStorage.setItem('lexstack.vipTest', on ? 'klasik' : 'evora'); } catch (_) { /* yoksay */ }
+       location.replace(location.pathname + location.search.replace(/([?&])vip=[^&]*&?/, '$1').replace(/[?&]$/, '') + location.hash);
+     });
+   }
+diff --git a/js/menucanli.js b/js/menucanli.js
+index 3c857fa..400c724 100644
+--- a/js/menucanli.js
++++ b/js/menucanli.js
+@@ -125,6 +125,8 @@ const GECE = {
+   petra: { ay: null, mangal: null, deniz: null, mum: [[479,1568,10],[496,1568,12],[510,1568,10],[656,1568,11],[670,1568,11],[924,1568,14],[957,1568,10],[454,1582,12],[984,1584,13],[999,1606,14],[438,1607,13],[406,1629,13],[422,1632,14],[1013,1632,18],[408,1660,21],[1032,1662,15],[386,1692,17],[1052,1693,17],[364,1730,19],[1075,1731,18],[340,1771,26],[1102,1772,19],[348,1827,21],[464,1827,21],[974,1827,27],[1032,1827,27],[1088,1827,27],[1142,1827,27],[293,1828,20],[405,1828,20],[241,1839,26],[1197,1839,26],[1352,1878,22],[38,1902,21],[1400,1904,21],[1426,1909,25],[50,1966,23],[1390,1966,25],[36,2028,26],[1405,2028,28],[10,2034,20],[1264,2132,36],[178,2134,37],[1104,2170,39],[338,2178,42],[1339,2200,42],[101,2202,42],[1172,2255,48],[266,2256,48],[34,2288,49],[1405,2288,48],[1242,2338,79],[182,2342,56],[74,2464,67],[1364,2464,66]] },
+   // Segovia: ay sol-ortadaki üst kemerin içinde; kemer ayakları alttan projektörle aydınlık (görselde, sabit); canlı alev yok
+   segovia: { ay: { u: 0.3532, v: 0.3545, r: 0.0338 }, mangal: null, deniz: null },
++  // Évora: ay öndeki ortadaki iki sütunun arasında, sütunlar alttan projektörle aydınlık (görselde); boyalı meşaleler kenarda (telefonda kesilir), canlı alev yok
++  evora: { ay: { u: 0.5006, v: 0.5087, r: 0.0247 }, mangal: null, deniz: null },
+ };
+ const VG = GECE[VIPM] || null;
+ // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
+diff --git a/js/menupisir.js b/js/menupisir.js
+index 609c89f..09cc295 100644
+--- a/js/menupisir.js
++++ b/js/menupisir.js
+@@ -70,7 +70,7 @@ function birlestir() {
+   if (AZ) { kaynak = null; sonK = kaynakK; kaynakK = ''; }   // v110: tam boy ara görseller (~10 MB) tutulmaz; ekran boyu değişirse yeniden yüklenir
+ }
+ // Tema tablosu: VIP tema kodu -> menü görseli öneki (img/menu-<önek>*.webp). v151: Constantinopolis = Ayasofya'lı görseller (ays).
+-const GORSEL = { constantinopolis: 'ays', ephesus: 'efs', atlantis: 'atl', petra: 'ptr', segovia: 'sgv' };   // ptr: Manastır (Ad-Deir), dağa oyulmuş, merdivenli (v181; v178'de Hazine'ydi); gece kese mumları   // atl: Neptün sarayı (deniz kabuğu kapı), su altı   // efs: Celsus Kütüphanesi, solda Ege, sağda Bülbül Dağı
++const GORSEL = { constantinopolis: 'ays', ephesus: 'efs', atlantis: 'atl', petra: 'ptr', segovia: 'sgv', evora: 'evr' };   // ptr: Manastır (Ad-Deir), dağa oyulmuş, merdivenli (v181; v178'de Hazine'ydi); gece kese mumları   // atl: Neptün sarayı (deniz kabuğu kapı), su altı   // efs: Celsus Kütüphanesi, solda Ege, sağda Bülbül Dağı
+ async function pisir() {
+   if (!destek || !img) return;
+   const vip = GORSEL[window.__lsVip] || '';   // v132: VIP tema menü görseli (img/menu-<önek>[-gece][-uzak].webp)
+diff --git a/js/music.js b/js/music.js
+index 23b38e2..69242f6 100644
+--- a/js/music.js
++++ b/js/music.js
+@@ -66,6 +66,13 @@ const MUZIK = {
+     pcB: { 6: 5, 3: 4, 11: 10, 8: 7 }, chB: { D: 'Dm', Eb: 'C', G: 'Gm' },
+     sira: [0, 1, 2, 3], tempo: 0.9, ison: 0, menuDavul: false, menuFlut: false, gitar: true, yanki: 0.38,
+   },
++  // Évora: fado havası. Re armonik minör (Re Mi Fa Sol La Sib Do#): doğal minörden (Petra) yedinci derecenin Do#'u ve La majörüyle ayrılır.
++  // Akorlar Dm / A / Gm / Bb (C -> A, G -> Gm). Menüde davul ve flüt yok: ezgi Portekiz gitarında (çelik tel, parlak, uzun notada tremolo),
++  // eşlik naylon telli "viola"da bas-akor (1. vuruş kök, 2. akor, 3. beşli, 4. akor). Klişe yok (şal, ses, kastanyet yok). Oyunda yalnız dizi/akor değişir.
++  evora: {
++    dizi: [2, 4, 5, 7, 9, 10, 1], pc: { 3: 4, 11: 10, 6: 5, 0: 1, 8: 7 }, ch: { C: 'A', G: 'Gm', D: 'Dm', Eb: 'Bb' },
++    sira: [0, 1, 2, 3], tempo: 0.86, ison: 0, menuDavul: false, menuFlut: false, gitar: true, fado: true, yanki: 0.4,
++  },
+ };
+ const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
+ const VIP_MUZ = !!MZ;
+@@ -447,15 +454,16 @@ function lyre(t, midi, vel) {
+ }
+ 
+ // ---- GİTAR (Segovia menüsü): naylon telli gitar = Karplus-Strong tel + gövde rezonansı (iki tepe) + yumuşak alçak geçiren ----
+-function gitar(t, midi, vel, dur) {
++// celik: Évora'nın Portekiz gitarı (çelik tel, armut gövde): daha parlak süzgeç, gövde tepeleri yukarıda, daha uzun tını
++function gitar(t, midi, vel, dur, celik) {
+   if (SESSIZ.has('gitar') || vel < 0.02 || live > MAX_OSC - 6) return;
+-  const f = hz(midi), sr = ctx.sampleRate, N = Math.max(2, Math.round(sr / f - 0.5)), son = t + Math.min(1.05, Math.max(0.4, dur || 1));
++  const f = hz(midi), sr = ctx.sampleRate, N = Math.max(2, Math.round(sr / f - 0.5)), son = t + Math.min(celik ? 1.4 : 1.05, Math.max(0.4, dur || 1));
+   const src = ctx.createBufferSource(); src.buffer = ksBuf(N);
+   src.playbackRate.value = f / (sr / (N + 0.5));
+-  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = Math.min(3600, f * 6); lp.Q.value = 0.5;
+-  const b1 = ctx.createBiquadFilter(); b1.type = 'peaking'; b1.frequency.value = 110; b1.Q.value = 1.4; b1.gain.value = 7;
+-  const b2 = ctx.createBiquadFilter(); b2.type = 'peaking'; b2.frequency.value = 240; b2.Q.value = 1.2; b2.gain.value = 4;
+-  const g = ctx.createGain(), peak = 0.2 * vel;
++  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = celik ? Math.min(6500, f * 10) : Math.min(3600, f * 6); lp.Q.value = celik ? 0.9 : 0.5;
++  const b1 = ctx.createBiquadFilter(); b1.type = 'peaking'; b1.frequency.value = celik ? 220 : 110; b1.Q.value = 1.4; b1.gain.value = celik ? 4 : 7;
++  const b2 = ctx.createBiquadFilter(); b2.type = 'peaking'; b2.frequency.value = celik ? 1800 : 240; b2.Q.value = 1.2; b2.gain.value = 4;
++  const g = ctx.createGain(), peak = (celik ? 0.15 : 0.2) * vel;
+   g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + 0.003);
+   g.gain.exponentialRampToValueAtTime(peak * 0.45, t + 0.25); g.gain.exponentialRampToValueAtTime(0.0001, son);
+   src.connect(lp); lp.connect(b1); b1.connect(b2); b2.connect(g); g.connect(fade);
+@@ -863,7 +871,12 @@ function scheduleStep(t, s, b) {
+       if (MZ.su && s === 8) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[mb % 3]), 0.03);
+     }
+     // Segovia: ölçüde hafif rasgueado: 1. vuruş aşağı, 2½ yukarı, 3 aşağı (kısık), 4 yukarı (kısık); ilk ölçü sessiz giriş
+-    if (MZ.gitar && mb >= 1) {
++    if (MZ.fado && mb >= 1) {   // Évora: viola bas-akor (kök, akor, beşli, akor); akor üç tiz telde kısa
++      const kok = wrapTo(c.r + key, 38), tri = TRI[c.q], ak = [kok + 12 + tri[1], kok + 19, kok + 24];
++      if (s === 0) gitar(t, kok, 0.5, 0.9);
++      else if (s === 8) gitar(t, kok + 7 > 50 ? kok - 5 : kok + 7, 0.42, 0.9);
++      else if (s === 4 || s === 12) ak.forEach((m, i) => gitar(t + i * 0.01, m, 0.2, 0.45));
++    } else if (MZ.gitar && mb >= 1) {
+       if (s === 0) tara(t, c, key, false, 0.42);
+       else if (s === 6) tara(t, c, key, true, 0.22);
+       else if (s === 8) tara(t, c, key, false, 0.26);
+@@ -959,6 +972,11 @@ function scheduleStep(t, s, b) {
+         } else vLyre(tt, m + key, 0.72, 1.0);
+         continue;
+       }
++      if (VIP_MUZ && MZ.fado) {   // Évora: ezgi Portekiz gitarında (asıl perdede); uzun notada tremolo (aynı nota hızlı tekrarlar, giderek kısık)
++        if (len >= 3) { const n = len * 2; for (let k = 0; k < n; k++) gitar(tt + k * sd * 0.5, m + key, k === 0 ? 0.9 : 0.5 - 0.02 * k, 0.5, true); }
++        else gitar(tt, m + key, 0.85, 0.9, true);
++        continue;
++      }
+       if (VIP_MUZ && MZ.gitar) { gitar(tt, m + key - 12, len >= 3 ? 0.95 : 0.8, len >= 3 ? 1.05 : 0.7); continue; }   // Segovia: ezgi gitarda (bir oktav pes)
+       if (VIP_MUZ && MZ.menuFlut === false) {   // v172 Atlantis: ezgi yalnız harpte, uzun ve yankılı; uzun notada yarım vuruş sonra bir oktav üstte ışıltı
+         vLyre(tt, m + key, 0.7, len >= 3 ? 2.6 : 1.6);
+diff --git a/js/pieces.js b/js/pieces.js
+index 59286ea..e1bad78 100644
+--- a/js/pieces.js
++++ b/js/pieces.js
+@@ -141,6 +141,20 @@ const VIP_TEMA = {
+       motif: '#2E7A62', mMotif: '#D9B04A', dot: '#EFE8D8', harc: 'rgba(236,222,200,0.55)', shade: '58,28,18' },
+     oyma: { altin: false, kenarIsik: [0xF2, 0xF2, 0xEE], golge: 'rgba(50,56,64,0.30)' },
+   },
++  // Évora: Estremoz mermeri (tapınağın sütun başlıkları ve kaidelerinin taşı). Kilitli taşlar sıcak bal-krem, ince gri damarlı;
++  // semboller koyu sıcak gri-kahve oyma. Klasiğin soğuk gri mermerinden, Efes'in pembesinden, Segovia'nın granit grisinden ayrı.
++  evora: {
++    ramp: [[0x52, 0x46, 0x38], [0xC4, 0xB2, 0x92], [0xF6, 0xEE, 0xDA]],
++    edge: [0x5A, 0x4C, 0x3A], hi: [0xFF, 0xFF, 0xFF], tint: {},
++    damar: { koyu: '112,106,98', acik: '255,252,240', k: 1.2 },
++    ring: ['rgba(36,28,18,0.9)', '#E8C25A'],
++    plain: ['#F2E8D4', '#D8C8A8'],
++    // çerçeve: Évora tapınağının granit sütunları (sıcak gri), mermer (krem) halat burması: frizde, kaidede ve başlık boynunda; burmalı gövde;
++    // 8+ kademede zemin azulejo kobaltı, halat altın
++    frame: { desen: 'manuelin', base: '#8C877C', L0: '#DAD4C6', D0: '#26231E', mBase: '#1F3C78', mL0: '#B8C8EC', mD0: '#0A1430',
++      motif: '#E6DAC0', mMotif: '#D9B04A', dot: '#2A4C9A', shade: '38,34,28' },
++    oyma: { altin: false, kenarIsik: [0xFF, 0xFA, 0xEE], golge: 'rgba(92,78,58,0.30)' },
++  },
+ };
+ export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
+ // v170: VIP.pal kaldırıldı (sabit palet)
+diff --git a/js/render.js b/js/render.js
+index b583c97..fe04c0a 100644
+--- a/js/render.js
++++ b/js/render.js
+@@ -1007,6 +1007,29 @@ export class Renderer {
+         c.fillStyle = gk(0.4); c.beginPath(); c.moveTo(x + uw / 2, y); c.lineTo(x + uw / 2, y + h); c.lineTo(x + uw, y); c.closePath(); c.fill();
+       }
+     };
++    const MANUELIN = !!F && F.desen === 'manuelin';   // Évora: Manuelin halat burması (frizde, kaidede, başlık altında), burmalı granit sütun, mermer halka
++    // halat burması: yan yana eğik "lifler" (her biri açık üst + gölgeli alt), alt-üst ince gölge çizgisi; önce gölge sonra lif
++    const halat = (x0, x1, y, h) => {
++      const st = h * 0.62, lw = Math.max(1, h * 0.09);
++      c.save(); c.beginPath(); c.rect(x0, y, x1 - x0, h); c.clip();
++      c.fillStyle = 'rgba(' + F.shade + ',0.5)'; c.fillRect(x0, y, x1 - x0, h);
++      for (let x = x0 - h; x < x1 + h; x += st) {
++        const lif = (ox, oy) => { c.beginPath(); c.moveTo(x + ox, y + h + oy); c.quadraticCurveTo(x + st * 0.15 + ox, y + h * 0.35 + oy, x + h * 0.9 + ox, y + oy); c.lineTo(x + h * 0.9 + st * 0.7 + ox, y + oy); c.quadraticCurveTo(x + st * 0.85 + ox, y + h * 0.65 + oy, x + st * 0.7 + ox, y + h + oy); c.closePath(); };
++        c.fillStyle = mot; lif(0, 0); c.fill();
++        c.fillStyle = 'rgba(255,252,240,0.45)'; c.beginPath(); c.moveTo(x + st * 0.12, y + h * 0.7); c.quadraticCurveTo(x + st * 0.3, y + h * 0.25, x + h * 0.9 + st * 0.15, y + h * 0.08); c.lineTo(x + h * 0.9 + st * 0.3, y + h * 0.08); c.quadraticCurveTo(x + st * 0.45, y + h * 0.3, x + st * 0.3, y + h * 0.7); c.closePath(); c.fill();
++        c.strokeStyle = 'rgba(' + F.shade + ',0.7)'; c.lineWidth = lw; lif(0, 0); c.stroke();
++      }
++      c.restore();
++      c.fillStyle = 'rgba(' + F.shade + ',0.4)'; c.fillRect(x0, y + h, x1 - x0, Math.max(1, h * 0.1));
++    };
++    // burmalı sütun gövdesi: eğik (sarmal) bantlar, her bandın bir kenarı açık bir kenarı gölgeli
++    const burma = (L, T, w, h) => {
++      const st = w * 0.9, eg = w * 0.55;
++      for (let y = T - eg - st; y < T + h + st; y += st) {
++        c.fillStyle = 'rgba(' + F.shade + ',0.28)'; c.beginPath(); c.moveTo(L, y + eg); c.lineTo(L + w, y); c.lineTo(L + w, y + st * 0.42); c.lineTo(L, y + eg + st * 0.42); c.closePath(); c.fill();
++        c.fillStyle = 'rgba(255,250,236,0.22)'; c.beginPath(); c.moveTo(L, y + eg + st * 0.42); c.lineTo(L + w, y + st * 0.42); c.lineTo(L + w, y + st * 0.52); c.lineTo(L, y + eg + st * 0.52); c.closePath(); c.fill();
++      }
++    };
+     // çini deseni: ortada eşkenar dörtgen (kobalt), içinde firuze nokta, köşelerde çeyrek daireler (komşu karolarla desen kurar)
+     const karo = (x, y, w, h) => {
+       c.strokeStyle = 'rgba(' + F.shade + ',0.35)'; c.lineWidth = px; c.strokeRect(x + px / 2, y + px / 2, w - px, h - px);
+@@ -1063,6 +1086,7 @@ export class Renderer {
+     else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
+     else if (NEBATI) basamak(0, W, fy + fh * 0.08, fh * 0.8);
+     else if (MUDEJAR) geceme(0, W, fy + fh * 0.06, fh * 0.88);
++    else if (MANUELIN) halat(0, W, fy + fh * 0.14, fh * 0.72);
+     else line(0, fy + fh * 0.5, W, fy + fh * 0.5, 'rgba(40,25,10,0.22)', px);
+     if (TH.band) { c.fillStyle = vgrad(1.62 * s, 1.68 * s, [[0, mix(TH.band, '#FFF2C0', 0.4)], [1, mix(TH.band, '#3B2C1C', 0.3)]]); c.fillRect(0, 1.62 * s, W, 0.06 * s); }
+     c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(0, eY + eH, W, px * 1.2);   // saçaklığın altına düşen gölge
+@@ -1120,7 +1144,14 @@ export class Renderer {
+         c.fillRect(L, sy0, R - L, sy1 - sy0);
+         c.restore();
+       }
+-      const n = KARO || NEBATI || MUDEJAR ? 0 : 5;
++      if (MANUELIN) { // burmalı granit gövde (Manuelin sarmal sütun), üstüne silindir gölgesi
++        c.save(); c.beginPath(); c.rect(L, sy0, R - L, sy1 - sy0); c.clip();
++        burma(L, sy0, R - L, sy1 - sy0);
++        c.fillStyle = hgrad(L, R, [[0, 'rgba(' + F.shade + ',0.4)'], [0.22, 'rgba(255,255,255,0.12)'], [0.45, 'rgba(255,255,255,0)'], [0.78, 'rgba(' + F.shade + ',0.1)'], [1, 'rgba(' + F.shade + ',0.46)']]);
++        c.fillRect(L, sy0, R - L, sy1 - sy0);
++        c.restore();
++      }
++      const n = KARO || NEBATI || MUDEJAR || MANUELIN ? 0 : 5;
+       for (let i = 0; i < n; i++) {
+         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
+         const fw = Math.max(1, s * 0.055 * edge);
+@@ -1158,6 +1189,7 @@ export class Renderer {
+       }
+       if (MERCAN) kabuk(ax + aw / 2, top + 0.24 * s, 0.2 * s);   // başlıkta tarak kabuğu
+       if (MUDEJAR) testere(ax, ax + aw, top + 0.13 * s, 0.1 * s);   // abakusun altında testere dişi tuğla sırası
++      if (MANUELIN) halat(L - 0.02 * s, R + 0.02 * s, sy0 - 0.15 * s, 0.1 * s);   // başlık boynunda halat bileziği
+       if (NEBATI) { // Nebati boynuzlu başlık: abakusun iki köşesinden dışa ve yukarı kıvrılan sade boynuzlar
+         const hy = top + 0.13 * s, hl = 0.17 * s;
+         for (const [x0, yon] of [[ax + 0.04 * s, -1], [ax + aw - 0.04 * s, 1]]) {
+@@ -1189,6 +1221,7 @@ export class Renderer {
+     if (MEANDER) meander(0, W, ky + kh * 0.45 * 0.2, kh * 0.45 * 0.6);   // stilobat üst basamağında meander
+     if (NEBATI) basamak(0, W, ky + kh * 0.45 * 0.12, kh * 0.45 * 0.72);   // stilobat üst basamağında basamaklı mazgal
+     if (MUDEJAR) geceme(0, W, ky + kh * 0.45 * 0.1, kh * 0.45 * 0.8);   // stilobat üst basamağında yıldız geçme
++    if (MANUELIN) halat(0, W, ky + kh * 0.45 * 0.18, kh * 0.45 * 0.62);   // stilobat üst basamağında halat
+     if (KARO) { // stilobat üst basamağında karo şeridi
+       const th = Math.max(4, kh * 0.45 * 0.72), n = Math.max(1, Math.round(W / th));
+       for (let i = 0; i < n; i++) karo(i * W / n, ky + kh * 0.45 * 0.14, W / n, th);
+diff --git a/js/theme.js b/js/theme.js
+index e853c45..816fe64 100644
+--- a/js/theme.js
++++ b/js/theme.js
+@@ -51,6 +51,11 @@ const ZEMINLER = {
+     { bg: '#1B2433', grid: '#29364A' }, { bg: '#1A2A38', grid: '#273E52' }, { bg: '#18293F', grid: '#243D5C' }, { bg: '#22262B', grid: '#33393F' },
+     { bg: '#2A211F', grid: '#3F312D' }, { bg: '#20252C', grid: '#303741' }, { bg: '#1E1F34', grid: '#2D2F4D' }, { bg: '#10162A', grid: '#1A2340' },
+   ],
++  // Évora: Alentejo toprağı ve mantar meşesi (sıcak koyu kahve, zeytin), azulejo kobaltı; akşam kiremit, gece lacivert; krem mermer taşlarla karışmasın diye koyu
++  evora: [
++    { bg: '#2A2418', grid: '#3E3624' }, { bg: '#2C2216', grid: '#423322' }, { bg: '#1C2638', grid: '#2A3954' }, { bg: '#28261A', grid: '#3C3A28' },
++    { bg: '#2E2018', grid: '#463024' }, { bg: '#222A2E', grid: '#333F45' }, { bg: '#1E2036', grid: '#2D3050' }, { bg: '#10162C', grid: '#1A2242' },
++  ],
+ };
+ const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
+ // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)
+diff --git a/style.css b/style.css
+index 0ea312e..afe4ae0 100644
+--- a/style.css
++++ b/style.css
+@@ -1649,6 +1649,9 @@ html.vip-petra { --gece-img: url("img/menu-ptr-gece.webp"); --gece-uzak: url("im
+ html.vip-segovia .mm-img:not(.mm-nimg) { background-image: url("img/menu-sgv.webp"); }
+ html.vip-segovia .mm-far:not(.mm-nfar) { background-image: url("img/menu-sgv-uzak.webp"); }
+ html.vip-segovia { --gece-img: url("img/menu-sgv-gece.webp"); --gece-uzak: url("img/menu-sgv-gece-uzak.webp"); }
++html.vip-evora .mm-img:not(.mm-nimg) { background-image: url("img/menu-evr.webp"); }
++html.vip-evora .mm-far:not(.mm-nfar) { background-image: url("img/menu-evr-uzak.webp"); }
++html.vip-evora { --gece-img: url("img/menu-evr-gece.webp"); --gece-uzak: url("img/menu-evr-gece-uzak.webp"); }
+ 
+ /* v133: Orta grafikte (J8 gibi; Otomatik düşük bellekte Orta seçer) maskot balonları yalnız saydamlıkla belirir:
+    ölçeklenen/kayan katman + bulanık gölgeler her karede yeniden rasterleniyordu (altın parça ve mekân geçişindeki takılmayla çakışıyordu) */
+@@ -1740,6 +1743,59 @@ html.vip-segovia.ui-mix #pad button:not(.rot):active { background: radial-gradie
+ html.vip-segovia.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(6,8,10,.55), 0 0 0 4px rgba(206,132,88,.6), 0 6px 14px rgba(0,0,0,.55); }
+ html.vip-segovia.ui-mix #menu .mm-ust .mm-gear { color: #ecc09c; background: radial-gradient(circle at 30% 25%, rgba(226,238,248,.18), transparent 40%), radial-gradient(circle at 50% 28%, #56626e 0%, #353f49 48%, #161b21 100%); box-shadow: inset 0 2px 0 rgba(226,238,248,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(206,132,88,.6); }
+ html.vip-segovia.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(206,132,88,.55), transparent); }
++/* Évora arayüzü: BADANA + KOBALT (Alentejo'nun kireç badanalı evleri, kobalt mavisi kenar şeritleri ve azulejo). Şerit, yuvalar çevresi ve oyun düğmeleri
++   açık badana, yazılar koyu kobalt; pencereler koyu şist (sıcak kömür-kahve), kobalt + beyaz iç hat. Ayrışır: sedef (Atlantis: pembe-lila), lacivert pencere
++   (Constantinopolis), arduvaz (Segovia). Döndür altın, logo, Oyna aynı. */
++html.vip-evora.ui-mix .overlay:not(#menu) {
++  background:
++    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
++    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
++    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
++    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
++    radial-gradient(120% 55% at 50% 0%, rgba(246,240,226,.10), transparent 65%),
++    var(--noise),
++    linear-gradient(172deg, #3c362e 0%, #28231d 45%, #14110d 100%);
++  box-shadow: 0 0 0 100vmax rgba(8,6,4,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
++    inset 0 0 0 4px rgba(10,8,6,.6), inset 0 0 0 5px rgba(84,124,214,.75), inset 0 0 0 6px rgba(246,242,232,.18);
++}
++html.vip-evora.ui-mix #azat.overlay, html.vip-evora.ui-mix #album.overlay {
++  box-shadow: 0 0 0 100vmax rgba(8,6,4,.18), 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 4px rgba(10,8,6,.6), inset 0 0 0 5px rgba(84,124,214,.75);
++}
++html.vip-evora.ui-mix .overlay:not(#menu) button.big { box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(10,8,6,.6), 0 0 0 4px rgba(84,124,214,.6), 0 5px 12px rgba(0,0,0,.5); }
++html.vip-evora.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(84,124,214,.12); box-shadow: inset 0 0 12px rgba(84,124,214,.2); }
++html.vip-evora.ui-mix .mm-set {
++  background: radial-gradient(120% 55% at 50% 0%, rgba(246,240,226,.10), transparent 65%), linear-gradient(172deg, #3c362e 0%, #28231d 45%, #14110d 100%);
++  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(10,8,6,.6), inset 0 0 0 5px rgba(84,124,214,.7);
++}
++/* üst şerit: badana levha, altta kobalt şerit (Alentejo evlerinin kenar boyası) */
++html.vip-evora.ui-mix {
++  --plate: linear-gradient(180deg, transparent 0 calc(100% - 5px), #3a62c0 calc(100% - 5px) calc(100% - 2px), #1c3478 calc(100% - 2px) calc(100% - 1px), transparent calc(100% - 1px)),
++    radial-gradient(60% 120% at 20% 0%, rgba(255,255,255,.5), transparent 70%), linear-gradient(180deg, #f7f4ec 0%, #e8e2d6 55%, #cfc7b6 100%);
++  --plate-sh: inset 0 0 0 3px rgba(255,255,255,.35), inset 0 0 0 4px rgba(42,76,154,.55), 0 0 0 2px rgba(10,8,6,.6), 0 6px 16px rgba(0,0,0,.55);
++}
++html.vip-evora.ui-mix:not(.rails) #hud .box { border-left-color: rgba(42,76,154,.35); box-shadow: inset 1px 0 0 rgba(255,255,255,.55); }
++html.vip-evora.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
++html.vip-evora.ui-mix #hud .lbl, html.vip-evora.ui-mix #hud .sub { color: #4a5c8c; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
++html.vip-evora.ui-mix #hud b, html.vip-evora.ui-mix #hud .box b { color: #1c2f66; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
++html.vip-evora.ui-mix #hold, html.vip-evora.ui-mix #next, html.vip-evora.ui-mix #next2, html.vip-evora.ui-mix #next3,
++html.vip-evora.ui-mix #holdBox.empty canvas {
++  border-color: rgba(42,76,154,.55); background: radial-gradient(120% 120% at 50% 35%, #322c25 0%, #12100c 100%);
++  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(84,124,214,.18), 0 1px 0 rgba(255,255,255,.55);
++}
++/* oyun düğmeleri: badana sikke, koyu kobalt simge, kobalt iç halka; döndür altın kalır */
++html.vip-evora.ui-mix #pad button:not(.rot), html.vip-evora.ui-mix #hud button {
++  color: #1c2f66; background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.9), transparent 35%), radial-gradient(circle at 50% 30%, #f7f4ec 0%, #dcd5c6 55%, #a89e8a 100%);
++  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -4px 7px rgba(60,48,30,.32), 0 0 0 2px rgba(42,76,154,.75), 0 0 0 4px rgba(10,8,6,.62), 0 5px 12px rgba(0,0,0,.55);
++}
++html.vip-evora.ui-mix #pad button:not(.rot)::before { border-color: rgba(42,76,154,.5); }
++html.vip-evora.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #e6e0d2 0%, #c6bead 55%, #8e846f 100%); }
++html.vip-evora.ui-mix #pad button.rot { color: #1c2f66; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(10,8,6,.55), 0 0 0 4px rgba(84,124,214,.6), 0 6px 14px rgba(0,0,0,.55); }
++html.vip-evora.ui-mix #menu .mm-ust .mm-gear { color: #1c2f66; border-color: rgba(42,76,154,.55);
++  background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.9), transparent 35%), radial-gradient(circle at 50% 30%, #f7f4ec 0%, #dcd5c6 55%, #a89e8a 100%);
++  box-shadow: inset 0 2px 0 rgba(255,255,255,.75), inset 0 -3px 6px rgba(60,48,30,.3), 0 0 0 1px rgba(42,76,154,.6); }
++html.vip-evora.ui-mix #menu .mm-ust .mm-den, html.vip-evora.ui-mix #menu .mm-ust .mm-stat b, html.vip-evora.ui-mix #menu .mm-plate { color: #1c2f66; text-shadow: 0 1px 0 rgba(255,255,255,.6); }
++html.vip-evora.ui-mix #menu .mm-ust .mm-lb { color: #4a5c8c; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
++html.vip-evora.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(42,76,154,.55), transparent); }
+ /* v195: açık pencerenin arkasındaki görünmez perde (main.js): arkadaki düğmeler basılmaz, dışarı dokunmak pencereyi kapatır */
+ #perde { position: fixed; inset: 0; z-index: 5; background: transparent; touch-action: none; }
+ #perde[hidden] { display: none; }
+diff --git a/sw.js b/sw.js
+index ada98a1..9c96b07 100644
+--- a/sw.js
++++ b/sw.js
+@@ -2,7 +2,7 @@
+ // v103: görsel, ses ve yazı tipi önbellek-önce: her açılışta 1–2 MB'ı ağda yeniden doğrulamak telefonda 30–50 sn sürüyordu
+ // (Deneme raporu: Forum 7,5 sn, Rostra 18 sn). Bunlar her sürümde (CACHE adı değişince) baştan ve taze indirilir;
+ // bu yüzden bir görsel değişince sürüm artırılmalı (zaten kural).
+-const CACHE = 'lexstack-v232';
++const CACHE = 'lexstack-v233';
+ const CORE = ['./', 'index.html', 'style.css', 'manifest.webmanifest', 'privacy.html', 'privacy-en.html', 'privacy-es.html', 'privacy-pt.html',
+   'js/main.js', 'js/board.js', 'js/pieces.js', 'js/mermer-oy.js', 'js/mermer-is.js', 'js/render.js', 'js/input.js', 'js/theme.js',
+   'js/music.js', 'js/sfx.js', 'js/maskot.js', 'js/menuyigin.js', 'js/menucanli.js', 'js/menusoz.js', 'js/acilis.js', 'js/menupisir.js', 'js/skor.js', 'js/rehber.js', 'js/fx.js', 'js/roma.js', 'js/sahne.js', 'js/demo.js', 'js/deneme.js', 'js/i18n.js', 'js/gunluk.js', 'js/liberti.js', 'js/denarius.js', 'js/liberti-veri.js', 'js/album.js', 'js/magaza.js', 'js/langsw.js', 'js/olcum.js', 'js/otobot.js', 'img/menu-tapinak.webp', 'img/menu-tapinak-kis.webp', 'img/menu-tapinak-gece.webp', 'img/menu-tapinak-kis-gece.webp', 'img/menu-tapinak-uzak.webp', 'img/menu-tapinak-kis-uzak.webp', 'img/menu-tapinak-gece-uzak.webp', 'img/menu-tapinak-kis-gece-uzak.webp', 'img/sahne/1-forum.webp', 'img/sahne/2-bazilika.webp', 'img/sahne/3-rostra.webp', 'img/sahne/4-tabularium.webp', 'img/sahne/5-curia.webp', 'img/sahne/6-capitolium.webp', 'img/sahne/7-palatium.webp', 'img/sahne/8-pantheon.webp', 'img/sahne/t1.webp', 'img/sahne/t2.webp', 'img/sahne/t3.webp', 'img/sahne/t4.webp', 'img/sahne/t5.webp', 'img/sahne/t6.webp', 'img/sahne/t7.webp', 'img/sahne/t8.webp', 'img/sahne/10-saturn.webp', 'img/sahne/10-saturn-gece.webp', 'img/sahne/t10.webp', 'img/sahne/11-concilium.webp', 'img/sahne/t11.webp', 'img/sahne/9-atrium.webp', 'js/00-android.js', 'js/haptic.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'img/logo-lexstack.svg', 'img/logo-tas.svg', 'img/logo-a.svg'];

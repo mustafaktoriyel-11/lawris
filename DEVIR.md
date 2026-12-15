@@ -2,17 +2,14 @@
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v221 + APK v221** (14 Ara ~15:30). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 15 Ara 01:40 — DURUM ÖZETİ (BURADAN BAŞLA) — 03:25 güncel: v232 APK'da efektler tek tek; kullanıcı 15 Ara gündüz ölçecek
-- **J8 performans sorunu çözüldü.** Asıl sebep: oyunda görünmeyen aslanın (`#mf-aslan` sembolü ve `<use>` kopyaları) CSS animasyonları her karede sayfanın kök katmanını (üst çubuk dahil) yeniden boyatıyordu. Düzeltmeler v226 (html.aslan-dur), **v228 (sembol içi `.ls-lion.dur` → kopyalara geçer; Düşük grafikte tomar makarasız; `#bonus` katmanı)**, v227 (#hud kendi katmanında).
-- **J8 v230 raporu (01:29, normal otomatik oyun):** `çizim 60` (30'a düşmedi), ort. **58 fps, p5 59**, 50 ms+ 75, 100 ms+ 14 / 7:39 = **1,8/dk** (2'si oyun başı `toz`/`ucus` ~470). Kalan: sil2 mekân x4 (467), sil1 x3, sil1 mekân x3, kilit x1, olaysız x1. Başlangıç (v210): 8,4/dk, 30 kare, ~42 fps.
-- Kullanıcı yorgun ama istekli ("devam edelim"); bu gece J8'i baştan sona çözdük. Ona her zaman önce nasıl olduğunu sor.
-- **Sıradaki (kullanıcı "devam edelim" dedi, sırayla, her biri J8'de A/B ölçülerek):**
-  1. Silmede sarsıntı + ışık süpürmesi (v208'de 2 GB'de kapatıldı) — `grep -n v208 js/*.js`; aynı oyunda 45 sn'de bir açık/kapalı test kipi (`__lsKareTest`/`__lsHudTest` örneği, `main.js` frame + `deneme.js` `kt` sayımı).
-  2. Mekân geçiş efekti (v201'de 2 GB'de kapatıldı).
-  3. Tomar makarası Düşük grafikte (v228'de kapatıldı).
-  4. Oyun başı tek seferlik `ucus`/`toz` (~470–630 ms): hazırlık perdesi arkasına almak.
-- **Yayın hazırlığı (bekliyor):** mağaza sayfası 4 dil; Tetris benzerliği için Ankara Ü. Fikri ve Sınai Haklar Araştırma ve Uygulama Merkezi / ticaret hukuku hocasına e-posta (taslak önerildi); ön kayıt; reklam/ödeme bağlantısı yok (gizlilik sayfaları "reklam yok" diyor). Ankara Hukuk göndermeli "Ancyra" teması fikri: logo yok (kullanıcı kararı), 1925 / Birinci Meclis / Cebeci binası siluet göndermesi.
-- Çalışma biçimi: uzun soru listesi verme, telefonda yalnız otomatik oyun iste, her gönderim için kullanıcıdan açık "gönder/derle" onayı al (oto mod sınıflandırıcısı istiyor).
+## 15 Ara 10:45 — DURUM ÖZETİ (BURADAN BAŞLA)
+- **Şu anki iş: temaları karakterle yeniden ele almak.** Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum." Rehber: **tema karakter dosyası** https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e (her tema: kimlik, hukuk bağı, doku, gündüz saati, gece ışık kaynağı, şimdiki durum, öneri; ayrışma haritası tablosu; görsel tarifi kuralları). Önce onu oku.
+- **Bitti: Efes (v233, web).** Ayrıntı aşağıda v233 kaydında. Kullanıcı telefonda henüz görmedi; ilk iş ona nasıl bulduğunu sor.
+- **Sıradaki temalar (kullanıcı sırayı değiştirebilir):** Constantinopolis (en büyük tutarsızlık: Osmanlı çinisi → Bizans kitap açılımı mermer, almaşık duvar, porfir; gece içeriden kandil/altın mozaik), Segovia (çerçeve = su kemeri + akan su, gece aysız projektör), Atlantis (yasa sütunu, orikalkum), Petra (küçük: deri çanta arayüz), sonra yeni temalar **Évora** (`taslak/evora/`, karakter dosyasına göre: tapınağın kendisi çerçeve, su aynası gecesi, cante alentejano koro dokusu) ve **Stonehenge** (`taslak/stonehenge/`, trilit çerçeve, tebeşir+çakmaktaşı arayüz, yankılı müzik, gece: ay kadraj dışında, kırağı).
+- **Görsel tarifi kuralları (kullanıcının uyarıları):** şablon yok, Samanyolu yok, ayı çerçeveye koyma, meşale/sis kalıbı yok; yerin 3–4 somut ayrıntısıyla başla; gece tarifinde önce "yalnız ışık değişikliği, nesne ekleme/silme/taşıma yok", kürsü ve heykelleri tek tek say; Gemini'nin bozduğu öğeden (ör. leylek) hiç söz etme; küçük düzeltmeleri (leylek yuvası silme gibi) yeniden ürettirme, kendin yap (OpenCV). Referans görsel: `img/menu-tapinak.webp` (klasik), yüz taşıma `araclar/menu-bas-tasi.py`.
+- **J8 (bekliyor):** v232 APK'da efekt testi tek tek (kapalı → ışık → geçiş → tomar, 45 sn); kullanıcı Orta grafikte ölçüp rapor yapıştıracak. Karar kuralı ve önceki sonuçlar v232 kaydında. Orta grafik J8'de kalır (Yüksek ölçüldü: 38 fps).
+- **Yol haritası:** temalar → rötuş → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
+- Çalışma biçimi: uzun soru listesi verme, telefonda yalnız otomatik oyun iste, her gönderim/derleme için kullanıcıdan açık "gönder/derle" onayı al. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
 
 ## v233 (15 Ara ~10:50) — Efes karakter yenilemesi (tema karakter dosyası: https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e)
 - Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum", bütün temalar tek tek yeniden ele alınacak; sıra Efes ile başladı. Her temaya: yerin kendine özgü dokusu + gerçek hukuk bağı + başka temayla çakışmayan gündüz saati ve gece ışık kaynağı. Gece şablonu (Samanyolu, çerçevede ay, iki meşale, sis) YASAK.

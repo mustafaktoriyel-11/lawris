@@ -1,0 +1,3 @@
+# Taslaklar (oyuna bağlı değil, yayına girmez)
+- `evora/`: 15 Ara gecesi yapılan Évora taslağı. `evora-yerel.patch` = o günkü kod (taş Estremoz mermeri, Manuelin çerçeve, badana+kobalt arayüz, fado müziği, mağaza/çeviri kayıtları); `menu-evr*.webp` = yüzü taşınmış menü görselleri. Karakter dosyasına göre çerçeve, müzik ve gece görseli yeniden yapılacak (gece görselinde Samanyolu var, kullanma). Yama v232 üstüne yazıldı; `git apply --3way` ile denenir, çakışırsa elle.
+- `stonehenge/`: kırağılı gündüz görselleri (ikinci tarif). `gunduz-kiragi-onerilen.jpg` seçildi (ortadaki büyük trilit), gece görseli henüz yok.
