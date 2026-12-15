@@ -90,7 +90,7 @@ const VIP_TEMA = {
     damar: { koyu: '150,70,80', acik: '255,246,242', k: 1.5 },   // pembe mermer damarları (veins)
     ring: ['rgba(48,18,16,0.9)', '#E8C25A'],
     plain: ['#F3E4DF', '#DDBFB9'],
-    // çerçeve: sıcak krem mermer, İon başlık, meander friz (turkuaz); 8+ kademede zemin Ege turkuazı, desen altın
+    // çerçeve: sıcak krem mermer, İon başlık; v233: frizde oyma gümrük yazıtı, gövdede erdem nişleri, stilobatta meander; 8+ kademede zemin Ege turkuazı, desen altın
     frame: { desen: 'meander', base: '#E9DCC6', L0: '#FFFBF2', D0: '#4A2E22', mBase: '#1E6F73', mL0: '#B6E2DE', mD0: '#082A2E',
       motif: '#2A8A8E', mMotif: '#D9B04A', dot: '#B65A2E', shade: '60,34,26' },
     // v162: kilitli taşta sembol tonu (kullanıcı: "blokların sabitlendiğindeki tonu"): klasiğin altın oyma tonu pembe mermerde

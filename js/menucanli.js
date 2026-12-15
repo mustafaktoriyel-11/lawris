@@ -116,8 +116,9 @@ const VIPM = (() => { try { return window.__lsVip || ''; } catch (_) { return ''
 const GECE = {
   constantinopolis: { ay: { u: 0.188, v: 0.291, r: 0.043 }, mangal: 'cpl',
     deniz: [[50, 1060], [150, 1052], [185, 1041], [242, 1032], [242, 1090], [150, 1094], [50, 1096]] },
-  // v157 Efes: ay solda denizin üstünde alçakta (yakamozlu), Celsus kapısının önünde iki alçak meşale
-  ephesus: { ay: { u: 0.1321, v: 0.2834, r: 0.033 }, mangal: 'efs', deniz: null },
+  // v233 Efes (karakter dosyası): ay, Samanyolu ve meşale yok. Liman Caddesi'nin antik sokak aydınlatmasından esinle Celsus basamaklarında ve
+  // kürsünün arkasındaki mermerde iki sıra küçük kil kandil (görselde boyalı); kod her kandilin üstünde ışık lekesini titretir (Petra'nın kese mumu düzeneği)
+  ephesus: { ay: null, mangal: null, deniz: null, mum: [[1110,1624,16],[319,1625,16],[580,1625,16],[532,1626,16],[915,1626,16],[860,1633,17],[499,1649,18],[931,1660,19],[308,1676,21],[1118,1680,21],[1034,1746,27],[404,1747,27],[1076,1762,29],[363,1765,29],[311,1786,31],[1122,1790,31],[1183,1814,33],[249,1815,33],[63,1891,40],[1373,1892,40]] },
   // v167 Atlantis: su altı; ay/yıldız yok. Kabuk kapısının iki yanında mavi alevli kandil; boyalı denizanaları (1438x2576 merkez) nabız gibi parlar
   atlantis: { ay: null, mangal: 'atl', deniz: null, denizanasi: [[236.8, 1218], [1251.8, 1131.5], [1188.2, 1208]] },
   // v178 Petra: Petra by Night (v181: Manastır, mumlar merdiven kenarlarında ve meydanda). Ay ve meşale yok; yerdeki kese mumlarının ışığı görsele işlendi (menu-ptr-gece.webp),

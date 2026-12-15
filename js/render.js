@@ -884,6 +884,42 @@ export class Renderer {
     const KARO = !!F && F.desen === 'karo';   // çerçeve deseni temadan (F.desen); yeni malzeme = yeni desen dalı
     const MEANDER = !!F && F.desen === 'meander';   // v158 Ephesus: İon başlık + meander (Grek anahtarı) friz
     // meander şeridi: üst/alt sınır çizgisi + her birimde içe kıvrılan kanca; oyma görünümü için önce açık (ışık) sonra koyu çizgi
+    // v233 Efes (karakter dosyası): frizde Asya gümrük kanunu yazıtını (Monumentum Ephesenum, Efes, MS 62) andıran oyma Yunanca satır;
+    // sütun gövdelerinde Celsus cephesindeki gibi nişler ve içlerinde dört erdemin (Sophia, Arete, Ennoia, Episteme) heykel silueti
+    const yazit = (x0, x1, y, h) => {
+      const fs = Math.max(6, Math.round(h * 0.78)), satir = 'ΝΟΜΟΣ ΤΕΛΩΝΙΟΥ ΑΣΙΑΣ · ';
+      c.save(); c.beginPath(); c.rect(x0, y, x1 - x0, h); c.clip();
+      c.font = fs + 'px Georgia, serif'; c.textBaseline = 'middle'; c.textAlign = 'left';
+      const w = c.measureText(satir).width, yy = y + h * 0.54;
+      for (let x = x0 - w * 0.37; x < x1; x += w) {
+        c.fillStyle = 'rgba(255,252,240,0.55)'; c.fillText(satir, x + px * 0.6, yy + px * 0.6);   // oymanın alt kenarına vuran ışık
+        c.fillStyle = 'rgba(' + F.shade + ',0.85)'; c.fillText(satir, x, yy);                     // oyuk
+      }
+      c.restore();
+    };
+    const nis = (cx, cy, w, h, k) => {   // yuvarlak kemerli niş + içinde ayakta, uzun giysili erdem heykeli
+      const l = cx - w / 2, t = cy - h / 2;
+      c.fillStyle = 'rgba(' + F.shade + ',0.55)';
+      c.beginPath(); c.moveTo(l, t + h); c.lineTo(l, t + w / 2); c.arc(cx, t + w / 2, w / 2, Math.PI, 0); c.lineTo(l + w, t + h); c.closePath(); c.fill();
+      c.fillStyle = vgrad(t, t + h, [[0, 'rgba(' + F.shade + ',0.35)'], [1, 'rgba(' + F.shade + ',0.1)']]);
+      c.beginPath(); c.moveTo(l + px, t + h); c.lineTo(l + px, t + w / 2); c.arc(cx, t + w / 2, w / 2 - px, Math.PI, 0); c.lineTo(l + w - px, t + h); c.closePath(); c.fill();
+      // heykel: küçük baş, omuzlar, belde hafif daralan ve ayakta genişleyen uzun giysi; bir yanı himation örtüsüyle gölgeli; erdeme göre duruş (ağırlık bir bacakta)
+      const by = t + h - h * 0.08, top0 = t + h * 0.14, fh = by - top0, hr = w * 0.12, sx = [0.03, -0.03, 0.02, -0.02][k % 4] * w, yon = k % 2 ? -1 : 1;
+      const X = (u) => cx + sx * (1 - (u + 1) / 2) + u * w, Y = (v) => top0 + v * fh;
+      c.fillStyle = gl(0.55);
+      c.beginPath(); c.arc(cx + sx, top0 + hr, hr, 0, Math.PI * 2); c.fill();                                    // baş
+      c.beginPath();
+      const nv = (2 * hr * 0.92) / fh;                                                                              // boyun başın hemen altında
+      c.moveTo(X(-0.06), Y(nv)); c.lineTo(X(0.06), Y(nv));
+      c.quadraticCurveTo(X(0.26), Y(nv + 0.02), X(0.28), Y(nv + 0.1));                                              // sağ omuz
+      c.lineTo(X(0.21), Y(0.56)); c.lineTo(X(0.3), Y(1));                                                          // bel, etek
+      c.lineTo(X(-0.3), Y(1)); c.lineTo(X(-0.21), Y(0.56));
+      c.lineTo(X(-0.28), Y(nv + 0.1)); c.quadraticCurveTo(X(-0.26), Y(nv + 0.02), X(-0.06), Y(nv)); c.closePath(); c.fill();
+      c.fillStyle = 'rgba(' + F.shade + ',0.28)';                                                                   // himation: omuzdan karşı kalçaya inen örtü gölgesi
+      c.beginPath(); c.moveTo(X(0.28 * yon), Y(0.32)); c.lineTo(X(-0.21 * yon), Y(0.62)); c.lineTo(X(-0.25 * yon), Y(0.8)); c.lineTo(X(0.25 * yon), Y(0.46)); c.closePath(); c.fill();
+      c.fillRect(X(0.04 * yon), Y(0.62), Math.max(1, px * 0.7), fh * 0.36);                                       // dikey kıvrım
+      c.fillStyle = gk(0.2); c.fillRect(cx - w * 0.26, by, w * 0.52, h * 0.06);                             // kaide
+    };
     const meander = (x0, x1, y, h) => {
       const u = h * 0.25, lw = Math.max(1, h * 0.11), uw = u * 4.4;
       const yol = (ox, oy) => {
@@ -1059,7 +1095,7 @@ export class Renderer {
     if (KARO) { // arşitravda küçük kobalt-firuze dörtgen dizisi
       const yy = fy + fh * 0.5, r = fh * 0.28, st = r * 3.2;
       for (let x = st / 2, i = 0; x < W; x += st, i++) { c.fillStyle = i % 2 ? F.dot : mot; c.beginPath(); c.moveTo(x, yy - r); c.lineTo(x + r, yy); c.lineTo(x, yy + r); c.lineTo(x - r, yy); c.closePath(); c.fill(); }
-    } else if (MEANDER) meander(0, W, fy + fh * 0.16, fh * 0.68);
+    } else if (MEANDER) yazit(0, W, fy + fh * 0.12, fh * 0.76);
     else if (MERCAN) dalga(0, W, fy + fh * 0.14, fh * 0.7);
     else if (NEBATI) basamak(0, W, fy + fh * 0.08, fh * 0.8);
     else if (MUDEJAR) geceme(0, W, fy + fh * 0.06, fh * 0.88);
@@ -1127,6 +1163,10 @@ export class Renderer {
         c.fillStyle = 'rgba(45,30,15,' + (0.32 * edge + 0.1).toFixed(3) + ')'; c.fillRect(x - fw / 2, sy0 + 0.06 * s, fw * 0.6, sy1 - sy0 - 0.12 * s);
         c.fillStyle = 'rgba(255,250,235,' + (0.35 * edge).toFixed(3) + ')'; c.fillRect(x + fw * 0.1, sy0 + 0.06 * s, Math.max(1, fw * 0.4), sy1 - sy0 - 0.12 * s);
         if (g > 0) { c.fillStyle = 'rgba(226,186,84,' + (0.55 * g * edge).toFixed(3) + ')'; c.fillRect(x - fw * 0.2, sy0 + 0.06 * s, Math.max(1, fw * 0.3), sy1 - sy0 - 0.12 * s); }
+      }
+      if (MEANDER) { // Celsus nişleri: gövde boyunca eşit aralıklı, en çok dört (dört erdem)
+        const nw = (R - L) * 0.62, nh = nw * 2.1, nn = Math.max(1, Math.min(4, Math.floor((sy1 - sy0) / (nh * 1.9))));
+        for (let k = 0; k < nn; k++) nis((L + R) / 2, sy0 + (sy1 - sy0) * (k + 0.5) / nn, nw, nh, k + (cx === 0 ? 0 : 2));
       }
       if (MERCAN) { // sütunun dibinden yukarı tırmanan mercan dalları (iki öbek: dipte büyük, ortada küçük), hafif gölgeli
         const ko = (L + R) / 2, kal = Math.max(1.4, s * 0.09);

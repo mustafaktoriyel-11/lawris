@@ -14,6 +14,15 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Yayın hazırlığı (bekliyor):** mağaza sayfası 4 dil; Tetris benzerliği için Ankara Ü. Fikri ve Sınai Haklar Araştırma ve Uygulama Merkezi / ticaret hukuku hocasına e-posta (taslak önerildi); ön kayıt; reklam/ödeme bağlantısı yok (gizlilik sayfaları "reklam yok" diyor). Ankara Hukuk göndermeli "Ancyra" teması fikri: logo yok (kullanıcı kararı), 1925 / Birinci Meclis / Cebeci binası siluet göndermesi.
 - Çalışma biçimi: uzun soru listesi verme, telefonda yalnız otomatik oyun iste, her gönderim için kullanıcıdan açık "gönder/derle" onayı al (oto mod sınıflandırıcısı istiyor).
 
+## v233 (15 Ara ~10:50) — Efes karakter yenilemesi (tema karakter dosyası: https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e)
+- Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum", bütün temalar tek tek yeniden ele alınacak; sıra Efes ile başladı. Her temaya: yerin kendine özgü dokusu + gerçek hukuk bağı + başka temayla çakışmayan gündüz saati ve gece ışık kaynağı. Gece şablonu (Samanyolu, çerçevede ay, iki meşale, sis) YASAK.
+- Menü görseli: Celsus Kütüphanesi, yaz öğlesi, dört erdem heykeli nişlerde, Mazaeus-Mithridates kapısı, parlamış mermer. Gemini'nin koyduğu leylek yuvası elle silindi (kullanıcı: leylek görselde değil, kodla gökten geçsin; GUNDUZ.ephesus leylek uçuşu duruyor). Gece: ay/Samanyolu/meşale yok; Liman Caddesi'nin antik sokak aydınlatmasından (yazıta göre 50 lamba) esinle Celsus basamaklarında ve kürsü arkasında iki sıra kil kandil (görselde). GECE.ephesus = mum düzeneği (20 kandil, Petra'nınki gibi titrer).
+- Gemini dersleri: gece tarifinde "yalnız ışık değişikliği, hiçbir nesne ekleme/silme/taşıma" baştan söylenmeli; kürsü ve heykeller tek tek sayılmalı; lamba "direk üstünde" denince yeni yükselti çiziyor, "doğrudan basamakta/zeminde" denmeli; leylekten söz edilmemeli.
+- Yüz taşıma (araclar/menu-bas-tasi.py mantığı): Efes'te arka plan karışık (kapı taşları), Gemini başı kısa saçlı ve klasik başın içinde kaldığı için rötuş (sil) kapatıldı; yoksa başın çevresinde açık hale çıkıyordu.
+- Çerçeve: frizde meander yerine oyma Yunanca yazıt satırı ("ΝΟΜΟΣ ΤΕΛΩΝΙΟΥ ΑΣΙΑΣ", Asya gümrük kanunu, Monumentum Ephesenum, Efes, MS 62); sütun gövdelerinde Celsus nişleri ve içinde himationlu erdem heykeli silueti (en çok dört); stilobatta meander kaldı.
+- Yapılmadı: taşa "ayak izleriyle parlamış" ışıltı, menüde ağır zeybek denemesi.
+- Évora taslağı (15 Ara gecesi) depoya girmedi; o oturumun çalışma alanında yama olarak duruyor, Évora sırası gelince karakter dosyasına göre yeniden yapılacak.
+
 ## v232 (15 Ara ~03:25, APK) — efektler tek tek + J8 v231 sonuçları + yol haritası
 - **J8 v231 efekt testi (Orta, 03:04, 9:15, Concilium 9):** 100 ms+ kapalı 0,6/dk, açık 0,9/dk (oyun başı `ucus` x2 hariç) → büyük takılma getirmiyor. **50 ms+ kapalı 46, açık 281 (×6)**, p5 30 fps. Kapalı kip J8'in en iyi hali. 02:29 oyunu da aynı (50 ms+ 28 → 82).
 - **Yüksek grafik (02:52):** 38 fps, p5 20, 50 ms+ 1635 → **Orta J8'de kalır (kullanıcı kararı: "Ortayı kaldırmamalıyız").** Kullanıcı Yüksek'te elle oynayınca "nadiren takılıyor" dedi ama ölçüm Orta'yı doğruladı.
