@@ -1,8 +1,8 @@
-# Lex Stack — Devir notu (15 Aralık 2026, 20:20)
+# Lex Stack — Devir notu (15 Aralık 2026, 20:30)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v239, APK v234** (15 Ara ~20:25; v235–v239 henüz APK'da yok: ölçüm düğmeleri kapalı, martı, Gündüz/Gece düğmesi, Efes pencereleri). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v239 + APK v239** (15 Ara ~20:23). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 15 Ara 20:20 — DURUM ÖZETİ (BURADAN BAŞLA)
+## 15 Ara 20:30 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
   1. **Yalnız söyleneni değiştir.** "Pencerelere küçük dokunuş" = yalnız pencere, yalnız küçük. Üst şerit, düğme, zemin rengi, yazı rengi söylenmediyse ELLENMEZ. ("Altını üstüne getiriyorsun her şeyin.")
   2. **Fotokopi yapma.** Bir temada tutan çözüm başka temaya taşınmaz (Constantinopolis'in mozaik kenarı → Efes'e yazılı kenar + doku + çivi yapmak gibi). "Kenara, zemine, köşeye ne koyayım?" diye sorma; "burada olup başka hiçbir yerde olmayan ne var, bu pencerede nasıl görünür?" diye sor. Her temada tekrar eden ortak öğe (çift altın şerit, köşebent) fotokopi hissinin kaynağıdır.
@@ -27,6 +27,8 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - Kaynak: "νόμος τέλους Ἀσίας" yazıtın Yunancasında doğrulandı (PHI 247711); giriş/çıkış ve kara/deniz kısmı İngilizce çeviriye göre yazıldı (attalus.org, satır 7), Yunancası harfi harfine kontrol edilmedi. Oyun çerçevesinin frizindeki "ΤΕΛΩΝΙΟΥ" da v239'da özgün "ΤΕΛΟΥΣ" yapıldı.
 - **Denenip bırakılanlar (yeniden önerme):** dört kenarda tekrar eden yazı + çekiç izli bronz + çiviler; krem mermer + kırmızı yazı; krem + yeşil yazı; üst şeritle aynı yeşil; başlık altında altın arı; yalnız şeridi silmek; sırayla yanan kandiller (yalnız konuşuldu).
 - Araçlar: `araclar/olcum/pencereler.py <tema>` bütün pencereleri çeker.
+
+- **Açık küçük iş (soruldu, cevap gelmedi):** Efes çerçevesinin frizindeki Yunanca yazının alt yarısını altındaki altın çizgi kapatıyor (`render.js` `yazit`); kullanıcı isterse biraz yukarı alınır.
 
 ## Segovia başlangıç planı (15 Ara 19:40; tarif henüz kullanıcıya VERİLMEDİ)
 - Kaynak: karakter dosyasındaki Segovia bölümü. Kimlik: suyun hukukla paylaşıldığı yer (Tabula Contrebiensis, MÖ 87; Lex rivi Hiberiensis).
