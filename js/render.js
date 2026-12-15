@@ -1182,16 +1182,55 @@ export class Renderer {
         c.restore();
       }
       const n = BIZANS || NEBATI || MUDEJAR ? 0 : 5;
+      const fl = MEANDER ? sy1 - 0.07 * s - 1.4 * s - 0.1 * s - (sy0 + 0.06 * s) : sy1 - sy0 - 0.12 * s;   // MEANDER: oluklar oymalı kasnağın üstünde biter
       for (let i = 0; i < n; i++) {
         const u = (i + 0.5) / n, x = L + u * (R - L), edge = Math.sin(u * Math.PI);
         const fw = Math.max(1, s * 0.055 * edge);
-        c.fillStyle = 'rgba(45,30,15,' + (0.32 * edge + 0.1).toFixed(3) + ')'; c.fillRect(x - fw / 2, sy0 + 0.06 * s, fw * 0.6, sy1 - sy0 - 0.12 * s);
-        c.fillStyle = 'rgba(255,250,235,' + (0.35 * edge).toFixed(3) + ')'; c.fillRect(x + fw * 0.1, sy0 + 0.06 * s, Math.max(1, fw * 0.4), sy1 - sy0 - 0.12 * s);
-        if (g > 0) { c.fillStyle = 'rgba(226,186,84,' + (0.55 * g * edge).toFixed(3) + ')'; c.fillRect(x - fw * 0.2, sy0 + 0.06 * s, Math.max(1, fw * 0.3), sy1 - sy0 - 0.12 * s); }
+        c.fillStyle = 'rgba(45,30,15,' + (0.32 * edge + 0.1).toFixed(3) + ')'; c.fillRect(x - fw / 2, sy0 + 0.06 * s, fw * 0.6, fl);
+        c.fillStyle = 'rgba(255,250,235,' + (0.35 * edge).toFixed(3) + ')'; c.fillRect(x + fw * 0.1, sy0 + 0.06 * s, Math.max(1, fw * 0.4), fl);
+        if (g > 0) { c.fillStyle = 'rgba(226,186,84,' + (0.55 * g * edge).toFixed(3) + ')'; c.fillRect(x - fw * 0.2, sy0 + 0.06 * s, Math.max(1, fw * 0.3), fl); }
       }
-      if (MEANDER) { // Celsus nişleri: gövde boyunca eşit aralıklı, en çok dört (dört erdem)
-        const nw = (R - L) * 0.62, nh = nw * 2.1, nn = Math.max(1, Math.min(4, Math.floor((sy1 - sy0) / (nh * 1.9))));
-        for (let k = 0; k < nn; k++) nis((L + R) / 2, sy0 + (sy1 - sy0) * (k + 0.5) / nn, nw, nh, k + (cx === 0 ? 0 : 2));
+      if (MEANDER) { // Columna caelata: Artemision'un oymalı alt kasnağı, 3 örtülü figür alçak kabartma
+        const bB = sy1 - 0.07 * s, bT = bB - 1.4 * s, bw = R - L, mx = (L + R) / 2;
+        c.save(); c.beginPath(); c.rect(L, bT, bw, bB - bT); c.clip();
+        c.fillStyle = hgrad(L, R, [[0, dk(0.3)], [0.25, lt(0.1)], [0.5, base], [1, dk(0.35)]]); c.fillRect(L, bT, bw, bB - bT);   // düz kasnak zemini (oluksuz)
+        c.fillStyle = 'rgba(' + F.shade + ',0.16)'; c.fillRect(L, bT, bw, bB - bT);   // zemin biraz çukur
+        const fw = bw / 3, fh = (bB - bT) * 0.82, fb = bB - (bB - bT) * 0.07;
+        for (let k = 0; k < 3; k++) {
+          const fx = L + fw * (k + 0.5), hw = fw * 0.42, hr = fh * 0.075, hy = fb - fh + hr, sh = hy + hr * 1.7, wy = fb - fh * 0.45;
+          const siluet = (ox, oy) => {
+            c.beginPath();
+            c.arc(fx + ox, hy + oy, hr, 0, 6.283); c.moveTo(fx + ox - hr * 0.4, hy + hr * 0.8 + oy);
+            c.lineTo(fx + ox - hw * 0.62, sh + oy); c.quadraticCurveTo(fx + ox - hw * 0.95, wy + oy, fx + ox - hw, fb + oy);
+            c.lineTo(fx + ox + hw, fb + oy); c.quadraticCurveTo(fx + ox + hw * 0.95, wy + oy, fx + ox + hw * 0.62, sh + oy);
+            c.lineTo(fx + ox + hr * 0.4, hy + hr * 0.8 + oy); c.closePath();
+          };
+          c.fillStyle = 'rgba(' + F.shade + ',0.42)'; siluet(px * 1.4, px * 1.2); c.fill();   // sağ-alt gölge: figür zeminden yükselir
+          c.fillStyle = hgrad(fx - hw, fx + hw, [[0, lt(0.3)], [0.5, lt(0.12)], [1, base]]); siluet(0, 0); c.fill();
+          c.strokeStyle = lt(0.6); c.lineWidth = px; c.beginPath(); c.moveTo(fx - hw * 0.62, sh); c.quadraticCurveTo(fx - hw * 0.95, wy, fx - hw, fb); c.stroke();   // sol kenar ışığı
+          // himation: omuzdan çapraz bir kıvrım, kolu göğüste tutan örtü
+          const ks = k % 2 ? -1 : 1;
+          c.fillStyle = 'rgba(' + F.shade + ',0.26)';
+          c.beginPath(); c.moveTo(fx - ks * hw * 0.7, sh + fh * 0.02); c.quadraticCurveTo(fx + ks * hw * 0.2, sh + fh * 0.12, fx + ks * hw * 0.85, wy - fh * 0.04);
+          c.lineTo(fx + ks * hw * 0.7, wy + fh * 0.07); c.quadraticCurveTo(fx, sh + fh * 0.2, fx - ks * hw * 0.8, sh + fh * 0.1); c.closePath(); c.fill();
+          c.strokeStyle = 'rgba(' + F.shade + ',0.55)'; c.lineWidth = px; c.beginPath(); c.moveTo(fx - ks * hw * 0.7, sh + fh * 0.1); c.quadraticCurveTo(fx, sh + fh * 0.2, fx + ks * hw * 0.7, wy + fh * 0.07); c.stroke();
+          for (let j = -1; j <= 1; j++) {   // etek kıvrımları
+            const gx = fx + j * hw * 0.5;
+            c.strokeStyle = 'rgba(' + F.shade + ',0.32)'; c.lineWidth = px; c.beginPath(); c.moveTo(gx * 0.9 + fx * 0.1, wy + fh * 0.1); c.quadraticCurveTo(gx + hw * 0.05, fb - fh * 0.2, gx * 1.04 - fx * 0.04, fb - px); c.stroke();
+            c.strokeStyle = lt(0.5); c.beginPath(); c.moveTo(gx * 0.9 + fx * 0.1 + px * 1.2, wy + fh * 0.1); c.quadraticCurveTo(gx + hw * 0.05 + px * 1.2, fb - fh * 0.2, gx * 1.04 - fx * 0.04 + px * 1.2, fb - px); c.stroke();
+          }
+          c.fillStyle = 'rgba(' + F.shade + ',0.22)'; c.beginPath(); c.arc(fx + hr * 0.45, hy + hr * 0.15, hr * 0.62, -1.2, 2.2); c.fill();   // baş gölgesi
+        }
+        // silindir gölgesi: oymalı kasnak yuvarlak okunur
+        c.fillStyle = hgrad(L, R, [[0, 'rgba(' + F.shade + ',0.5)'], [0.22, 'rgba(255,255,255,0.14)'], [0.42, 'rgba(255,255,255,0)'], [0.75, 'rgba(' + F.shade + ',0.16)'], [1, 'rgba(' + F.shade + ',0.55)']]);
+        c.fillRect(L, bT, bw, bB - bT);
+        c.restore();
+        // astragal: alt ve üst pervaz (boncuk dizisi)
+        for (const yy of [bT - 0.07 * s, bB]) {
+          c.fillStyle = hgrad(L, R, [[0, dk(0.35)], [0.25, lt(0.4)], [0.6, base], [1, dk(0.45)]]); c.fillRect(L - 0.015 * s, yy, bw + 0.03 * s, 0.07 * s);
+          c.fillStyle = 'rgba(' + F.shade + ',0.45)'; for (let q = 0; q < 6; q++) { c.beginPath(); c.arc(L + bw * (q + 0.5) / 6, yy + 0.035 * s, 0.014 * s, 0, 6.283); c.fill(); }
+          c.fillStyle = 'rgba(30,18,8,0.4)'; c.fillRect(L - 0.015 * s, yy + 0.07 * s, bw + 0.03 * s, px);
+        }
       }
       if (MERCAN) { // sütunun dibinden yukarı tırmanan mercan dalları (iki öbek: dipte büyük, ortada küçük), hafif gölgeli
         const ko = (L + R) / 2, kal = Math.max(1.4, s * 0.09);

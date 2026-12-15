@@ -1,6 +1,6 @@
 # Lex Stack — Devir notu (15 Aralık 2026, 20:30)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v240, APK v239** (15 Ara ~20:35). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v241, APK v239** (15 Ara ~20:55). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
 ## 15 Ara 20:30 — DURUM ÖZETİ (BURADAN BAŞLA)
 - **ÇALIŞMA KURALLARI — önce bunları oku (15 Ara akşamı Efes pencerelerinde kullanıcıyı çok yordum: 45 dakikada beş ayrı pencere, altı durdurma).**
@@ -21,6 +21,12 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 - **Ölçümler (J8 dahil) EN SON (kullanıcı, 15 Ara 19:08: "Ölçümleri en son yapacağız, ölçüm modellerini kapat fakat silme"):** kullanıcıdan ölçüm/otomatik oyun İSTEME. Araçlar kapalı, kod duruyor: `js/deneme.js` `OLCUM_ACIK = false` → `true` yapınca 6 test düğmesi ve kare kaydı geri gelir. O gün yapılacak: efekt testi (kapalı → ışık → geçiş → tomar, 45 sn, Orta grafik); karar kuralı ve önceki sonuçlar v232 kaydında. Orta grafik J8'de kalır (Yüksek ölçüldü: 38 fps).
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
+
+## v241 (15 Ara ~20:55) — Efes oyun sütunları: nişler yerine columna caelata
+- Kullanıcı: sütunlardaki nişli heykel siluetleri "ne olduğu meçhul, ucube gibi". Üç taslak çizildi (oyuna eklenmeden, `/tmp/taslak`, oturuma özel): A kabartmalı tambur, B Efes tipi İon kaidesi + yumurta-ok, C Efes Nike'si. Kullanıcı A'yı seçti.
+- A2 (daha büyük, ayrıntılı kodla çizim) ve Gemini kabartma görselinin tambura yerleştirilmesi (fotoğraf gibi durdu; mermer tonlarına stilize edilmiş hâli de "olmadı") denendi, BIRAKILDI. Kullanıcı: "A'nın ilk hâlini yapalım, zorlama." → **yeniden önerme.**
+- `render.js` MEANDER: sütun dibinde 1,4s'lik oymalı kasnak, 3 örtülü figür alçak kabartma, üst/alt boncuklu astragal; oluklar kasnağın üstünde biter. `nis()` artık kullanılmıyor.
+- Ders: kullanıcı önce taslak görmek istiyor ("önce çiziyorsun bakıyoruz"); onaylamadan oyuna ekleme.
 
 ## v240 (15 Ara ~20:35) — Efes oyun çerçevesi: frizdeki yazı şeridin üstünde
 - Kullanıcı: "Önce Efes'in sütun oyun çerçevesini düzeltelim." Frizdeki ΝΟΜΟΣ ΤΕΛΟΥΣ ΑΣΙΑΣ yazısının alt yarısını altın şerit (1,62s) kapatıyordu. `render.js`: MEANDER kolunda yazı frizin şeridin üstünde kalan kısmına sığdırıldı (`yb = 1.62 * s`), `yazit` yazı boyu `h * 0.92`. Başka bir şey değişmedi.
