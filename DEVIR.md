@@ -1,16 +1,38 @@
-# Lex Stack — Devir notu (15 Aralık 2026, 19:30)
+# Lex Stack — Devir notu (15 Aralık 2026, 19:40)
 
 Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v237, APK v234** (15 Ara ~19:30; v235–v237 henüz APK'da yok: ölçüm düğmeleri kapalı, martı, Gündüz/Gece düğmesi). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
 
-## 15 Ara 13:35 — DURUM ÖZETİ (BURADAN BAŞLA)
+## 15 Ara 19:40 — DURUM ÖZETİ (BURADAN BAŞLA)
+- **İLK İŞ: Segovia'nın gündüz tarifini kullanıcıya ver** (hazır taslak aşağıda, "Segovia başlangıç planı"). Kullanıcı görselleri Gemini'de üretip gönderiyor; gerisi (seçim, işleme, kod, web'e gönderme) Claude'da.
 - **Şu anki iş: temaları karakterle yeniden ele almak.** Kullanıcı (15 Ara 03:52): "Karakteri olmayan iş istemiyorum." Rehber: **tema karakter dosyası** https://claude.ai/artifact/QMRFiA6Gjqr4B296o9G18e (her tema: kimlik, hukuk bağı, doku, gündüz saati, gece ışık kaynağı, şimdiki durum, öneri; ayrışma haritası tablosu; görsel tarifi kuralları). Önce onu oku.
-- **Bitti: Efes (v233) ve Constantinopolis (v234), web'de ve v234 APK'da.** Ayrıntı aşağıdaki kayıtlarda. Kullanıcı ikisini de telefonda henüz değerlendirmedi; **Segovia'nın gündüz tarifiyle devam et; kullanıcı ikisini menüdeki Gündüz/Gece düğmesiyle (v237, Deneme modu) inceleyip düzeltme söyleyebilir.**
+- **Bitti: Efes (v233) ve Constantinopolis (v234), web'de ve v234 APK'da.** Ayrıntı aşağıdaki kayıtlarda. Kullanıcı telefonda henüz yorum yapmadı; menüdeki Gündüz/Gece düğmesiyle (v237, Deneme modu) inceleyip düzeltme söyleyebilir. Söylerse önce o yapılır.
 - **Mağaza cümleleri:** her temanın kart cümlesi hukuk bağını taşır. Efes ve Constantinopolis değişti; Segovia, Petra, Évora, Stonehenge taslakları karakter dosyasında ("Mağaza cümleleri"), tema sırası gelince 4 dile çevrilip `i18n.js` `mg.tema.<id>`'ye yazılır. **Müzik** bütün temalarda ayrı iş olarak yeniden ele alınacak.
 - **Sıradaki temalar (kullanıcı sırayı değiştirebilir):** Segovia (çerçeve = su kemeri + akan su, gece aysız projektör), Atlantis (yasa sütunu, orikalkum), Petra (küçük: deri çanta arayüz), sonra yeni temalar **Évora** (`taslak/evora/`, karakter dosyasına göre: tapınağın kendisi çerçeve, su aynası gecesi, cante alentejano koro dokusu) ve **Stonehenge** (`taslak/stonehenge/`, trilit çerçeve, tebeşir+çakmaktaşı arayüz, yankılı müzik, gece: ay kadraj dışında, kırağı).
 - **Görsel tarifi kuralları (kullanıcının uyarıları):** şablon yok, Samanyolu yok, ayı çerçeveye koyma, meşale/sis kalıbı yok; yerin 3–4 somut ayrıntısıyla başla; gece tarifinde önce "yalnız ışık değişikliği, nesne ekleme/silme/taşıma yok", kürsü ve heykelleri tek tek say; Gemini'nin bozduğu öğeden (ör. leylek) hiç söz etme; küçük düzeltmeleri (leylek yuvası silme gibi) yeniden ürettirme, kendin yap (OpenCV). **klasikteki merdiven, iki yanındaki yığma taş duvarlar, fıstık çamı, servi ve bulutlar yeni temaya taşınmaz** (15 Ara 12:12 kullanıcı): tarifte adıyla kaldırt, yerine o yerin kendi zeminini ve bitkisini yaz; klasik görsel yalnız üslup, kamera, kürsü ve iki heykel için referans. Referans görsel: `img/menu-tapinak.webp` (klasik), yüz taşıma `araclar/menu-bas-tasi.py`.
 - **Ölçümler (J8 dahil) EN SON (kullanıcı, 15 Ara 19:08: "Ölçümleri en son yapacağız, ölçüm modellerini kapat fakat silme"):** kullanıcıdan ölçüm/otomatik oyun İSTEME. Araçlar kapalı, kod duruyor: `js/deneme.js` `OLCUM_ACIK = false` → `true` yapınca 6 test düğmesi ve kare kaydı geri gelir. O gün yapılacak: efekt testi (kapalı → ışık → geçiş → tomar, 45 sn, Orta grafik); karar kuralı ve önceki sonuçlar v232 kaydında. Orta grafik J8'de kalır (Yüksek ölçüldü: 38 fps).
 - **Yol haritası:** temalar → müzik (bütün temalar) → rötuş → ölçümler → Play Store (mağaza sayfası 4 dil, hocaya Tetris e-postası; kullanıcı Tetris uyarısının tekrar edilmesini istemiyor). Asya: yalnız Japonca eklenirse.
 - Çalışma biçimi: uzun soru listesi verme, telefonda oyun oynatma, ölçüm de isteme (en sona kaldı), **web'e göndermeden önce SORMA** (kullanıcı, 15 Ara 19:28: "Gönder ve sorma artık, hepsini devir notuna yaz"): istenen iş bitip denenince doğrudan web'e gönder, devir notuna yaz, ne değiştiğini kısaca söyle. APK yalnız kullanıcı isteyince derlenir. Kısa, karakterli öneriler; seçenek sunarken bir önerini belirt.
+
+## Segovia başlangıç planı (15 Ara 19:40; tarif henüz kullanıcıya VERİLMEDİ)
+- Kaynak: karakter dosyasındaki Segovia bölümü. Kimlik: suyun hukukla paylaşıldığı yer (Tabula Contrebiensis, MÖ 87; Lex rivi Hiberiensis).
+- **Kalan:** Guadarrama graniti taş, arduvaz + bakır arayüz. **Değişecek:** çerçeve (Mudéjar tuğla → harçsız granit kemer ayakları, üstte kemer sırası, en tepede içinde su akan kanal), menü görselleri, gece (ay çerçeveden çıkar; yalnız alttan sıcak projektör + karlı dağın soluk silueti), mağaza cümlesi (karakter dosyasında taslak, 4 dile çevrilecek). **Canlı öğe:** kanalda akan su ışıltısı; satır silinince kanaldan su dalgası geçebilir. Müzik bu işte değişmez (bütün temalarla birlikte sonra).
+- Dikkat: önceki üretimde ayaktaki nişte Meryem heykeli çıkmıştı, görselde dini figür var mı bak. Granit ayaklar yapının kendisi, "yığma duvar" yasağı yanlardaki klasik duvarlar için.
+- Gündüz tarifi taslağı (yeni Gemini sohbeti, referans klasik görsel = `img/menu-tapinak.webp`'nin jpg'si, kullanıcıda `klasik-referans.jpg`):
+
+```
+Same painting style and camera. Replace everything behind the tribunal, including the staircase, the rough stone block walls beside it, the pines, the cypresses and the clouds.
+
+New scene: the Roman Aqueduct of Segovia in its most famous view, seen from the open Plaza del Azoguejo where it stands tallest. It spans the whole width of the image, centered and frontal, its top just below the upper third: two tiers of arches, tall slender piers below, a row of smaller arches above. It is built of large rough-hewn granite blocks with no mortar, thin dark joints between them, small lifting holes in their faces. Along its very top runs a narrow stone water channel, a thin line of water catching the light. Through the arches, far away, the snow-covered ridge of the Sierra de Guadarrama.
+
+It rises directly from a flat open square of pale grey granite paving, dry and clean, with a trace of frost in the shade.
+
+Light: a clear, dry, cold winter noon in Castile, crisp short shadows, deep pure blue sky.
+
+Keep unchanged: the empty upper third of the sky, the marble tribunal, the Iustitia statue on the left, the magistrate statue on the right, and the clear ground in front of the tribunal. The piers are plain, without niches or statues. No other buildings in front, no people, no text.
+```
+
+- Gece tarifi gündüz seçilince yazılır: "Change only the light", kaynak yalnız ayakların dibindeki sıcak ışıklar; ay/Samanyolu/meşale anılmaz.
+- İş akışı (Constantinopolis'te böyle yürüdü): gündüz seçenekleri → telefon menüsünde yan yana + tek öneri → gece tarifi → `araclar/menu-isle.py` ile işle (hizalamayı ölç, yüzü taşı, küçük kusurları sil) → taş/çerçeve/arayüz kodu → `araclar/olcum/tema-ekran.py` ile diğer temalarla yan yana bak → sürüm artır (`index.html`, `sw.js`) → web'e gönder → nota yaz.
 
 ## v237 (15 Ara ~19:35) — Deneme modunda Gündüz/Gece düğmesi
 - Kullanıcı: "Temaların gece ve gündüz versiyonlarını kontrol edebilmek istiyorum. Düğme koy." Menünün altında `#denemeSaat`: Otomatik saat → Gündüz → Gece (`lexstack.saatTest`; `00-android.js` `bul()` yalnız `lexstack.deneme=1` iken okur; `ls-saat` olayı menüyü anında yeniler). Tema değişince seçim korunur; Deneme modu kapanınca gerçek saat geçerli.
