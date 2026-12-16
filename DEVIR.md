@@ -1,6 +1,20 @@
-# Lex Stack — Devir notu (16 Aralık 2026, 12:50)
+# Lex Stack — Devir notu (16 Aralık 2026, 23:55)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v255, APK v239** (16 Ara ~12:50). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v261, APK v255** (16 Ara ~23:55). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+
+## 16 Ara 23:55 — BÜTÜN TEMA MENÜLERİ YENİLENDİ (v256–v261) — ÖNCE BUNU OKU
+- **Sıradaki iş (kullanıcı, 23:53): "Diğer temalara geçelim, müzik sonra."** Kastedilen: Atlantis dışındaki temaların (Constantinopolis, Efes, Segovia, Petra) **pencere / üst kart / oyun düğmesi renkleri** yeni menü görsellerine uyuyor mu — eski görsellerin rengine göre seçilmişlerdi. Her tema için `araclar/olcum/pencereler.py <tema>` (ayrı klasörde çalıştır, `p_*.png` çalışma klasörüne yazar) + `tema-ekran.py <klasör> <tema> m,o` ile bak, uyumsuzsa **tek öneriyle sor**, onay gelince yap. Atlantis'te yapılan (v260) örnek: pencereler + `.mm-set` + `--plate` + `#hud button` + `#pad button` + menü `.mm-gear` aynı malzeme; yalnız renkler; köşebent altın, döndür altın. Müzik bundan sonra.
+- **Bu akşam yapılanlar (hepsi web'de):**
+  - v256 **Petra = Manastır (Ad-Deir)**, karşıdan (Hazine denendi: kayaya gömülü, gök yok, bırakıldı). Gece: kese mumları (Petra by Night), `GECE.petra.mum` 53 kese yeniden ölçüldü. Gündüz: **deve** (`menucanli.js` `deveCiz`/`deve`, `GUNDUZ.petra.deve`, kum şeridinde v≈0,688, heykellerin arkasından: `img/menu-ptr-heykel.png` silueti `destination-out`; ~50 sn geçiş, 20–40 sn ara; `?deve=40` testte hemen başlatır).
+  - v257 **Atlantis = Platon'un Poseidon Tapınağı** (Yunan/Gotik değil, gümüş duvar, farklı altın tepelikler, kapıda üç dişli, kapının içinde orikalkum kanun sütunu). Gece ışığı sütundan; boyalı denizanası ve mavi kandil kodu kalktı (`GECE.atlantis` sade), kodla 3 canlı denizanası duruyor. **Flow (Google) video menü denendi, kullanıcı vazgeçti** (kod ve dosya silindi; yeniden önerme).
+  - v258 **Tema menülerinde sabah/gün renk filtresi kapalı** (`style.css` `html.vip.saat-*`, `menupisir.js` VIP'te `SAAT['aksam']`); ışık görsele boyalı. Klasikte filtre aynen. Gece filtresine dokunulmadı.
+  - v259 **Efes ve Segovia zemini**: klasikten gelen taş döşeme kalktı (Efes: otlu antik mermer levhalar; Segovia: kuru Kastilya toprağı + granit taşlar). Geceler yeni gündüzden üretildi.
+  - v260/v261 **Atlantis pencere/kart/düğme = derin deniz mavisi** (`#1f4a5e → #12313f → #071820`, gümüş iç hat `rgba(210,225,235,.5)`, yazılar açık). Eski mürdüm/sedef kalktı.
+  - v261 **Ayasofya yeniden**: Sultanahmet tarafı (Arild Vågen "Hagia_Sophia_Mars_2013.jpg" referans), minaresiz, Osmanlı türbeleri ve sol ek bina sildirildi, ana kubbe alemi sildirildi (Gemini), küçük kubbedeki süsü ve göğün koyulaştırılmasını Claude yaptı. Gece: yalnız pencere ışığı; `GECE.constantinopolis.mum` 60 pencere yeniden ölçüldü. Erguvan sağda (düşen yaprak kodu aynı).
+- **Her yeni görselde yapılan (araç oturumdaydı, depoda yok; yöntem):** klasikle hiza ölç (hep ~×1,332, kaydırma (0, 0…−2)); iki heykel başı klasikten taşınır (magistrat: çokgen ∧ klasik L>95; Iustitia: çokgen ∧ (L>146 ∨ a≤131) ∧ a<134 + yanak/saç yamaları + 13'lük kapama; renk gövdeden doğrusal Lab). Webp 1080×1935 q82 + `-uzak` 180×322 bulanık.
+- **Kullanıcı kuralları (bu akşam eklenenler):** görsel seçerken "birinci/ikinci/ilk sıradaki" deme (sırayı göremiyor), **seçileni dosya olarak geri gönder**. Sormadan hiçbir şey yapma/deneme (tarif yazmadan önce bile emin değilsen sor; ör. "lamba" = şu anki temadaki gibi). Gemini'de tekrar tekrar düzeltme görselin karakterini bozuyor: az düzeltme. Klasikten taşınan öğe filtresi (merdiven, yığma taş, **taş döşeme**, çam/servi, bulut) her görselde ayrı ayrı uygulanır — bu akşam Efes/Segovia döşemesi geç yakalandı, kullanıcı kızdı.
+- **Puanlar (Claude):** Segovia 9, Petra 9, Ayasofya 9, Atlantis 8,5, Efes 8,5. Zayıf: Efes ve Segovia geceleri ikisi de yalnız ay ışığı (Segovia'yı kırağı ayırıyor). Telefonda ve J8'de henüz denenmedi.
+- APK son: v255 (16 Ara 13:15). APK yalnız kullanıcı "derle" deyince (`gh workflow run android.yml --ref main`).
 
 ## 16 Ara 12:50 — Efes menüsü YENİLENDİ (v254–v255)
 - **Kullanıcı:** "gerçekçi, karşıdan, menüye uygun, klasik tema tarzında" Efes görseli; Celsus'un **yeni (MS 2. yy, sağlam) hâli** istendi.
