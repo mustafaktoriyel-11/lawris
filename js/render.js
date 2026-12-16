@@ -878,7 +878,7 @@ export class Renderer {
     const colH = H - this.by - BOTTOM * s;
     // taş tonları: tema rengi biraz sıcak mermere çekilir; ışık beyaza, gölge sıcak kahveye karışır.
     // m: mermer → bronz (mat, parlak altın parçalardan ayrı dursun), g: başlık/kaide halkalarına yaldız
-    const F = VIP && VIP.frame;   // VIP tema malzemesi (ör. çini); yoksa mermer → bronz
+    const F = null;   // v253: bütün temalarda klasik çerçeve (mermer → bronz); tema malzemeleri (VIP.frame) kullanılmıyor
     const base = F ? mix(F.base, F.mBase, m) : mix(mix(TH.f, '#DCCBA8', 0.3), '#9C7742', m);
     const L0 = F ? mix(F.L0, F.mL0, m) : mix('#FFFBF0', '#FFE3A0', m), D0 = F ? mix(F.D0, F.mD0, m) : mix('#3B2C1C', '#23150A', m);
     const mot = F ? mix(F.motif, F.mMotif, m) : null;

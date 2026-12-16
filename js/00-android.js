@@ -80,12 +80,14 @@
    window.__lsMevsim() yeniden değerlendirir (menüye dönüş, tema değişimi), karlı mı döner. */
 (function(){
   function tema(){
-    try{var q=/[?&]mevsim=(kis|yaz)/.exec(location.search);if(q)return q[1]==='kis'?'yilbasi':'klasik';}catch(e){}
+    try{var q=/[?&]mevsim=(kis|yaz)/.exec(location.search);if(q)return 'klasik';}catch(e){}
     if(window.__lsDene)return window.__lsDene;
     var t='klasik',sahip=false;
     try{t=localStorage.getItem('lexstack.tema')||'klasik';if(t==='kis'||t==='mevsim')t='yilbasi';
       var d=JSON.parse(localStorage.getItem('lexstack.denarius')||'null');
       sahip=!!(d&&Array.isArray(d.tema)&&(d.tema.indexOf(t)>=0||(t==='yilbasi'&&d.tema.indexOf('kis')>=0)));}catch(e){}
+    if(t==='yilbasi')return 'klasik';   /* v253: kış (Yılbaşı) teması kaldırıldı */
+    sahip=true;   /* v253: şimdilik bütün temalar ücretsiz; ileride aureus'a bağlanacak (sahiplik denetimi yukarıda hazır) */
     return t!=='klasik'&&sahip?t:'klasik';
   }
   window.__lsTema=tema;
