@@ -1740,9 +1740,14 @@ html.vip-segovia.ui-mix .mm-set {
 }
 html.vip-segovia.ui-mix {
   --plate: linear-gradient(180deg, transparent 0 calc(100% - 4px), #d9905e calc(100% - 4px) calc(100% - 3px), #8e4c2c calc(100% - 3px) calc(100% - 1px), transparent calc(100% - 1px)),
-    radial-gradient(60% 120% at 20% 0%, rgba(226,238,248,.10), transparent 70%), linear-gradient(180deg, #4a5560 0%, #333c46 55%, #1c2229 100%);
+    radial-gradient(60% 120% at 20% 0%, rgba(226,238,248,.10), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='52'%3E%3Cg fill='none'%3E%3Cpath d='M0 0.5H132M0 26.5H132' stroke='rgba(0,0,0,.34)' stroke-width='1.2'/%3E%3Cpath d='M0 1.6H132M0 27.6H132' stroke='rgba(230,238,246,.07)' stroke-width='1'/%3E%3Cpath d='M44.5 1V26M110.5 1V26M11.5 27V52M77.5 27V52' stroke='rgba(0,0,0,.32)' stroke-width='1.2'/%3E%3Cpath d='M45.6 2V25M111.6 2V25M12.6 28V51M78.6 28V51' stroke='rgba(230,238,246,.06)' stroke-width='1'/%3E%3C/g%3E%3C/svg%3E") 0 3px / 66px 26px repeat,   /* v252: pencerelerdeki granit blokların yarı boyu */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #4a5560 0%, #333c46 55%, #1c2229 100%);
   --plate-sh: inset 0 0 0 3px rgba(8,10,12,.55), inset 0 0 0 4px rgba(206,132,88,.6), 0 0 0 2px rgba(6,8,10,.6), 0 6px 16px rgba(0,0,0,.55);
+  --rim: #c9845a;   /* v252: altın kenar yerine bakır */
 }
+html.vip-segovia.ui-mix #menu .mm-ust, html.vip-segovia.ui-mix #menu .mm-ust .mm-gear, html.vip-segovia.ui-mix #menu .mm-ust .mm-vest { border-color: #c9845a; }
 html.vip-segovia.ui-mix:not(.rails) #hud .box { border-left-color: rgba(8,10,12,.6); box-shadow: inset 1px 0 0 rgba(206,132,88,.18); }
 html.vip-segovia.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
 html.vip-segovia.ui-mix #hud .lbl, html.vip-segovia.ui-mix #hud .sub { color: #e2b896; }
@@ -1756,6 +1761,7 @@ html.vip-segovia.ui-mix #pad button:not(.rot), html.vip-segovia.ui-mix #hud butt
   box-shadow: inset 0 2px 0 rgba(226,238,248,.2), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(206,132,88,.65), 0 0 0 4px rgba(6,8,10,.62), 0 5px 12px rgba(0,0,0,.55);
 }
 html.vip-segovia.ui-mix #pad button:not(.rot)::before { border-color: rgba(206,132,88,.55); }
+html.vip-segovia.ui-mix #pad button:not(.rot), html.vip-segovia.ui-mix #hud button { border-color: #c9845a; }   /* v252: duraklat ve yön düğmelerinin altın halkası bakır (döndür altın kalır) */
 html.vip-segovia.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #46525e 0%, #2a323b 50%, #0e1216 100%); }
 html.vip-segovia.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(6,8,10,.55), 0 0 0 4px rgba(206,132,88,.6), 0 6px 14px rgba(0,0,0,.55); }
 html.vip-segovia.ui-mix #menu .mm-ust .mm-gear { color: #ecc09c; background: radial-gradient(circle at 30% 25%, rgba(226,238,248,.18), transparent 40%), radial-gradient(circle at 50% 28%, #56626e 0%, #353f49 48%, #161b21 100%); box-shadow: inset 0 2px 0 rgba(226,238,248,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(206,132,88,.6); }
