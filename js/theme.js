@@ -50,6 +50,11 @@ const ZEMINLER = {
     { bg: '#1B2433', grid: '#29364A' }, { bg: '#1A2A38', grid: '#273E52' }, { bg: '#18293F', grid: '#243D5C' }, { bg: '#22262B', grid: '#33393F' },
     { bg: '#2A211F', grid: '#3F312D' }, { bg: '#20252C', grid: '#303741' }, { bg: '#1E1F34', grid: '#2D2F4D' }, { bg: '#10162A', grid: '#1A2340' },
   ],
+  // v263 Stonehenge: sarsen grisi ve Salisbury göğü (soğuk gri-yeşil, arduvaz mavisi); akşamda toprak kahvesi; gün sırası tonda korunur
+  stonehenge: [
+    { bg: '#1E2628', grid: '#2D383B' }, { bg: '#1C2A2E', grid: '#2A3E44' }, { bg: '#1A2A36', grid: '#273E50' }, { bg: '#232724', grid: '#343A35' },
+    { bg: '#2A2522', grid: '#3E3632' }, { bg: '#202624', grid: '#303836' }, { bg: '#1E2034', grid: '#2D304D' }, { bg: '#10162A', grid: '#1A2340' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

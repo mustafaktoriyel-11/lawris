@@ -140,6 +140,16 @@ const VIP_TEMA = {
       motif: '#2E7A62', mMotif: '#D9B04A', dot: '#EFE8D8', harc: 'rgba(236,222,200,0.55)', shade: '58,28,18' },
     oyma: { altin: false, kenarIsik: [0xF2, 0xF2, 0xEE], golge: 'rgba(50,56,64,0.30)' },
   },
+  // v263 Stonehenge: sarsen (gri-yeşil kumtaşı). Kilitli taşlar orta-açık gri-yeşil, ince koyu damar, alt kenarlarda soluk sarı liken lekeleri; semboller koyu gri-yeşil oyma
+  stonehenge: {
+    ramp: [[0x3E, 0x44, 0x3E], [0x96, 0x9A, 0x8E], [0xD6, 0xD6, 0xCA]],
+    edge: [0x3A, 0x40, 0x3A], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    damar: { koyu: '56,64,56', acik: '244,244,232', k: 1.2 },
+    yosun: { renk: '176,170,104', acik: '226,222,182', k: 0.9 },   // liken
+    ring: ['rgba(14,18,14,0.9)', '#E8C25A'],
+    plain: ['#D4D5C9', '#A9ACA0'],
+    oyma: { altin: false, kenarIsik: [0xF2, 0xF2, 0xE8], golge: 'rgba(52,60,52,0.30)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)

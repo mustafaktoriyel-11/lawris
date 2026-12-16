@@ -129,6 +129,8 @@ const GECE = {
   // v248 Segovia (Roma dönemi, kış gecesi): ay görünmez; soğuk ay ışığı ve kırağı (görselde, sabit); canlı alev yok
   // v249: klasik tapınağın kapı ışığı (ortadaki sıcak parıltı) yok: kemerin ortasında anlamsızdı
   segovia: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false },
+  // v263 Stonehenge (kış gecesi): ay görünmez; soğuk ay ışığı ve kırağı (görselde, sabit); canlı alev ve kapı ışığı yok
+  stonehenge: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
