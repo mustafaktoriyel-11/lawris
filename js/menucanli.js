@@ -121,9 +121,9 @@ const GECE = {
   ephesus: { ay: null, mangal: null, deniz: null, atesBocegi: false },
   // v167 Atlantis: su altı; ay/yıldız yok. Kabuk kapısının iki yanında mavi alevli kandil; boyalı denizanaları (1438x2576 merkez) nabız gibi parlar
   atlantis: { ay: null, mangal: 'atl', deniz: null, denizanasi: [[236.8, 1218], [1251.8, 1131.5], [1188.2, 1208]] },
-  // v178 Petra: Petra by Night (v181: Manastır, mumlar merdiven kenarlarında ve meydanda). Ay ve meşale yok; yerdeki kese mumlarının ışığı görsele işlendi (menu-ptr-gece.webp),
-  // kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, kese ortası y, kese genişliği] (1438x2576 kaynak)
-  petra: { ay: null, mangal: null, deniz: null, mum: [[479,1568,10],[496,1568,12],[510,1568,10],[656,1568,11],[670,1568,11],[924,1568,14],[957,1568,10],[454,1582,12],[984,1584,13],[999,1606,14],[438,1607,13],[406,1629,13],[422,1632,14],[1013,1632,18],[408,1660,21],[1032,1662,15],[386,1692,17],[1052,1693,17],[364,1730,19],[1075,1731,18],[340,1771,26],[1102,1772,19],[348,1827,21],[464,1827,21],[974,1827,27],[1032,1827,27],[1088,1827,27],[1142,1827,27],[293,1828,20],[405,1828,20],[241,1839,26],[1197,1839,26],[1352,1878,22],[38,1902,21],[1400,1904,21],[1426,1909,25],[50,1966,23],[1390,1966,25],[36,2028,26],[1405,2028,28],[10,2034,20],[1264,2132,36],[178,2134,37],[1104,2170,39],[338,2178,42],[1339,2200,42],[101,2202,42],[1172,2255,48],[266,2256,48],[34,2288,49],[1405,2288,48],[1242,2338,79],[182,2342,56],[74,2464,67],[1364,2464,66]] },
+  // v256 Petra: Manastır (Ad-Deir) gecesi, ay görünmez; kese mumları kapıya giden iki sırada ve kürsünün çevresinde (ışıkları görselde, menu-ptr-gece.webp).
+  // Kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, ışık merkezi y, kese genişliği] (1438x2576 kaynak)
+  petra: { ay: null, mangal: null, deniz: null, mum: [[670,1705,14],[651,1714,14],[792,1716,14],[637,1726,14],[804,1726,14],[355,1738,14],[816,1738,14],[621,1741,18],[261,1742,18],[513,1743,18],[932,1745,18],[829,1750,18],[988,1757,18],[603,1759,18],[434,1761,18],[1108,1762,18],[223,1766,18],[848,1767,18],[1193,1771,18],[580,1776,18],[303,1777,18],[65,1782,23],[870,1783,23],[1052,1793,23],[551,1794,23],[1382,1794,23],[896,1800,23],[358,1801,23],[518,1811,23],[926,1815,23],[1173,1821,28],[249,1824,28],[478,1832,28],[964,1833,28],[428,1846,28],[1012,1846,28],[54,1858,28],[1385,1867,33],[40,1960,42],[1392,1983,47],[1297,2105,62],[1113,2132,62],[1368,2134,62],[229,2136,62],[63,2141,66],[1202,2163,66],[333,2175,66],[1326,2226,76],[132,2243,76],[1243,2286,81],[241,2325,86],[367,2376,90],[1132,2379,90]] },
   // v248 Segovia (Roma dönemi, kış gecesi): ay görünmez; soğuk ay ışığı ve kırağı (görselde, sabit); canlı alev yok
   // v249: klasik tapınağın kapı ışığı (ortadaki sıcak parıltı) yok: kemerin ortasında anlamsızdı
   segovia: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false },
@@ -133,7 +133,7 @@ const VG = GECE[VIPM] || null;
 // v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
 // v250 Segovia: ebabil (vencejo; su kemerinin kovuklarında yuva yapar, şehrin simgesi). Hızlı, orak kanatlı, dağınık sürü; 30 sn'de bir; biri ara sıra kemere doğru dalar
 //   kusY: (isteğe bağlı) klasik kuş sürüsünün dikey aralığı, resim oranı
-const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kus: 'ebabil' } };
+const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kus: 'ebabil' }, petra: { deve: true } };
 const KUSY = (GUNDUZ[VIPM] || {}).kusY || null;
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
 const MARTI = (GUNDUZ[VIPM] || {}).kus === 'marti';
@@ -537,6 +537,55 @@ function yapraklar(dt) {
   }
   c.globalAlpha = 1;
 }
+// ---- v256 Petra: deve (TASLAK) ----
+// Gündüz, kürsü ile Manastır cephesi arasındaki kum şeridinden tek bir deve ağır ağır geçer (~50 sn), sonra 20–40 sn ara. Yandan, rahvan yürüyüş
+// (aynı yandaki ön ve arka bacak birlikte). Heykellerin arkasından geçer: menu-ptr-heykel.png (1438 genişlik, y 1640–1860) heykel siluetini deveden siler.
+const DEVE = !!(GUNDUZ[VIPM] || {}).deve, DEVE_Q = /[?&]deve=([\d.]+)/.exec(location.search);
+let deveS = null, deveBekle = DEVE_Q ? 0 : rnd(4, 12);
+const deveMaske = DEVE ? Object.assign(new Image(), { src: 'img/menu-ptr-heykel.png' }) : null;
+function deveCiz(x, y, s, ph, yon) {
+  const K = '#3A2A24', A = '#C99E6E', U = '#A47B4F', L1 = 6.2, L2 = 6.6, w = TAU * 0;
+  // bacak: kalça (hx, hy), faz; ön bacakta diz öne, arkada geri bükülür
+  const bacak = (hx, hy, f, on) => {
+    const sn = Math.sin(f), cs = Math.cos(f), th = 0.26 * sn, kb = Math.max(0, cs) * 0.7;   // cs > 0: bacak öne savruluyor (havada)
+    const t2 = on ? th - kb : th - kb * 0.55;
+    const kx = hx + Math.sin(th) * L1, ky = hy + Math.cos(th) * L1, fx = kx + Math.sin(t2) * L2, fy = ky + Math.cos(t2) * L2;
+    return [kx, ky, fx, fy];
+  };
+  const P = [[-6, -12.6, ph, 0], [5.2, -12.6, ph, 1], [-6, -12.6, ph + Math.PI, 0], [5.2, -12.6, ph + Math.PI, 1]].map(([hx, hy, f, on]) => [hx, hy, ...bacak(hx, hy, f, on)]);
+  const dip = Math.max(...P.map((b) => b[5]));   // en alttaki ayak yere değsin
+  c.save(); c.translate(x, y); c.scale(yon * s, s); c.translate(0, -dip);
+  c.lineCap = 'round'; c.lineJoin = 'round';
+  const bac = (b, renk) => {   // kalın üst bacak (kalçadan dize), ince alt bacak
+    const yol = (w1, w2) => { c.lineWidth = w1; c.beginPath(); c.moveTo(b[0], b[1] - 1.2); c.lineTo(b[2], b[3]); c.stroke(); c.lineWidth = w2; c.beginPath(); c.moveTo(b[2], b[3]); c.lineTo(b[4], b[5]); c.stroke(); };
+    c.strokeStyle = K; yol(3.1, 1.9); c.strokeStyle = renk; yol(2.3, 1.1); };
+  bac(P[2], U); bac(P[3], U);   // uzak yandaki bacaklar
+  bac(P[0], A); bac(P[1], A);   // yakın yandaki bacaklar (üst uçlarını gövde örter)
+  const govde = () => { c.beginPath();
+    c.moveTo(-8.6, -14.4); c.quadraticCurveTo(-8.4, -18.2, -5, -18.6); c.quadraticCurveTo(-1.6, -24.6, 2.6, -18.6);   // sırt ve tek hörgüç
+    c.quadraticCurveTo(5.6, -18, 7, -16.6); c.quadraticCurveTo(9.4, -15.6, 10.6, -17.8); c.quadraticCurveTo(11.2, -20.6, 12.2, -21.6);   // boyun: önce aşağı, sonra yukarı kıvrılır
+    c.quadraticCurveTo(13.6, -22.4, 14.9, -21.4); c.lineTo(15.2, -20.4); c.quadraticCurveTo(13.8, -19.8, 12.9, -19.9);   // baş, burun
+    c.quadraticCurveTo(12.9, -15.4, 10.2, -13.2); c.quadraticCurveTo(8.6, -12.4, 6.4, -12.2);   // boğaz, göğüs
+    c.quadraticCurveTo(0, -11.2, -6.6, -12.2); c.quadraticCurveTo(-8.6, -12.6, -8.6, -14.4); c.closePath(); };
+  govde(); c.strokeStyle = K; c.lineWidth = 0.9; c.stroke(); c.fillStyle = A; c.fill();
+  c.strokeStyle = K; c.lineWidth = 0.7; c.beginPath(); c.moveTo(-8.4, -15.2); c.quadraticCurveTo(-9.6, -13.4, -9.1, -11.2); c.stroke();   // kuyruk
+  c.fillStyle = K; c.beginPath(); c.arc(13.7, -21.2, 0.35, 0, TAU); c.fill();   // göz
+  c.beginPath(); c.moveTo(12.9, -21.9); c.lineTo(12.5, -22.9); c.lineTo(13.3, -22.2); c.fill();   // kulak
+  c.restore();
+}
+function deve(dt, gd) {
+  if (!DEVE || azHareket || !dt || gd < 0.05) return;
+  if (!deveS) { deveBekle -= dt; if (deveBekle > 0) return; const sol = DEVE_Q ? true : Math.random() < 0.5; deveS = { dir: sol ? 1 : -1, t: 0, sure: DEVE_Q ? +DEVE_Q[1] || 50 : rnd(45, 55), ph: rnd(0, TAU) }; }
+  const d = deveS; d.t += dt; const p = d.t / d.sure;
+  if (p > 1) { deveS = null; deveBekle = rnd(20, 40); return; }
+  const u = d.dir > 0 ? -0.06 + 1.12 * p : 1.06 - 1.12 * p, v = 1772 / 2576, s = iw / 1438 * 1.75;   // ~40 px boy (1438 kaynakta)
+  const hiz = 1.12 * iw / d.sure / s;   // birim/sn
+  d.ph += dt * hiz / 13.5 * TAU;        // adım boyu ~13,5 birim: ayak kaymasın
+  c.globalAlpha = gd; deveCiz(PX(u), PY(v), s, d.ph, d.dir); c.globalAlpha = 1;
+  if (deveMaske && deveMaske.complete && deveMaske.naturalWidth) {   // heykellerin önünde kalmasın
+    c.globalCompositeOperation = 'destination-out'; c.drawImage(deveMaske, PX(0), PY(1640 / 2576), iw, 220 / 2576 * H); c.globalCompositeOperation = 'source-over';
+  }
+}
 function ates(dt) {
   if (geceA < 0.01 || MANGALSIZ) return;
   if (VG && VG.mum) return mumlar(dt);   // v178 Petra: mangal yok, kese mumları
@@ -681,6 +730,7 @@ function ciz(dt) {
   ates(dt);   // v138: Boğaz dalgası (deniz) kullanıcı isteğiyle kapalı: abartılı bulundu; işlev saklı
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   yapraklar(dt);
+  deve(dt, gd);
   // Kuşlar
   if (!flock && geceH) nextBird = Math.max(nextBird, 3);
   if (!flock && !geceH) { nextBird -= dt; if (nextBird <= 0) birds(); }
