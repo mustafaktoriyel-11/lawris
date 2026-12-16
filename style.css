@@ -1540,7 +1540,8 @@ html.vip-ephesus.ui-mix #pad button.rot { color: #072c2c; box-shadow: inset 0 2p
 html.vip-ephesus .mm-img:not(.mm-nimg) { background-image: url("img/menu-efs.webp"); }
 html.vip-ephesus .mm-far:not(.mm-nfar) { background-image: url("img/menu-efs-uzak.webp"); }
 html.vip-ephesus { --gece-img: url("img/menu-efs-gece.webp"); --gece-uzak: url("img/menu-efs-gece-uzak.webp"); }
-/* VIP tema: Atlantis (v171) — kullanıcı kararı (13 Ara 11:40): SEDEF. Diğer temalara benzememeli (mavi/yeşil/turkuaz kullanılmış):
+/* v260 (16 Ara, kullanıcı): pencereler ve üst kartlar derin deniz mavisi, gümüş iç hat, altın köşebent; oyun düğmeleri (#pad) de deniz mavisi, döndür altın.
+   Eski not — VIP tema: Atlantis (v171) — kullanıcı kararı (13 Ara 11:40): SEDEF. Diğer temalara benzememeli (mavi/yeşil/turkuaz kullanılmış):
    şerit, yuvalar ve oyun sikkeleri açık sedef (pembe-lila-gümüş yanardöner parıltı), yazılar koyu mürdüm; pencereler koyu mürdüm, sedef iç hat.
    Köşebentler, altın ana düğme, döndür (altın), logo, Oyna aynı kalır. */
 html.vip-atlantis.ui-mix .overlay:not(#menu) {   /* v253: klasik pencere yapısı, yalnız renkler temanın */
@@ -1549,58 +1550,55 @@ html.vip-atlantis.ui-mix .overlay:not(#menu) {   /* v253: klasik pencere yapıs�
     var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
     var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
     var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
-    radial-gradient(120% 55% at 50% 0%, rgba(255,205,230,.16), transparent 65%),
+    radial-gradient(120% 55% at 50% 0%, rgba(170,220,240,.14), transparent 65%),
     var(--noise),
-    linear-gradient(172deg, #5a2a4c 0%, #3e1836 45%, #210a1e 100%);
+    linear-gradient(172deg, #1f4a5e 0%, #12313f 45%, #071820 100%);
   background-blend-mode: normal, normal, normal, normal, normal, normal, normal, normal, normal, multiply, normal;
-  box-shadow: 0 0 0 100vmax rgba(12,4,12,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
-    inset 0 0 0 4px rgba(18,4,16,.6), inset 0 0 0 5px rgba(236,222,240,.55), inset 0 1px 0 6px rgba(255,220,160,.05);
+  box-shadow: 0 0 0 100vmax rgba(2,8,12,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(3,12,18,.6), inset 0 0 0 5px rgba(210,225,235,.55), inset 0 1px 0 6px rgba(255,220,160,.05);
 }
 html.vip-atlantis.ui-mix #azat.overlay, html.vip-atlantis.ui-mix #album.overlay {
-  box-shadow: 0 0 0 100vmax rgba(12,4,12,.18), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4), inset 0 0 0 4px rgba(18,4,16,.6), inset 0 0 0 5px rgba(236,222,240,.55);
+  box-shadow: 0 0 0 100vmax rgba(2,8,12,.18), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4), inset 0 0 0 4px rgba(3,12,18,.6), inset 0 0 0 5px rgba(210,225,235,.55);
 }
-html.vip-atlantis.ui-mix .overlay:not(#menu) button.big { color: #3a1030; text-shadow: 0 1px 0 rgba(255,244,210,.55); box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(18,4,16,.6), 0 0 0 4px rgba(236,222,240,.45), 0 5px 12px rgba(0,0,0,.5); }
-html.vip-atlantis.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(240,215,235,.10); box-shadow: inset 0 0 12px rgba(240,215,235,.16); }
+html.vip-atlantis.ui-mix .overlay:not(#menu) button.big { color: #102a36; text-shadow: 0 1px 0 rgba(255,244,210,.55); box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(3,12,18,.6), 0 0 0 4px rgba(210,225,235,.45), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-atlantis.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(210,230,240,.10); box-shadow: inset 0 0 12px rgba(210,230,240,.16); }
 html.vip-atlantis.ui-mix .mm-set {
-  background: radial-gradient(120% 55% at 50% 0%, rgba(255,205,230,.16), transparent 65%), linear-gradient(172deg, #5a2a4c 0%, #3e1836 45%, #210a1e 100%);
-  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(18,4,16,.6), inset 0 0 0 5px rgba(236,222,240,.55);
+  background: radial-gradient(120% 55% at 50% 0%, rgba(170,220,240,.14), transparent 65%), linear-gradient(172deg, #1f4a5e 0%, #12313f 45%, #071820 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(3,12,18,.6), inset 0 0 0 5px rgba(210,225,235,.55);
 }
 /* üst şerit: sedef levha (yanardöner pembe/lila/su yeşili lekeler), koyu mürdüm iç hat */
 html.vip-atlantis.ui-mix {
-  --plate: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,0) 45%), linear-gradient(180deg, #ece4ec 0%, #d6cbdb 55%, #b4a8bd 100%);   /* v253: klasik yapı */
-  --plate-sh: inset 0 0 0 3px rgba(255,255,255,.35), inset 0 0 0 4px rgba(90,40,80,.45), 0 0 0 2px rgba(30,8,26,.6), 0 6px 16px rgba(0,0,0,.55);
+  --plate: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,0) 45%), linear-gradient(180deg, #1f4a5e 0%, #12313f 55%, #071820 100%);   /* v260: derin deniz mavisi, gümüş iç hat */
+  --plate-sh: inset 0 0 0 3px rgba(3,12,18,.55), inset 0 0 0 4px rgba(210,225,235,.5), 0 0 0 2px rgba(2,8,12,.6), 0 6px 16px rgba(0,0,0,.55);
 }
-html.vip-atlantis.ui-mix:not(.rails) #hud .box { border-left-color: rgba(90,40,80,.35); box-shadow: inset 1px 0 0 rgba(255,255,255,.5); }
+html.vip-atlantis.ui-mix:not(.rails) #hud .box { border-left-color: rgba(3,12,18,.6); box-shadow: inset 1px 0 0 rgba(210,225,235,.14); }
 html.vip-atlantis.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
-html.vip-atlantis.ui-mix #hud .lbl, html.vip-atlantis.ui-mix #hud .sub { color: #6a4a66; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
-html.vip-atlantis.ui-mix #hud b, html.vip-atlantis.ui-mix #hud .box b { color: #4a1a3e; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
+html.vip-atlantis.ui-mix #hud .lbl, html.vip-atlantis.ui-mix #hud .sub { color: #a9c6d2; }
 html.vip-atlantis.ui-mix #hold, html.vip-atlantis.ui-mix #next, html.vip-atlantis.ui-mix #next2, html.vip-atlantis.ui-mix #next3,
 html.vip-atlantis.ui-mix #holdBox.empty canvas {
-  border-color: rgba(90,40,80,.45); background: radial-gradient(120% 120% at 50% 35%, #3e1a38 0%, #1a0818 100%);
-  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(255,220,240,.14), 0 1px 0 rgba(255,255,255,.55);
+  border-color: rgba(210,225,235,.4); background: radial-gradient(120% 120% at 50% 35%, #163848 0%, #06141b 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(210,225,235,.12), 0 1px 0 rgba(210,225,235,.12);
 }
 /* oyun düğmeleri: sedef sikke (yanardöner), koyu mürdüm simge, mürdüm iç halka; döndür altın kalır */
-html.vip-atlantis.ui-mix #pad button:not(.rot), html.vip-atlantis.ui-mix #hud button {
-  color: #4a1a3e; background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.85), transparent 35%), radial-gradient(circle at 70% 70%, rgba(196,236,236,.55), transparent 45%),
-    radial-gradient(circle at 30% 75%, rgba(255,196,222,.5), transparent 45%), radial-gradient(circle at 50% 30%, #f1eaf2 0%, #d2c6d8 55%, #9e90aa 100%);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -4px 7px rgba(70,30,60,.35), 0 0 0 3px rgba(30,8,26,.62), 0 5px 12px rgba(0,0,0,.55);
+html.vip-atlantis.ui-mix #hud button {   /* v260: üst karttaki düğmeler deniz mavisi */
+  color: #e3eef3; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), transparent 40%), radial-gradient(circle at 50% 28%, #2a5a70 0%, #163646 48%, #061219 100%);
+  box-shadow: inset 0 2px 0 rgba(210,235,245,.18), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(210,225,235,.5), 0 0 0 4px rgba(2,8,12,.62), 0 5px 12px rgba(0,0,0,.55);
 }
-html.vip-atlantis.ui-mix #pad button:not(.rot)::before { border-color: rgba(90,40,80,.45); }
-html.vip-atlantis.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #ddd2e0 0%, #bfb2c6 55%, #8c7e98 100%); }
-html.vip-atlantis.ui-mix #pad button.rot { color: #3a1030; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(30,8,26,.55), 0 0 0 4px rgba(236,222,240,.55), 0 6px 14px rgba(0,0,0,.55); }
+html.vip-atlantis.ui-mix #pad button:not(.rot) {   /* v260: oyun düğmeleri de deniz mavisi */
+  color: #e3eef3; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), transparent 40%), radial-gradient(circle at 50% 28%, #2a5a70 0%, #163646 48%, #061219 100%);
+  box-shadow: inset 0 2px 0 rgba(210,235,245,.18), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(210,225,235,.5), 0 0 0 4px rgba(2,8,12,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-atlantis.ui-mix #pad button:not(.rot)::before { border-color: rgba(210,225,235,.45); }
+html.vip-atlantis.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #234c5f 0%, #112c39 50%, #040e14 100%); }
+html.vip-atlantis.ui-mix #pad button.rot { color: #102a36; box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(2,8,12,.55), 0 0 0 4px rgba(210,225,235,.55), 0 6px 14px rgba(0,0,0,.55); }
 /* v177 (kullanıcı kararı 13 Ara 12:41): VIP temada menünün üst iki levhası ve sikkelerin altındaki yazı kutuları oyundaki şeritle aynı malzeme
    (--plate / --plate-sh temadan). Altın sikkeler, Oyna, logo her temada aynı kalır. Levhadaki yuvarlak düğmeler (Vestiarium, ayarlar) oyundaki HUD düğmesi gibi. */
 html.vip.ui-mix #menu .mm-ust { background: var(--plate); box-shadow: var(--plate-sh); }
 html.vip.ui-mix #menu .mm-plate { background: var(--plate); box-shadow: var(--plate-sh); }
 html.vip-constantinopolis.ui-mix #menu .mm-ust .mm-gear { background: radial-gradient(circle at 50% 28%, #874559 0%, #5c293d 48%, #34131f 100%); box-shadow: inset 0 2px 0 rgba(255,226,234,.35), inset 0 -3px 6px rgba(0,0,0,.45); }
 html.vip-ephesus.ui-mix #menu .mm-ust .mm-gear { background: radial-gradient(circle at 30% 25%, rgba(170,235,210,.35), transparent 40%), radial-gradient(circle at 50% 28%, #4f9c8a 0%, #2d6c60 48%, #133a33 100%); box-shadow: inset 0 2px 0 rgba(210,255,235,.35), inset 0 -3px 6px rgba(0,0,0,.45); }
-html.vip-atlantis.ui-mix #menu .mm-ust .mm-gear { color: #4a1a3e; border-color: rgba(90,40,80,.5);
-  background: radial-gradient(circle at 28% 22%, rgba(255,255,255,.85), transparent 35%), radial-gradient(circle at 70% 70%, rgba(196,236,236,.55), transparent 45%), radial-gradient(circle at 50% 30%, #f1eaf2 0%, #d2c6d8 55%, #9e90aa 100%);
-  box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -3px 6px rgba(70,30,60,.3); }
-/* Atlantis: sedef açık → menü levhalarındaki yazılar koyu mürdüm (oyundaki şeritle aynı) */
-html.vip-atlantis.ui-mix #menu .mm-ust .mm-den, html.vip-atlantis.ui-mix #menu .mm-ust .mm-stat b, html.vip-atlantis.ui-mix #menu .mm-plate { color: #4a1a3e; text-shadow: 0 1px 0 rgba(255,255,255,.55); }
-html.vip-atlantis.ui-mix #menu .mm-ust .mm-lb { color: #6a4a66; text-shadow: 0 1px 0 rgba(255,255,255,.5); }
-html.vip-atlantis.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(90,40,80,.5), transparent); }
+html.vip-atlantis.ui-mix #menu .mm-ust .mm-gear { color: #e3eef3; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), transparent 40%), radial-gradient(circle at 50% 28%, #2a5a70 0%, #163646 48%, #061219 100%); box-shadow: inset 0 2px 0 rgba(210,235,245,.18), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(210,225,235,.5); }
+/* v260 Atlantis: üst kartlar koyu deniz mavisi → menü levhalarındaki yazılar varsayılan açık renk */
 /* v167 Atlantis menü görselleri (Neptün sarayı, su altı) */
 html.vip-atlantis .mm-img:not(.mm-nimg) { background-image: url("img/menu-atl.webp"); }
 html.vip-atlantis .mm-far:not(.mm-nfar) { background-image: url("img/menu-atl-uzak.webp"); }
