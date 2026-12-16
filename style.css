@@ -1708,21 +1708,30 @@ html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px);
    kenarlar ve yazılar bakır; döndür altın kalır. Ayrışır: bordo (klasik), lacivert (Constantinopolis: doygun mavi, burada az doygun gri-mavi), yeşil bronz (Efes),
    sedef (Atlantis), bazalt + kumtaşı (Petra). */
 html.vip-segovia.ui-mix .overlay:not(#menu) {
+  /* v251: pencere = kemer ayağının iki silmesi arasındaki granit duvar. Zemin: harçsız, şaşırtmalı iri granit bloklar. Üst ve altta taş silme
+     (border-image: kaydırılan pencerelerde de yerinde kalır); klasikten gelen altın köşebentler ve çift şerit yok */
+  border-style: solid; border-width: 17px 0; border-radius: 0;
+  border-image: linear-gradient(180deg,
+      #b9c2ca 0 1px, #8e99a3 1px 3px, #75808b 3px 8px, #4c565f 8px 9px, #616c76 9px 10px, #4a545d 10px 13px, #2c333a 13px 16px, #0e1114 16px 17px,
+      transparent 17px calc(100% - 17px),
+      #0e1114 calc(100% - 17px) calc(100% - 16px), #2c333a calc(100% - 16px) calc(100% - 13px), #4a545d calc(100% - 13px) calc(100% - 10px),
+      #616c76 calc(100% - 10px) calc(100% - 9px), #4c565f calc(100% - 9px) calc(100% - 8px), #75808b calc(100% - 8px) calc(100% - 3px),
+      #8e99a3 calc(100% - 3px) calc(100% - 1px), #b9c2ca calc(100% - 1px)) 17 0 / 17px 0 stretch;
   background:
-    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
-    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
-    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
-    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
-    radial-gradient(120% 55% at 50% 0%, rgba(214,226,238,.12), transparent 65%),
-    repeating-linear-gradient(180deg, transparent 0 22px, rgba(0,0,0,.10) 22px 23px, rgba(220,232,244,.04) 23px 24px),
+    linear-gradient(180deg, rgba(0,0,0,.5), transparent) left top / 100% 9px no-repeat,          /* üst silmenin duvara düşen gölgesi */
+    linear-gradient(0deg, rgba(0,0,0,.35), transparent) left bottom / 100% 6px no-repeat,
+    linear-gradient(90deg, rgba(230,238,246,.06), transparent) left top / 3px 100% no-repeat,     /* yan taş kenarları */
+    linear-gradient(270deg, rgba(0,0,0,.35), transparent) right top / 3px 100% no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(214,226,238,.10), transparent 65%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='132' height='52'%3E%3Cg fill='none'%3E%3Cpath d='M0 0.5H132M0 26.5H132' stroke='rgba(0,0,0,.34)' stroke-width='1.2'/%3E%3Cpath d='M0 1.6H132M0 27.6H132' stroke='rgba(230,238,246,.07)' stroke-width='1'/%3E%3Cpath d='M44.5 1V26M110.5 1V26M11.5 27V52M77.5 27V52' stroke='rgba(0,0,0,.32)' stroke-width='1.2'/%3E%3Cpath d='M45.6 2V25M111.6 2V25M12.6 28V51M78.6 28V51' stroke='rgba(230,238,246,.06)' stroke-width='1'/%3E%3C/g%3E%3Crect x='2' y='3' width='40' height='21' rx='3' fill='rgba(230,238,246,.025)'/%3E%3Crect x='80' y='29' width='28' height='21' rx='3' fill='rgba(0,0,0,.05)'/%3E%3C/svg%3E") 0 0 / 132px 52px repeat,
     var(--noise),
-    linear-gradient(172deg, #46515c 0%, #2f3841 45%, #181d23 100%);
-  box-shadow: 0 0 0 100vmax rgba(6,8,10,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
-    inset 0 0 0 4px rgba(8,10,12,.6), inset 0 0 0 5px rgba(206,132,88,.7), inset 0 1px 0 6px rgba(226,238,248,.05);
+    linear-gradient(172deg, #4a545e 0%, #313a43 45%, #1a1f25 100%);
+  box-shadow: 0 0 0 100vmax rgba(6,8,10,.55), 0 18px 40px rgba(0,0,0,.7);
 }
 html.vip-segovia.ui-mix #azat.overlay, html.vip-segovia.ui-mix #album.overlay {
-  box-shadow: 0 0 0 100vmax rgba(6,8,10,.18), 0 18px 40px rgba(0,0,0,.7), inset 0 0 0 4px rgba(8,10,12,.6), inset 0 0 0 5px rgba(206,132,88,.7);
+  box-shadow: 0 0 0 100vmax rgba(6,8,10,.18), 0 18px 40px rgba(0,0,0,.7);
 }
+html.vip-segovia.ui-mix .overlay:not(#menu) h2::after { background: linear-gradient(90deg, transparent, rgba(214,140,94,.9), transparent); }   /* başlık çizgisi bakır */
 html.vip-segovia.ui-mix .overlay:not(#menu) button.big { box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(8,10,12,.6), 0 0 0 4px rgba(206,132,88,.55), 0 5px 12px rgba(0,0,0,.5); }
 html.vip-segovia.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(206,132,88,.10); box-shadow: inset 0 0 12px rgba(206,132,88,.18); }
 html.vip-segovia.ui-mix .mm-set {
