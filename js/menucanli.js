@@ -120,7 +120,8 @@ const GECE = {
   // v247 Efes (Celsus, yaz gecesi): ay görünmez; yalnız ay ışığı, mermer soğuk beyaz, gölgeler mavi (görselde, sabit). Kandil yok (Liman Caddesi'nin kandilleri Celsus'ta değildi); canlı alev yok
   ephesus: { ay: null, mangal: null, deniz: null, atesBocegi: false },
   // v167 Atlantis: su altı; ay/yıldız yok. Kabuk kapısının iki yanında mavi alevli kandil; boyalı denizanaları (1438x2576 merkez) nabız gibi parlar
-  atlantis: { ay: null, mangal: 'atl', deniz: null, denizanasi: [[236.8, 1218], [1251.8, 1131.5], [1188.2, 1208]] },
+  // v257 Atlantis: Platon'un Poseidon Tapınağı; gece ışığı kapıdan taşan orikalkum kanun sütunu (görselde). Boyalı denizanası ve mavi kandil yok; kodla 3 canlı denizanası yükselir
+  atlantis: { ay: null, mangal: null, deniz: null },
   // v256 Petra: Manastır (Ad-Deir) gecesi, ay görünmez; kese mumları kapıya giden iki sırada ve kürsünün çevresinde (ışıkları görselde, menu-ptr-gece.webp).
   // Kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, ışık merkezi y, kese genişliği] (1438x2576 kaynak)
   petra: { ay: null, mangal: null, deniz: null, mum: [[670,1705,14],[651,1714,14],[792,1716,14],[637,1726,14],[804,1726,14],[355,1738,14],[816,1738,14],[621,1741,18],[261,1742,18],[513,1743,18],[932,1745,18],[829,1750,18],[988,1757,18],[603,1759,18],[434,1761,18],[1108,1762,18],[223,1766,18],[848,1767,18],[1193,1771,18],[580,1776,18],[303,1777,18],[65,1782,23],[870,1783,23],[1052,1793,23],[551,1794,23],[1382,1794,23],[896,1800,23],[358,1801,23],[518,1811,23],[926,1815,23],[1173,1821,28],[249,1824,28],[478,1832,28],[964,1833,28],[428,1846,28],[1012,1846,28],[54,1858,28],[1385,1867,33],[40,1960,42],[1392,1983,47],[1297,2105,62],[1113,2132,62],[1368,2134,62],[229,2136,62],[63,2141,66],[1202,2163,66],[333,2175,66],[1326,2226,76],[132,2243,76],[1243,2286,81],[241,2325,86],[367,2376,90],[1132,2379,90]] },
