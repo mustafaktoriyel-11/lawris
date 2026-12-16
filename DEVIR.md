@@ -1,6 +1,29 @@
-# Lex Stack — Devir notu (16 Aralık 2026, 01:15)
+# Lex Stack — Devir notu (16 Aralık 2026, 12:10)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v247, APK v239** (16 Ara ~01:15). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v253, APK v239** (16 Ara ~12:10). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+
+## 16 Ara 12:10 — SADELEŞME KARARI (ÖNCE BUNU OKU; aşağıdaki eski planların üstündedir)
+- **Kullanıcı (16 Ara 12:02): "Her şeyi basitleştirmeye karar verdim. Detaya girdikçe işler çığırından çıkıyor. Sürekli karar vermek zorunda kalıyorum ve bazılarının iyi mi kötü mü olduğunu anlamıyorum bile." Ardından: "Dediğimi yap. Sorgulama ve teklif istemiyorum."**
+  - Yeni dekor, doku, desen, çerçeve malzemesi, animasyon ÖNERME. Seçenek listesi sunma. Söyleneni yap, bitince kısaca ne yapıldığını söyle.
+  - Kullanıcı çok yorgun ("Battım", 12:01). 15–16 Ara gecesi ve sabahı Segovia görseliyle saatlerce uğraştı. Yükünü azalt: tek soru, kısa cevap.
+  - Aşağıdaki "karakterle yeniden ele alma", tema karakter dosyası, Évora/Stonehenge, tema çerçeve malzemeleri planları **askıda**; kullanıcı açıkça geri açmadıkça uygulanmaz.
+- **v253 (web) — sadeleşme:**
+  - Bütün VIP temalarda açılır pencereler, menü ayar paneli (`.mm-set`) ve üst kartlar (`--plate`: menü tabloları + oyun üst çubuğu) **klasik yapıda** (altın köşebentler, iç hat, üstten ışık); **yalnız renkler temanın** (şimdiki renkler). Kaldırılanlar: Constantinopolis mozaik kenar + porfir doku, Efes kenar yazıları ve onlar için verilen boşluklar, Segovia granit + silme + blok, Petra kumtaşı tabakaları, Atlantis sedef lekeleri. Değişkenler (`--porfir`, `--moz-x` vb.) düğmelerde kullanıldığı için tanımlı duruyor.
+  - **Oyun tahtasının sütun çerçevesi bütün temalarda klasik** (`render.js` `_paintFrame`: `const F = null`; `pieces.js` içindeki `frame:` tanımları duruyor ama kullanılmıyor).
+  - **Tahtadaki donmuş taşlar temaya özgü KALIR** (kullanıcı: "hepsinde aynı olmayacak, şimdiki gibi").
+  - **Kış (Yılbaşı 2027) teması kaldırıldı:** `denarius.js` TEMALAR'dan çıktı; `00-android.js` `tema()` 'yilbasi'/'kis' seçimini klasiğe döndürür; `?mevsim=` artık klasik. Görseller ve CSS duruyor.
+  - **Bütün temalar şimdilik ücretsiz seçilebilir** (kullanıcı: "sonradan altına bağlanacak"): `denarius.js` `temaVar` her tema için true; `00-android.js` `sahip=true`. Aureus'a bağlarken iki satır geri alınır (eski ifade yorum satırında).
+- **Oyna düğmesi:** kullanıcı sordu ("baştan mı yapılmalı?"); öneri: dokunma, iyi. Karar bekleniyor değil, iş yok.
+- **Web'e gönderme:** otomatik mod, kullanıcı açıkça "gönder" demeden `git push`'u engelliyor (16 Ara 09:43). Eski "gönder ve sorma" kuralı bu yüzden uygulanamıyor: iş bitince tek satırla "v… olarak web'e göndereyim mi?" diye sor.
+- **Gemini tarifleri: hep İngilizce** (kullanıcı, 16 Ara 02:13), kısa.
+
+## 16 Ara sabahı — Segovia BİTTİ (v248–v252; v251–v252'nin pencere/kart dokusu v253'te geri alındı)
+- **Menü görselleri (v250):** kemer tam karşıdan, **Roma dönemi** (kullanıcı seçti: bina yok, arkada kuru Kastilya toprağı + meşeler), üstü görselin ~%32'sinde (logonun altında gök açık), alt kat üst kattan çok yüksek, moloz örgülü üst kanal (gerçekte de öyle), harfsiz düz kitabe, kitabenin üstünde orta ayakta **Herkül nişi** (Roma'da Herkül, bugün Meryem; 16. yy eklemesi olabileceği tartışmalı). Gündüz: sıcak alçak güneş. Gece: soğuk kış ay ışığı, ay görünmez, kırağı.
+  - **İşe yarayan yöntem:** Gemini'ye klasik görsel + **gerçek fotoğraf** (Azoguejo, karşıdan) birlikte verildi: "Use the first image for style/camera/tribunal/statues… aqueduct drawn exactly as in the second image". Uzun tarifler ve "üslubu klasik yap" denemeleri tutmadı (yalnız renk aktarıyor). Karşıdan su kemeri doğası gereği düz boyanıyor; kabul edildi.
+  - Yaklaşık %40'ta (çok uzak) ve %21'de (logoyu boğuyor) denendi; ~%30 doğru.
+- **Heykel başları (v250):** iki baş da klasikten. Yöntem (betikler /tmp'deydi, kayboldu; tarif): klasik × 1,3325, kaydırma (−1, −2) (tribün kenarlarıyla eşleştir). Renk: gövde örneğinden **doğrusal Lab** (ortalama + std oranı 0,8–1,15 sınırlı; nicelik eşlemesi saçı koyulaştırıyordu). Magistrat maskesi: çokgen ∧ klasik L>95. Iustitia: çokgen ∧ (L>146 ∨ a≤131), sağ kenar klasiğin koyu dış hattına kadar satır satır (gölgedeki yanak/saç kesilmesin), kenardaki klasik duvar pikselleri (a≥134) atılır; yeni başın (bere) arkası **aynı ayağın 129 px yukarısından** kopyalanır (silme aralığı; komşu ayak farklı açıdan görünür, olmaz), göğe aynı satırdaki gök rengi; pürüzsüz maske + 1 px koyu dış hat. Gece görseline baş gündüzden aynı yöntemle.
+- **Animasyon (v249–v250):** klasik kapı ışığı (ortadaki turuncu parıltı) Segovia gecesinde kapalı (`GECE.segovia.kapi:false`). Gündüz kuşları: **ebabil** (vencejo, Segovia'nın simgesi) — orak kanat, hızlı çırpış/süzülme, biri kemere dalar, **30 sn'de bir** (`GUNDUZ.segovia.kus:'ebabil'`).
+- Segovia'da başka iş yok. Görselleri kullanıcı onayladı ("Bu sefer olmuş").
 
 ## 16 Ara 01:15 — EFES GECESİ: DURUM VE DÜZELTİLECEKLER (ÖNCE BUNU OKU)
 - **Kullanıcı (16 Ara 01:13): "Pek çok şeyi düzeltmemiz gerekecek."** Listeyi kullanıcı verecek; kendi tahminle düzeltmeye başlama. Aşağıdaki açık işler bilinenler; hangisinin ne zaman yapılacağını o söyler.
