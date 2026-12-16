@@ -186,10 +186,10 @@ function birds(n) {
       b: Array.from({ length: k }, () => ({ ox: -rnd(0, 0.16), oy: rnd(-0.035, 0.035), s: rnd(0.75, 1.1), fph: rnd(0, TAU), ff: rnd(9, 13) })) };
     return;
   }
-  if (LEYLEK) {   // 2–3 leylek, ağır ve seyrek kanat çırpışı, aralarda süzülme; daha yavaş ve biraz daha alçakta
+  if (LEYLEK) {   // v255: logo ile Celsus'un arasındaki açık gökte (ekranın ~%20–30'u). 2–3 leylek, ağır ve seyrek kanat çırpışı, aralarda süzülme; daha yavaş ve biraz daha alçakta
     const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 2) | 0);
-    flock = { leylek: true, dir: sol ? 1 : -1, t: 0, sure: rnd(17, 23), y0: rnd(0.28, 0.33), amp: rnd(0.006, 0.012), f: rnd(0.4, 0.7), ph: rnd(0, TAU), sz: rnd(0.95, 1.15),
-      b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.07, 0.11), oy: (i % 2 ? 1 : -1) * rnd(0.01, 0.03) + rnd(-0.005, 0.005), s: rnd(0.85, 1.1), fph: rnd(0, TAU), ff: rnd(2.2, 2.8), gph: rnd(0, TAU) })) };
+    flock = { leylek: true, dir: sol ? 1 : -1, t: 0, sure: rnd(17, 23), y0: rnd(0.243, 0.253), amp: rnd(0.006, 0.012), f: rnd(0.4, 0.7), ph: rnd(0, TAU), sz: rnd(0.95, 1.15),
+      b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.07, 0.11), oy: (i % 2 ? 1 : -1) * rnd(0.006, 0.016) + rnd(-0.003, 0.003), s: rnd(0.85, 1.1), fph: rnd(0, TAU), ff: rnd(2.2, 2.8), gph: rnd(0, TAU) })) };
     return;
   }
   if (EBABIL) {   // v250: 4–7 ebabil, kemerin üstündeki açık gökte hızla, birbirinin peşinden kıvrılarak geçer; çoğu sürüde biri kemere doğru dalıp çıkar
