@@ -124,13 +124,16 @@ const GECE = {
   // v178 Petra: Petra by Night (v181: Manastır, mumlar merdiven kenarlarında ve meydanda). Ay ve meşale yok; yerdeki kese mumlarının ışığı görsele işlendi (menu-ptr-gece.webp),
   // kod her kesenin üstünde ucuz bir ışık lekesini titretir. mum: [merkez x, kese ortası y, kese genişliği] (1438x2576 kaynak)
   petra: { ay: null, mangal: null, deniz: null, mum: [[479,1568,10],[496,1568,12],[510,1568,10],[656,1568,11],[670,1568,11],[924,1568,14],[957,1568,10],[454,1582,12],[984,1584,13],[999,1606,14],[438,1607,13],[406,1629,13],[422,1632,14],[1013,1632,18],[408,1660,21],[1032,1662,15],[386,1692,17],[1052,1693,17],[364,1730,19],[1075,1731,18],[340,1771,26],[1102,1772,19],[348,1827,21],[464,1827,21],[974,1827,27],[1032,1827,27],[1088,1827,27],[1142,1827,27],[293,1828,20],[405,1828,20],[241,1839,26],[1197,1839,26],[1352,1878,22],[38,1902,21],[1400,1904,21],[1426,1909,25],[50,1966,23],[1390,1966,25],[36,2028,26],[1405,2028,28],[10,2034,20],[1264,2132,36],[178,2134,37],[1104,2170,39],[338,2178,42],[1339,2200,42],[101,2202,42],[1172,2255,48],[266,2256,48],[34,2288,49],[1405,2288,48],[1242,2338,79],[182,2342,56],[74,2464,67],[1364,2464,66]] },
-  // v244 Segovia (Azoguejo, kış gecesi): ay yok; kemer ayakları alttan sıcak projektörle aydınlık, meydan soğuk mavi, kırağı (görselde, sabit); canlı alev yok
-  segovia: { ay: null, mangal: null, deniz: null, atesBocegi: false },
+  // v248 Segovia (Roma dönemi, kış gecesi): ay görünmez; soğuk ay ışığı ve kırağı (görselde, sabit); canlı alev yok
+  // v249: klasik tapınağın kapı ışığı (ortadaki sıcak parıltı) yok: kemerin ortasında anlamsızdı
+  segovia: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
 // v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
-const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true } };
+// v249 Segovia: kemer göğü dolduruyor; kuşlar logonun altından, alt kat kemerlerinin önünden geçer (kusY: sürünün dikey aralığı, resim oranı)
+const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kusY: [0.45, 0.53] } };
+const KUSY = (GUNDUZ[VIPM] || {}).kusY || null;
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
 const MARTI = (GUNDUZ[VIPM] || {}).kus === 'marti';   // v236 Constantinopolis: Boğaz martısı
 const BALIK = (GUNDUZ[VIPM] || {}).kus === 'balik';
@@ -193,7 +196,7 @@ function birds(n) {
       b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.09, 0.16), oy: i ? rnd(-0.03, 0.035) : 0, s: rnd(0.8, 1.1), fph: rnd(0, TAU), ff: rnd(5.5, 7), gph: rnd(0, TAU), am: rnd(0.01, 0.02), yf: rnd(0.7, 1.2) })) };
     return;
   }
-  const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 4) | 0), sure = rnd(9, 14), y0 = rnd(0.12, 0.25);
+  const sol = Math.random() < 0.5, k = n || 2 + ((Math.random() * 4) | 0), sure = rnd(9, 14), y0 = KUSY ? rnd(KUSY[0], KUSY[1]) : rnd(0.12, 0.25);
   flock = { dir: sol ? 1 : -1, t: 0, sure, y0, amp: rnd(0.008, 0.016), f: rnd(0.6, 1.1), ph: rnd(0, TAU), sz: rnd(0.9, 1.2),
     b: Array.from({ length: k }, (_, i) => ({ ox: -i * rnd(0.035, 0.06), oy: (i % 2 ? 1 : -1) * rnd(0.004, 0.02) * (i + 1) * 0.6 + rnd(-0.004, 0.004), s: rnd(0.75, 1.15), fph: rnd(0, TAU), ff: rnd(4.2, 6) })) };
 }
@@ -289,7 +292,7 @@ function gokyuzu() {
     const tw = azHareket ? 0.8 : 0.55 + 0.45 * Math.sin(T * s.sp + s.ph), R = s.r * 2.6 * q;
     c.globalAlpha = geceA * s.a * (0.35 + 0.65 * tw) * (pb ? 0.7 : 1); c.drawImage(starS, PX(s.u) - R, PY(s.v) - R, 2 * R, 2 * R);
   }
-  c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
+  c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); if (!(VG && VG.kapi === false)) { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
 }
 
 // ---- v167 Atlantis: denizanaları (gece), kabarcıklar ----
