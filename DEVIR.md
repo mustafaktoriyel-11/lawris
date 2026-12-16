@@ -1,6 +1,18 @@
-# Lex Stack — Devir notu (16 Aralık 2026, 12:10)
+# Lex Stack — Devir notu (16 Aralık 2026, 12:50)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v253, APK v239** (16 Ara ~12:10). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v255, APK v239** (16 Ara ~12:50). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+
+## 16 Ara 12:50 — Efes menüsü YENİLENDİ (v254–v255)
+- **Kullanıcı:** "gerçekçi, karşıdan, menüye uygun, klasik tema tarzında" Efes görseli; Celsus'un **yeni (MS 2. yy, sağlam) hâli** istendi.
+- **Yöntem (işe yaradı):** Gemini'ye 1) klasik görsel (`klasik-referans.jpg` = `img/menu-tapinak.webp`'nin jpg'si), 2) Németh Ádám'ın rekonstrüksiyonu (virtualreconstruction.com; telifli → "only as a reference for the building's form, not its colors", "exactly as" DEĞİL). Sonra kısa İngilizce düzeltmeler, her seferde tek değişiklik:
+  - fazladan alt kat pencereleri (niş üstü + dış bölmeler) silindi; kapılar düz ahşap; heykellerin boyası kaldırıldı ("plain white marble, no paint"); ışık: "warm, clear summer morning sun from the left, stronger contrast, deeper blue sky".
+  - Gece: gündüzün son hâlinden "Change only the light… cool moonlight from the left, the moon itself not visible… No lamps, no torches". İki seçenekten soğuk mavi olan seçildi (sol kenarda ay halesi var, telefonda çoğu kesiliyor; kabul).
+- **Görsel:** Celsus tam karşıdan; alınlıklar yuvarlak–üçgen–yuvarlak; alt kat 4 çift sütun, 3 ahşap kapı, üstlerinde kafesli pencereler, nişlerde beyaz heykeller; üst kat kafesli 3 pencere, heykeller; önde geniş basamaklar; iki yanda mermer atlı heykel (rekonstrüksiyondan, telefonda kadraj dışı). Mazeus kapısı ve Bülbül Dağı YOK. Bina tepesi görselin ~%31'inde.
+- **Baş taşıma (iki görselde de):** klasik × 1,332, kaydırma (0, 0) (tribün kenar eşleşmesiyle ölçüldü). Renk: gövde örneğinden doğrusal Lab (std oranı 0,8–1,15). Magistrat: çokgen ∧ klasik L>95, en büyük bileşen, saçın koyu pikselleri yeni heykelin saç a/b ortalamasına çekildi (+12 L) yoksa gri-yeşil kalıyor. Iustitia: çokgen ∧ (L>146 ∨ a≤131) ∧ a<134 (klasiğin kahverengi duvarı girmesin). Betik oturumdaydı (/home/claude/efs/tasi.py), depoya girmedi.
+- **Dosyalar:** `img/menu-efs.webp`, `-gece`, `-uzak`, `-gece-uzak` (1080×1935, webp 82). `menucanli.js` GECE.ephesus değişmedi (ay: null, mum yok). Gece görselinde boyalı yıldızlar da var (kod yıldızlarıyla birlikte; küçük).
+- **v255 leylekler:** logo ile Celsus arasındaki açık gökte (ekranın ~%20–30'u; `y0` 0,243–0,253, `oy` ±0,006–0,016). Kullanıcı istedi.
+- **Efes eski açık işleri** (aşağıdaki 16 Ara 01:15 bölümü: Iustitia yüzü, sıkışık kompozisyon, merdiven, alınlık) bu yeni görselle **kapandı**.
+- **Deneme raporu (16 Ara 12:48, #20):** 6:13, 68.428 p, Concilium 3 II, ölüm 46 ms, istinaf red. Uzun oyunlar hep 6–8. dk'da Concilium'da (ortanca ölüm 49 ms). **Concilium hız dalgalanması çözüldü: hata değil** — istinaf/temyiz sonrası 10 sn yavaşlama (`main.js` `TM_YAVAS`) geçiş anına denk geliyor (#16, #19); kart kullanılmayan #20'de hız düzgün. Performans: ort. 58 fps, p5 30.
 
 ## 16 Ara 12:10 — SADELEŞME KARARI (ÖNCE BUNU OKU; aşağıdaki eski planların üstündedir)
 - **Kullanıcı (16 Ara 12:02): "Her şeyi basitleştirmeye karar verdim. Detaya girdikçe işler çığırından çıkıyor. Sürekli karar vermek zorunda kalıyorum ve bazılarının iyi mi kötü mü olduğunu anlamıyorum bile." Ardından: "Dediğimi yap. Sorgulama ve teklif istemiyorum."**
