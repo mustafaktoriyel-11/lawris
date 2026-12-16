@@ -618,6 +618,10 @@ html.saat-gun .mm-img { filter: brightness(1.14) saturate(.9) hue-rotate(-8deg);
 html.saat-gun .mm-far { filter: brightness(.95) saturate(.92) hue-rotate(-8deg); }
 html.saat-gun .mm-img::before { background-color: rgba(110,190,255,.6); }
 html.saat-gun .mm-img::after { background-color: rgba(255,250,240,1); }
+/* v258: VIP temaların ışığı görsele boyalı; sabah/gün renklendirmesi yalnız klasikte (menupisir.js ile aynı) */
+html.vip.saat-sabah .mm-img, html.vip.saat-gun .mm-img { filter: none; }
+html.vip.saat-sabah .mm-far, html.vip.saat-gun .mm-far { filter: brightness(.82) saturate(1.05); }
+html.vip.saat-sabah .mm-img::before, html.vip.saat-gun .mm-img::before, html.vip.saat-sabah .mm-img::after, html.vip.saat-gun .mm-img::after { background-color: transparent; }
 html.saat-gece .mm-img { filter: brightness(1) saturate(.8) hue-rotate(2deg); }
 html.saat-gece .mm-far { filter: brightness(.66) saturate(.7) hue-rotate(8deg); }
 html.saat-gece .mm-img::before { background-color: rgba(90,135,225,.6); }

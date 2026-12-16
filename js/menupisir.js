@@ -83,7 +83,7 @@ async function pisir() {
   let a, b;
   try { [a, b] = await Promise.all([yukle(ad + '.webp'), yukle(ad + '-uzak.webp')]); } catch (_) { return; }
   if (no !== sira) return;
-  const [fi, soft, mult, ff] = SAAT[saat];
+  const [fi, soft, mult, ff] = SAAT[vip && saat !== 'gece' ? 'aksam' : saat];   // v258: VIP temalarda gündüz renklendirmesi yok (ışık görsele boyalı)
   // ana görsel: filtre + iki renk katmanı (yalnız görselin olduğu yere: source-atop) + kenar maskesi (yanlarda %5 saydamlaşma)
   // CSS'te filtre .mm-img'in tamamına (renk katmanları dahil) uygulanır: önce katmanlar, sonra filtre
   const t = document.createElement('canvas'); t.width = a.naturalWidth; t.height = a.naturalHeight;
