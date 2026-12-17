@@ -145,7 +145,7 @@ const EBABIL = (GUNDUZ[VIPM] || {}).kus === 'ebabil';
 const CAVKA = (GUNDUZ[VIPM] || {}).kus === 'cavka';   // v263 Stonehenge: çavka (Corvus monedula; dikme ile lento taşı arasındaki boşluklarda yuva yapar)   // v236 Constantinopolis: Boğaz martısı
 const BALIK = (GUNDUZ[VIPM] || {}).kus === 'balik';
 const SUALTI = !!(GUNDUZ[VIPM] || {}).sualti;
-const AY = VG ? (VG.ay || { u: -9, v: -9, r: 0 }) : { u: 0.765, v: 0.158, r: 0.075 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
+const AY = VG ? (VG.ay || { u: -9, v: -9, r: 0 }) : { u: 0.710, v: 0.240, r: 0.0375 };   // resimdeki boyalı ay: merkez (u,v), yarıçap (resim genişliği oranı)
 const MANGALSIZ = false;
 const ALEV_Q = (() => { try { return new URLSearchParams(location.search).get('alev'); } catch (_) { return null; } })();
 
@@ -377,7 +377,7 @@ function gokyuzu() {
     const tw = azHareket ? 0.8 : 0.55 + 0.45 * Math.sin(T * s.sp + s.ph), R = s.r * 2.6 * q;
     c.globalAlpha = geceA * s.a * (0.35 + 0.65 * tw) * (pb ? 0.7 : 1); c.drawImage(starS, PX(s.u) - R, PY(s.v) - R, 2 * R, 2 * R);
   }
-  c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); if (!(VG && VG.kapi === false)) { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(0.5) - R, 2 * R, 2 * R); }
+  c.globalAlpha = geceA * (azHareket ? 0.5 : 0.4 + 0.1 * Math.sin(T * TAU / 7)) * (pb ? 0.55 : 1); if (!(VG && VG.kapi === false)) { const R = iw * 0.16; c.drawImage(doorS, PX(0.5) - R, PY(VG ? 0.5 : 0.532) - R, 2 * R, 2 * R); }
 }
 
 // ---- v167 Atlantis: denizanaları (gece), kabarcıklar ----
@@ -460,7 +460,7 @@ function balik(x, y, s, kuy, yon) {
 // Kaynak-piksel (1438x2576) ölçüleri: cx = kâse merkezi, y0 = ağız çizgisinin tepesi (alev bunun ARKASINDAN yükselir),
 // kok = alevlerin taban çizgisi, hw = ağız yarı genişliği, sag = ağız uçlarının kenar sarkması
 const MANGAL = {
-  yaz: { cx: [193, 1246], y0: 1349, kok: 1354, hw: 78, sag: 9, h: 120 },
+  yaz: { cx: [253.6, 1185], y0: 1387, kok: 1392, hw: 56, sag: 7, h: 78 },   // v266: Capitolium gecesi, merdiven yanındaki bloklarda (eski: [193,1246], 1349, 1354, 78, 9, 120)
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
   efs: { cx: [515, 921], y0: 1468, kok: 1472, hw: 18, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v190: büyük Celsus gecesi (v157: eski küçük Celsus)
   atl: { cx: [422.9, 1019.0], y0: 1343, kok: 1347, hw: 26, sag: 4, h: 52, ol: 0.35, stil: 'damla', dumansiz: true, renk: 'mavi' },   // v167 Atlantis: kabuk kapısının iki yanındaki kandiller, mavi alev
