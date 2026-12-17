@@ -460,7 +460,7 @@ function balik(x, y, s, kuy, yon) {
 // Kaynak-piksel (1438x2576) ölçüleri: cx = kâse merkezi, y0 = ağız çizgisinin tepesi (alev bunun ARKASINDAN yükselir),
 // kok = alevlerin taban çizgisi, hw = ağız yarı genişliği, sag = ağız uçlarının kenar sarkması
 const MANGAL = {
-  yaz: { cx: [253.6, 1185], y0: 1387, kok: 1392, hw: 56, sag: 7, h: 78 },   // v266: Capitolium gecesi, merdiven yanındaki bloklarda (eski: [193,1246], 1349, 1354, 78, 9, 120)
+  yaz: { cx: [253.6, 1185], y0: 1387, kok: 1392, hw: 56, sag: 7, h: 78, stil: 'isik' },   // v266: Capitolium gecesi, merdiven yanındaki bloklarda (eski: [193,1246], 1349, 1354, 78, 9, 120)
   kis: { cx: [192, 1248], y0: 1336, kok: 1330, hw: 78, sag: 5, h: 120 },
   efs: { cx: [515, 921], y0: 1468, kok: 1472, hw: 18, sag: 3, h: 46, ol: 0.32, stil: 'damla', dumansiz: true },   // v190: büyük Celsus gecesi (v157: eski küçük Celsus)
   atl: { cx: [422.9, 1019.0], y0: 1343, kok: 1347, hw: 26, sag: 4, h: 52, ol: 0.35, stil: 'damla', dumansiz: true, renk: 'mavi' },   // v167 Atlantis: kabuk kapısının iki yanındaki kandiller, mavi alev
