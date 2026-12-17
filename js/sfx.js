@@ -576,6 +576,17 @@ export const sfx = {
       }
     }, { prio: true, wet: 0.15 });
   },
+  // v269: Oyna'ya basınca tek tokmak vuruşu ("duruşma açıldı"): menü müziğinden oyun müziğine geçişi örter. Sopa + ahşap + hafif gövde + kısık alçak timpani
+  oyna() {
+    play('oyna', 1.6, (A, o, t) => {
+      if (!have('slap1', 'wood3')) { gavel(A, o, t, 0.9); return; }
+      sp(A, o, 'slap1', t, { v: 0.9, rate: 0.86 * jit(0.02), cut: 0.4 });
+      sp(A, o, 'wood3', t, { v: 0.6, rate: 0.66, lp: 4400, cut: 0.35, w: 0.08 });
+      sp(A, o, 'cajon1', t, { v: 0.35, rate: 0.8, lp: 2400, cut: 0.25 });
+      if (have('timpL')) sp(A, o, 'timpL', t, { v: 0.45, rate: 0.78, lp: 1200, w: 0.1 });
+      A.tone(o, t, 'sine', 110, 52, 0.004, 0.45, 0.3);
+    }, { prio: true, wet: 0.18, vol: 0.42 });
+  },
   // Dava düştü: "tokmak hükmü": iki hızlı vuruş + ağır son darbe, ardından inen çan figürü (Fa-Re-La-Re, Re minör) ve gong kuyruğu (~2.5 sn)
   gameOver(lvl = 0) {
     const r = 62 + keyOf(lvl);

@@ -942,13 +942,14 @@ const azHareketMi = () => { try { return matchMedia('(prefers-reduced-motion: re
     if (acilis) return;
     if (!basildi) haptic.dugme();   // klavye / erişilebilirlik ile basıldı ya da ilk dokunuşta pointerdown titreşimi engellendi (v95)
     basildi = false; pk.iptal(); pb.classList.add('basili');
+    sfx.oyna();   // v269: tokmak vuruşu, müzik geçişini örter
     acilis = setTimeout(() => { acilis = 0; pb.classList.remove('basili'); start(); }, azHareketMi() ? 0 : 150);
   });
   for (const b of $('menu').querySelectorAll('.mm-coin, .mm-gear, .mm-stat, .mm-den')) basKur(b);
 }
 $('again').addEventListener('click', () => { if (daily) startDaily(); else start(); });
 $('dailyBtn').addEventListener('click', openDaily);
-$('magBasla').addEventListener('click', () => { haptic.dugme(); startDaily(); });
+$('magBasla').addEventListener('click', () => { haptic.dugme(); sfx.oyna(); startDaily(); });
 // v98: Deneme modunda sürüm yazısının yanında web derleme numarası (telefonda hangi sürüm çalışıyor, görülsün)
 { const m = (document.querySelector('script[src*="main.js?v="]') || {}).src; const w = m && m.match(/v=(\d+)/); if (w) $('mmVer').dataset.w = w[1]; }
 $('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyBtn').focus({ preventScroll: true }); });

@@ -151,6 +151,7 @@ const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, C
 // Çalgılar CC0 VSCO-2 CE (korno, çello, kontrbas, viyola, keman, timpani) + VCSL çerçeve davulu: audio/y*.mp3. Yalnız oyunda; menü eski müzikte kalır.
 const YENI = (() => { try { return new URLSearchParams(location.search).get('muzik') === 'yeni'; } catch (_) { return false; } })();
 const YENI_BPM = 104;
+const TEMA_MENU = YENI || (() => { try { return new URLSearchParams(location.search).get('menu') === 'tema'; } catch (_) { return false; } })();   // v269: yalnız menü teması (oyun müziği eski)
 const YHA = {
   a0: [[0, 74, 1], [2, 74, 1], [3, 77, 1], [4, 81, 2], [8, 79, 1], [10, 77, 1], [11, 76, 1], [12, 74, 3]],
   a1: [[0, 72, 1], [2, 72, 1], [3, 76, 1], [4, 79, 2], [8, 77, 1], [10, 76, 1], [11, 74, 1], [12, 72, 3]],
@@ -857,7 +858,7 @@ function yNota(grp, t, m, peak, hold, atk, rel, dest, pan, prio) {
   const lo = GROUPS[grp][0][0][0], hi = GROUPS[grp][0][GROUPS[grp][0].length - 1][0];
   sPlay(pick(grp, fold(m, lo - 2, hi + 4)), t, peak * yGuc(), hold, rel, atk, dest || fade, pan || 0, prio);
 }
-const yGuc = () => 1.6 * (1.35 - 0.1 * tier + 0.08 * ex);   // tarayıcı ölçümü: eski oyun müziğiyle 1. ve 4. seviyede eşit (katmanlar seviyeyle zaten ~+8 dB büyütür)
+const yGuc = () => 2.5 * (1.35 - 0.03 * tier + 0.08 * ex);   // v269 kullanıcı: hâlâ kısık -> +4 dB   // tarayıcı ölçümü: eski oyun müziğiyle 1. ve 4. seviyede eşit (katmanlar seviyeyle zaten ~+8 dB büyütür)
 const yDav = (name, t, v, rate, pan) => !SESSIZ.has('davul') && !!SMP[name] && sPlay([SMP[name], (rate || 1) * (1 + rnd(0.01))], t, v * yGuc() * (1 + rnd(0.06)), 0, 0, 0.001, dfade, pan || 0, false);
 function yeniStep(t, s, b, lvUp) {
   const ph = YPH[(b >> 1) % YPH.length], half = b & 1, c = CH[ph[0]], tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur();
@@ -885,9 +886,9 @@ function yeniStep(t, s, b, lvUp) {
         yNota('yh', tt, mm - 24, YG.horn * (who === 't' ? 1.05 : 1), d + 0.05, 0.06, 0.4, fade, -0.1);
         yNota('yc', tt + 0.004, mm - 24, YG.cello, d + 0.05, 0.06, 0.4, fade, -0.2);
         if (tier >= 3 || who === 't') yNota('yv', tt + 0.006, mm - 12, YG.viola, d + 0.05, 0.08, 0.4, fade, 0.25);
-        if (who === 't') vLyre(tt + 0.008, mm - 12, 0.5, Math.min(1.6, d));
+        if (who === 't') vLyre(tt + 0.008, mm - 12, 0.75, Math.min(1.6, d));
       } else if (who === 'a') {
-        vLyre(tt, mm - 12, 1.3, Math.min(1.6, d + 0.2));
+        vLyre(tt, mm - 12, 1.9, Math.min(1.6, d + 0.2));
       } else {   // B: yaylı ezgi (keman + çello iki oktav aşağıda), korno susar
         yNota('yk', tt, mm - 12, YG.violin * 1.6, d + 0.1, 0.18, 0.6, fade, 0.25);
         yNota('yv', tt + 0.005, mm - 12, YG.viola * 1.2, d + 0.1, 0.18, 0.6, fade, 0.1);
@@ -898,7 +899,7 @@ function yeniStep(t, s, b, lvUp) {
   // B bölümünde arp, ezginin altında yavaş akor (vuruş başına bir nota)
   if (who === 'y' && s % 4 === 0) {
     const base = wrapTo(c.r + key, 57), seq = [0, 1, 2, 1];
-    vLyre(tt, base + tri[seq[s >> 2]] + (s === 8 ? 12 : 0), 0.4, 1.3, true);
+    vLyre(tt, base + tri[seq[s >> 2]] + (s === 8 ? 12 : 0), 0.6, 1.3, true);
   }
   // Çello sekizlik itişi (2+ ve tutti)
   if ((tier >= 2 || who === 't') && s % 2 === 0) {
@@ -927,6 +928,7 @@ function scheduleStep(t, s, b) {
   let lvUp = false;
   if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(curLevel <= 2 ? 0.04 : 0.0001, t, 1.5); }   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
   if (YENI && mode !== 'menu') { yeniStep(t, s, b, lvUp); return; }
+  if (TEMA_MENU && mode === 'menu') return;   // v269: menüde hazır tema kaydı çalar (temaCal)
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
   // v143: tema Hicaz'ı oyunda da çalar (sıra B, A, A', C: asıl Hicaz bölümü önce)
   const sec = (VIP_MUZ ? SEC_VIP[MZ.sira[si]] : SECTIONS[si]), bi = b - SEC_START[si];
@@ -1255,6 +1257,30 @@ function resetPlayback() {
   nextT = now + 0.15;
   timer = setInterval(tick, TICK_MS);
 }
+// v269 TEST (?muzik=yeni): menüde hazır kaydedilmiş tema (audio/tema.mp3, taslak 6, 46 sn) döngüde çalar; eski menü müziği susar.
+// Kayıt ana yola duck/hold düğümünden girer (duraklatma, efekt kısma ve kullanıcı müzik sesi geçerli; menü örnek yükseltmesi MENU_VOL uygulanmaz)
+const TEMA_VOL = 4.0;   // tarayıcı ölçümü: eski menü müziğiyle eşit
+let temaBuf = null, temaYuk = false, temaSrc = null, temaG = null, temaIst = false;
+async function temaYukle() {
+  if (temaBuf || temaYuk || !ctx) return; temaYuk = true;
+  try { const r = await fetch(audioUrl('tema')); if (r.ok) temaBuf = await decode(await r.arrayBuffer()); } catch (_) { /* tema yok: menü sessiz kalır */ }
+  temaYuk = false;
+  if (temaIst && temaBuf) temaCal(true);
+}
+function temaCal(on) {
+  temaIst = on;
+  if (!ctx || !duckG) return;
+  const t = ctx.currentTime;
+  if (!on) {
+    if (temaSrc) { const g = temaG, sr = temaSrc; g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(Math.max(g.gain.value, 0.0001), t); g.gain.linearRampToValueAtTime(0.0001, t + 1.0); try { sr.stop(t + 1.1); } catch (_) { /* yoksay */ } setTimeout(() => { try { sr.disconnect(); g.disconnect(); } catch (_) { /* yoksay */ } }, 1500); }
+    temaSrc = null; temaG = null; return;
+  }
+  if (temaSrc) return;
+  if (!temaBuf) { temaYukle(); return; }
+  temaSrc = ctx.createBufferSource(); temaSrc.buffer = temaBuf; temaSrc.loop = true;
+  temaG = ctx.createGain(); temaG.gain.setValueAtTime(0.0001, t); temaG.gain.linearRampToValueAtTime(TEMA_VOL, t + 1.5);
+  temaSrc.connect(temaG); temaG.connect(duckG); temaSrc.start(t + 0.05);
+}
 // Sesin hazır olup olmadığı (efekt açık, sayfa görünür); askıdaki bağlam ilk harekette açılır
 const sfxReady = () => !!ctx && !sfxMuted && !hidden && ctx.state !== 'closed';
 
@@ -1274,6 +1300,7 @@ export const music = {
       if (!sampReady && !sampLoading) loadSamples();
       clearTimeout(menuTm); menuTm = null;
       mode = 'game';
+      if (TEMA_MENU) temaCal(false);
       menuRev(false);
       newSession(1, 1.0);
       resetPlayback();
@@ -1292,6 +1319,7 @@ export const music = {
       menuRev(true);
       newSession(MENU_VOL, running ? 1.0 : 1.6);
       resetPlayback();
+      if (TEMA_MENU) temaCal(true);
     } catch (_) { /* yoksay */ }
   },
   cancelMenu() { clearTimeout(menuTm); menuTm = null; },
@@ -1322,7 +1350,7 @@ export const music = {
   },
   fadeOut(dur = 1.2) {   // (kaynaklar doğal ömrüyle biter; fade düğümleri 'newSession' ile temizlenir)
     if (!ctx || !running) return;
-    running = false; stopTimer();
+    running = false; stopTimer(); if (TEMA_MENU) temaCal(false);
     try {
       const t = ctx.currentTime;
       for (const f of [fade, dfade]) {
