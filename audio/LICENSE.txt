@@ -18,3 +18,9 @@ Modifications: single notes/hits selected, silence trimmed, shortened with a
 fade-out, high-pass filtered (45 Hz), loudness-normalized, converted to mono
 32 kHz MP3 (64 kbps). No attribution is required under CC0; credit is given
 here as a courtesy to the library's authors and contributors.
+
+y*.mp3 (test game music, ?muzik=yeni): F Horn, Cello Section, Solo Contrabass,
+Viola Section, Violin Section and Timpani from the Versilian Studios Chamber
+Orchestra 2 Community Edition (VSCO-2 CE), https://github.com/sgossner/VSCO-2-CE ,
+released under CC0 1.0; ydav_*.mp3 from VCSL Frame Drum (CC0). Same
+modifications as above (trimmed to ~2.8 s with fade-out, normalized, mono 32 kHz).
