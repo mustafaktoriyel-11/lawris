@@ -144,34 +144,6 @@ const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, C
     }));
   });
 }
-// ---- v268 TEST: YENİ OYUN MÜZİĞİ (?muzik=yeni) ----
-// Kullanıcı: eski oyun müziği fazla neşeli; daha erkeksi ve epik olsun. Menü teması (taslak 6) ile aynı kanca, aynı Re modu.
-// 104 BPM (seviye başına ~+2,5), kanca yarım hızda (kanca adımı = 2 motor adımı, kanca ölçüsü = 2 motor ölçüsü), notalar bağlı.
-// Soru: korno + çello (oyunun iki oktav altı); cevap: arp (bir oktav altı), Si -> Sib (Sol minör). B: uzun yaylı ezgisi. C: tutti.
-// Çalgılar CC0 VSCO-2 CE (korno, çello, kontrbas, viyola, keman, timpani) + VCSL çerçeve davulu: audio/y*.mp3. Yalnız oyunda; menü eski müzikte kalır.
-const YENI = (() => { try { return new URLSearchParams(location.search).get('muzik') === 'yeni'; } catch (_) { return false; } })();
-const YENI_BPM = 104;
-const YHA = {
-  a0: [[0, 74, 1], [2, 74, 1], [3, 77, 1], [4, 81, 2], [8, 79, 1], [10, 77, 1], [11, 76, 1], [12, 74, 3]],
-  a1: [[0, 72, 1], [2, 72, 1], [3, 76, 1], [4, 79, 2], [8, 77, 1], [10, 76, 1], [11, 74, 1], [12, 72, 3]],
-  a2: [[0, 82, 1], [1, 81, 1], [2, 79, 1], [4, 81, 1], [6, 79, 1], [8, 74, 2], [12, 70, 2]],
-  a3: [[0, 69, 1], [2, 74, 1], [4, 77, 1], [6, 81, 2], [10, 77, 1], [12, 74, 3]],
-  a4: [[0, 74, 1], [2, 74, 1], [3, 77, 1], [4, 81, 2], [8, 84, 1], [10, 81, 1], [11, 77, 1], [12, 74, 3]],
-  a5: [[0, 72, 1], [2, 72, 1], [3, 76, 1], [4, 79, 2], [8, 84, 2], [12, 79, 2]],
-  a6: [[0, 74, 1], [2, 77, 1], [4, 82, 2], [8, 77, 1], [10, 74, 1], [12, 70, 2]],
-  a7: [[0, 73, 1], [2, 76, 1], [4, 81, 2], [8, 79, 1], [10, 76, 1], [12, 73, 1], [14, 70, 1]],
-  c0: [[0, 81, 4], [6, 77, 2], [8, 74, 4]],
-  c1: [[0, 79, 4], [6, 76, 2], [8, 72, 4]],
-  c2: [[0, 79, 3], [4, 82, 1], [6, 86, 2], [10, 82, 2], [13, 79, 2]],
-  c3: [[0, 81, 2], [2, 77, 1], [4, 74, 2], [8, 77, 1], [10, 81, 1], [12, 86, 3]],
-};
-// 16 cümle x 2 ölçü = 32 ölçü. who: k = korno+çello soru, a = arp cevap, y = yaylı ezgi (B), t = tutti
-const YPH = [
-  ['Dm', 'a0', 'k'], ['C', 'a1', 'k'], ['Gm', 'a2', 'a'], ['Dm', 'a3', 'a'],
-  ['Dm', 'a4', 'k'], ['C', 'a5', 'k'], ['Bb', 'a6', 'k'], ['A', 'a7', 'k'],
-  ['Dm', 'c0', 'y'], ['C', 'c1', 'y'], ['Gm', 'c2', 'y'], ['Dm', 'c3', 'y'],
-  ['Dm', 'a0', 't'], ['C', 'a1', 't'], ['Gm', 'a2', 't'], ['A', 'a7', 't'],
-];
 const SEC_START = [];
 let TOTAL_BARS = 0;
 for (const s of SECTIONS) { SEC_START.push(TOTAL_BARS); TOTAL_BARS += s.chords.length; }   // 32 ölçü = ~1 dk
@@ -638,20 +610,12 @@ const GROUPS = {
   hc: [[[58, 'hc_As3'], [60, 'hc_C4'], [62, 'hc_D4'], [64, 'hc_E4'], [66, 'hc_Fs4'], [70, 'hc_As4'], [72, 'hc_C5'], [74, 'hc_D5'], [76, 'hc_E5']]],   // klavsen (lute stop): menü "saray" rengi
 };
 // menü: soprano örnekleri (88+) sert/tiz; menüde yalnız alto örnekleri kullanılır (en tiz notalar birkaç yarım ses yukarı çekilmiş alto)
-// v268 yeni oyun müziği (yalnız ?muzik=yeni): korno, çello, kontrbas, viyola, keman
-GROUPS.yh = [[43, 46, 50, 53, 57, 60].map((m) => [m, 'yh_' + nname(m)])];
-GROUPS.yc = [[36, 40, 43, 47, 50, 53, 57, 60].map((m) => [m, 'yc_' + nname(m)])];
-GROUPS.yb = [[31, 34, 38, 42, 45].map((m) => [m, 'yb_' + nname(m)])];
-GROUPS.yv = [[55, 59, 62, 65, 69, 72].map((m) => [m, 'yv_' + nname(m)])];
-GROUPS.yk = [[62, 66, 69, 72, 76, 79, 83].map((m) => [m, 'yk_' + nname(m)])];
-const YENI_NAMES = YENI ? [].concat(...['yh', 'yc', 'yb', 'yv', 'yk'].map((k) => GROUPS[k][0].map((e) => e[1])),
-  ['ydav_a1', 'ydav_a2', 'ydav_b1', 'ydav_b2', 'ydav_m1', 'ydav_m2', 'ydav_s1', 'ydav_s2', 'ytimp1', 'ytimp2', 'ytimp3']) : [];
 GROUPS.recSA = [GROUPS.recS[0].filter((e) => e[0] <= 86)];
 GROUPS.recLA = [GROUPS.recL[0].filter((e) => e[0] <= 86)];
 const CORE_NAMES = [].concat(
   GROUPS.harp[0].map((e) => e[1]), GROUPS.charp[0].map((e) => e[1]), GROUPS.recS[0].map((e) => e[1]),
   ['fdrum_doum1', 'fdrum_doum2', 'fdrum_tek1', 'fdrum_tek2', 'fdrum_tak1', 'dar_doum1', 'dar_doum2', 'dar_tek1', 'dar_tek2',
-    'dar_ka1', 'dar_ka2', 'dar_slap1', 'fcym1', 'clap1', 'clap2', 'tamb_hit1', 'tamb_hit2', 'tamb_shake1', 'shk1', 'shk2', 'shk3', 'shk4'], YENI_NAMES);
+    'dar_ka1', 'dar_ka2', 'dar_slap1', 'fcym1', 'clap1', 'clap2', 'tamb_hit1', 'tamb_hit2', 'tamb_shake1', 'shk1', 'shk2', 'shk3', 'shk4']);
 const LATE_NAMES = [].concat(GROUPS.recL[0].map((e) => e[1]), GROUPS.psal[0].map((e) => e[1]), GROUPS.psalb[0].map((e) => e[1]), GROUPS.hc[0].map((e) => e[1]), ['sfx_wood1', 'sfx_wood2']);
 const SMP = {};            // ad -> { b: AudioBuffer, off: ilk ses saniyesi (kodlayıcı gecikmesine karşı) }
 (window.__lsSesKay = window.__lsSesKay || []).push(SMP);   // v110: ölçüm için çözülmüş ses belleği (olcum.js)
@@ -839,7 +803,7 @@ function applyLevel(t) {
   return true;
 }
 
-const tempoK = () => (YENI && mode !== 'menu' ? YENI_BPM / BASE_BPM : 1) * (bpmOf(curLevel) / BASE_BPM) * (1 + 0.06 * tens) * (mode === 'menu' ? 0.85 * ((MZ && MZ.tempo) || 1) : 1);   // tema tempo çarpanı yalnız menüde (v164: oyunun hız akışı her temada aynı); tehlike: +%0..6 tempo (yumuşak)
+const tempoK = () => (bpmOf(curLevel) / BASE_BPM) * (1 + 0.06 * tens) * (mode === 'menu' ? 0.85 * ((MZ && MZ.tempo) || 1) : 1);   // tema tempo çarpanı yalnız menüde (v164: oyunun hız akışı her temada aynı); tehlike: +%0..6 tempo (yumuşak)
 const stepDur = () => 60 / (BASE_BPM * tempoK()) / 4;
 
 // Menü genlik yayı: büyük yay (ARC, doğrusal ara değer) x 4 ölçülük cümle nefesi (ortada hafif kabarır, sonda yumuşar) x vuruş vurgusu
@@ -849,84 +813,9 @@ function menuLevel(pos, s) {
   return a * (0.93 + 0.14 * Math.sin(Math.PI * ((pos % 4) / 4))) * (s % 4 === 0 ? 1.04 : s % 4 === 2 ? 0.97 : 1);
 }
 
-// v268 yeni oyun müziği: ses seviyeleri (normalize örneklere çarpan; taslak denemedeki dengeden hesaplandı)
-const YG = { horn: 0.27, cello: 0.17, viola: 0.042, violin: 0.034, bpad: 0.17, cpad: 0.14, vpad: 0.036, kpad: 0.018, hpad: 0.042, ost: 0.1,
-  davA: 0.39, davB: 0.048, davM: 0.022, davS: 0.0056, timp: 0.031 };   // +3 dB: tarayıcı ölçümünde eski oyun müziğiyle eşitlendi
-function yNota(grp, t, m, peak, hold, atk, rel, dest, pan, prio) {
-  if (!useSamp) return;
-  const lo = GROUPS[grp][0][0][0], hi = GROUPS[grp][0][GROUPS[grp][0].length - 1][0];
-  sPlay(pick(grp, fold(m, lo - 2, hi + 4)), t, peak * yGuc(), hold, rel, atk, dest || fade, pan || 0, prio);
-}
-const yGuc = () => 1.6 * (1.35 - 0.1 * tier + 0.08 * ex);   // tarayıcı ölçümü: eski oyun müziğiyle 1. ve 4. seviyede eşit (katmanlar seviyeyle zaten ~+8 dB büyütür)
-const yDav = (name, t, v, rate, pan) => !SESSIZ.has('davul') && !!SMP[name] && sPlay([SMP[name], (rate || 1) * (1 + rnd(0.01))], t, v * yGuc() * (1 + rnd(0.06)), 0, 0, 0.001, dfade, pan || 0, false);
-function yeniStep(t, s, b, lvUp) {
-  const ph = YPH[(b >> 1) % YPH.length], half = b & 1, c = CH[ph[0]], tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur();
-  const hot = clamp01((tens - 0.3) / 0.7), bar = sd * SPB, who = ph[2];
-  const tt = t + rnd(0.004);
-  // Zemin: kontrbas kök + çello kök/beşli (her seviyede); viyola üçlü (1+), keman ve korno (3+). Cümle başında iki ölçü boyunca tutulur
-  if (s === 0 && !half) {
-    const r = c.r + key, hold = bar * 2 - 0.15;
-    yNota('yb', t, wrapTo(r, 31), YG.bpad, hold, 0.35, 0.9, bassBus, 0.1, true);
-    yNota('yc', t, wrapTo(r, 45), YG.cpad, hold, 0.5, 0.9, fade, -0.3, true);
-    yNota('yc', t, wrapTo(r, 45) + 7, YG.cpad * 0.75, hold, 0.6, 0.9, fade, -0.35, true);
-    if (tier >= 1) yNota('yv', t, wrapTo(r + tri[1], 57), YG.vpad, hold, 0.7, 0.9, fade, 0.3, true);
-    if (tier >= 3 || who === 't') {
-      yNota('yk', t, wrapTo(r + tri[2], 69), YG.kpad, hold, 0.8, 0.9, fade, 0.35, true);
-      if (who !== 'y') yNota('yh', t, wrapTo(r + 7, 50), YG.hpad, hold, 0.7, 0.9, fade, 0.15, true);
-    }
-  }
-  // Ezgi: kanca adımı = 2 motor adımı; nota bir sonrakine bağlanır (legato)
-  if (s % 2 === 0) {
-    const L = YHA[ph[1]], ks = half * 8 + (s >> 1);
-    for (let i = 0; i < L.length; i++) {
-      const [st, m] = L[i]; if (st !== ks) continue;
-      const nx = i + 1 < L.length ? L[i + 1][0] : 16, d = (nx - st) * 2 * sd, mm = m + key;
-      if (who === 'k' || who === 't') {
-        yNota('yh', tt, mm - 24, YG.horn * (who === 't' ? 1.05 : 1), d + 0.05, 0.06, 0.4, fade, -0.1);
-        yNota('yc', tt + 0.004, mm - 24, YG.cello, d + 0.05, 0.06, 0.4, fade, -0.2);
-        if (tier >= 3 || who === 't') yNota('yv', tt + 0.006, mm - 12, YG.viola, d + 0.05, 0.08, 0.4, fade, 0.25);
-        if (who === 't') vLyre(tt + 0.008, mm - 12, 0.5, Math.min(1.6, d));
-      } else if (who === 'a') {
-        vLyre(tt, mm - 12, 1.3, Math.min(1.6, d + 0.2));
-      } else {   // B: yaylı ezgi (keman + çello iki oktav aşağıda), korno susar
-        yNota('yk', tt, mm - 12, YG.violin * 1.6, d + 0.1, 0.18, 0.6, fade, 0.25);
-        yNota('yv', tt + 0.005, mm - 12, YG.viola * 1.2, d + 0.1, 0.18, 0.6, fade, 0.1);
-        yNota('yc', tt + 0.008, mm - 24, YG.cello * 0.9, d + 0.1, 0.18, 0.6, fade, -0.2);
-      }
-    }
-  }
-  // B bölümünde arp, ezginin altında yavaş akor (vuruş başına bir nota)
-  if (who === 'y' && s % 4 === 0) {
-    const base = wrapTo(c.r + key, 57), seq = [0, 1, 2, 1];
-    vLyre(tt, base + tri[seq[s >> 2]] + (s === 8 ? 12 : 0), 0.4, 1.3, true);
-  }
-  // Çello sekizlik itişi (2+ ve tutti)
-  if ((tier >= 2 || who === 't') && s % 2 === 0) {
-    const r = wrapTo(c.r + key, 38), e = s >> 1;
-    yNota('yc', t, [r, r, r + 7, r][e % 4] + (e === 6 ? 12 : 0), YG.ost * (e % 2 ? 0.65 : 1), sd * 1.3, 0.008, 0.1, fade, -0.4, true);
-  }
-  // Davullar: ağır davul 1. ve 3. vuruşta (her seviye); boğuk ara vuruşlar (1+); hafif sekizlik hayalet vuruşlar ve timpani (2+)
-  if (s === 0) yDav('ydav_a' + rr('ya'), t, YG.davA, 0.72, -0.1);
-  if (s === 8) yDav('ydav_b' + rr('yb'), t, YG.davB, 0.72, -0.1);
-  if (tier >= 1 || who === 't') {
-    if (s === 6) yDav('ydav_m1', t, YG.davM, 0.8, 0.1);
-    if (s === 12) yDav('ydav_m2', t, YG.davM * 1.2, 0.8, 0.1);
-  }
-  if ((tier >= 2 || who === 't') && (s === 2 || s === 6 || s === 10 || s === 14)) yDav('ydav_s' + rr('ys'), t, YG.davS, 1, 0.3);
-  if ((tier >= 2 || who === 't') && s === 0 && (!half || ex > 0.3)) yDav('ytimp' + rr('yt'), t, YG.timp, 1, 0);
-  if (hot > 0.05 && s % 2 === 1) yDav('ydav_s' + rr('ys'), t, YG.davS * (0.6 + hot), 1, 0.3);   // gerginlik: 16'lık hayalet vuruşlar
-  if (hot > 0.4 && s === 10) yDav('ydav_b' + rr('yb'), t, YG.davB * 0.8, 0.72, -0.1);
-  // Bölüm sonu (her 8 ölçünün sonu): boğuk davul yükselişi; döngü sonunda timpani üçlemesi
-  if ((b & 7) === 7 && s >= 12 && s % 2 === 0) yDav('ydav_m' + rr('ym'), t, YG.davM * (0.8 + 0.3 * (s - 12)), 0.8, 0.1);
-  if (b === 31 && (s === 12 || s === 14 || s === 15)) yDav('ytimp3', t, YG.timp * (0.9 + 0.25 * (s - 12)), 1, 0.15);
-  // Seviye geçişi: timpani + ağır davul vurgusu
-  if (lvUp && s === 0 && curLevel >= 1) { yDav('ytimp1', t, YG.timp * 1.5, 1, 0); yDav('ydav_a1', t + 0.005, YG.davA * 0.6, 0.65, 0); }
-}
-
 function scheduleStep(t, s, b) {
   let lvUp = false;
   if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(curLevel <= 2 ? 0.04 : 0.0001, t, 1.5); }   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
-  if (YENI && mode !== 'menu') { yeniStep(t, s, b, lvUp); return; }
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
   // v143: tema Hicaz'ı oyunda da çalar (sıra B, A, A', C: asıl Hicaz bölümü önce)
   const sec = (VIP_MUZ ? SEC_VIP[MZ.sira[si]] : SECTIONS[si]), bi = b - SEC_START[si];
