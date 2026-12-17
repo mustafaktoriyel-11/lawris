@@ -100,7 +100,7 @@ export function initRehber({ onStart }) {
   $('rehberBtn').addEventListener('click', (e) => open(e.currentTarget));
 
   // v204: mekân kartına dokununca görsel tam ekran açılır, adı ve açıklaması altta ince bir şeritte; 9. (gizli) mekân bulanık ve sırrı vermeden
-  const GORSEL = ['1-forum', '2-bazilika', '3-rostra', '4-tabularium', '5-curia', '6-capitolium', '7-palatium', '8-pantheon'];
+  const GORSEL = ['1-forum', '2-bazilika', '3-rostra', '4-tabularium', '5-curia', '6-vesta', '7-palatium', '8-pantheon'];
   const gor = document.createElement('div');
   gor.id = 'rhGor'; gor.hidden = true; gor.setAttribute('role', 'dialog'); gor.setAttribute('aria-modal', 'true');
   gor.innerHTML = '<img alt=""><div class="rg-alt"><b></b><span></span></div><button type="button" class="rg-x">&times;</button>';

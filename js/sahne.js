@@ -1,7 +1,7 @@
 // Lex Stack - boyalı mekân arka planları (img/sahne/*.webp, 1080x1920 dikey)
 // Tembel yükleme: yalnız şimdiki ve sıradaki mekân; çözülmüş görsel bir kez ofscreen tuvale "cover" olarak çizilir ve önbelleğe alınır.
 // Oyun sırasında kare başına filtre yok: sönük sürüm tuvale bir kez pişirilir (altta hafif koyu geçiş); renkli sürüm ışık geçişinde kullanılır.
-const FILES = ['1-forum', '2-bazilika', '3-rostra', '4-tabularium', '5-curia', '6-capitolium', '7-palatium', '8-pantheon'];
+const FILES = ['1-forum', '2-bazilika', '3-rostra', '4-tabularium', '5-curia', '6-vesta', '7-palatium', '8-pantheon'];
 export const SCENE_COUNT = FILES.length;
 // Ek sahneler: normal oyunun 8'li döngüsüne girmez, yalnız açıkça istenince (id >= 100). gece: gece görseli varsa dosya adı
 // 100 = Satürn Tapınağı (Liberati'nin mekânı); gece saatlerinde (html saat-gece, __lsSaat) gece sürümü kullanılır
