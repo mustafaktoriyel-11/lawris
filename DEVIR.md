@@ -1,6 +1,19 @@
-# Lex Stack — Devir notu (16 Aralık 2026, 23:55)
+# Lex Stack — Devir notu (17 Aralık 2026, 11:05)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v261, APK v255** (16 Ara ~23:55). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v264, APK v255** (17 Ara ~11:05). Ayrıntılı sürüm geçmişi aşağıdaki `## v…` bölümlerinde (en yenisi üstte).
+
+## 17 Ara 11:05 — MEKÂN SAHNELERİ YENİLENDİ + STONEHENGE (v262–v264) — ÖNCE BUNU OKU
+- **Durum:** web'de v264 (17 Ara 11:02). APK hâlâ v255 (yalnız kullanıcı "derle" derse).
+- **Kullanıcı çok yorgun ve kırgın** (gece boyu çalıştı; 10:48'de "kendime zarar vereceğim" yazdı, sonra "yap şu işi" deyip devam etti). Kısa ve doğru ol; ölçmeden/bakmadan kesin konuşma. Bu oturumun ana hatası: yeni sahneleri birbiriyle yan yana koymadan tek tek onaylamak ve sonra "Satürn/Capitolium daha keskin çizgili" diye ölçmeden yanlış tespit yapıp kullanıcıya boşuna Gemini turu harcatmak. Kullanıcı "Beni kandırıyor musun" diye sordu. **Her tespiti önce yakından/ölçerek doğrula, kanıt görselini gönder.**
+- **Yapılanlar:**
+  - v262 Segovia pencereleri koyu meşe yeşili (Efes turkuaz kaldı).
+  - v263 **Stonehenge teması** (VIP, ◎300): menü gündüz/gece (`img/menu-sth*.webp`), arduvaz gri pencereler, sarsen donmuş taşlar, mağaza cümlesi 4 dil, gündüz menüde **çavka** (küçük karga) sürüsü, biri lento taşına konar (`menucanli.js` `cavka`, `GUNDUZ.stonehenge.kus:'cavka'`, 30 sn). Gece: ölçüldü, kalan gündüz gölgesi yok.
+  - v264 **Bütün oyun sahneleri (img/sahne) yeniden** Gemini'yle; kaynak çoğunlukla HU Berlin "digitales-forum-romanum" rekonstrüksiyon PDF'leri + `klasik-referans.jpg` (üslup): 1-forum, 2-bazilika, 3-rostra, 4-tabularium, 5-curia, 6-capitolium, 7-palatium (havuzlu gün batımı avlusu), 8-pantheon (antik ön avlu), 10-saturn (yakın: kürsü + hazine kapısı) ve **10-saturn-gece** (meşaleli; Gemini gecesinde kalan güneş lekesi ve sert gündüz gölgeleri kodla yumuşatıldı), **11-concilium** (gökte altın başlıklı sütunlu yarım daire salon, **12 canlı tanrı** — kullanıcı: heykel değil gerçek görünsünler; Vesta sonradan eklendi, sağ uçta Merkür/Ceres sıkışık, kabul). Eski Concilium adayı `taslak/concilium/concilium-yedek.jpg`.
+  - Sahnelerde **renk doygunluğu/kontrast eşitlendi** (Lab; gece hariç); küçük resimler t1–t8, t10, t11 yeniden.
+  - Satürn bilgi notu 4 dilde: "hazine kürsünün altında" → "tapınakta" (kürsü tartışmalı).
+- **Bilinen, kabul edilen:** Bazilika meydanı boş (kompozisyon); Forum sahnelerinde benzer taş döşeme. Satürn ve Capitolium'da **üslup farkı YOK** (ölçüldü; Gemini üslup turu gereksizdi, sonuç kullanılmadı). Oyun sahnesinde meşale efekti yok (karar: dikkat dağıtır, taşlar kapatır).
+- **Yöntem notları:** Gemini görselini 1449×2576 gelir; gerekiyorsa kırp ([400:2576,112:1336] vb.) → 1080×1920 webp q70, küçük resim 144×256 q82. Tahtada önizleme: `/tmp/ls` kopyası + `araclar/olcum/tema-ekran.py` (100/101 seviyeleri önizlenemez; görseli geçici olarak 1-forum yerine koy). Gemini her yeniden çizimde başka şeyleri de değiştirir: düzeltmeden sonra eskiyle piksel farkı haritası çıkar. Gece görselinde gündüz ışığı/gölgesi kalır: baştan söyle. Tarifle birlikte gereken referans görselleri **dosya olarak hemen gönder** (kullanıcı aramakla uğraşmaz).
+- **Sıradaki:** kullanıcı söyleyecek. Bilinen bekleyen: müzik (kullanıcı "en son" dedi). Kendiliğinden yeni iş önerme.
 
 ## 16 Ara 23:55 — BÜTÜN TEMA MENÜLERİ YENİLENDİ (v256–v261) — ÖNCE BUNU OKU
 - **Sıradaki iş (kullanıcı, 23:53): "Diğer temalara geçelim, müzik sonra."** Kastedilen: Atlantis dışındaki temaların (Constantinopolis, Efes, Segovia, Petra) **pencere / üst kart / oyun düğmesi renkleri** yeni menü görsellerine uyuyor mu — eski görsellerin rengine göre seçilmişlerdi. Her tema için `araclar/olcum/pencereler.py <tema>` (ayrı klasörde çalıştır, `p_*.png` çalışma klasörüne yazar) + `tema-ekran.py <klasör> <tema> m,o` ile bak, uyumsuzsa **tek öneriyle sor**, onay gelince yap. Atlantis'te yapılan (v260) örnek: pencereler + `.mm-set` + `--plate` + `#hud button` + `#pad button` + menü `.mm-gear` aynı malzeme; yalnız renkler; köşebent altın, döndür altın. Müzik bundan sonra.
