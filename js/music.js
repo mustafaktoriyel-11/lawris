@@ -69,6 +69,13 @@ const MUZIK = {
     pcB: { 6: 5, 3: 4, 11: 10, 8: 7 }, chB: { D: 'Dm', Eb: 'C', G: 'Gm' },
     sira: [0, 1, 2, 3], tempo: 0.9, ison: 0, menuDavul: false, menuFlut: false, gitar: true, yanki: 0.38,
   },
+  // v272 Stonehenge (Neolitik taş çember, açık ova): Re minör pentatonik (Re Fa Sol La Do; yarım ses yok, en eski ezgi dili), akorlar üçlüsüz boş beşli (D5 C5 G5 A5 F5).
+  // Menüde: sürekli pes Re (ison), kalp atışı gibi çerçeve davulu (vuruş 1 güçlü + hemen ardından hafif), ezgi blok flütte (kemik/kamış flüt rengi), klavsen yok, ova rüzgârı, açık hava yankısı.
+  // Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  stonehenge: {
+    dizi: [2, 5, 7, 9, 0], pc: { 4: 5, 11: 12, 10: 9, 3: 2, 1: 0, 6: 5, 8: 7 }, ch: { Dm: 'D5', D: 'D5', C: 'C5', G: 'G5', A: 'A5', Eb: 'F5', Bb: 'F5' },
+    sira: [0, 1, 2, 3], tempo: 0.9, ison: 146.83, menuDavul: false, kalp: true, klavsen: false, ruzgar: true, yanki: 0.3,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -130,7 +137,8 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Dm', 'C', 'Bb', 'A'), lead: HA2, who: 'llaallaa', dbl: true, march: true },
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
-CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' }; CH.Am = { r: 9, q: 'm' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
+CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' }; CH.Am = { r: 9, q: 'm' };
+TRI.p5 = [0, 7, 12]; CH.D5 = { r: 2, q: 'p5' }; CH.C5 = { r: 0, q: 'p5' }; CH.G5 = { r: 7, q: 'p5' }; CH.A5 = { r: 9, q: 'p5' }; CH.F5 = { r: 5, q: 'p5' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
 // Segovia: B bölümü (si 1) kendi eşlemesiyle (pcB/chB), diğer temalarda bütün bölümler aynı eşlemede
 const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, CHM = B ? MZ.chB : MZ.ch, PCM = B ? MZ.pcB : MZ.pc; return { ...sec,
   chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[CHM[ad] || ad]; }),
@@ -931,6 +939,7 @@ function scheduleStep(t, s, b) {
       const fm = ML.fd[mb];
       // v175 kullanıcı: "seviye iyi ama fazla seri ve sık" → ölçüde 4 yerine 2 olay: 1. vuruşta davul, 3. vuruşta damla tıkı
       if (s === 0 && !MZ.semantron) vDoum(t, 0.24 * Math.max(0.5, fm));
+      if (MZ.kalp && s === 2) vDoum(t, 0.13 * Math.max(0.5, fm));   // v272 Stonehenge: kalp atışı (güçlü + hemen ardından hafif)
       // v271 Bizans: ölçü başında boğuk tahta; her cümle başında (4 ölçüde bir) semantron figürü: güçlü vuruş, ardından hızlanan üç hafif vuruş
       if (MZ.semantron && useSamp) {
         if (s === 0) vGavel(t, 'sfx_wood2', (mb % 4 === 0 ? 0.34 : 0.2) * Math.max(0.6, fm), 0.62);
@@ -1073,7 +1082,7 @@ function scheduleStep(t, s, b) {
 
   // Menü ekleri: klavsen "continuo" vuruşları, psaltery ışıltısı ve son ölçüde (dominant A) Re'ye dönen yükselen ışıltı
   if (menu && useSamp) {
-    const hcm = VIP_MUZ && MZ.menuFlut === false ? 0 : ML.hc[mb], spm = ML.spk[mb];   // v172: Atlantis menüsünde klavsen yok
+    const hcm = VIP_MUZ && (MZ.menuFlut === false || MZ.klavsen === false) ? 0 : ML.hc[mb], spm = ML.spk[mb];   // v172: Atlantis menüsünde klavsen yok
     if (hcm > 0.05 && (s === 6 || s === 14) && !lead_.some(([ls]) => Math.abs(ls - s) <= 1)) {
       const hb = wrapTo(c.r + key, 60);
       vHc(tt, hb + tri[((mb >> 1) + (s >> 3)) % 3] + (s === 14 ? 12 : 0), 0.34 * hcm, 0.7);
