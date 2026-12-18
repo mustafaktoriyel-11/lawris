@@ -17,7 +17,7 @@ function play(name, life, fn, { gap = 0, vol = 1, prio = false, wet = 0.12, pan 
   lastAt[name] = now;
   try {
     const o = A.ctx.createGain(); o.gain.value = vol;
-    const ex = [];
+    const ex = []; o._ex = ex;   // v281: sp() aynı efekt içindeki sesler için ortak süzgeç düğümlerini buraya ekler (efekt bitince birlikte bağlantıdan koparılır)
     let dst = A.out;
     if (pan && A.ctx.createStereoPanner) { const pn = A.ctx.createStereoPanner(); pn.pan.value = Math.max(-0.4, Math.min(0.4, pan)); pn.connect(A.out); dst = pn; ex.push(pn); }
     o.connect(dst);
@@ -82,21 +82,42 @@ function loadSamples(c) {
 }
 // Örnek çal: v seviye, rate perde oranı, lp/hp süzgeç Hz, pan -1..1. Yüklü değilse false döner.
 // v209: zorla = kısa arayüz/hareket sesleri ses sınırına takılmaz (eskiden sınır doluyken tiz sentez yedeğine düşüyorlardı)
+const byName = {};             // v281: örnek adı -> canlı sesler (en eskiden en yeniye); aynı örnekten çok sayıda üst üste binince en eskiler çabuk kısılır
+const NAME_MAX = 6, CROWD = 14;
 function sp(A, o, name, t, { v = 1, rate = 1, pan = 0, lp = 0, hp = 0, cut = 0, w = 0, zorla = false } = {}) {
   const S = SM[name]; if (!S || (svoices >= SMAX && !zorla) || v < 0.004) return false;
+  if (!zorla && svoices >= CROWD && v < 0.12) return true;   // v281: kalabalıkta (arka arkaya silmeler) en kısık sesler atlanır (çalmış sayılır: sentez yedeğine düşmesin)
   try {
     const c = A.ctx, src = c.createBufferSource(); src.buffer = S.b; src.playbackRate.value = rate;
     const g = c.createGain(); g.gain.value = v;
+    // v281: süzgeçler (alçak/yüksek geçiren) ses başına değil, efekt başına (aynı hp/lp değeri için) bir kez kurulur: süzgeç doğrusal olduğundan sıra/toplam sonuç aynı
+    // (src -> kazanç -> [pan] -> ortak süzgeç -> o). Ses başına yalnız kaynak, kazanç ve (varsa) pan düğümü.
+    let dst = o;
+    if ((hp || lp) && o._ex) {
+      const sh = o._sh || (o._sh = {}), key = hp + '/' + lp;
+      if (!sh[key]) {
+        let tail = o; const mk = [];
+        if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; f.connect(tail); tail = f; mk.push(f); }
+        if (hp) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; f.connect(tail); tail = f; mk.push(f); }
+        sh[key] = tail; o._ex.push(...mk);
+      }
+      dst = sh[key];
+    }
     const nodes = [src, g]; let cur = src;
-    if (hp) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; cur.connect(f); cur = f; nodes.push(f); }
-    if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; cur.connect(f); cur = f; nodes.push(f); }
+    if (dst === o) {   // ortak süzgeç yok (efekt dışı çağrı): eski zincir
+      if (hp) { const f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp; cur.connect(f); cur = f; nodes.push(f); }
+      if (lp) { const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; cur.connect(f); cur = f; nodes.push(f); }
+    }
     cur.connect(g); cur = g;
     if (pan && c.createStereoPanner) { const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); cur.connect(p); cur = p; nodes.push(p); }
-    cur.connect(o);
+    cur.connect(dst);
     if (w > 0 && A.wet) { const wg = c.createGain(); wg.gain.value = w; cur.connect(wg); wg.connect(A.wet); nodes.push(wg); }   // örneğe özel ek yankı (çan/gong)
     if (cut > 0) { g.gain.setValueAtTime(v, t + Math.max(0.01, cut - 0.03)); g.gain.linearRampToValueAtTime(0.0001, t + cut); }   // kısa kes (tık / kuyruk kısaltma)
     svoices++;
-    src.onended = () => { svoices = Math.max(0, svoices - 1); nodes.forEach((x) => { try { x.disconnect(); } catch (_) { /* yoksay */ } }); };
+    const L = byName[name] || (byName[name] = []), me = { src, g };
+    L.push(me);
+    if (!zorla && L.length > NAME_MAX) { const eski = L.shift(); try { const now = c.currentTime; eski.g.gain.cancelScheduledValues(now); eski.g.gain.setTargetAtTime(0, now, 0.012); eski.src.stop(now + 0.08); } catch (_) { /* yoksay */ } }
+    src.onended = () => { svoices = Math.max(0, svoices - 1); const i = L.indexOf(me); if (i >= 0) L.splice(i, 1); nodes.forEach((x) => { try { x.disconnect(); } catch (_) { /* yoksay */ } }); };
     src.start(t, S.off);
     if (cut > 0) src.stop(t + cut + 0.02);
     return true;
