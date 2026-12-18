@@ -23,6 +23,7 @@ import './menusoz.js';
 import './acilis.js';
 import './menupisir.js';
 import { deneme } from './deneme.js';
+import { initAureus } from './aureus.js';
 
 const DEBUG_LV = (() => { try { const v = +new URLSearchParams(location.search).get('seviye'); return v >= 1 && v <= 60 ? v | 0 : 0; } catch (_) { return 0; } })();
 // 8 Roma mekânı (court.N.short/full/fact) + sonsuz mod (seviye >= 8): gizli 9. mekân Concilium Deorum (sahne 101), hep orada kalınır, hız artmaya devam eder.
@@ -197,6 +198,13 @@ function fitLevel() {
   void n;
 }
 window.addEventListener('resize', () => { if ($('level')) fitLevel(); });
+// v277: puan kutuya sığmazsa yazı küçülür (aureus sikkesi için sol tarafta yer açıldı; dar ekranda 7+ haneli puan taşıyordu)
+function fitScore() {
+  const e = $('score'); if (!e) return;
+  e.style.fontSize = '';
+  let fs = parseFloat(getComputedStyle(e).fontSize) || 16;
+  for (let i = 0; i < 8 && e.scrollWidth > e.clientWidth + 1 && fs > 10; i++) { fs -= 1; e.style.fontSize = fs + 'px'; }
+}
 function hud() {
   { // Liberati: büyük sayı kalan borç (geriye akar), zincir kırılınca tazminat (ileri akar); altta oyunun puanı
     const lb = $('best').previousElementSibling, sl = $('score').previousElementSibling;
@@ -215,6 +223,7 @@ function hud() {
       $('score').parentElement.classList.remove('lib-free');
     }
   }
+  fitScore();   // v277: uzun puan (7+ hane) dar ekranda kutuya sığsın
   $('menuBest').textContent = best;
   { // mekân adı + küçük aşama rakamı (sonsuzda: İmparatorluk + tur sayısı)
     const el = $('level'), end = level >= PLACES;
@@ -404,7 +413,7 @@ function startGame(d) {
   music.init();
   music.start();
   music.setTension(0);
-  board.reset();
+  board.reset(); aureus.sifirla();   // v277
   score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0; hakNo = 0;
   if (level) rows = level * PLACE_ROWS;
   prevStage = stageIdx(rows);
@@ -669,7 +678,7 @@ $('tmVazgec').addEventListener('click', () => { if (state !== 'temyiz') return; 
 
 function gameOver() {
   if (state === 'over') return;
-  state = 'over';
+  state = 'over'; aureus.sifirla();   // v277: toplanmayan sikke ödülsüz kaybolur
   deneme.end('over');
   music.fadeOut(1.0); music.setTension(0);
   sfx.gameOver(level);
@@ -754,6 +763,7 @@ function frame(t) {
   deneme.frame(t, state === 'play' && !!piece);
   if (state === 'play' && piece) {
     playMs += dt;
+    aureus.tick(playMs, level);   // v277
     if (daily && !daily.mag) {   // Günlük Dava (Liberati bittikten sonra): 2 dakikalık geri sayım; son 10 sn vurgulu
       const D = gunluk.DURATION_MS;
       if (playMs > D) playMs = D;
@@ -804,7 +814,7 @@ function frame(t) {
   if ((kt ? kt === 30 : KARE30()) && t - cizMs < 28) { requestAnimationFrame(frame); return; }
   cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }
-  renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0,
+  renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0, aureus: state === 'menu' ? null : aureus.coin,
     clock: playMs, f: piece && state !== 'menu' && !grounded() ? Math.min(1, acc / gravityMs()) : 0 });
   requestAnimationFrame(frame);
 }
@@ -955,6 +965,8 @@ $('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyB
 $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('mmDenIc').innerHTML = den.SIKKE;
+// v277: sabit aureus sayacı (#aurChip) + tahtadaki aureus sikkesi (3. mekândan itibaren mekân başına bir kez)
+const aureus = initAureus({ board, renderer, canvas, yaz: () => { $('menuDen').textContent = gunluk.fmtNum(den.bakiye(), getLang()); }, onCollect: () => { try { sfx.sikke(); haptic.sikke && haptic.sikke(); } catch (_) { /* yoksay */ } } });
 $('mmDen').addEventListener('click', (e) => magazaAc('kazan', e.currentTarget));
 $('mmVest').addEventListener('click', (e) => vsAc('tema', e.currentTarget));   // v150 Vestiarium
 // Deneme modu test cüzdanı: aç = yedekle + 5000 denarius; kapat = denarius ve Liberati kaydı birebir geri gelir
@@ -1009,7 +1021,7 @@ function toMenu() {
   deneBitir(false);
   for (const id of ['over', 'pause', 'kursu', 'rehber', 'mag', 'album', 'azat', 'magaza', 'vestiarium', 'temyiz']) { const el = $(id); if (el) el.hidden = true; }
   atrium(false);
-  board.reset(); setLevelColors(0, true); renderer.setFrameTier(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
+  board.reset(); aureus.sifirla(); setLevelColors(0, true); renderer.setFrameTier(0, true); level = 0; rows = 0; prevStage = 0; resetReveal();
   music.startMenu(); music.setTension(0); maskotReset(); kediMenu();
   $('menuBest').textContent = best;
   $('mmSettings').hidden = true;
@@ -1126,7 +1138,7 @@ function olcumSil(n, kind, ilerlet) {
   sfx.lineClear(n, level, kind, COLS / 2);
   if (ilerlet) { ilerle(n); hud(); }   // v112: gerçek oyundaki gibi aşama/seviye geçişi
 }
-window.__lexstack = { zorluk(o) { if ('mul' in o) ENDLESS_MUL = o.mul; if ('k' in o) STAGE_K = o.k; if ('taban' in o) GRAV_FLOOR = o.taban; if ('kilit' in o) LOCK_FN = o.kilit; }, start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(sc(n)); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(sc(level)); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(scK(visLevel), n, true); }, gravityMs, baseMs, stageOf, renderer, burst };
+window.__lexstack = { zorluk(o) { if ('mul' in o) ENDLESS_MUL = o.mul; if ('k' in o) STAGE_K = o.k; if ('taban' in o) GRAV_FLOOR = o.taban; if ('kilit' in o) LOCK_FN = o.kilit; }, start, olcumSil, startDaily, openDaily, liberti: lib, denarius: den, setGun(v) { const k = gunluk.setOverride(v); dailyMenu(); return k; }, gunluk, get daily() { return daily; }, get level() { return level; }, get rows() { return rows; }, get playMs() { return playMs; }, gameOver, board, act, applyGolden, lockPiece, get state() { return state; }, get piece() { return piece; }, get held() { return held; }, get queue() { return queue; }, get holdUsed() { return holdUsed; }, get score() { return score; }, setLevel(n) { level = n; rows = n * PLACE_ROWS; prevStage = stageIdx(rows); setLevelColors(sc(n)); renderer.setFrameTier(n); resetReveal(); music.setLevel(n); hud(); }, setRows(r) { rows = r; level = levelOf(r); prevStage = stageIdx(r); setLevelColors(sc(level)); renderer.setFrameTier(level); resetReveal(); hud(); }, setProgress(n) { rows = level * PLACE_ROWS + n; renderer.setProgress(scK(visLevel), n, true); }, gravityMs, baseMs, stageOf, renderer, burst, aureusTest() { return aureus.test(); }, get aureus() { return aureus.coin; } };
 
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez

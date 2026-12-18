@@ -5,6 +5,8 @@ import { getSprite, activeSprite, getMarbleSprite, marbleHazirla, marbleVarsa, g
 import { makeBackdrop } from './roma.js';
 import * as sahne from './sahne.js';
 import { drawBurst, BURST_MS, shakeX, drawCalm } from './fx.js';
+import { SIKKE as AUR_SVG } from './denarius.js';
+const AUR_IMG = { img: null, hazir: false };   // v277: tahta sikkesi görseli
 
 const TOP = 1.7;     // alınlık yüksekliği (hücre)
 const BOTTOM = 0.5;  // kaide
@@ -597,6 +599,7 @@ export class Renderer {
   // her karede: hayalet, aktif parça, iz, kırıntılar, terazi ışıması
   _dinamik(c, g, s, nowT, kSil) {
     const K = KAPAT;
+    if (g.aureus) this._aureusCiz(c, g.aureus, s, nowT);   // v277: tahtadaki aureus sikkesi (kilitli taşın üstünde, aktif parçanın altında)
     // hayalet + aktif parça
     const p = g.piece;
     if (p) {
@@ -645,6 +648,17 @@ export class Renderer {
     const dtc = this.calmT ? Math.min(100, nowT - this.calmT) : 0; this.calmT = nowT;
     this.calm = Math.max(0, Math.min(1, this.calm + (g.slow ? dtc : -dtc) / 500));
     drawCalm(c, { bx: this.bx, by: this.by, cols: COLS, rows: ROWS, s }, this.calm, nowT / 1000);
+  }
+
+  // v277: aureus sikkesi: SIKKE svg'si bir kez Image'a çizilir; yumuşak nabız atan altın hale + hafif ölçek nabzı
+  _aureusCiz(c, a, s, nowT) {
+    if (!AUR_IMG.hazir) { if (!AUR_IMG.img) { const im = new Image(); im.onload = () => { AUR_IMG.hazir = true; }; im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(AUR_SVG.replace('<svg class="dn-ic"', '<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" class="dn-ic"')); AUR_IMG.img = im; } return; }
+    const cx = this.bx + (a.x + 0.5) * s, cy = this.by + (a.y + 0.5) * s, ph = 0.5 + 0.5 * Math.sin(nowT / 320), k = 1 + 0.05 * ph, r = s * 0.42 * k;
+    const gr = c.createRadialGradient(cx, cy, r * 0.5, cx, cy, r * 2.1);
+    gr.addColorStop(0, 'rgba(255,226,130,' + (0.45 + 0.3 * ph).toFixed(3) + ')'); gr.addColorStop(1, 'rgba(255,200,70,0)');
+    c.save(); c.fillStyle = gr; c.beginPath(); c.arc(cx, cy, r * 2.1, 0, Math.PI * 2); c.fill();
+    c.shadowColor = 'rgba(0,0,0,0.55)'; c.shadowBlur = s * 0.1; c.shadowOffsetY = s * 0.04;
+    c.drawImage(AUR_IMG.img, cx - r, cy - r, r * 2, r * 2); c.restore();
   }
 
   // Aktif parçanın gölge/ışıma katmanları: shadowBlur bir kez, parça/boyut başına (koyu gölge + halka, yalnız altın ışıma; ışıma opaklığı kare başına globalAlpha ile)

@@ -38,6 +38,7 @@ export class Board {
 
   removeRows(list) {
     if (!list.length) return 0;
+    if (this.onRemove) this.onRemove(list);   // v277: aureus sikkesi satır izlesin (tüm silme yolları buradan geçer)
     const set = new Set(list);
     const kept = this.grid.filter((_, y) => !set.has(y));
     while (kept.length < ROWS) kept.unshift(Array(COLS).fill(null));

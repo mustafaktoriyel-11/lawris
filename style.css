@@ -1687,7 +1687,7 @@ html[class*="ui-"] #vestiarium { inset: 0; margin: auto; width: min(92%, 372px);
 #menu .mm-ust .mm-stat { gap: 3px; padding: 0 2px; }
 #menu .mm-ay { margin: 9px 5px; }
 #menu .mm-ust-sag .mm-ay { margin: 0 1px; }
-#menu .mm-ust-sol { padding: 0 8px 0 2px; }
+#menu .mm-ust-sol { padding: 0 8px 0 10px; }   /* v277: sikke altın iç çizgiye değmesin (~6 px boşluk) */
 #menu .mm-ust-sag { padding: 0 2px 0 6px; }
 #menu .mm-ust .mm-gear { width: calc(var(--sh) * .8); height: calc(var(--sh) * .8); }
 #menu .mm-ust .mm-vest svg { width: 62%; height: 62%; stroke-width: 1.4; stroke-linecap: round; }
@@ -1848,3 +1848,34 @@ html[class*="ui-"] #vestiarium, html[class*="ui-"] #magaza { overflow: hidden; j
 .rh-courts li { cursor: zoom-in; }
 @keyframes rgGel { from { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { #rhGor { animation: none; } }
+
+/* ---- v277: sabit aureus sayacı. Sikke menüdeki levhadaki sikkeyle aynı ekran konumunda; sayı sikkenin hemen altında.
+   Menüdeki gerçek sikke/sayı görünmez ama yerinde ve tıklanır (Hazine açılır). Sayaç her pencerenin üstünde, dokunuşu geçirir. ---- */
+#aurChip { --H: 100vh; --u: min(100vw, calc(var(--H) * .558)); --sh: clamp(46px, calc(var(--u) * .12), 96px);
+  position: fixed; z-index: 50; pointer-events: none; display: flex; flex-direction: column; align-items: center; width: calc(var(--sh) * .6);
+  top: calc(max(8px, calc(env(safe-area-inset-top) + 4px)) + var(--sh) * .09 + 3.5px); left: calc(max(10px, calc((100% - var(--u)) / 2 + 10px)) + 11px); }
+@supports (height: 100dvh) { #aurChip { --H: 100dvh; } }
+#aurChip .aur-ic { display: block; width: calc(var(--sh) * .6); height: calc(var(--sh) * .6); border-radius: 50%; }
+#aurChip .dn-ic { display: block; width: 100%; height: 100%; filter: drop-shadow(0 2px 2px rgba(0,0,0,.55)); }
+#aurChip b { margin-top: 1px; font: 700 calc(var(--sh) * .22) / 1 Georgia, 'Times New Roman', serif; color: #f8e3a0; letter-spacing: .02em; white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: 0 1px 1px rgba(0,0,0,.75), 0 0 3px rgba(0,0,0,.6); }
+#aurChip b.aur-pop { animation: dnPop .7s ease-out; }
+#aurChip .aur-ic.parla { animation: aurParla .28s ease-out; }
+@keyframes aurParla { 0% { transform: scale(1); filter: none; } 40% { transform: scale(1.18); filter: brightness(1.7) drop-shadow(0 0 7px #ffe27a) drop-shadow(0 0 14px rgba(255,214,90,.9)); } 100% { transform: scale(1); filter: none; } }
+#menu .mm-ust { height: calc(var(--sh) + 8px); }   /* levhalar 8 px yükseldi: sikkenin altındaki sayı levhanın içinde kalsın */
+#menu .mm-dn-tema, .mm-set { margin-top: 8px; }
+#menu .mm-ust .mm-den { position: relative; top: auto; left: auto; padding: 0; gap: 0; align-self: flex-start; margin-top: calc(var(--sh) * .09 + 2.5px); }
+#menu .mm-ust .mm-den::after { content: ''; position: absolute; inset: -8px -6px; }
+#menu .mm-ust .mm-den-ic, #menuDen { opacity: 0; }
+#menuDen { position: absolute; left: 0; top: 0; pointer-events: none; }
+/* v277: oyun üst çubuğunun solu sabit aureus sayacına yer bırakır (sayaç ~51 px'e kadar uzanır; metin 56 px'ten başlar) */
+html[class*="ui-"]:not(.rails) #app #hud { padding-left: 46px; }
+html[class*="ui-"]:not(.rails) #app #hud .box:first-child { padding-left: 4px; padding-right: 5px; }
+html[class*="ui-"]:not(.rails) #app #hud #score { font-size: .98rem; }
+@media (max-width: 400px) {
+  html[class*="ui-"]:not(.rails) #app #hud { padding-left: 44px; }
+  html[class*="ui-"]:not(.rails) #app #hud .box { padding-left: 5px; padding-right: 4px; }
+  html[class*="ui-"]:not(.rails) #app #hud .box:first-child { padding-left: 3px; padding-right: 3px; }
+  html[class*="ui-"]:not(.rails) #app #hud #score { font-size: .9rem; }
+  html[class*="ui-"]:not(.rails) #app #hud .sub { font-size: .5rem; }
+  html[class*="ui-"]:not(.rails) #app #hud #level { font-size: .76rem; }
+}
