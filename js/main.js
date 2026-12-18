@@ -727,7 +727,7 @@ let cizMs = 0;
 const KARE_Q = new URLSearchParams(location.search).get('kare');
 // v218: katmanlı tahtadan sonra bir kare çok ucuz → Orta grafikte de 60 kare (A35 gibi akıcı). Telefon taşıyamazsa
 // (oyunda ~3 sn'lik pencerede karelerin %35'inden çoğu kaçarsa) oturumun geri kalanında 30'a döner (window.__lsKare30).
-const kare60 = { n: 0, kac: 0 };
+const kare60 = { n: 0, kac: 0, kotu: 0, t30: 0, dus: 0 };
 // v219: J8 raporu (14:55): 60 karede taşınamadı (100 ms+ kare 36 → 93, p5 15 fps) → Orta grafikte yine 30 kare (v197 davranışı)
 // v230: aslan düzeltmesinden (v228) sonra J8 kare testi: 60 karede 100 ms+ 1,9/dk, 30'da 2,1/dk, ort. 59 fps → Orta grafikte de 60;
 // oyunda taşınamazsa kareIzle oturum boyu 30'a düşürür.
@@ -739,11 +739,18 @@ function efKip(md) {
   window.__lsKtMod = md;
 }
 const KARE30 = () => (KARE_Q === '60' ? false : KARE_Q === '30' ? true : !!window.__lsGrafikDusuk && !!window.__lsKare30);
+// v286: J8 raporu (18 Ara): oyunun ilk dakikasındaki geçici yoğunluk (yeni sürümün dosyaları inerken) 30'a düşürüyor ve bütün oturum 30'da kalıyordu.
+// Artık üst üste iki kötü pencere gerekir; 45 sn sonra 60 yeniden denenir. Üçüncü düşüşte oturum boyu 30.
 function kareIzle(dt) {
-  if (KARE_Q || window.__lsKareTest || !window.__lsGrafikDusuk || window.__lsKare30 || dt >= 100) return;   // v230: yeniden açık
+  if (KARE_Q || window.__lsKareTest || !window.__lsGrafikDusuk || dt >= 100) return;   // v230: yeniden açık
+  if (window.__lsKare30) {
+    if (kare60.dus < 3 && (kare60.t30 += dt) > 45000) { window.__lsKare30 = false; kare60.n = kare60.kac = kare60.kotu = kare60.t30 = 0; if (window.__lsOlay) window.__lsOlay('kare60'); }
+    return;
+  }
   kare60.n++; if (dt > 24) kare60.kac++;
   if (kare60.n >= 180) {
-    if (kare60.kac / kare60.n > 0.35) { window.__lsKare30 = true; if (window.__lsOlay) window.__lsOlay('kare30'); }
+    kare60.kotu = kare60.kac / kare60.n > 0.35 ? kare60.kotu + 1 : 0;
+    if (kare60.kotu >= 2) { window.__lsKare30 = true; kare60.dus++; kare60.kotu = 0; kare60.t30 = 0; if (window.__lsOlay) window.__lsOlay('kare30'); }
     kare60.n = 0; kare60.kac = 0;
   }
 }
