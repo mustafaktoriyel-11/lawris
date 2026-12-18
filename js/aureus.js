@@ -1,10 +1,10 @@
 // Lex Stack - v277: tahtada mekân başına bir kez beliren aureus sikkesi + sabit sayaç (#aurChip)
-// Kural: 3. mekândan itibaren (level >= 2), mekâna girdikten 10-40 sn (oyun süresi) sonra en alttaki dolu satırların boş bir hücresinde belirir.
+// Kural: 2. mekândan (Bazilika) itibaren (level >= 1; v278, önce 3. mekândı), mekâna girdikten 10-40 sn (oyun süresi) sonra en alttaki dolu satırların boş bir hücresinde belirir.
 // Sikkenin satırı silinince sikke sayaca uçar, +1 aureus. Mekân değişirse / oyun biterse ödülsüz kaybolur.
 import { COLS, ROWS } from './board.js';
 import * as den from './denarius.js';
 
-const ILK_MEKAN = 2, MIN_MS = 10000, MAX_MS = 40000, TEKRAR_MS = 2000, UCUS_MS = 650, BAKILAN_SATIR = 4;
+const ILK_MEKAN = 1, MIN_MS = 10000, MAX_MS = 40000, TEKRAR_MS = 2000, UCUS_MS = 650, BAKILAN_SATIR = 4;
 const $ = (id) => document.getElementById(id);
 
 export function initAureus({ board, renderer, canvas, yaz, onCollect }) {
