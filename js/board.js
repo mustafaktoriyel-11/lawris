@@ -8,7 +8,8 @@ export const nextId = () => uid++;
 
 export class Board {
   constructor() { this.reset(); }
-  reset() { this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null)); }
+  // v280: version: tahtadaki her değişiklikte artar (kilit, satır silme, sütun/satır doldurma, sıfırlama); render katman önbelleği anahtarına girer
+  reset() { this.grid = Array.from({ length: ROWS }, () => Array(COLS).fill(null)); this.version = (this.version | 0) + 1; }
 
   collides(p, x = p.x, y = p.y, rot = p.rot) {
     for (const [cx, cy] of cellsOf(p.type, rot)) {
@@ -27,6 +28,7 @@ export class Board {
       this.grid[y][x] = { type: p.type, golden: p.golden, rot: p.rot, lx: cx, ly: cy, id: p.id };
       placed.push([x, y]);
     }
+    this.version++;
     return placed;
   }
 
@@ -42,13 +44,14 @@ export class Board {
     const set = new Set(list);
     const kept = this.grid.filter((_, y) => !set.has(y));
     while (kept.length < ROWS) kept.unshift(Array(COLS).fill(null));
-    this.grid = kept;
+    this.grid = kept; this.version++;
     return list.length;
   }
 
   // x sütunundaki tüm hücreleri boşaltır
   clearColumn(x) {
     for (let y = 0; y < ROWS; y++) this.grid[y][x] = null;
+    this.version++;
   }
 
   topRow() {
@@ -62,6 +65,7 @@ export class Board {
     for (let y = fromY; y < ROWS; y++) {
       if (!this.grid[y][x]) this.grid[y][x] = { type: 'plain', golden: false, rot: 0, lx: 0, ly: 0, id };
     }
+    this.version++;
   }
 
   // y satırındaki boş hücreleri düz mermerle doldurur
@@ -70,6 +74,7 @@ export class Board {
     for (let x = 0; x < COLS; x++) {
       if (!this.grid[y][x]) this.grid[y][x] = { type: 'plain', golden: false, rot: 0, lx: 0, ly: 0, id };
     }
+    this.version++;
   }
 
   // en dolu satır (eşitlikte en alttaki); boş tahtada -1

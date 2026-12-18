@@ -80,7 +80,10 @@ const DUSUK = () => !!window.__lsGrafikDusuk;   // v117: Ayarlar > Grafik (Düş
 // v211: katmanlı tahta Orta grafikte (J8); ?katman=1 her cihazda açar, ?katman=0 kapatır
 const KATMAN_Q = (() => { try { return new URLSearchParams(location.search).get('katman'); } catch (_) { return null; } })();
 const GOLGE_Q = (() => { try { return new URLSearchParams(location.search).get('golge'); } catch (_) { return null; } })();   // ?golge=blur: eski bulanıklaştırma
-const KATMAN = () => (KATMAN_Q === '0' ? false : KATMAN_Q === '1' ? true : DUSUK());
+// v280: katmanlı tahta artık her grafik düzeyinde varsayılan (eskiden yalnız Düşük); ?katman=0 eski doğrudan çizim yolunu açar (karşılaştırma/teşhis)
+const KATMAN = () => KATMAN_Q !== '0';
+// v280: katmanlı kipte Düşük grafikte ilerleme anında / sahne doğrudan çizilir (v211/v217 davranışı); diğer cihazlarda yumuşak açılış ve eski çizimle aynı piksel korunur
+const KT_DUSUK = () => KATMAN() && DUSUK();
 export const KAPAT = new Set();
 export const OYUN_KATMAN = ['sahne', 'izgara', 'golge', 'parca', 'silme', 'cerceve', 'zemin', 'hud'];
 export function oyunKapat(list) {
@@ -104,7 +107,7 @@ export class Renderer {
   setProgress(lv, n, instant) {
     this.progT[lv] = Math.max(0, Math.min(8, n));
     // v211: katmanlı tahtada (Orta grafik) mekânın netleşmesi yumuşak değil, anında (adım başına %1 opaklık; fark görünmez, durağan katman bozulmaz)
-    if (instant || REDUCED.matches || this.prog[lv] === undefined || KATMAN()) this.prog[lv] = this.progT[lv];
+    if (instant || REDUCED.matches || this.prog[lv] === undefined || KT_DUSUK()) this.prog[lv] = this.progT[lv];
   }
   // Satır silme: temizlenen satır bandında altın ışık süpürmesi (row0..row1 dahil, tahta satır indeksi)
   flashRows(row0, row1) {
@@ -187,7 +190,7 @@ export class Renderer {
       // v105: tam opaklıkta zemin + sahne tek pişmiş tuvalden (güç 0,01 adımla; gün ışığı geçişinde ve seviye çapraz solmasında eski yol)
       // v217: katmanlı tahtada ayrı birleşik tuval (_sp) yok: zemin + sahne doğrudan durağan katmana çizilir (aynı sonuç).
       // _sp anahtarındaki sahne gücü (sq) her silinen satırla değişiyordu → her silmede tam tahta boyu bir ara tuval daha çiziliyordu.
-      if (alpha === 1 && !fading && KATMAN()) {
+      if (alpha === 1 && !fading && KT_DUSUK()) {
         c.globalAlpha = 1; c.fillStyle = zc; c.fillRect(this.bx, this.by, bw, bh);
         c.globalAlpha = Math.round(str * 100) / 100; c.drawImage(mut, this.bx, this.by); c.globalAlpha = 1;
         mut = null;
@@ -513,7 +516,7 @@ export class Renderer {
     const b = g.board.grid; let h = 0;
     for (let r = 0; r < ROWS; r++) for (let q = 0; q < COLS; q++) { const cl = b[r][q]; h = (Math.imul(h, 31) + (cl ? cl.id * 7 + cl.lx * 11 + cl.ly * 13 + cl.rot * 17 + (cl.golden ? 5 : 0) + (cl.type.charCodeAt(0) | 0) + 1 : 0)) | 0; }
     const f = levelFade();
-    return [h, s, W, H, f.a, f.b, f.e, TH.f, TH.fD, TH.bg, TH.band, TH.grid, KAPAT.size, Math.round((this.prog[f.b] || 0) * 1000), this._frmK].join('|');
+    return [h, g.board.version | 0, s, W, H, f.a, f.b, f.e, TH.f, TH.fD, TH.bg, TH.band, TH.grid, KAPAT.size, Math.round((this.prog[f.b] || 0) * 1000), this._frmK].join('|');
   }
   _katmanli(c, g, s, W, H, nowT) {
     const key = this._katmanAnahtar(g, s, W, H), L = this._ktm || (this._ktm = { key: '', ok: false, temiz: false, cv: null, ayri: [] });
@@ -696,9 +699,21 @@ export class Renderer {
     } catch (_) { /* varsayılan açık renk */ }
     return (this._gc[type] = col);
   }
+  // v280: hayalet parça/yön/boyut başına bir kez ayrı tuvale çizilir; her karede tek drawImage (eskiden ~12 çizim çağrısı). bx/by/s tamsayı: birebir aynı piksel
   drawGhost(c, p, gy, s) {
+    const m = this._gh || (this._gh = new Map()), key = p.type + p.rot + '|' + s;
+    let e = m.get(key);
+    if (!e) {
+      const cs = cellsOf(p.type, p.rot), pad = Math.ceil(Math.max(4, s * 0.1)) + 2, sz = sizeOf(p.type, p.rot);
+      const cv = Object.assign(document.createElement('canvas'), { width: Math.ceil(sz.w * s) + 2 * pad, height: Math.ceil(sz.h * s) + 2 * pad });
+      this._ghostDraw(cv.getContext('2d'), p, pad, pad, s);
+      e = { cv, pad }; m.set(key, e); if (m.size > 40) m.delete(m.keys().next().value);
+    }
+    c.drawImage(e.cv, this.bx + p.x * s - e.pad, this.by + gy * s - e.pad);
+  }
+  _ghostDraw(c, p, ox, oy, s) {
     const cells = cellsOf(p.type, p.rot), has = new Set(cells.map((q) => q[0] + ',' + q[1]));
-    const ox = this.bx + p.x * s, oy = this.by + gy * s, rgb = this.ghostColor(p.type);
+    const rgb = this.ghostColor(p.type);
     const lt = rgb.split(',').map((v) => Math.round(+v + (255 - v) * 0.55)).join(',');   // parça renginin açık tonu: dış hat
     c.save();
     // iç dolgu: parça renginde belirgin yarı saydam dolgu + üstte ince açık parıltı (gerçek parçadan farkı: mat, içi boş, kesikli hat)
