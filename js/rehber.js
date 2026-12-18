@@ -2,6 +2,7 @@
 import { getSprite, sizeOf } from './pieces.js';
 import { createDemo } from './demo.js';
 import { t, onLang } from './i18n.js';
+import { createMekanCanli } from './mekancanli.js';
 
 const KEY = 'lexstack.rehber';
 const $ = (id) => document.getElementById(id);
@@ -106,8 +107,11 @@ export function initRehber({ onStart }) {
   gor.innerHTML = '<img alt=""><div class="rg-alt"><b></b><span></span></div><button type="button" class="rg-x">&times;</button>';
   document.body.appendChild(gor);
   const gImg = gor.querySelector('img'), gAd = gor.querySelector('b'), gMetin = gor.querySelector('span'), gX = gor.querySelector('.rg-x');
-  let gOnce = null;
-  const gorKapat = () => { if (gor.hidden) return; gor.hidden = true; gImg.removeAttribute('src'); if (gOnce) gOnce.focus({ preventScroll: true }); };
+  let gOnce = null, gTm = 0;
+  const canli = createMekanCanli(gor, gImg); window.__mekanCanli = canli;
+  // tam ekran görsel açıkken arkadaki menü ve rehber çizilmez (yalnız görselin kendisi çalışır)
+  const arka = (gizle) => { clearTimeout(gTm); const c = document.documentElement.classList; if (gizle) gTm = setTimeout(() => c.add('gor-acik'), 280); else c.remove('gor-acik'); };
+  const gorKapat = () => { if (gor.hidden) return; gor.hidden = true; canli.kapat(); arka(false); gImg.removeAttribute('src'); if (gOnce) gOnce.focus({ preventScroll: true }); };
   const gorAc = (li) => {
     const lis = [...li.parentElement.children], i = lis.indexOf(li), gizli = li.classList.contains('rh-gizli');
     gImg.src = 'img/sahne/' + (gizli ? '11-concilium' : GORSEL[i]) + '.webp';
@@ -115,7 +119,7 @@ export function initRehber({ onStart }) {
     gAd.textContent = gizli ? '?' : t('court.' + i + '.full');
     gMetin.textContent = gizli ? t('rh.c3.p2') : t('court.' + i + '.fact');
     gX.setAttribute('aria-label', t('aria.close'));
-    gOnce = li; gor.hidden = false; gX.focus({ preventScroll: true });
+    gOnce = li; gor.hidden = false; arka(true); canli.ac(gizli ? '' : GORSEL[i]); gX.focus({ preventScroll: true });
   };
   const liler = [...root.querySelectorAll('.rh-courts li')];
   for (const li of liler) {

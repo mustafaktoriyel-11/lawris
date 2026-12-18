@@ -368,6 +368,7 @@ function kare(now) {
     return;
   }
   ry = requestAnimationFrame(kare);
+  if (document.documentElement.classList.contains('gor-acik')) { son = 0; return; }
   if (perde()) {
     son = 0; gizliydi = true;
     if (AZ && menu.hidden && stCv.width) { stCv.width = stCv.height = fxCv.width = fxCv.height = 0; hazir = false; }   // v110: oyunda menü tuvallerini bırak

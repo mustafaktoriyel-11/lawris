@@ -3,7 +3,7 @@
 // v103: görsel, ses ve yazı tipi önbellek-önce: her açılışta 1–2 MB'ı ağda yeniden doğrulamak telefonda 30–50 sn sürüyordu
 // (Deneme raporu: Forum 7,5 sn, Rostra 18 sn). (v283'e dek her sürümde baştan indirilirdi);
 // bu yüzden bir görsel değişince sürüm artırılmalı (zaten kural).
-const CACHE = 'lexstack-v294';
+const CACHE = 'lexstack-v295';
 const CORE = ['./', 'index.html', 'stil.css', 'manifest.webmanifest', 'privacy.html', 'privacy-en.html', 'privacy-es.html', 'privacy-pt.html',
   'js/oyun.js', 'js/mermer-oy.js', 'js/mermer-is.js', 'img/menu-tapinak.webp', 'img/menu-tapinak-kis.webp', 'img/menu-tapinak-gece.webp', 'img/menu-tapinak-kis-gece.webp', 'img/menu-tapinak-uzak.webp', 'img/menu-tapinak-kis-uzak.webp', 'img/menu-tapinak-gece-uzak.webp', 'img/menu-tapinak-kis-gece-uzak.webp', 'img/sahne/1-forum.webp', 'img/sahne/2-bazilika.webp', 'img/sahne/3-rostra.webp', 'img/sahne/4-tabularium.webp', 'img/sahne/5-curia.webp', 'img/sahne/6-vesta.webp', 'img/sahne/7-palatium.webp', 'img/sahne/8-pantheon.webp', 'img/sahne/t1.webp', 'img/sahne/t2.webp', 'img/sahne/t3.webp', 'img/sahne/t4.webp', 'img/sahne/t5.webp', 'img/sahne/t6.webp', 'img/sahne/t7.webp', 'img/sahne/t8.webp', 'img/sahne/10-saturn.webp', 'img/sahne/10-saturn-gece.webp', 'img/sahne/t10.webp', 'img/sahne/11-concilium.webp', 'img/sahne/t11.webp', 'img/sahne/9-atrium.webp', 'js/00-android.js', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png', 'img/logo-lexstack.svg', 'img/logo-tas.svg', 'img/logo-a.svg'];
 // Gerçek çalgı örnekleri (müzik motoru tembel yükler; çevrimdışı için önceden önbelleğe alınır)
