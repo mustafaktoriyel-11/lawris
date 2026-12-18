@@ -19,8 +19,16 @@ const ozet = () => {
   return h.digest('hex').slice(0, 16);
 };
 const OZ = ozet();
+// sw.js OZET: img/ audio/ fonts/ icons/ dosyalarının içerik özeti (değişmeyen dosya yeni sürümde yeniden inmez). Portreler (img/liberti) ayrı yoldan taşınır.
+const varliklar = () => {
+  const o = {}, gez = (d) => { for (const e of fs.readdirSync(f(d), { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const a = d + '/' + e.name; if (e.isDirectory()) { if (a !== 'img/liberti') gez(a); } else if (/\.(webp|png|jpg|svg|mp3|woff2)$/.test(a)) o[a] = createHash('sha256').update(fs.readFileSync(f(a))).digest('base64url').slice(0, 8); } };
+  ['audio', 'fonts', 'icons', 'img'].forEach(gez); return o;
+};
+const swYaz = (t) => t.replace(/(\/\/ OZET-BAS[^\n]*\n)[^\n]*(\n\/\/ OZET-SON)/, (_, a, b) => a + 'const OZET = ' + JSON.stringify(varliklar()) + ';' + b);
+const swMetin = () => fs.readFileSync(f('sw.js'), 'utf8');
 if (process.argv.includes('--kontrol')) {
   const eski = ['js/oyun.js', 'stil.css'].filter((a) => !fs.existsSync(f(a)) || !fs.readFileSync(f(a), 'utf8').slice(0, 300).includes(OZ));
+  if (swYaz(swMetin()) !== swMetin()) eski.push('sw.js (görsel/ses özeti)');
   if (eski.length) { console.error('Paket kaynağın gerisinde: ' + eski.join(', ') + ' -> node araclar/paketle.mjs'); process.exit(1); }
   console.log('Paket güncel'); process.exit(0);
 }
@@ -36,6 +44,7 @@ const css = await es.build({ entryPoints: [f('style.css')], bundle: true, extern
 const cikti = [['js/oyun.js', js.outputFiles[0].text], ['stil.css', uyari + css.outputFiles[0].text]];
 
 for (const [a, t] of cikti) { fs.writeFileSync(f(a), t); console.log(a, Math.round(Buffer.byteLength(t) / 1024) + ' KB'); }
+fs.writeFileSync(f('sw.js'), swYaz(swMetin()));
 const i = process.argv.indexOf('--surum');
 if (i > 0) {
   const v = process.argv[i + 1]; if (!/^\d+$/.test(v || '')) { console.error('--surum sayı ister'); process.exit(2); }
