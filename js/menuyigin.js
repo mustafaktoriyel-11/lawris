@@ -9,6 +9,14 @@ const MERMER = false;
 const menu = document.getElementById('menu');
 const mk = (cls) => { const e = document.createElement('canvas'); e.className = 'deco menu-yigin ' + cls; e.setAttribute('aria-hidden', 'true'); menu.appendChild(e); return e; };
 const stCv = mk('menu-yigin-st'), fxCv = mk('menu-yigin-fx');
+// v283: düşen blok ve iniş hayaleti kendi boylarında küçük tuvaller: bir kez çizilir, sonra yalnız konum/dönüş/saydamlık değişir (ekran kartında kayar).
+// Eskiden uçuş boyunca büyük fx tuvali saniyede 60 kez yenileniyordu (menü işlemci yükünün ~üçte biri). Sıra: yığın < hayalet < gölge < hat < gövde < efektler
+const kat = {}; for (const k of ['hay', 'gol', 'hat', 'gov']) { const e = mk('menu-yigin-uc'); menu.insertBefore(e, fxCv); kat[k] = { e, x: e.getContext('2d'), on: false }; }
+let ucK = '', hayK = '', fxOn = true;
+const boyla = (k, w, h) => { const q = kat[k]; q.e.width = w; q.e.height = h; q.e.style.width = w / DPR + 'px'; q.e.style.height = h / DPR + 'px'; };
+const katKoy = (k, tr, a) => { const q = kat[k]; q.e.style.transform = tr; q.e.style.opacity = a; if (!q.on) { q.on = true; q.e.style.visibility = 'inherit'; } };
+const katGizle = (...l) => { for (const k of l) if (kat[k].on) { kat[k].on = false; kat[k].e.style.visibility = 'hidden'; } };
+const fxGor = (on) => { if (on !== fxOn) { fxOn = on; fxCv.style.visibility = on ? 'inherit' : 'hidden'; } };
 const stc = stCv.getContext('2d'), c = fxCv.getContext('2d');
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const AZ = !!window.__lsAzBellek;   // v110: düşük bellekli cihaz (00-android.js)
@@ -108,6 +116,7 @@ function kur() {
   fxCv.style.left = fx0 + 'px'; fxCv.style.top = fy0 + 'px'; fxCv.style.width = (fx1 - fx0) + 'px'; fxCv.style.height = (fy1 - fy0) + 'px';
   stc.setTransform(DPR, 0, 0, DPR, -sx0 * DPR, -sy0 * DPR);
   c.setTransform(DPR, 0, 0, DPR, -fx0 * DPR, -fy0 * DPR);   // çizim koordinatları menüye göre kalır
+  ucK = hayK = ''; katGizle('hay', 'gol', 'hat', 'gov');
   fly = null; lock = null; clr = null; up = null; dirty = []; parts = []; golgeler.clear();
   stCv.style.opacity = 1; fade = null;
   measureUI(); kirli = true; hazir = true;
@@ -262,44 +271,29 @@ function golgeSprite(key, ring) {
   golgeler.set(key, g);
   return g;
 }
-function parcaCiz(f, now) {
-  const S = Math.round(s * DPR), kr = (f.r0 + f.rotK) & 3, act = activeSprite(f.t, kr, f.g, S), spr = act.body, sw = spr.width / DPR, sh = spr.height / DPR, pd = act.pad / DPR;
+function parcaCiz(f) {
+  const S = Math.round(s * DPR), kr = (f.r0 + f.rotK) & 3, key = f.t + kr + '|' + S;
+  if (ucK !== key) {
+    ucK = key; const act = activeSprite(f.t, kr, f.g, S), g = golgeSprite(f.t + kr + S, act.ring);
+    for (const [k, im] of [['gol', g.cv], ['hat', act.ring], ['gov', act.body]]) { boyla(k, im.width, im.height); kat[k].x.drawImage(im, 0, 0); }
+  }
   const ang = f.rotT >= 0 ? ease(f.rotT / SURE_ROT) * Math.PI / 2 : 0;
-  c.save(); c.translate(f.cx, f.cy);
-  if (f.ot >= 0) { const k = Math.sin(clamp(f.ot / OTUR, 0, 1) * Math.PI) * 0.035, hh = f.h * s / 2; c.translate(0, hh); c.scale(1 + k * 0.5, 1 - k); c.translate(0, -hh); }   // oturma basılması (alt kenar sabit)
-  if (f.g) { // altın hale
-    const R = f.hm * 0.75, hg = c.createRadialGradient(0, 0, 0, 0, 0, R);
-    const a = (0.3 + 0.12 * Math.sin(now / 160 + f.ph)) * f.alpha;
-    hg.addColorStop(0, `rgba(255,226,130,${a})`); hg.addColorStop(1, 'rgba(255,226,130,0)');
-    c.fillStyle = hg; c.fillRect(-R, -R, 2 * R, 2 * R);
-  }
-  c.globalAlpha = f.alpha;
-  { const g = golgeSprite(f.t + kr + (f.g ? 'g' : '') + S, act.ring), gp = g.P / DPR;
-    c.save(); c.translate(0, s * 0.06); if (ang) c.rotate(ang);
-    c.drawImage(g.cv, -sw / 2 - pd - gp, -sh / 2 - pd - gp, g.cv.width / DPR, g.cv.height / DPR); c.restore(); }
-  if (ang) c.rotate(ang);
-  c.drawImage(act.ring, -sw / 2 - pd, -sh / 2 - pd, act.ring.width / DPR, act.ring.height / DPR);
-  c.drawImage(spr, -sw / 2, -sh / 2, sw, sh);
-  if (f.g) { // parıltı bandı hücrelerin üzerinden süzülür
-    c.beginPath(); for (const [qx, qy] of cellsOf(f.t, kr)) c.rect(-sw / 2 + qx * s, -sh / 2 + qy * s, s, s);
-    c.clip();
-    const ph = ((now / 900 + f.ph) % 1.6) - 0.3, X = -sw / 2 + ph * (sw + sh), gr = c.createLinearGradient(X - s * 0.5, -sh / 2, X + s * 0.5, sh / 2);
-    gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,245,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
-    c.fillStyle = gr; c.fillRect(-sw / 2, -sh / 2, sw, sh);
-  }
-  c.restore();
-  if (f.g) for (let i = 0; i < 3; i++) { // pırıltılar
-    const tt = (now / 700 + i * 0.37 + f.ph) % 1, a = Math.sin(tt * Math.PI) * f.alpha, px = f.cx + Math.cos(i * 2.1 + f.ph) * f.hm * 0.45, py = f.cy + Math.sin(i * 2.7 + f.ph * 2) * f.hm * 0.45, r = s * 0.26 * a;
-    c.fillStyle = `rgba(255,246,200,${a})`; c.beginPath(); c.moveTo(px, py - r); c.lineTo(px + r * 0.25, py - r * 0.25); c.lineTo(px + r, py); c.lineTo(px + r * 0.25, py + r * 0.25);
-    c.lineTo(px, py + r); c.lineTo(px - r * 0.25, py + r * 0.25); c.lineTo(px - r, py); c.lineTo(px - r * 0.25, py - r * 0.25); c.closePath(); c.fill();
-  }
-  const R = f.hm * 0.75 + 6; dirty.push([f.cx - R, f.cy - R, 2 * R, 2 * R]);
+  let o = `translate(${f.cx}px,${f.cy}px)`;
+  if (f.ot >= 0) { const k = Math.sin(clamp(f.ot / OTUR, 0, 1) * Math.PI) * 0.035, hh = f.h * s / 2; o += ` translate(0,${hh}px) scale(${1 + k * 0.5},${1 - k}) translate(0,${-hh}px)`; }   // oturma basılması (alt kenar sabit)
+  const son = (ang ? ` rotate(${ang}rad)` : '') + ' translate(-50%,-50%)';
+  katKoy('gol', o + ` translate(0,${s * 0.06}px)` + son, f.alpha); katKoy('hat', o + son, f.alpha); katKoy('gov', o + son, f.alpha);
 }
 function hayalet(f, now) {
   // iniş hayaleti: hedef şeklin soluk dış hatları
   const a = clamp((f.u / f.total - f.fEnd * 0.3) / (f.fEnd * 0.25), 0, 1) * (0.55 + 0.2 * Math.sin(now / 260)) * (f.alpha > 0.5 ? 1 : 0.6);
-  const cs = cellsOf(f.t, f.r), set = new Set(cs.map((q) => q[0] + ',' + q[1])), ox = bx + f.x * s, oy = zt + f.y * s;
-  c.save(); c.globalAlpha = a;
+  const P = 4, ox = bx + f.x * s - P, oy = zt + f.y * s - P, key = f.t + f.r + '|' + s;
+  if (hayK !== key) { hayK = key; hayaletCiz(f, P); }
+  katKoy('hay', `translate(${ox}px,${oy}px)`, a);
+}
+function hayaletCiz(f, P) {
+  const cs = cellsOf(f.t, f.r), set = new Set(cs.map((q) => q[0] + ',' + q[1])), ox = P, oy = P, c = kat.hay.x;
+  boyla('hay', Math.ceil((f.w * s + 2 * P) * DPR), Math.ceil((f.h * s + 2 * P) * DPR));
+  c.save(); c.scale(DPR, DPR);
   c.fillStyle = 'rgba(255,244,214,0.3)'; for (const [qx, qy] of cs) c.fillRect(ox + qx * s, oy + qy * s, s, s);
   c.beginPath();
   for (const [qx, qy] of cs) {
@@ -312,7 +306,6 @@ function hayalet(f, now) {
   c.lineJoin = 'round'; c.strokeStyle = 'rgba(70,35,20,0.5)'; c.lineWidth = 3.2; c.stroke();
   c.strokeStyle = 'rgba(255,250,232,0.95)'; c.lineWidth = 1.8; c.stroke();
   c.restore();
-  dirty.push([ox - 4, oy - 4, f.w * s + 8, f.h * s + 8]);
 }
 function satirEfekt(dt) {
   const k = clr; k.t += dt;
@@ -342,7 +335,7 @@ function kareCiz(dt, now) {
   if (fly) olay('ucus'); if (parts.length) olay('toz'); if (clr) olay('silme');
   for (const d of dirty) c.clearRect(d[0], d[1], d[2], d[3]);
   dirty.length = 0;
-  if (fly) { hayalet(fly, now); parcaCiz(fly, now); }
+  if (fly) { hayalet(fly, now); parcaCiz(fly); } else katGizle('hay', 'gol', 'hat', 'gov');
   if (lock) {
     const L = lock; L.a += dt; const k = Math.min(1, L.a / 0.25);
     if (k >= 1) { lock = null; dirty.push([bx + L.x * s - 4, zt + L.y * s - 4, L.w * s + 8, L.h * s + 8]); }
@@ -390,7 +383,8 @@ function kare(now) {
   if (fade) { fade.t += dt; if (fade.t >= 0.65) { tohum(); stCv.style.opacity = 1; fade = null; bekle = 0.5; } }
   else if (!clr && !fly) { bekle -= dt; if (bekle <= 0) uret(); }
   if (fly) adim(dt);
-  const aktif = fly || clr || lock || parts.length || dirty.length;
+  const aktif = fly || clr || lock || parts.length || dirty.length || kat.gov.on;
+  fxGor(!!(clr || lock || parts.length || dirty.length));
   if (kirli) statikCiz();
   if (aktif) kareCiz(dt, now);
 }
@@ -410,7 +404,7 @@ function basla() {
 // v279: menü yeniden görününce / sekme açılınca döngüyü (çift olmadan) başlat
 function yBak() { if (yBasladi && !ry && !menu.hidden && !document.hidden) ry = requestAnimationFrame(kare); }
 // v83 performans testi (?kapat=yigin): tuvaller gizli, döngü hiç başlamaz
-if (document.documentElement.classList.contains('k-yigin')) { stCv.style.display = fxCv.style.display = 'none'; }
+if (document.documentElement.classList.contains('k-yigin')) { stCv.style.display = fxCv.style.display = 'none'; katGizle('hay', 'gol', 'hat', 'gov'); }
 else {
 addEventListener('resize', () => { clearTimeout(kur.t); kur.t = setTimeout(() => { if (kur()) { statikCiz(); } }, 150); });
 basla();

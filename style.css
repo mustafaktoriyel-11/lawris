@@ -642,6 +642,7 @@ html.saat-gece .mm-nfar, html.saat-gece .mm-nimg { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .mm-far, .mm-img, .mm-img::before, .mm-img::after { transition: none; } }
 @media (max-aspect-ratio: 558/1000) { .mm-far { display: none; } .mm-img { -webkit-mask-image: none; mask-image: none; } }
 #menu > .menu-yigin { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 1; }
+#menu > .menu-yigin-uc { transform-origin: 0 0; visibility: hidden; will-change: transform, opacity; }
 #menu > .menu-yigin-st { transition: opacity .55s ease; }
 
 /* başlık (v69): "eksik taş" logosu (img/logo-lexstack.svg, araclar/logo-eksik-tas.py), aslanla tapınak arasında göğe */

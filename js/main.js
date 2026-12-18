@@ -747,6 +747,7 @@ function kareIzle(dt) {
     kare60.n = 0; kare60.kac = 0;
   }
 }
+let sembolDur = false, menuBos = false, sembolMs = 0;   // v283
 let aslanDur = false, pauseCizildi = false;
 for (const ad of ['lex-tema', 'lex-grafik', 'lex-dil']) addEventListener(ad, () => { pauseCizildi = false; });   // v279
 function frame(t) {
@@ -757,7 +758,10 @@ function frame(t) {
   // v228: <use> kopyalarının gölge ağacında html sınıfı görünmez; sembollerdeki .ls-lion grubuna 'dur' sınıfı konur (kopyalara geçer).
   // 2 GB / Düşük grafikte oyun boyunca; güçlü cihazlarda oyunda, ama aslan tomarı (.pop) açıkken canlı.
   { const d = state === 'play' && (!!window.__lsGrafikDusuk || !document.querySelector('#stage .pop'));
-    if (d !== aslanDur) { aslanDur = d; document.documentElement.classList.toggle('aslan-dur', d); for (const g of document.querySelectorAll('symbol .ls-lion')) g.classList.toggle('dur', d); } }
+    if (d !== aslanDur) { aslanDur = d; document.documentElement.classList.toggle('aslan-dur', d); }
+    // v283: menüde de: menü aslanı ayrı katmanlarda (menucanli.js aslanKatman), sembol kopyaları yalnız pencerelerde / balonda görünür; hiçbiri açık değilken semboller durur
+    if (state === 'menu') { if (t - sembolMs > 150) { sembolMs = t; menuBos = !!document.querySelector('.mm-lion .lk-nefes') && !document.querySelector('#stage > .overlay:not(#menu):not([hidden]), #stage .pop, #gecis:not([hidden])'); } } else { menuBos = false; sembolMs = 0; }
+    const sd = d || menuBos; if (sd !== sembolDur) { sembolDur = sd; for (const g of document.querySelectorAll('symbol .ls-lion')) g.classList.toggle('dur', sd); } }
   if (state === 'play' && piece) { grafikIzle(dt); kareIzle(dt); }
   else if (grf.bekle) { grf.bekle = false; layoutSoon(); }
   tickColors(dt);
