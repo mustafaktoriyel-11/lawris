@@ -36,9 +36,12 @@ CH.Cm = { r: 0, q: 'm' }; CH.Gm = { r: 7, q: 'm' };
 //   sus: flütte kayarak giriş + titreşim; carpma: uzun notada üst basamaktan çarpma (menü); kanun: harp/lir cevaplarında tekrar;
 //   darbuka: maksum ritmi; ison: sürekli pes ses frekansı (Hz) ya da 0
 const MUZIK = {
-  constantinopolis: {   // Re Hicaz: Re Mib Fa# Sol La Sib Do
-    dizi: [2, 3, 6, 7, 9, 10, 0], pc: { 4: 3, 5: 6, 11: 10, 1: 0, 8: 7 }, ch: { Dm: 'D', C: 'Cm', G: 'Gm', A: 'Eb', Bb: 'Gm' },
-    sira: [1, 0, 2, 3], sus: true, carpma: true, kanun: true, darbuka: true, ison: 146.83,
+  // v271 Constantinopolis: görsel Bizans dönemi Ayasofya (minaresiz) -> Osmanlı rengi (Hicaz, darbuka maksum, kanun tekrarı, ney kayışı) kaldırıldı.
+  // Bizans kilise müziği: 4. mod (Echos tetartos, "Agia"; Re Miksolidya: Re Mi Fa# Sol La Si Do), sürekli ison (pes Re), ilahi gibi sade ezgi harpte, uzun kilise yankısı.
+  // Menüde davul ve flüt yok; ölçü başında boğuk tahta vuruşu, cümle başlarında semantron (manastır tahta levhası) figürü. Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  constantinopolis: {
+    dizi: [2, 4, 6, 7, 9, 11, 0], pc: { 3: 4, 5: 6, 10: 11, 1: 0, 8: 7 }, ch: { Dm: 'D', A: 'Am', Eb: 'Em', Bb: 'C' },
+    sira: [0, 1, 2, 3], tempo: 0.88, ison: 146.83, menuDavul: false, menuFlut: false, semantron: true, yanki: 0.5,
   },
   // v160 Ephesus: Re İon (majör: Re Mi Fa# Sol La Si Do#), aydınlık ve sakin; Dm-C-G-Dm -> D-A(7)-G-D. Süsleme yok; tempo yalnız menüde biraz yavaş.
   ephesus: {
@@ -127,7 +130,7 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Dm', 'C', 'Bb', 'A'), lead: HA2, who: 'llaallaa', dbl: true, march: true },
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
-CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
+CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' }; CH.Am = { r: 9, q: 'm' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
 // Segovia: B bölümü (si 1) kendi eşlemesiyle (pcB/chB), diğer temalarda bütün bölümler aynı eşlemede
 const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, CHM = B ? MZ.chB : MZ.ch, PCM = B ? MZ.pcB : MZ.pc; return { ...sec,
   chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[CHM[ad] || ad]; }),
@@ -927,7 +930,12 @@ function scheduleStep(t, s, b) {
     if (mb >= 1) {
       const fm = ML.fd[mb];
       // v175 kullanıcı: "seviye iyi ama fazla seri ve sık" → ölçüde 4 yerine 2 olay: 1. vuruşta davul, 3. vuruşta damla tıkı
-      if (s === 0) vDoum(t, 0.24 * Math.max(0.5, fm));
+      if (s === 0 && !MZ.semantron) vDoum(t, 0.24 * Math.max(0.5, fm));
+      // v271 Bizans: ölçü başında boğuk tahta; her cümle başında (4 ölçüde bir) semantron figürü: güçlü vuruş, ardından hızlanan üç hafif vuruş
+      if (MZ.semantron && useSamp) {
+        if (s === 0) vGavel(t, 'sfx_wood2', (mb % 4 === 0 ? 0.34 : 0.2) * Math.max(0.6, fm), 0.62);
+        if (mb % 4 === 0 && (s === 6 || s === 9 || s === 11)) vGavel(t, 'sfx_wood1', (s === 6 ? 0.2 : 0.15) * Math.max(0.6, fm), 0.7);
+      }
       if (MZ.su && s === 8) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[mb % 3]), 0.03);
     }
     // Segovia: ölçüde hafif rasgueado: 1. vuruş aşağı, 2½ yukarı, 3 aşağı (kısık), 4 yukarı (kısık); ilk ölçü sessiz giriş
