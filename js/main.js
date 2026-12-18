@@ -907,19 +907,17 @@ function oyunIsit() {
   isitTm = setTimeout(() => {
     const is = () => {
       if (state !== 'menu' || level !== 0) return;
-      try {
-        renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });
-        for (const t of TYPES) renderer.ghostColor(t);
-      } catch (_) { return; }
+      // v285: hepsi ayrı küçük iş (eskiden ilk çizim + 7 hayalet rengi tek seferdeydi)
+      const bosTahta = () => renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });
+      const ilk = [() => renderer.isitCerceve(), bosTahta, ...TYPES.map((t) => () => renderer.ghostColor(t)), bosTahta];   // ikinci bosTahta: o sırada inen mekân görseli pişer
       // kalan küçük işler sırayla, menünün boş anlarında (oyun başlarsa kalanlar eskisi gibi ilk kullanımda)
       const boy = [...new Set([...prevCvs, holdCv].map((cv) => cv.width + 'x' + cv.height))].map((k) => k.split('x').map(Number)).filter(([w, h]) => w > 0 && h > 0);
-      const isler = isitKalan = renderer.isitIsleri(boy, GOLD_TYPES);
+      const isler = isitKalan = ilk.concat(renderer.isitIsleri(boy, GOLD_TYPES)), dur = window.__lsAzBellek ? isler.length - ilk.length : 0;
       // v215: 2 GB telefonlarda menüde dağıtılmaz (iş başına ~40 ms × 100+ iş menü animasyonunu takıltıyordu; boş an da hiç yok):
       // ilk Oyna'da kısa "Duruşma hazırlanıyor…" perdesi arkasında bitirilir (hazirlaBasla). Güçlü cihazlarda menünün boş anlarında.
-      if (window.__lsAzBellek) return;
       const adim = (dl) => {
-        while (isler.length && state === 'menu') { try { isler.shift()(); } catch (_) { /* yoksay */ } if (!dl || dl.timeRemaining() < 6) break; }
-        if (isler.length && state === 'menu') bos(adim);
+        while (isler.length > dur && state === 'menu') { try { isler.shift()(); } catch (_) { /* yoksay */ } if (!dl || dl.timeRemaining() < 6) break; }
+        if (isler.length > dur && state === 'menu') bos(adim);
       };
       bos(adim);
     };

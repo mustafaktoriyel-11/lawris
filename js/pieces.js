@@ -642,8 +642,13 @@ export function marbleHazirla(type, rot, s) {
   if (mcache.has(key)) return Promise.resolve();
   const W = isciAl();
   if (!W) { getMarbleSprite(type, rot, s); return Promise.resolve(); }
-  const seed = hashStr(type) + 17 * (rot & 3), B = marbleBas(getSprite(type, rot, false, s)), id = ++isciNo, buf = B.img.data.buffer;
-  return new Promise((res) => {
+  const seed = hashStr(type) + 17 * (rot & 3), src = getSprite(type, rot, false, s), id = ++isciNo;
+  // v285: pikseller de işçide okunur (createImageBitmap + OffscreenCanvas): ana iş parçacığı ekran kartını beklemez (A35: menüde 'ısıtma' 167 ms)
+  const bm = typeof OffscreenCanvas === 'function' && window.createImageBitmap ? createImageBitmap(src).catch(() => null) : Promise.resolve(null);
+  return bm.then((bit) => new Promise((res) => {
+    let B, buf;
+    if (bit) { const cpu = mk(src.width, src.height); B = { w: src.width, h: src.height, cpu, xc: cpu.getContext('2d', { willReadFrequently: true }), img: null }; }
+    else { B = marbleBas(src); buf = B.img.data.buffer; }
     bekleyen.set(id, (d) => {
       if (!mcache.has(key)) {   // bu arada eşzamanlı yol üretmediyse
         if (d.buf) { B.img = new ImageData(new Uint8ClampedArray(d.buf), B.w, B.h); mcache.set(key, marbleSon(B, seed, s)); }
@@ -651,8 +656,8 @@ export function marbleHazirla(type, rot, s) {
       }
       res();
     });
-    W.postMessage({ id, buf, w: B.w, h: B.h, s, type, seed, V: VIP }, [buf]);
-  });
+    W.postMessage({ id, buf, bit, w: B.w, h: B.h, s, type, seed, V: VIP }, [bit || buf]);
+  }));
 }
 // v200: önbellekte varsa mermer görüntüsü, yoksa null + işçiye iş (yerleşme anında ana iş parçacığında üretme yok; J8 'kilit' %54)
 export function marbleVarsa(type, rot, s) {
