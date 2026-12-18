@@ -21,7 +21,16 @@ function kapat() {
   dispatchEvent(new Event('lex-acilis'));
 }
 
-if (!ov || ov.classList.contains('bitti')) kapat();
+if (root.classList.contains('gecis')) {
+  // v294: tema/aslan değişimi: yeni sayfa da aynı hazırlığı #gecis örtüsünün altın çubuğuyla yapar; bitince örtü açılır (magaza.js gecisBitir 'lex-gecis' bekler)
+  window.__lsYukle = true;
+  const i = document.querySelector('#gecis .gc-cubuk i'), ilerle = (k) => { if (i) i.style.transform = 'scaleX(' + Math.max(0.03, Math.min(1, k)).toFixed(3) + ')'; };
+  const bek = (ms) => new Promise((r) => setTimeout(r, ms));
+  const modul = new Promise((r) => { if (window.__lsHazirla) r(); else addEventListener('lex-modul', r, { once: true }); });
+  Promise.race([modul.then(() => window.__lsHazirla(ilerle, YUK_EN_COK - 600)).catch(() => {}), bek(YUK_EN_COK)])
+    .then(() => { ilerle(1); return bek(350); }).then(() => { root.classList.remove('ac-yuk'); kapat(); dispatchEvent(new Event('lex-basla')); return bek(250); })   // menü örtünün altında başlar
+    .then(() => { window.__lsGecisHazir = true; dispatchEvent(new Event('lex-gecis')); });
+} else if (!ov || ov.classList.contains('bitti')) kapat();
 else {
   const logo = ov.querySelector('.ac-logo'), a = ov.querySelector('.ac-a');
   const imgs = [...ov.querySelectorAll('img')];

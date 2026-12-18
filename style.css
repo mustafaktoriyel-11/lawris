@@ -1198,8 +1198,10 @@ html.yilbasi #menu .mm-yil { --lb: calc(max(8px, calc(env(safe-area-inset-top) +
   --lt2: calc(2168 * var(--k) - var(--lsz2));
   --sw: min(calc(var(--u) * .56), 250px); }
 #menu .mm-title { width: var(--lw2); top: var(--lc); }
-#menu .mm-lion { width: var(--lsz2); height: var(--lsz2); left: var(--lx2); top: var(--lt2); }
-#menu .mm-lion::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -2%; height: 14%; border-radius: 50%; z-index: -1;
+#menu .mm-lion { width: var(--lsz2); height: calc(var(--lsz2) * 1.12); left: var(--lx2); top: calc(var(--lt2) - var(--lsz2) * .12);   /* v294: üstte %12 pay: maske halenin tepesini kesmesin */
+  -webkit-mask-image: linear-gradient(180deg, #000 78.6%, transparent 100%); mask-image: linear-gradient(180deg, #000 78.6%, transparent 100%); }
+#menu .mm-lion .lk-nefes { top: 10.714%; }
+#menu .mm-lion::before { content: ""; position: absolute; left: 12%; right: 12%; bottom: -1.8%; height: 12.5%; border-radius: 50%; z-index: -1;
   background: radial-gradient(closest-side, rgba(20,10,4,.55), rgba(20,10,4,0)); }   /* v183 ayak gölgesi: zemine oturur */
 html.yilbasi #menu .mm-yil { display: none; }   /* v75: MMXXVII artık aslanın tomarında */
 .mm-soz { position: absolute; z-index: 3; left: calc(var(--lx2) + var(--lsz2) * .4); top: calc(var(--lt2) + var(--lsz2) * .1); height: calc(var(--lsz2) * .63); width: 14px;
@@ -1832,10 +1834,17 @@ html[class*="ui-"] #vestiarium, html[class*="ui-"] #magaza { overflow: hidden; j
 .mg-tema-dg .mg-btn { padding-left: 14px; padding-right: 14px; letter-spacing: .1em; white-space: nowrap; }
 
 /* v202: tema/aslan değişimi örtüsü (yenilemeyi gizler): bulanık + karartılmış ekran, ortada aslan ve yazı; hazır olunca aslan söner, sonra bulanıklık açılır */
-#gecis { position: fixed; inset: 0; z-index: 1001; display: grid; place-content: center; justify-items: center; gap: 14px; background: rgba(12,8,14,.38);
-  -webkit-backdrop-filter: blur(10px) brightness(.72); backdrop-filter: blur(10px) brightness(.72); transition: opacity .45s ease .3s; animation: gcYedek .4s ease 9s forwards; }
+#gecis { position: fixed; inset: 0; z-index: 1001; display: grid; place-content: center; justify-items: center; gap: 14px; background: radial-gradient(85% 60% at 50% 46%, #5e2329 0%, #46191e 55%, #2e0f13 100%);   /* v294: açılışla aynı zemin (bulanık ekran zayıf telefonda takılıyordu) */
+  transition: opacity .45s ease .2s; animation: gcYedek .4s ease 24s forwards; }
+#gecis.gelis { animation: gcZemin .3s ease-out both; }
+@keyframes gcZemin { from { opacity: 0; } }
+#gecis .gc-cubuk { width: min(46vw, 260px); height: 4px; border-radius: 2px; background: rgba(240,217,138,.16); overflow: hidden; transition: opacity .2s ease; }
+#gecis .gc-cubuk i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b98a34, #f0d98a); transform: scaleX(.03); transform-origin: 0 50%; transition: transform .35s ease-out; will-change: transform; }
+#gecis.gidiyor .gc-cubuk { opacity: 0; }
+/* v294: aslanın halesi sembol/görünüm kutusunun dışına taşar, tepesi kesilmesin */
+symbol { overflow: visible; }
 #gecis[hidden] { display: none; }
-#gecis .gc-aslan { width: min(44vw, 200px); height: auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); transition: opacity .3s ease, transform .3s ease; }
+#gecis .gc-aslan { overflow: visible; width: min(44vw, 200px); height: auto; filter: drop-shadow(0 8px 16px rgba(0,0,0,.55)); transition: opacity .3s ease, transform .3s ease; }
 #gecis .gc-yazi { margin: 0; color: #f3dc92; font: 600 1.05rem Georgia, serif; letter-spacing: .06em; text-shadow: 0 2px 8px rgba(0,0,0,.8); transition: opacity .3s ease; }
 #gecis.gelis .gc-aslan, #gecis.gelis .gc-yazi { animation: gcGel .38s ease-out both; }
 #gecis.gidiyor { opacity: 0; pointer-events: none; }

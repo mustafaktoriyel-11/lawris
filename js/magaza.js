@@ -38,7 +38,7 @@ function temaYenile() {
 }
 // v150: VIP temalar (parça, çerçeve, arayüz, müzik) sayfa açılırken okunur: VIP'e geçiş/çıkışta sayfa yenilenir
 const vipMi = (id) => !!(den.TEMALAR.find((x) => x.id === id) || {}).vip;
-// v202: yenileme örtüsü (index.html #gecis): ekran bulanıklaşır, aslan "Teman hazırlanıyor…" der; yeni sayfa aynı örtüyle açılır (açılış animasyonu yok),
+// v202: yenileme örtüsü (index.html #gecis; v294: bulanıklık yerine açılıştaki bordo zemin + yükleme çubuğu): aslan "Teman hazırlanıyor…" der; yeni sayfa aynı örtüyle açılır (açılış animasyonu yok),
 // hazır olunca aslan söner, bulanıklık açılır. Taberna yeniden açılmaz (kullanıcı kararı); yalnız VIP önizleme bitince dükkâna dönülür (dukkan = true)
 function uygula(sek = 'tema', yazi = 'vs.uyg', dukkan = false) {
   const y = t(yazi), g = $('gecis');
@@ -50,10 +50,9 @@ function gecisBitir() {
   const g = $('gecis');
   try { sessionStorage.removeItem('lexstack.gecis'); } catch (_) { /* yoksay */ }
   if (!g || g.hidden) return;
-  const kapat = () => { g.classList.add('gidiyor'); setTimeout(() => { g.hidden = true; g.classList.remove('gidiyor', 'gelis'); root.classList.remove('gecis'); }, 800); };
-  const bekle = (ms) => new Promise((r) => setTimeout(r, ms));
-  const yuklendi = document.readyState === 'complete' ? Promise.resolve() : new Promise((r) => addEventListener('load', r, { once: true }));
-  Promise.race([yuklendi.then(() => bekle(500)), bekle(4000)]).then(kapat);
+  const kapat = () => { g.classList.add('gidiyor'); for (const l of document.querySelectorAll('symbol .ls-lion')) l.classList.remove('dur'); setTimeout(() => { g.hidden = true; g.classList.remove('gidiyor', 'gelis'); root.classList.remove('gecis'); }, 800); };
+  // v294: açılıştaki yükleme burada da çalışır (acilis.js); örtü hazırlık bitince açılır
+  if (window.__lsGecisHazir) kapat(); else { let bitti = false; const bir = () => { if (bitti) return; bitti = true; kapat(); }; addEventListener('lex-gecis', bir, { once: true }); setTimeout(bir, 16000); }
 }
 function temaSec(id) {
   try { localStorage.setItem(TEMA_KEY, id); localStorage.removeItem('lexstack.vipTest'); } catch (_) { /* yoksay */ }
