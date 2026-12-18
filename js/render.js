@@ -281,12 +281,14 @@ export class Renderer {
   // eskiden her tür/yön ilk kez yerleşince o karede üretiliyordu (Deneme raporu: 'kilit' kareleri).
   _isit(s) {
     const is = []; for (const t of TYPES) for (let r = 0; r < (t === 'kanun' ? 1 : 4); r++) is.push([t, r]);
+    let bitti; this.mermerP = new Promise((r) => { bitti = r; });   // v289: yükleme ekranı bunu bekler
     // v198: zorlamalı zaman aşımı yok: yalnız gerçek boş anda ve en az 12 ms boş süre varsa (J8'de oyun ortasında 'ısıtma' 667 ms takılma)
     // v200: piksel işi işçide olduğundan ana iş payı küçük: yine zaman aşımlı (J8 oyunda hiç boş kalmıyor, ısıtma yetişmiyordu)
-    const bos = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 150);
+    const bosta = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 150);
+    const bos = (f) => (document.documentElement.classList.contains('ac-yuk') ? setTimeout(f, 0) : bosta(f));
     // v199: piksel hesabı işçide (pieces.js marbleHazirla): ana iş parçacığında yalnız okuma/yazma kalır; sırayla, biri bitince sıradaki
     const adim = (dl) => {
-      if (this.s !== s || !is.length) return;
+      if (this.s !== s || !is.length) { bitti(); return; }
       
       const [t, r] = is.shift(); const t0 = performance.now();
       let p; try { p = marbleHazirla(t, r, s); } catch (_) { p = Promise.resolve(); }

@@ -2,11 +2,11 @@
 import { Board, COLS, ROWS, nextId } from './board.js';
 import { TYPES, WEIGHTS, cellsOf, sizeOf, clearSpriteCache } from './pieces.js';
 import { Renderer, oyunKapat } from './render.js';
-import { CONCILIUM } from './sahne.js';
+import { CONCILIUM, status as sahneDurum } from './sahne.js';
 import { setLevelColors, tickColors, cssYaz, hedefRenk } from './theme.js';
 import { initInput } from './input.js';
 import { music } from './music.js';
-import { sfx, sfxHazirla } from './sfx.js';
+import { sfx, sfxHazirla, sfxYuklendi } from './sfx.js';
 import { haptic, vibSupported } from './haptic.js';
 import * as skor from './skor.js';
 import { initRehber } from './rehber.js';
@@ -920,18 +920,48 @@ function hazirlaBasla(fn) {
   requestAnimationFrame(() => requestAnimationFrame(dilim));   // önce perde görünsün
 }
 const ISIT = !/[?&]isit=0(&|$)/.test(location.search);   // ?isit=0: kapalı (ölçüm)
+let isitS = '';
+// v285/v289: oyun tahtasının bütün ön hazırlığı, küçük işler listesi
+function isitListe() {
+  const bosTahta = () => renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });
+  const ilk = [() => renderer.isitCerceve(), bosTahta, ...TYPES.map((t) => () => renderer.ghostColor(t)), bosTahta];   // ikinci bosTahta: o sırada inen mekân görseli pişer
+  const boy = [...new Set([...prevCvs, holdCv].map((cv) => cv.width + 'x' + cv.height))].map((k) => k.split('x').map(Number)).filter(([w, h]) => w > 0 && h > 0);
+  return { ilk, isler: ilk.concat(renderer.isitIsleri(boy, GOLD_TYPES)) };
+}
+// v289: yükleme ekranındaki işler (js/acilis.js bekler). ilerle(0..1); sure: en çok ms
+window.__lsHazirla = async (ilerle, sure) => {
+  const t0 = performance.now(), kalan = () => sure - (performance.now() - t0), bek = (ms) => new Promise((r) => setTimeout(r, ms));
+  const sinirli = (p, ms) => Promise.race([Promise.resolve(p).catch(() => {}), bek(Math.max(0, ms))]);
+  const cubuk = { ses: 0, is: 0, son: 0 }, yaz = () => ilerle(0.25 * cubuk.ses + 0.65 * cubuk.is + 0.1 * cubuk.son);
+  music.init(); sfxHazirla();
+  const ses = Promise.all([music.yukle(), sfxYuklendi()]).then(() => { cubuk.ses = 1; yaz(); }, () => {});
+  layout();
+  renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });   // ilk mekân görselini ister
+  if (window.__menuPisir) await sinirli(window.__menuPisir.pisir(), 3000);
+  for (let i = 0; i < 60 && sahneDurum(0) === 'load' && kalan() > 2500; i++) await bek(50);
+  const { isler } = isitListe(), l = isler.concat(window.__lsMenuIsleri ? window.__lsMenuIsleri() : []), n = l.length; isitS = renderer.s + '|' + renderer.dpr;
+  while (l.length && kalan() > 300) {
+    const a = performance.now();
+    while (l.length && performance.now() - a < 40) { try { l.shift()(); } catch (_) { /* yoksay */ } }
+    cubuk.is = 1 - l.length / n; yaz(); await bek(0);
+  }
+  if (l.length) { isitKalan = l; }   // yetişmeyen: ilk Oyna'da kısa perde arkasında biter
+  await sinirli(renderer.mermerP, kalan());
+  await sinirli(ses, kalan());
+  cubuk.son = 1; yaz();
+  // menü perdenin arkasında bir kez çizilsin: logo düşerken ve menü açılırken ilk boyama yapılmasın
+  document.documentElement.classList.add('ac-on');
+  await new Promise((r) => { let k = 0; const f = () => (++k < 4 ? requestAnimationFrame(f) : r()); requestAnimationFrame(f); });
+};
 function oyunIsit() {
   if (!ISIT) return;
   clearTimeout(isitTm);
+  if (document.documentElement.classList.contains('ac-yuk') || isitS === renderer.s + '|' + renderer.dpr) return;   // v289: yükleme ekranında __lsHazirla yapar; aynı boyda bir kez
   isitTm = setTimeout(() => {
     const is = () => {
       if (state !== 'menu' || level !== 0) return;
-      // v285: hepsi ayrı küçük iş (eskiden ilk çizim + 7 hayalet rengi tek seferdeydi)
-      const bosTahta = () => renderer.draw({ board, piece: null, ghostY: 0, flash: null, bursts: [], slow: false, clock: 0, f: 0 });
-      const ilk = [() => renderer.isitCerceve(), bosTahta, ...TYPES.map((t) => () => renderer.ghostColor(t)), bosTahta];   // ikinci bosTahta: o sırada inen mekân görseli pişer
-      // kalan küçük işler sırayla, menünün boş anlarında (oyun başlarsa kalanlar eskisi gibi ilk kullanımda)
-      const boy = [...new Set([...prevCvs, holdCv].map((cv) => cv.width + 'x' + cv.height))].map((k) => k.split('x').map(Number)).filter(([w, h]) => w > 0 && h > 0);
-      const isler = isitKalan = ilk.concat(renderer.isitIsleri(boy, GOLD_TYPES)), dur = window.__lsAzBellek ? isler.length - ilk.length : 0;
+      isitS = renderer.s + '|' + renderer.dpr;
+      const { ilk, isler } = isitListe(), dur = window.__lsAzBellek ? isler.length - ilk.length : 0; isitKalan = isler;
       // v215: 2 GB telefonlarda menüde dağıtılmaz (iş başına ~40 ms × 100+ iş menü animasyonunu takıltıyordu; boş an da hiç yok):
       // ilk Oyna'da kısa "Duruşma hazırlanıyor…" perdesi arkasında bitirilir (hazirlaBasla). Güçlü cihazlarda menünün boş anlarında.
       const adim = (dl) => {
@@ -1121,14 +1151,15 @@ function firstGesture(e) {
   music.init(); sfxHazirla();
   // v211: ilk dokunuş Oyna'ysa menü müziği (ve yankısı) kurulmaz: 150 ms sonra oyun müziğine geçilecek (J8: geçişte ek yük)
   const oyna = !!(e && e.target && e.target.closest && e.target.closest('#play'));
-  if (state === 'menu' && !oyna) music.startMenu();
+  if (state === 'menu' && !oyna && !document.documentElement.classList.contains('ac-yuk')) music.startMenu();   // v289: yükleme ekranında müzik başlamaz
   setTimeout(() => {
     if (sesCalisiyor()) GESTURE_EVENTS.forEach((ev) => window.removeEventListener(ev, firstGesture, true));
   }, 60);
 }
 GESTURE_EVENTS.forEach((ev) => window.addEventListener(ev, firstGesture, true));
 // Açılışta otomatik deneme
-setTimeout(() => { try { music.init(); sfxHazirla(); setTimeout(() => { if (sesCalisiyor() && state === 'menu') music.startMenu(); }, 80); } catch (_) { /* yoksay */ } }, 0);
+const muzikBaslat = () => { try { music.init(); sfxHazirla(); setTimeout(() => { if (sesCalisiyor() && state === 'menu') music.startMenu(); }, 80); } catch (_) { /* yoksay */ } };
+if (document.documentElement.classList.contains('ac-yuk')) addEventListener('lex-basla', muzikBaslat, { once: true }); else setTimeout(muzikBaslat, 0);   // v289: sesler yüklenip logo düşerken başlar
 // Arayüz tıkı: tek belge dinleyicisi (yakalama evresi; oyun içi hareket düğmeleri kendi sesini çalar)
 document.addEventListener('click', (e) => {
   const el = e.target.closest && e.target.closest('button, [role="button"], .chip');
@@ -1151,6 +1182,7 @@ kediMenu();
 dailyMenu();
 layout();
 requestAnimationFrame((t) => { last = t; frame(t); });
+dispatchEvent(new Event('lex-modul'));   // v289: açılış yükleme ekranı işleri isteyebilir
 // v213 otomatik oyun (?oto=1): bot gerçek oyunu oynar, sonunda Deneme raporu
 if (/[?&]oto=1(&|$)/.test(location.search)) import('./otobot.js').then((m) => m.hazirla()).catch((e) => console.error('oto', e));
 if (/[?&]olcum=1(&|$)/.test(location.search)) import('./olcum.js').then((m) => m.hazirla()).catch((e) => console.error('olcum', e));

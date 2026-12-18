@@ -396,8 +396,10 @@ function basla() {
   const S = Math.round(s * DPR), isit = []; for (const t of TYPES) for (let k = 0; k < 4; k++) isit.push([t, k, false]);
   isit.push(['sutun', 0, true], ['sutun', 1, true], ['kanun', 0, true]);
   if (MERMER) for (const t of TYPES) for (let k = 0; k < 4; k++) isit.push([t, k, 'm']);
+  // v289: yükleme ekranında hepsi birden (main.js __lsHazirla); açılış yoksa (tema değişimi) eskisi gibi boş anlarda
+  window.__lsMenuIsleri = () => isit.splice(0).map((q) => () => { if (q[2] === 'm') getMarbleSprite(q[0], q[1], S); else { getSprite(q[0], q[1], q[2], S); activeSprite(q[0], q[1], q[2], S); } });
   const adimIsit = () => { const q = isit.shift(); if (q) { if (q[2] === 'm') getMarbleSprite(q[0], q[1], S); else { getSprite(q[0], q[1], q[2], S); activeSprite(q[0], q[1], q[2], S); } setTimeout(adimIsit, 16); } };
-  if (document.documentElement.classList.contains('acilis')) addEventListener('lex-acilis', () => setTimeout(adimIsit, 200), { once: true });
+  if (document.documentElement.classList.contains('acilis')) addEventListener('lex-acilis', () => setTimeout(adimIsit, 600), { once: true });
   else setTimeout(adimIsit, 200);
   yBasladi = true; if (!ry) ry = requestAnimationFrame(kare);
 }

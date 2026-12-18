@@ -7,13 +7,16 @@ import { sfx } from './sfx.js';
 import { haptic } from './haptic.js';
 
 const root = document.documentElement;
+// v289 yükleme ekranı: bütün hazırlık (sesler, taşlar, tahta, menü görseli, ilk mekân) bordo perdede ince altın çubukla biter, SONRA logo animasyonu ve menü oynar.
+// Arkada iş kalmadığı için düşüş ve menü takılmaz. En çok YUK_EN_COK bekler (kullanıcı onayı: "gerekiyorsa 10 saniye"); işleri main.js __lsHazirla verir.
+const YUK_EN_COK = 10000;
 const ov = document.getElementById('acilis');
 // v197: hareket azaltma açık olsa da düşüş oynar (J8'de 'animasyonları kaldır' açıkken A hiç düşmüyordu; kısa, tek seferlik bir düşüş)
 const az = false;
-const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = 700, EN_COK = 6500;   // ms
+const CARPMA = 800, A_SON = 1300, BEKLE = 250, CIK = 650, NET = window.__lsAzBellek ? 420 : 700, EN_COK = 6500;   // ms
 
 function kapat() {
-  root.classList.remove('acilis', 'ac-net', 'ac-hazir');
+  root.classList.remove('acilis', 'ac-net', 'ac-hazir', 'ac-on', 'ac-yuk');
   if (ov) ov.classList.add('bitti');
   dispatchEvent(new Event('lex-acilis'));
 }
@@ -42,7 +45,9 @@ else {
   const basla = () => {
     if (basladi || bitiyor) return;
     basladi = true; t0 = performance.now();
-    root.classList.add('ac-basla');
+    root.classList.remove('ac-yuk'); root.classList.add('ac-basla');
+    dispatchEvent(new Event('lex-basla'));   // müzik şimdi başlar (main.js)
+    setTimeout(() => bitir(true), EN_COK);   // her ihtimale karşı
     if (!az) sesTm = setTimeout(carp, CARPMA);
     // v197: v130'daki 'takılırsa baştan başlat' kaldırıldı: düşüş ekran kartında (compositor) oynar, ana iş parçacığının takılması
     // animasyonu durdurmaz; geri sarma J8'de düzgün oynayan düşüşü ortasından başa alıyordu.
@@ -59,8 +64,12 @@ else {
     const f = () => { const now = performance.now(); iyi = now - son < 50 ? iyi + 1 : 0; son = now; if (iyi >= 3 || now - bas > 1500) r(); else requestAnimationFrame(f); };
     requestAnimationFrame(f);
   });
+  // v289: önce hazırlık. Modül (main.js) hazır olunca işleri ister; çubuk oranı gösterir
+  const cubuk = ov.querySelector('.ac-cubuk i'), ilerle = (k) => { if (cubuk) cubuk.style.transform = 'scaleX(' + Math.max(0.03, Math.min(1, k)).toFixed(3) + ')'; };
+  const modul = new Promise((r) => { if (window.__lsHazirla) r(); else addEventListener('lex-modul', r, { once: true }); });
+  const hazirlik = () => sinir(modul.then(() => window.__lsHazirla(ilerle, YUK_EN_COK - 600)).catch(() => {}), YUK_EN_COK);
   sinir(Promise.all([window.__lsSplash || null, ...imgs.map((i) => (i.decode ? i.decode().catch(() => {}) : null))]), 2500)
-    .then(bos).then(kare).then(akici).then(basla);
+    .then(hazirlik).then(() => { ilerle(1); return new Promise((r) => setTimeout(r, 180)); }).then(bos).then(kare).then(akici).then(basla);
 
   // (3) logo yerine çıkar (zemin bordo kalır) -> (4) zemin söner, menü netleşir
   const bitir = (hizli) => {
@@ -84,6 +93,5 @@ else {
       an.onfinish = sonra;
     } else sonra();
   };
-  setTimeout(() => bitir(true), EN_COK);   // her ihtimale karşı
-  ov.addEventListener('pointerdown', () => bitir(true), { once: true });
+  ov.addEventListener('pointerdown', () => { if (basladi) bitir(true); });   // v289: yükleme bitmeden atlanmaz
 }

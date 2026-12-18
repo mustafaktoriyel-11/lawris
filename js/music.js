@@ -10,7 +10,8 @@
 // Gerginlikte darbuka 16'lık dolguları + shaker ve tempo itişi.
 const LS_KEY = 'lexstack.music';
 const BASE_BPM = 124;
-const LOOKAHEAD = 0.3;   // sn (tablette ana iş parçacığı yoğunken kesinti olmasın diye geniş)
+const LOOKAHEAD = window.__lsAzBellek ? 0.7 : 0.3;   // v289: zayıf telefonda 0,7: ana iş kısa takılsa da notalar önceden sırada
+//   // sn (tablette ana iş parçacığı yoğunken kesinti olmasın diye geniş)
 const TICK_MS = 50;
 const SPB = 16;          // ölçü başına adım sayısı (16'lık nota)
 
@@ -250,7 +251,8 @@ function build() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return false;
   // büyük tampon: cızırtıya karşı. v110: düşük bellekli cihazda 24 kHz (örnekler 32 kHz kayıt; çözülmüş PCM ve yankı/işlem yükü yarıya iner)
-  const opt = { latencyHint: 'playback' }; if (window.__lsAzBellek) opt.sampleRate = 24000;
+  // v289: örnekler 32 kHz kayıt: bütün cihazlarda ses motoru 32 kHz (48 kHz'e göre ~1/3 az işlem, duyulan içerik aynı). Zayıf telefonda ayrıca daha büyük tampon (~85 ms): kesinti (cızırtı/takılma) olmasın
+  const opt = { latencyHint: 'playback', sampleRate: 32000 }; if (window.__lsAzBellek) { opt.sampleRate = 24000; opt.latencyHint = 0.085; }
   try { ctx = new AC(opt); } catch (_) { try { ctx = new AC({ latencyHint: 'playback' }); } catch (__) { ctx = new AC(); } }
   master = ctx.createGain(); master.gain.value = muted ? 0 : MUSIC_GAIN;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = LP_LO; lp.Q.value = 0.4; mainLp = lp;
@@ -277,9 +279,9 @@ function build() {
   sendG = send; fbG = fb; dlyLp = dlp;
   // hafif oda yankısı (üretilmiş, karanlık, çift kanallı dürtü yanıtı ~1.2 sn): örnekler daha "odada" duyulsun
   try {
-    const sr = ctx.sampleRate, len = Math.floor(sr * 1.2), ir = ctx.createBuffer(2, len, sr), pre = Math.floor(sr * 0.012);
+    const sr = ctx.sampleRate, len = Math.floor(sr * 1.2 * IR_K), ir = ctx.createBuffer(2, len, sr), pre = Math.floor(sr * 0.012);
     const zarf = new Float32Array(len);   // v282: sönüm eğrisi iki kanal için bir kez hesaplanır (açılışta ana iş parçacığı)
-    for (let i = pre; i < len; i++) zarf[i] = Math.pow(1 - (i - pre) / (len - pre), 3.2);
+    for (let i = pre; i < len; i++) zarf[i] = Math.pow(1 - (i - pre) * IR_K / (len - pre), 3.2) * irSon(i, len);
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch); let lpv = 0;
       for (let i = pre; i < len; i++) { lpv += ((Math.random() * 2 - 1) - lpv) * 0.4; d[i] = lpv * zarf[i]; }
@@ -295,20 +297,22 @@ function build() {
 }
 // Menü stereo yankısı: yalnızca menüde açılır. Girişler tek kanala indirilir (explicit mono) -> iki kanallı dürtü yanıtı sol/sağ'ı
 // birbirinden bağımsız (ilintisiz) yansımalarla doldurur: genişlik artar, tek kanala toplanınca renklenme / faz iptali olmaz.
-let mrevB = null, mrevD = null;
+let mrevB = null, mrevD = null, mrevOn = true;
+const IR_K = window.__lsAzBellek ? 0.6 : 1;   // v289: zayıf telefonda yankı kuyruğu kısa (sonu yumuşak söner)
+const irSon = (i, len) => (IR_K === 1 ? 1 : Math.min(1, (len - i) / (len * 0.25)));
 function ensureMenuRev() {
   if (mrevB || !ctx || !bus) return;
   try {
-    const sr = ctx.sampleRate, len = Math.floor(sr * 1.7), ir = ctx.createBuffer(2, len, sr);
+    const sr = ctx.sampleRate, len = Math.floor(sr * 1.7 * IR_K), ir = ctx.createBuffer(2, len, sr);
     const tapsL = [0.013, 0.027, 0.043, 0.061, 0.088], tapsR = [0.019, 0.033, 0.051, 0.074, 0.097];   // sol / sağ farklı erken yansımalar
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch), i0 = Math.floor(sr * 0.02); let lpv = 0;
       // v282: üstel eğriler her örnekte Math.exp yerine çarparak ilerler (aynı eğri)
-      let e1 = Math.exp(-4.4 * i0 / len), e2 = Math.exp(-i0 / (sr * 0.03)); const k1 = Math.exp(-4.4 / len), k2 = Math.exp(-1 / (sr * 0.03));
+      let e1 = Math.exp(-4.4 * IR_K * i0 / len), e2 = Math.exp(-i0 / (sr * 0.03)); const k1 = Math.exp(-4.4 * IR_K / len), k2 = Math.exp(-1 / (sr * 0.03));
       for (let i = i0; i < len; i++, e1 *= k1, e2 *= k2) {
         const x = i / len;
         lpv += ((Math.random() * 2 - 1) - lpv) * (0.5 - 0.38 * Math.min(1, x * 1.8));
-        d[i] = lpv * e1 * (1 - e2) * 0.5;
+        d[i] = lpv * e1 * (1 - e2) * 0.5 * irSon(i, len);
       }
       (ch ? tapsR : tapsL).forEach((tp, k) => { const i = Math.floor(sr * tp); if (i < len) d[i] += (k % 2 ? -1 : 1) * 0.5 * Math.pow(0.8, k); });
     }
@@ -322,6 +326,11 @@ function ensureMenuRev() {
 }
 function menuRev(on) {
   if (!ctx) return;
+  // v289: zayıf telefonda (tek hoparlör) oyun sırasında ikinci müzik yankısı tamamen bağlantısız: yankılar ses işinin ~yarısıydı
+  if (window.__lsAzBellek) {
+    if (!on) { if (mrevB && mrevOn) { mrevOn = false; try { bus.disconnect(mrevB); dryBus.disconnect(mrevD); } catch (_) { /* yoksay */ } } return; }
+    if (mrevB && !mrevOn) { mrevOn = true; bus.connect(mrevB); dryBus.connect(mrevD); }
+  }
   ensureMenuRev();   // v270: oyunda da kullanılır (düşük gönderim)
   if (!mrevB) return;
   const t = ctx.currentTime;
@@ -338,15 +347,15 @@ function buildSfxBus(lim) {
   // Ortak taş salon yankısı (tek ConvolverNode, dürtü yanıtı bir kez üretilir): efektler sfx.js'te kendi "wet" gönderimini
   // bu girişe bağlar (wetIn); hareket/dönüş ~0, çan/gong yüksek. Çıkış doğrudan efekt ana kanalına (limiter öncesi) gider.
   try {
-    const sr = ctx.sampleRate, len = Math.floor(sr * 1.5), pre = Math.floor(sr * 0.014), ir = ctx.createBuffer(2, len, sr);
+    const sr = ctx.sampleRate, len = Math.floor(sr * 1.5 * IR_K), pre = Math.floor(sr * 0.014), ir = ctx.createBuffer(2, len, sr);
     const tapsL = [0.011, 0.023, 0.037, 0.052], tapsR = [0.017, 0.029, 0.044, 0.061];   // erken yansımalar
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch); let lpv = 0;
-      let e1 = 1, e2 = 1; const k1 = Math.exp(-5.2 / (len - pre)), k2 = Math.exp(-90 / (len - pre));   // v282: aynı üstel eğriler, çarparak
+      let e1 = 1, e2 = 1; const k1 = Math.exp(-5.2 * IR_K / (len - pre)), k2 = Math.exp(-90 * IR_K / (len - pre));   // v282: aynı üstel eğriler, çarparak
       for (let i = pre; i < len; i++, e1 *= k1, e2 *= k2) {
         const x = (i - pre) / (len - pre), k = 0.55 - 0.4 * Math.min(1, x * 1.6);   // zamanla kararan (daha yumuşak) süzgeç
         lpv += ((Math.random() * 2 - 1) - lpv) * k;
-        d[i] = lpv * e1 * (1 - e2);
+        d[i] = lpv * e1 * (1 - e2) * irSon(i, len);
       }
       for (const tp of (ch ? tapsR : tapsL)) { const i = Math.floor(sr * tp); if (i < len) d[i] += (Math.random() < 0.5 ? -1 : 1) * 0.5; }
     }
@@ -685,7 +694,9 @@ function ortakTampon(n) {
   for (const T of window.__lsSesKay || []) { if (T === SMP || T instanceof Map) continue; const e = T[n]; if (e && e.b && e.b.sampleRate === ctx.sampleRate) return e; }
   return null;
 }
-async function loadSamples() {
+let sampP = null;
+function loadSamples() { return sampLoading && sampP ? sampP : (sampP = loadSamples0()); }
+async function loadSamples0() {
   if (sampLoading || !ctx) return;
   sampLoading = true;
   const queue = CORE_NAMES.concat(LATE_NAMES).filter((n) => !SMP[n]);
@@ -1217,6 +1228,8 @@ export const music = {
       if (ctx.state === 'suspended' && !hidden) ctx.resume();
     } catch (_) { /* yoksay */ }
   },
+  // v289: açılıştaki yükleme ekranı: bütün örnekler çözülünce biter
+  yukle() { this.init(); if (ctx) ensureMenuRev(); return ctx ? loadSamples() : Promise.resolve(); },
   // Oyun müziği: menüden (ya da sessizlikten) ~1 sn çapraz solmayla girer
   start() {
     try {

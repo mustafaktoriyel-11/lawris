@@ -233,7 +233,7 @@ async function calistir() {
 export async function hazirla() {
   for (let i = 0; i < 100 && !(window.__lexstack && window.__lexstack.olcumSil); i++) await bekle(50);
   L = window.__lexstack;
-  for (let i = 0; i < 160 && document.documentElement.classList.contains('acilis'); i++) await bekle(50);   // açılış animasyonu bitsin
+  for (let i = 0; i < 500 && document.documentElement.classList.contains('acilis'); i++) await bekle(50);   // açılış animasyonu bitsin
   const sure = Math.round(ADIM.length * (ISIN + OLC) / 1000 + 1);
   const el = pencere('<h2>Performans ölçümü</h2><p>Oyun kendi kendine oynayacak ve aynı sahneyi her katman kapalıyken yeniden ölçecek. Yaklaşık <b>' +
     Math.ceil(sure / 60) + ' dakika</b> sürer (' + sure + ' sn).</p><p>Telefonu <b>dik</b> tut (ekran döndürme kilitli olsun), masaya bırak, ekrana dokunma, uygulamadan çıkma. Ses açık kalsın.</p>' + (yatay() ? '<p style="color:#ffb0a0"><b>Telefon şu an yan duruyor.</b> Dik çevirip sayfayı yenile.</p>' : '') + '' +

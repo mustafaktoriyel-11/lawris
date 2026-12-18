@@ -1,6 +1,7 @@
 // Lex Stack - gizli "Deneme modu": oyun/zorluk ve performans kaydı + paylaşılabilir metin raporu.
 // Veri yalnız cihazda (localStorage) tutulur; ağ çağrısı yoktur. Rapor yalnız kullanıcı "Rapor"a basınca paylaşılır.
 import { DICT, t } from './i18n.js';
+import { music } from './music.js';
 
 const VERSION = '1.0.0';   // VERSION dosyasıyla aynı tutulur
 const KEY_ON = 'lexstack.deneme', KEY_LOG = 'lexstack.deneme.log', KEY_SAAT = 'lexstack.saatTest';
@@ -86,7 +87,7 @@ function finish(cause) {
     hm: c.hmax, hi: Math.round(c.hi / 1000), hh: c.hs ? +(c.hsum / c.hs).toFixed(1) : 0, hx: c.hmx,
     ch: c.ch, mk: c.mk, tm: c.tm, ov: { c: cause, pl: s.place, st: s.stage, sp: Math.round(s.speed), sk: s.height, ho: s.holes },
   };
-  if (c.uk) g.uk = c.uk; if (c.um) g.um = c.um; if (c.uh) g.uh = c.uh; if (c.ul) g.ul = c.ul; if (c.kt) g.kt = c.kt;
+  if (c.ses) g.ses = c.ses; if (c.uk) g.uk = c.uk; if (c.um) g.um = c.um; if (c.uh) g.uh = c.uh; if (c.ul) g.ul = c.ul; if (c.kt) g.kt = c.kt;
   if (perf.n > 30) {
     g.pf = { fps: Math.round(1000 / (perf.sum / perf.n)), p5: Math.round(1000 / Math.max(1, histP(0.95))), lg: perf.long, w: Math.round(perf.worst), hp: perf.heapMax ? Math.round(perf.heapMax / 1048576) : 0, k30: window.__lsKare30 ? 1 : 0, dus: window.__lsGrafikDusuk ? 1 : 0 };
   }
@@ -153,8 +154,20 @@ export const deneme = {
   },
 };
 
+// v289: ses kesintisi: ses saati gerçek zamanın gerisinde kalırsa (tampon boşaldı) duyulan takılmadır. Tarayıcı destekliyorsa kendi sayacı da (playbackStats)
+let sesT = 0, sesC = 0;
+function sesOlc() {
+  try {
+    const k = music.core(), c = k && k.ctx; if (!c || c.state !== 'running') { sesT = 0; return; }
+    const n = performance.now(), z = c.currentTime; const S = cur.ses || (cur.ses = [0, 0, 0, null]);
+    if (sesT) { const g = (n - sesT) - (z - sesC) * 1000; if (n - sesT < 2000) return; if (g > 25) { S[0]++; S[1] += Math.round(g); S[2] = Math.max(S[2], Math.round(g)); } }
+    sesT = n; sesC = z;
+    const p = c.playbackStats; if (p) { const e = p.underrunEvents, d = p.underrunDuration * 1000; if (!S[3]) S[3] = [e, d, 0, 0]; S[3][2] = e - S[3][0]; S[3][3] = Math.round(d - S[3][1]); }
+  } catch (_) { /* yoksay */ }
+}
 // kare süresi ölçümü (yalnız OLCUM_ACIK iken)
 function kareOlc(t, dt) {
+    sesOlc();
     if (window.__lsKtMod) { const kt = cur.kt || (cur.kt = {}), e = kt[window.__lsKtMod] || (kt[window.__lsKtMod] = [0, 0, 0]); e[0] += Math.min(100, dt); if (dt > 100) e[1]++; if (dt > 50) e[2] = (e[2] || 0) + 1; }   // v223 kare testi
     perf.n++; perf.sum += dt; if (dt > 50) perf.long++; if (dt > perf.worst) perf.worst = dt;
     if (dt > 100) {
@@ -355,6 +368,7 @@ function gameLine(g, i) {
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.kt) s += (window.__lsEfektTest ? ' | EFEKT TESTİ: ' : window.__lsHudTest ? ' | ÜST BİLGİ/EFEKT TESTİ: ' : window.__lsArkaTest ? ' | ARKA PLAN TESTİ: ' : ' | KARE TESTİ: ') + Object.entries(g.kt).map(([k, v]) => `${k}${/^\d+$/.test(k) ? ' kare' : ''} ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)${v[2] != null ? `, 50ms+ ${v[2]}` : ''}`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? (g.pf.k30 ? ' çizim 30 (60 taşınamadı)' : ' çizim 60') : ''}`;
+  if (g.ses) s += ` | SES kesintisi: ${g.ses[0]} kez, toplam ${g.ses[1]}ms, en uzun ${g.ses[2]}ms${g.ses[3] ? `, tarayıcı sayacı ${g.ses[3][2]} kez ${g.ses[3][3]}ms` : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
   if (g.uh) s += ' | yığına göre 0-5/6-11/12+: ' + g.uh.map((v) => `${v[0]}/${v[1]}`).join(', ');

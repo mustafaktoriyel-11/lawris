@@ -62,6 +62,8 @@ function ortakTampon(n, c) {
   for (const T of window.__lsSesKay || []) { if (T === SM || T instanceof Map) continue; const e = T[n]; if (e && e.b && e.b.sampleRate === c.sampleRate) return e; }
   return null;
 }
+let smpP = null;
+export const sfxYuklendi = () => smpP || Promise.resolve();
 function loadSamples(c) {
   if (smpLoading || !c || typeof fetch !== 'function') return;
   smpLoading = true; smpCtx = c;
@@ -78,7 +80,7 @@ function loadSamples(c) {
       } catch (_) { /* bu örnek yok: o ses sentez yedeğine düşer */ }
     }
   };
-  Promise.all([worker(), worker(), worker()]).then(() => { smpLoading = false; }, () => { smpLoading = false; });
+  smpP = Promise.all([worker(), worker(), worker()]).then(() => { smpLoading = false; }, () => { smpLoading = false; });
 }
 // Örnek çal: v seviye, rate perde oranı, lp/hp süzgeç Hz, pan -1..1. Yüklü değilse false döner.
 // v209: zorla = kısa arayüz/hareket sesleri ses sınırına takılmaz (eskiden sınır doluyken tiz sentez yedeğine düşüyorlardı)

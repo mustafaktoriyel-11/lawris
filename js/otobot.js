@@ -97,7 +97,7 @@ async function calistir() {
 export async function hazirla() {
   for (let i = 0; i < 100 && !(window.__lexstack && window.__lexstack.start); i++) await bekle(50);
   L = window.__lexstack;
-  for (let i = 0; i < 160 && document.documentElement.classList.contains('acilis'); i++) await bekle(50);
+  for (let i = 0; i < 500 && document.documentElement.classList.contains('acilis'); i++) await bekle(50);
   const el = pencere('<h2>Otomatik oyun</h2><p>Bir bot oyunu oyuncu hızında baştan sona oynayacak (yaklaşık <b>6–10 dakika</b>). ' +
     'Bitince Deneme raporu ekrana gelir.</p><p>Telefonu <b>dik</b> tut, masaya bırak, ekrana dokunma, uygulamadan çıkma. Ses açık kalabilir.</p>' +
     '<p style="opacity:.75">Başlat\'a basmadan önce menüde birkaç saniye bekle (oyun hazırlansın).</p>' +

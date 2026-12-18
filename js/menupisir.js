@@ -115,8 +115,9 @@ if (AZ && menuEl) {
 }
 // Saat/tema sınıfı değişince yeniden pişir (menucanli dakikada bir __lsSaat() çağırır)
 let tm = 0;
-new MutationObserver(() => { clearTimeout(tm); tm = setTimeout(pisir, 60); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+let sonSinif = '';
+new MutationObserver(() => { const k = (root.className.match(/(saat-\w+|kis\b|vip-\w+)/g) || []).join(); if (k === sonSinif) return; sonSinif = k; if (root.classList.contains('ac-yuk')) return; clearTimeout(tm); tm = setTimeout(pisir, 60); }).observe(root, { attributes: true, attributeFilter: ['class'] });
 // İlk pişirme açılış animasyonunu takıltmasın: açılış bitince ya da boş anda
-if (root.classList.contains('acilis')) addEventListener('lex-acilis', () => setTimeout(pisir, 50), { once: true });
+if (root.classList.contains('acilis')) { /* v289: yükleme ekranında main.js __lsHazirla çağırır */ }
 else pisir();
 window.__menuPisir = { pisir, get anahtar() { return anahtar; } };
