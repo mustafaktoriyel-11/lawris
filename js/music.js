@@ -155,37 +155,10 @@ const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, C
     }));
   });
 }
-// v270: yürüyen bas (klasik tema oyun müziği; menüde ölçü başı dip notası buradan). [adım, midi (Re=38), süre(adım)], ton kaydırması eklenir
 TRI.d7 = [0, 4, 7, 10];
 if (!CH.A7) CH.A7 = { r: 9, q: 'd7' };
 if (!CH.Am) CH.Am = { r: 9, q: 'm' };
 if (!CH.F) CH.F = { r: 5, q: 'M' };
-// A: Re | Mi (C/Mi) .. Fa | Sol .. Mi | Re | Re .. Mi | Mi (C/Mi) | Do .. Si | La Sol Fa Mi -> Re
-const YBAS = [
-  [[0, 38, 2], [6, 45, 1], [8, 38, 2], [14, 40, 2]],
-  [[0, 40, 2], [6, 43, 1], [8, 36, 2], [14, 41, 2]],
-  [[0, 43, 2], [6, 47, 1], [8, 43, 2], [14, 40, 2]],
-  [[0, 38, 2], [6, 45, 1], [8, 41, 2], [12, 45, 2]],
-  [[0, 38, 2], [6, 45, 1], [8, 38, 2], [14, 40, 2]],
-  [[0, 40, 2], [6, 43, 1], [8, 36, 2], [12, 43, 2]],
-  [[0, 36, 2], [6, 43, 1], [8, 36, 2], [14, 47, 2]],
-  [[0, 45, 2], [6, 45, 1], [8, 43, 2], [12, 41, 2], [14, 40, 2]],
-];
-// B: Re La Re Mi | Mi Si Mi Fa# | Fa# La Mi Re | Do Sol Mi Fa | Sol Si Sol La | Si Fa# Si La | La Mi La Sol | La La Sol Fa Mi -> Re
-const YBASB = [
-  [[0, 38, 2], [6, 45, 1], [8, 38, 2], [14, 40, 2]],
-  [[0, 40, 2], [6, 47, 1], [8, 40, 2], [14, 42, 2]],
-  [[0, 42, 2], [6, 45, 1], [8, 40, 2], [12, 38, 2]],
-  [[0, 36, 2], [6, 43, 1], [8, 36, 2], [12, 40, 2], [14, 41, 2]],
-  [[0, 43, 2], [6, 47, 1], [8, 43, 2], [14, 45, 2]],
-  [[0, 47, 2], [6, 42, 1], [8, 47, 2], [14, 45, 2]],
-  [[0, 45, 2], [6, 40, 1], [8, 45, 2], [14, 43, 2]],
-  [[0, 45, 2], [6, 45, 1], [8, 43, 2], [12, 41, 2], [14, 40, 2]],
-];
-// A' (6. ölçü Sib) ve C (5. ölçü Mi minör, 6. ölçü Re majör): A'nın satırları + kendi ölçüleri
-const YBAS_A2 = YBAS.slice(0, 6).concat([[[0, 46, 2], [6, 41, 1], [8, 46, 2], [12, 41, 2]], YBAS[7]]);
-const YBAS_C = YBAS.slice(0, 4).concat([[[0, 40, 2], [6, 47, 1], [8, 43, 2], [14, 40, 2]], [[0, 38, 2], [6, 45, 1], [8, 42, 2], [14, 43, 2]], [[0, 45, 2], [6, 40, 1], [8, 45, 2], [14, 43, 2]], YBAS[7]]);
-const YBAS_SEC = [YBAS, YBASB, YBAS_A2, YBAS_C];
 // v270 menü (klasik): cümle sonlarında ölçü ortası akor; A'nın ikinci yarısı ilkini tekrar etmesin; 2. turda birkaç ölçü başka akor (tekrar hissi azalsın)
 const YARIM = { 0: { 3: 'F', 6: 'Am' }, 1: { 1: 'G', 3: 'Am', 7: 'A7' } };   // A: 4. ölçü Dm->F, 7. ölçü C->Am; B: 2. ölçü Em->G, 4. ölçü C->Am, 8. ölçü A->A7
 const FARKLI = { 0: { 4: 'F', 6: ['Am', 'F'] } };
@@ -877,15 +850,6 @@ function menuLevel(pos, s) {
   return a * (0.93 + 0.14 * Math.sin(Math.PI * ((pos % 4) / 4))) * (s % 4 === 0 ? 1.04 : s % 4 === 2 ? 0.97 : 1);
 }
 
-// v270 menü (klasik): bas yerine ölçü başında tek, çınlayan alçak arp notası; akor ölçü ortasında değişirse ikinci nota
-function menuAltArp(tt0, s, bi, si, c, key, sd) {
-  const bar = sd * SPB, o0 = menuAkorAd(si, bi, 0), o1 = menuAkorAd(si, bi, 1), base = SECTIONS[si].chords[bi];
-  const r = o0 ? wrapTo(CH[o0].r + key, 38) : YBAS_SEC[si][bi][0][1] + key;
-  if (s === 0) vBass(tt0, r, bar * 1.6, 0.5);
-  const r0 = o0 ? CH[o0].r : base.r, r1 = o1 ? CH[o1].r : base.r;
-  if (s === 8 && r1 !== r0) vBass(tt0, wrapTo(r1 + key, 40), bar * 0.9, 0.42);
-}
-
 function scheduleStep(t, s, b) {
   let lvUp = false;
   if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(curLevel <= 2 ? 0.04 : 0.0001, t, 1.5); }   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
@@ -1019,9 +983,8 @@ function scheduleStep(t, s, b) {
   // Bas (konser harbi)
   const root = wrapTo(c.r + key, 40);
   const bsm = menu ? ML.bass[mb] : 1;
-  if (menu && !VIP_MUZ && si <= 1) menuAltArp(tt0, s, bi, si, c, key, sd);   // v270: klasik menüde bas yerine durağan alçak arp
-  else if (!menu && !VIP_MUZ && YBAS_SEC[si]) { for (const [bs, m, len] of YBAS_SEC[si][bi]) if (bs === s) vBass(tt0, m + key, len * sd * 0.9, 1); }   // v270: klasik oyunda yürüyen bas
-  else if (bsm > 0) for (const [bs, iv, len] of (menu ? BASS_MENU : BASS[bi % 2])) if (bs === s && (!menu || bsm >= 0.5 || s === 0)) vBass(tt0, root + iv, len * sd * 0.9, menu ? 0.6 * bsm : 1);
+  // v274 kullanıcı (gerçek oyunda dinledi): klasikteki yürüyen bas (oyun) ve durağan alçak arp (menü) çok rahatsız etti -> ikisi de kaldırıldı, eski bas kalıbı
+  if (bsm > 0) for (const [bs, iv, len] of (menu ? BASS_MENU : BASS[bi % 2])) if (bs === s && (!menu || bsm >= 0.5 || s === 0)) vBass(tt0, root + iv, len * sd * 0.9, menu ? 0.6 * bsm : 1);
   // v270 bölüm sonu geçişleri (klasik). Menü: A -> B (8. ölçü) alçak arpta yükselen La7 koşusu + hafif kabaran çerçeve davulu; B -> A (16. ölçü) inen koşu (üstteki yükselen ışıltıya karşıt).
   // Oyun: her bölümün son ölçüsünde alçak, hızlı yükselen La7 koşusu (sonraki bölüme hazırlık)
   if (!VIP_MUZ && useSamp && s >= 12) {
