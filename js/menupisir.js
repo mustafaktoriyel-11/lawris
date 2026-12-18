@@ -46,7 +46,7 @@ function birlestir() {
   if (k === anahtar) return;
   const { c: anaC, d: uzakC, saat, kis } = kaynak;
   const iw = H * 1438 / 2576, ix = (W - iw) / 2;
-  const z = Math.min(devicePixelRatio || 1, Math.max(1, anaC.width / iw));   // ekran çözünürlüğü, ama görselin kendi çözünürlüğünden fazla değil
+  const z = Math.min(Math.min(devicePixelRatio || 1, 2), Math.max(1, anaC.width / iw));   // v279: en çok 2x   // ekran çözünürlüğü, ama görselin kendi çözünürlüğünden fazla değil
   const e = document.createElement('canvas'); e.width = Math.round(W * z); e.height = Math.round(H * z); e.className = 'mm-tek';
   const x = e.getContext('2d'); x.setTransform(z, 0, 0, z, 0, 0);
   x.fillStyle = '#173a58'; x.fillRect(0, 0, W, H);

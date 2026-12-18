@@ -32,7 +32,7 @@ export function createDemo(canvas, nameEl, textEl) {
   const geo = () => ({ bx: 0, by: 0, cols: COLS, rows: ROWS, s });
 
   function size() {
-    const d = Math.min(3, window.devicePixelRatio || 1);
+    const d = Math.min(2, window.devicePixelRatio || 1);   // v279: en çok 2x
     const k = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16;
     const cell = Math.round(CELL * k * 2) / 2;
     s = Math.max(6, Math.round(cell * d));

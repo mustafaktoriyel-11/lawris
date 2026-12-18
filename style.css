@@ -631,8 +631,11 @@ html.saat-gece.kis .mm-img::after { background-color: rgba(192,210,248,1); }
    Mevsim x gece haritası: --gece-img. Kış gece resmi gelince: html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); --gece-uzak: url("img/menu-tapinak-kis-gece-uzak.webp"); } ve aşağıdaki ":not(.kis)" kaldırılır (+ menucanli.js boyaliGece()). */
 html { --gece-img: url("img/menu-tapinak-gece.webp"); --gece-uzak: url("img/menu-tapinak-gece-uzak.webp"); }
 html.kis { --gece-img: url("img/menu-tapinak-kis-gece.webp"); --gece-uzak: url("img/menu-tapinak-kis-gece-uzak.webp"); }
-.mm-nfar, .mm-nimg { background-image: var(--gece-img); opacity: 0; transition: opacity 2s ease; filter: none; }
-.mm-nfar { background-image: var(--gece-uzak); filter: brightness(.85); }
+/* v279: gece görselleri yalnız gece saatinde istenir (gündüz yüklemede indirilmez); saat-gece sınıfı gelince görsel yüklenir, 2 sn'lik solma zaten sürer */
+.mm-nfar, .mm-nimg { opacity: 0; transition: opacity 2s ease; filter: none; }
+html.saat-gece .mm-nimg { background-image: var(--gece-img); }
+html.saat-gece .mm-nfar { background-image: var(--gece-uzak); }
+.mm-nfar { filter: brightness(.85); }
 .mm-nimg::before, .mm-nimg::after { content: none; }
 html.saat-gece .mm-nfar, html.saat-gece .mm-nimg { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .mm-nfar, .mm-nimg { transition: none; } }
@@ -867,7 +870,8 @@ html.ui-mix .overlay h2.lb-baslik { font-size: 1.3rem; font-variant: normal; let
 #azat #azatDevam { letter-spacing: .16em; text-indent: .16em; padding: 0 28px; white-space: nowrap; }
 #azat #azatBitir { padding: 8px 12px; min-height: 38px; }
 /* Atrium Libertatis: azat anı ve albümün arka planı */
-.lib-bg { position: fixed; inset: 0; z-index: 29; background: #2a1d12 url(img/sahne/9-atrium.webp) center 40% / cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; pointer-events: none; }
+.lib-bg { position: fixed; inset: 0; z-index: 29; background: #2a1d12 center 40% / cover no-repeat; opacity: 0; visibility: hidden; transition: opacity .6s ease, visibility 0s .6s; pointer-events: none; }
+.lib-bg.yuklu { background-image: url(img/sahne/9-atrium.webp); }   /* v279: atrium görseli ilk açılışta istenir (sınıf kalıcı: kapanış solması bozulmaz) */
 .lib-bg.acik { opacity: 1; visibility: visible; transition: opacity .6s ease; }
 html.ui-mix #azat.overlay, html.ui-mix #album.overlay { box-shadow: 0 0 0 100vmax rgba(8,2,3,.18), 0 10px 30px rgba(0,0,0,.6); }
 

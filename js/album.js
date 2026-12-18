@@ -261,7 +261,7 @@ function detay(e) {
   detayGoster(d);
 }
 // Atrium Libertatis arka planı (azat anı ve albüm)
-export function atrium(on) { const b = $('libBg'); if (b) b.classList.toggle('acik', !!on); }
+export function atrium(on) { const b = $('libBg'); if (b) { if (on) b.classList.add('yuklu'); b.classList.toggle('acik', !!on); } }   // v279: görsel ilk açılışta yüklenir
 export function albumAc(opener) {
   acan = opener || null;
   atrium(true);

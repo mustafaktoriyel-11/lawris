@@ -366,9 +366,16 @@ function kareCiz(dt, now) {
 
 // Açılış animasyonu sürerken (menü perde arkasında) hiçbir şey çizilmez; ilk kareler takılmasın (v78)
 const perde = () => { const c = document.documentElement.classList; return c.contains('acilis') && !c.contains('ac-net') && !c.contains('ac-hazir'); };
+let ry = 0, yBasladi = false;   // v279: tek döngü; menü gizliyken kare istenmez
 function kare(now) {
-  requestAnimationFrame(kare);
-  if (menu.hidden || document.hidden || perde()) {
+  ry = 0;
+  if (menu.hidden || document.hidden) {   // v279: gizliyken döngü durur, menü görününce yBak yeniden başlatır
+    son = 0; gizliydi = true;
+    if (AZ && menu.hidden && stCv.width) { stCv.width = stCv.height = fxCv.width = fxCv.height = 0; hazir = false; }
+    return;
+  }
+  ry = requestAnimationFrame(kare);
+  if (perde()) {
     son = 0; gizliydi = true;
     if (AZ && menu.hidden && stCv.width) { stCv.width = stCv.height = fxCv.width = fxCv.height = 0; hazir = false; }   // v110: oyunda menü tuvallerini bırak
     return;
@@ -398,12 +405,16 @@ function basla() {
   const adimIsit = () => { const q = isit.shift(); if (q) { if (q[2] === 'm') getMarbleSprite(q[0], q[1], S); else { getSprite(q[0], q[1], q[2], S); activeSprite(q[0], q[1], q[2], S); } setTimeout(adimIsit, 16); } };
   if (document.documentElement.classList.contains('acilis')) addEventListener('lex-acilis', () => setTimeout(adimIsit, 200), { once: true });
   else setTimeout(adimIsit, 200);
-  requestAnimationFrame(kare);
+  yBasladi = true; if (!ry) ry = requestAnimationFrame(kare);
 }
+// v279: menü yeniden görününce / sekme açılınca döngüyü (çift olmadan) başlat
+function yBak() { if (yBasladi && !ry && !menu.hidden && !document.hidden) ry = requestAnimationFrame(kare); }
 // v83 performans testi (?kapat=yigin): tuvaller gizli, döngü hiç başlamaz
 if (document.documentElement.classList.contains('k-yigin')) { stCv.style.display = fxCv.style.display = 'none'; }
 else {
 addEventListener('resize', () => { clearTimeout(kur.t); kur.t = setTimeout(() => { if (kur()) { statikCiz(); } }, 150); });
 basla();
+new MutationObserver(yBak).observe(menu, { attributes: true, attributeFilter: ['hidden'] });
+document.addEventListener('visibilitychange', yBak);
 }
 

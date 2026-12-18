@@ -96,7 +96,7 @@ export class Renderer {
     this.vz = { id: -1, lx: 0, ly: 0, la: 0, lf: 0, ly0: 0, X: { v0: 0, t0: 0, dur: 1 }, Y: { v0: 0, t0: 0, dur: 1 }, A: { v0: 0, t0: 0, dur: 1 } };
     this.pend = 0; this.trl = null; this.shk = 0; this.shkA = 1; this.shkD = 120;
     this.s = 20; this.dpr = 1; this.calm = 0; this.calmT = 0;
-    sahne.want(0);
+    // v279: mekân görseli açılışta indirilmez; oyun başlayınca ilk çizimde (draw -> want) şimdiki + sıradaki mekân istenir
     this.prog = {}; this.progT = {}; this.flashes = []; this.lastT = 0;   // Roma'yı yeniden inşa: seviye başına gösterilen/hedef ilerleme (0..8 satır)
   }
 

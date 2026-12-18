@@ -134,6 +134,9 @@ window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia','st
   window.__lsSaat=function(){
     var k=bul(),cl=document.documentElement.classList;
     try{for(var i=0;i<L.length;i++)cl.toggle('saat-'+L[i],L[i]===k);}catch(e){}
+    /* v279: gece görselleri yalnız gece CSS'te istenir; akşam saatinde arka planda önceden yüklenir ki akşam->gece geçişinde solma boşa düşmesin */
+    if(k==='aksam'&&!window.__lsGeceOn){window.__lsGeceOn=1;setTimeout(function(){try{var cs=getComputedStyle(document.documentElement);
+      ['--gece-img','--gece-uzak'].forEach(function(v){var m=/url\(["']?([^"')]+)/.exec(cs.getPropertyValue(v));if(m){var im=new Image();im.src=m[1];}});}catch(e){}},4000);}
     return k;
   };
   window.__lsSaat();

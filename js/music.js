@@ -1199,7 +1199,7 @@ function resetPlayback() {
   for (const [n, p] of [['send', sendG.gain], ['fb', fbG.gain], ['dlf', dlyLp.frequency]]) { p.cancelScheduledValues(now); p.setValueAtTime(LV[0][n], now); }
   if (!hidden) ctx.resume();
   nextT = now + 0.15;
-  timer = setInterval(tick, TICK_MS);
+  if (!muted) timer = setInterval(tick, TICK_MS);   // v279: müzik kapalıyken zamanlayıcı kurulmaz (yeni düğüm üretilmez); açılınca setMuted başlatır
 }
 // Sesin hazır olup olmadığı (efekt açık, sayfa görünür); askıdaki bağlam ilk harekette açılır
 const sfxReady = () => !!ctx && !sfxMuted && !hidden && ctx.state !== 'closed';
@@ -1258,7 +1258,7 @@ export const music = {
       if (!ctx || !running) return;
       const t = ctx.currentTime;
       holdG.gain.cancelScheduledValues(t); holdG.gain.setValueAtTime(Math.max(holdG.gain.value, 0.0001), t); holdG.gain.linearRampToValueAtTime(1, t + 0.3);
-      stopTimer(); nextT = t + 0.1; timer = setInterval(tick, TICK_MS);
+      stopTimer(); nextT = t + 0.1; if (!muted) timer = setInterval(tick, TICK_MS);   // v279
     } catch (_) { /* yoksay */ }
   },
   // Sayfa gizlenince bağlamı gerçekten askıya al (pil), görününce aç
@@ -1306,6 +1306,11 @@ export const music = {
     muted = !!m;
     try { localStorage.setItem(LS_KEY, muted ? 'off' : 'on'); } catch (_) { /* yoksay */ }
     if (master && ctx) master.gain.setTargetAtTime(muted ? 0 : MUSIC_GAIN, ctx.currentTime, 0.05);
+    // v279: kapalıyken zamanlayıcıyı durdur (kaynak/kazanç üretimi biter); açılınca aynı mod/seviye/adımdan, duraklatılmamışsa yeniden başlat
+    try {
+      if (muted) stopTimer();
+      else if (ctx && running && !paused && !timer) { nextT = ctx.currentTime + 0.1; timer = setInterval(tick, TICK_MS); }
+    } catch (_) { /* yoksay */ }
   },
   isSfxMuted() { return sfxMuted; },
   setSfxMuted(m) {

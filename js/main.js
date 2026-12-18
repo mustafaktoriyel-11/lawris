@@ -747,7 +747,8 @@ function kareIzle(dt) {
     kare60.n = 0; kare60.kac = 0;
   }
 }
-let aslanDur = false;
+let aslanDur = false, pauseCizildi = false;
+for (const ad of ['lex-tema', 'lex-grafik', 'lex-dil']) addEventListener(ad, () => { pauseCizildi = false; });   // v279
 function frame(t) {
   const dt = Math.min(100, t - last); last = t;
   // v226: oyunda aslan görünmez ama #mf-aslan sembolündeki CSS animasyonları (nefes, kuyruk, göz, hale) her karede bütün <use>
@@ -811,7 +812,10 @@ function frame(t) {
     const md = EF_KIPLER[Math.floor(playMs / 45000) % EF_KIPLER.length];
     if (window.__lsKtMod !== md) efKip(md);
   }
-  if ((kt ? kt === 30 : KARE30()) && t - cizMs < 28) { requestAnimationFrame(frame); return; }
+  // v279: sekme gizliyken çizme; duraklatmada tahta bir kez çizilir (sonraki kareler atlanır; yeniden boyutlanınca ya da devam edince tazelenir)
+  if (document.hidden) { requestAnimationFrame(frame); return; }
+  if (state === 'pause') { if (pauseCizildi) { requestAnimationFrame(frame); return; } pauseCizildi = true; } else pauseCizildi = false;
+  if ((kt ? kt === 30 : KARE30()) && t - cizMs < 28) { if (state === 'pause') pauseCizildi = false; requestAnimationFrame(frame); return; }
   cizMs = t;
   if (state !== 'menu' && hasGoldenView() && t - pvMs > 33) { pvMs = t; drawQueue(); }
   renderer.draw({ board, piece: state === 'menu' ? null : piece, ghostY: piece ? ghostY() : 0, flash: flashInfo, bursts, slow: slowMs > 0, aureus: state === 'menu' ? null : aureus.coin,
@@ -846,6 +850,7 @@ function layout() {
   const cw = w.clientWidth, ch = w.clientHeight;
   if (!cw || !ch) return;
   renderer.resize(rails ? cw - 2 * (railMin() + RAIL_GAP) : cw, ch);
+  pauseCizildi = false;   // v279: tuval silindi, duraklatmada bir kez daha çiz
   const d = renderer.dpr;   // v102: tahtayla aynı sınır (en çok 2x)
   const rs = document.documentElement.style;
   rs.setProperty('--cell', renderer.cellCss + 'px');

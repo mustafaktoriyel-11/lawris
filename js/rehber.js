@@ -19,7 +19,7 @@ export function initRehber({ onStart }) {
   $('rhGold').addEventListener('click', (e) => { const b = e.target.closest('[data-p]'); if (b) { demo.goto(b.dataset.p); demoSync(); } });
 
   function drawSprites() {
-    const d = Math.min(3, window.devicePixelRatio || 1);
+    const d = Math.min(2, window.devicePixelRatio || 1);   // v279: en çok 2x
     track.querySelectorAll('canvas[data-t]').forEach((cv) => {
       const t = cv.dataset.t, g = cv.dataset.g === '1';
       const box = cv.getBoundingClientRect();
