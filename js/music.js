@@ -768,7 +768,6 @@ function vBass(t, m, dur, vol) { if (SESSIZ.has('bas')) return;
 function vPad(t, m, dur, k) { if (SESSIZ.has('zemin')) return;
   if (useSamp) {
     let P = pick('psalb', fold(m + 24, 72, 88));
-    if (P && mode === 'menu') P = [P[0], P[1] * 0.5];   // v270: menüde bir oktav pes (tiz değil, alçak sıcak zemin)
     if (P) {   // geniş zemin (v270: oyunda da): hafif akortsuz iki kopya sol / sağda (tek kanala toplanınca da uyumlu, faz iptali yok)
       const h = Math.max(0.5, dur - 0.1);
       sPlay(P, t, k * G.pad * 0.56, h, 0.6, 0.3, fade, -0.55, true);
@@ -995,7 +994,7 @@ function scheduleStep(t, s, b) {
   }
 
   // Zemin: yaylı psaltery (boş beşli). Menüde YOK (v69): iki oktav yukarıdaki sürekli, akortsuz çift kopya kulağı tırmalıyordu (kullanıcı ?sessiz=zemin ile doğruladı)
-  if (s === 0 && (!menu || (!VIP_MUZ && mb >= 1))) {   // v270: klasik menüde de alçak zemin
+  if (s === 0 && !menu) {   // v275 kullanıcı: klasik menüdeki alçak zemin (v270) arka planda sürekli ses olarak huzursuz etti -> menüde zemin yine yok
     const pr = wrapTo(c.r + key, 50), k = val('pad', t) * (menu ? 0.75 : 0.7);
     if (useSamp) { vPad(t, pr, sd * SPB, k); vPad(t, pr + 7, sd * SPB, k * 0.8); }
     else [0, 7, 12].forEach((i) => vPad(t, pr + i, sd * SPB, k));
