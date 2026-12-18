@@ -2,7 +2,7 @@
 // plazadaki yığına oturur; dolan satır altın ışıkla silinir. Yığın önbellekte (statik tuval), düşen parça
 // ayrı bir tuvalde kirli-dikdörtgenle çizilir; hareket yokken hiç çizim yapılmaz.
 import './menucanli.js';
-import { TYPES, cellsOf, sizeOf, hasCell, getSprite, activeSprite, getMarbleSprite } from './pieces.js';
+import { TYPES, cellsOf, sizeOf, hasCell, getSprite, activeSprite, cutSprite, getMarbleSprite } from './pieces.js';
 // Menü bir vitrin: parçalar renkli kalır (mermer dönüşümü yalnız oyunda)
 const MERMER = false;
 
@@ -143,35 +143,31 @@ function kesik(ctx, X, Y, d) {
   ctx.fillStyle = 'rgba(250,247,238,0.5)'; strip(t, 1.2); ctx.fillStyle = '#7A7263'; strip(0, t);
   ctx.restore();
 }
-function hucre(ctx, q, gx, gy) {
-  const S = Math.round(s * DPR), X = bx + gx * s, Y = zt + gy * s;
-  const spr = MERMER ? getMarbleSprite(q.t, q.r, S) : activeSprite(q.t, q.r, q.g, S).body;
-  ctx.drawImage(spr, q.cx * S, q.cy * S, S, S, X, Y, s, s);
-  if (!MERMER) return;
-  for (let d = 0; d < 4; d++) {
-    const [dx, dy] = DIRS[d];
-    if (!hasCell(q.t, q.r, q.cx + dx, q.cy + dy)) continue;
-    const n = grid[gy + dy] && grid[gy + dy][gx + dx];
-    if (n && n.id === q.id) continue;
-    kesik(ctx, X, Y, d);
+// v298: parçanın ızgarada kalan bölümleri; silinen satırın üstü ve altı ayrı bölüm (aralarındaki kesik de normal çizgiyle ayrılır)
+function bolumler(f) {
+  const m = new Map();
+  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let x = 0; x < COLS; x++) {
+    const q = grid[y][x]; if (!q) continue;
+    const k = q.id + '|' + (y - q.cy); let e = m.get(k); if (!e) m.set(k, e = { q, x: x - q.cx, y: y - q.cy, cs: [] }); e.cs.push([q.cx, q.cy]);
   }
-}
-function halkalar(ctx, f) {
-  // aktif-parça bronz dış hattı: parça başına bir kez, yalnız hâlâ var olan hücrelerin (pad kadar genişletilmiş) bölgesine kırpılır
-  if (MERMER) return;
-  const ids = new Map();
-  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let x = 0; x < COLS; x++) { const q = grid[y][x]; if (q) { let e = ids.get(q.id); if (!e) ids.set(q.id, e = { q, x: x - q.cx, y: y - q.cy, cs: [] }); e.cs.push([x, y]); } }
-  const S = Math.round(s * DPR);
-  for (const e of ids.values()) {
-    const a = activeSprite(e.q.t, e.q.r, e.q.g, S), pd = a.pad / DPR;
-    ctx.save(); ctx.beginPath();
-    for (const [x, y] of e.cs) ctx.rect(bx + x * s - pd, zt + y * s - pd, s + 2 * pd, s + 2 * pd);
-    ctx.clip(); ctx.drawImage(a.ring, bx + e.x * s - pd, zt + e.y * s - pd, a.ring.width / DPR, a.ring.height / DPR); ctx.restore();
-  }
+  return m.values();
 }
 function hucreler(ctx, f) {
-  halkalar(ctx, f);
-  for (let y = 0; y < ROWS; y++) if (!f || f(y)) for (let x = 0; x < COLS; x++) if (grid[y][x]) hucre(ctx, grid[y][x], x, y);
+  const S = Math.round(s * DPR), L = [];
+  for (const e of bolumler(f)) {
+    const { t, r, g } = e.q, tam = e.cs.length === cellsOf(t, r).length;
+    L.push([e, MERMER ? null : tam ? activeSprite(t, r, g, S) : cutSprite(t, r, g, S, e.cs)]);
+  }
+  // önce bütün dış hatlar, sonra gövdeler
+  for (const [e, a] of L) if (a) { const pd = a.pad / DPR; ctx.drawImage(a.ring, bx + e.x * s - pd, zt + e.y * s - pd, a.ring.width / DPR, a.ring.height / DPR); }
+  for (const [e, a] of L) {
+    const spr = a ? a.body : getMarbleSprite(e.q.t, e.q.r, S);
+    for (const [cx, cy] of e.cs) {
+      const X = bx + (e.x + cx) * s, Y = zt + (e.y + cy) * s;
+      ctx.drawImage(spr, cx * S, cy * S, S, S, X, Y, s, s);
+      if (!a) for (let d = 0; d < 4; d++) { const [dx, dy] = DIRS[d]; if (hasCell(e.q.t, e.q.r, cx + dx, cy + dy) && !e.cs.some((q) => q[0] === cx + dx && q[1] === cy + dy)) kesik(ctx, X, Y, d); }
+    }
+  }
 }
 function golge(x, f) {
   // çerçeve yok: yalnız taşlara yumuşak, zemine düşen gölge (gölge ofseti dönüşümden etkilenmez: DPR ile çarpılır)
@@ -310,6 +306,9 @@ function hayaletCiz(f, P) {
 function satirEfekt(dt) {
   const k = clr; k.t += dt;
   const y = zt + k.y * s, T = k.t;
+  // kesilecek parçaların yeni dış hatları parıltı sürerken hazırlanır (karede bir tane), silinme karesine yığılmasın
+  if (!k.is) k.is = MERMER ? [] : [...bolumler((r) => r !== k.y)].filter((e) => e.cs.length < cellsOf(e.q.t, e.q.r).length);
+  else if (k.is.length) { const e = k.is.pop(); cutSprite(e.q.t, e.q.r, e.q.g, Math.round(s * DPR), e.cs); }
   if (T >= 0.2 && k.k === 0) { // satırı gizle, üstünü ayrı tuvale al
     k.k = 1; lock = null; grid[k.y] = bosSatir();
     up = document.createElement('canvas'); up.width = stCv.width; up.height = stCv.height;

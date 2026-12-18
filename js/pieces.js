@@ -696,13 +696,7 @@ export const COLORS = C;
 // ---------- Aktif (dusen) parca: sicak bronz ton + net bronz dis hat ----------
 const acache = new Map();
 const TINT = {};   // v170: sabit palette düşen parçaya bronz ton binmez (eskiden klasikte kanun/terazi bronzlaşıyordu); her temada aynı görünüm
-export function activeSprite(type, rot, golden, s) {
-  const key = type + '|' + (rot & 3) + '|' + (golden ? 1 : 0) + '|' + s;
-  let o = acache.get(key); if (o) return o;
-  const base = getSprite(type, rot, golden, s), w = base.width, h = base.height;
-  const t = TINT[type], body = mk(w, h), bc = body.getContext('2d');
-  bc.drawImage(base, 0, 0);
-  if (t && !golden) { bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = t; bc.fillRect(0, 0, w, h); bc.globalCompositeOperation = 'source-over'; }
+function halkaYap(base, w, h, golden, s) {
   const ow = Math.max(2, Math.round(s * 0.06)), pad = ow + 2, ring = mk(w + 2 * pad, h + 2 * pad), rc = ring.getContext('2d');
   const N = 16, dil = (r, col) => {
     const tmp = mk(w + 2 * pad, h + 2 * pad), tc = tmp.getContext('2d');
@@ -711,5 +705,24 @@ export function activeSprite(type, rot, golden, s) {
   };
   rc.drawImage(dil(ow, VIP ? VIP.ring[0] : 'rgba(70,38,6,0.9)'), 0, 0);                    // koyu bronz dis kenar
   rc.drawImage(dil(Math.max(1, ow * 0.62), golden ? '#FFF2B0' : VIP ? VIP.ring[1] : '#F0B445'), 0, 0);   // parlak bronz/altin serit
-  o = { body, ring, pad }; acache.set(key, o); return o;
+  return { ring, pad };
 }
+export function activeSprite(type, rot, golden, s) {
+  const key = type + '|' + (rot & 3) + '|' + (golden ? 1 : 0) + '|' + s;
+  let o = acache.get(key); if (o) return o;
+  const base = getSprite(type, rot, golden, s), w = base.width, h = base.height;
+  const t = TINT[type], body = mk(w, h), bc = body.getContext('2d');
+  bc.drawImage(base, 0, 0);
+  if (t && !golden) { bc.globalCompositeOperation = 'source-atop'; bc.fillStyle = t; bc.fillRect(0, 0, w, h); bc.globalCompositeOperation = 'source-over'; }
+  o = { body, ...halkaYap(base, w, h, golden, s) }; acache.set(key, o); return o;
+}
+// v298: satır silinince kesilmiş parça: dış hat KALAN şekilden üretilir (eskiden tam parçanınki kırpılıyordu, kesikte kalın altın şerit kalıyordu).
+// hs: kalan hücreler [[cx, cy], ...]
+export function cutSprite(type, rot, golden, s, hs) {
+  const key = type + '|' + (rot & 3) + '|' + (golden ? 1 : 0) + '|' + s + '|' + hs.map((q) => q[0] + ',' + q[1]).sort().join(' ');
+  let o = acache.get(key); if (o) return o;
+  const a = activeSprite(type, rot, golden, s), w = a.body.width, h = a.body.height, body = mk(w, h), bc = body.getContext('2d');
+  for (const [x, y] of hs) bc.drawImage(a.body, x * s, y * s, s, s, x * s, y * s, s, s);
+  o = { body, ...halkaYap(body, w, h, golden, s) }; acache.set(key, o); return o;
+}
+
