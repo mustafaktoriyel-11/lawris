@@ -278,9 +278,11 @@ function build() {
   // hafif oda yankısı (üretilmiş, karanlık, çift kanallı dürtü yanıtı ~1.2 sn): örnekler daha "odada" duyulsun
   try {
     const sr = ctx.sampleRate, len = Math.floor(sr * 1.2), ir = ctx.createBuffer(2, len, sr), pre = Math.floor(sr * 0.012);
+    const zarf = new Float32Array(len);   // v282: sönüm eğrisi iki kanal için bir kez hesaplanır (açılışta ana iş parçacığı)
+    for (let i = pre; i < len; i++) zarf[i] = Math.pow(1 - (i - pre) / (len - pre), 3.2);
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch); let lpv = 0;
-      for (let i = pre; i < len; i++) { lpv += ((Math.random() * 2 - 1) - lpv) * 0.4; d[i] = lpv * Math.pow(1 - (i - pre) / (len - pre), 3.2); }
+      for (let i = pre; i < len; i++) { lpv += ((Math.random() * 2 - 1) - lpv) * 0.4; d[i] = lpv * zarf[i]; }
     }
     const cv = ctx.createConvolver(); cv.buffer = ir;
     const rs = ctx.createGain(); rs.gain.value = 0.2;
@@ -300,11 +302,13 @@ function ensureMenuRev() {
     const sr = ctx.sampleRate, len = Math.floor(sr * 1.7), ir = ctx.createBuffer(2, len, sr);
     const tapsL = [0.013, 0.027, 0.043, 0.061, 0.088], tapsR = [0.019, 0.033, 0.051, 0.074, 0.097];   // sol / sağ farklı erken yansımalar
     for (let ch = 0; ch < 2; ch++) {
-      const d = ir.getChannelData(ch); let lpv = 0;
-      for (let i = Math.floor(sr * 0.02); i < len; i++) {
+      const d = ir.getChannelData(ch), i0 = Math.floor(sr * 0.02); let lpv = 0;
+      // v282: üstel eğriler her örnekte Math.exp yerine çarparak ilerler (aynı eğri)
+      let e1 = Math.exp(-4.4 * i0 / len), e2 = Math.exp(-i0 / (sr * 0.03)); const k1 = Math.exp(-4.4 / len), k2 = Math.exp(-1 / (sr * 0.03));
+      for (let i = i0; i < len; i++, e1 *= k1, e2 *= k2) {
         const x = i / len;
         lpv += ((Math.random() * 2 - 1) - lpv) * (0.5 - 0.38 * Math.min(1, x * 1.8));
-        d[i] = lpv * Math.exp(-4.4 * x) * (1 - Math.exp(-i / (sr * 0.03))) * 0.5;
+        d[i] = lpv * e1 * (1 - e2) * 0.5;
       }
       (ch ? tapsR : tapsL).forEach((tp, k) => { const i = Math.floor(sr * tp); if (i < len) d[i] += (k % 2 ? -1 : 1) * 0.5 * Math.pow(0.8, k); });
     }
@@ -338,10 +342,11 @@ function buildSfxBus(lim) {
     const tapsL = [0.011, 0.023, 0.037, 0.052], tapsR = [0.017, 0.029, 0.044, 0.061];   // erken yansımalar
     for (let ch = 0; ch < 2; ch++) {
       const d = ir.getChannelData(ch); let lpv = 0;
-      for (let i = pre; i < len; i++) {
+      let e1 = 1, e2 = 1; const k1 = Math.exp(-5.2 / (len - pre)), k2 = Math.exp(-90 / (len - pre));   // v282: aynı üstel eğriler, çarparak
+      for (let i = pre; i < len; i++, e1 *= k1, e2 *= k2) {
         const x = (i - pre) / (len - pre), k = 0.55 - 0.4 * Math.min(1, x * 1.6);   // zamanla kararan (daha yumuşak) süzgeç
         lpv += ((Math.random() * 2 - 1) - lpv) * k;
-        d[i] = lpv * Math.exp(-5.2 * x) * (1 - Math.exp(-x * 90));
+        d[i] = lpv * e1 * (1 - e2);
       }
       for (const tp of (ch ? tapsR : tapsL)) { const i = Math.floor(sr * tp); if (i < len) d[i] += (Math.random() < 0.5 ? -1 : 1) * 0.5; }
     }

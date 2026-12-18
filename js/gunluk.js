@@ -93,8 +93,10 @@ export function recent(n = 7, key = dayKey()) {
   return out;
 }
 
+const NF = {};   // v282: dil başına tek biçimleyici (oyunda puan sık yazılır; her seferinde yeniden kurulmasın)
 export function fmtNum(n, lang) {
-  try { return Math.floor(n).toLocaleString({ tr: 'tr-TR', es: 'es-ES', pt: 'pt-BR' }[lang] || 'en-US'); } catch (_) { return String(n); }
+  const l = { tr: 'tr-TR', es: 'es-ES', pt: 'pt-BR' }[lang] || 'en-US';
+  try { return (NF[l] || (NF[l] = new Intl.NumberFormat(l))).format(Math.floor(n)); } catch (_) { return String(n); }
 }
 
 // Panoya kopyala (clipboard API, olmazsa eski yöntem)

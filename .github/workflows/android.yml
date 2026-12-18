@@ -46,11 +46,14 @@ jobs:
 
       - name: Web dosyalarını www/ klasörüne topla
         run: |
+          node araclar/paketle.mjs --kontrol   # paket kaynağın gerisindeyse derleme dursun
           mkdir www
           rsync -a ./ www/ \
             --exclude .git --exclude .github --exclude .gitignore --exclude .nojekyll --exclude www --exclude node_modules --exclude android \
             --exclude package.json --exclude package-lock.json --exclude capacitor.config.json \
-            --exclude android-ayar --exclude assets --exclude README.md --exclude VERSION --exclude '*.py' --exclude magaza
+            --exclude android-ayar --exclude assets --exclude '/*.md' --exclude VERSION --exclude '*.py' --exclude /magaza \
+            --exclude /taslak --exclude /gorevler --exclude /araclar --exclude /CNAME --exclude /sw.js --exclude /style.css \
+            --include /js/oyun.js --include /js/00-android.js --include /js/mermer-is.js --include /js/mermer-oy.js --exclude '/js/*'
           ls -la www | head -50
 
       - name: Capacitor kur

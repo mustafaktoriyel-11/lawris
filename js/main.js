@@ -965,7 +965,7 @@ $('again').addEventListener('click', () => { if (daily) startDaily(); else start
 $('dailyBtn').addEventListener('click', openDaily);
 $('magBasla').addEventListener('click', () => { haptic.dugme(); startDaily(); });
 // v98: Deneme modunda sürüm yazısının yanında web derleme numarası (telefonda hangi sürüm çalışıyor, görülsün)
-{ const m = (document.querySelector('script[src*="main.js?v="]') || {}).src; const w = m && m.match(/v=(\d+)/); if (w) $('mmVer').dataset.w = w[1]; }
+{ const m = (document.querySelector('script[src*="oyun.js?v="]') || {}).src; const w = m && m.match(/v=(\d+)/); if (w) $('mmVer').dataset.w = w[1]; }
 $('magMenu').addEventListener('click', () => { $('mag').hidden = true; $('dailyBtn').focus({ preventScroll: true }); });
 $('magAlbum').addEventListener('click', (e) => albumAc(e.currentTarget));
 $('casesBox').addEventListener('click', (e) => albumAc(e.currentTarget));
@@ -1148,7 +1148,10 @@ window.__lexstack = { zorluk(o) { if ('mul' in o) ENDLESS_MUL = o.mul; if ('k' i
 // Çevrimdışı çalışma ve her açılışta güncel sürüm
 // Android uygulamasında (Capacitor) dosyalar zaten telefonda: service worker gerekmez
 if ('serviceWorker' in navigator && !window.Capacitor && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+  // v282: yeni sürümün indirilmesi (~4 MB) açılış animasyonuyla yarışmasın: menü görünüp 3 sn geçince (açılış olayı gelmezse en geç 12 sn)
+  let kayitli = false; const kaydet = () => { if (kayitli) return; kayitli = true; navigator.serviceWorker.register('sw.js').catch(() => {}); };
+  if (document.documentElement.classList.contains('acilis')) window.addEventListener('lex-acilis', () => setTimeout(kaydet, 3000), { once: true }); else setTimeout(kaydet, 3000);
+  setTimeout(kaydet, 12000);
 }
 
 // v195: açık pencerenin arkasına görünmez perde. Kartlar (ui-mix) tam ekran değil; karartma yalnız gölgeydi, arkadaki düğmeler (Oyna, sikkeler, oyun düğmeleri)

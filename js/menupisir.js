@@ -14,7 +14,8 @@ const SAAT = {
   aksam: ['none', null, null, 'brightness(.82) saturate(1.05)'],
   gece: ['brightness(1) saturate(.8) hue-rotate(2deg)', null, null, 'brightness(.66) saturate(.7) hue-rotate(8deg)'],   // gece: elle boyanmış gece görseli; CSS'te .mm-img gece filtresi ona da uygulanıyor (özgüllük)
 };
-const yukle = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+// v282: decode() görseli ana iş parçacığının dışında çözer (yalnız onload beklemek çözmeyi ilk çizim anına bırakıyordu)
+const yukle = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => { if (i.decode) i.decode().then(() => res(i), () => res(i)); else res(i); }; i.onerror = rej; i.src = src; });
 const saatAl = () => (['sabah', 'gun', 'aksam', 'gece'].find((k) => root.classList.contains('saat-' + k)) || 'aksam');
 
 let anahtar = '', cv = null, sira = 0, kaynak = null, kaynakK = '', sonK = '';
