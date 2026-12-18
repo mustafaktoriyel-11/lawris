@@ -144,6 +144,48 @@ const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, C
     }));
   });
 }
+// v270: yürüyen bas (klasik tema oyun müziği; menüde ölçü başı dip notası buradan). [adım, midi (Re=38), süre(adım)], ton kaydırması eklenir
+TRI.d7 = [0, 4, 7, 10];
+if (!CH.A7) CH.A7 = { r: 9, q: 'd7' };
+if (!CH.Am) CH.Am = { r: 9, q: 'm' };
+if (!CH.F) CH.F = { r: 5, q: 'M' };
+// A: Re | Mi (C/Mi) .. Fa | Sol .. Mi | Re | Re .. Mi | Mi (C/Mi) | Do .. Si | La Sol Fa Mi -> Re
+const YBAS = [
+  [[0, 38, 2], [6, 45, 1], [8, 38, 2], [14, 40, 2]],
+  [[0, 40, 2], [6, 43, 1], [8, 36, 2], [14, 41, 2]],
+  [[0, 43, 2], [6, 47, 1], [8, 43, 2], [14, 40, 2]],
+  [[0, 38, 2], [6, 45, 1], [8, 41, 2], [12, 45, 2]],
+  [[0, 38, 2], [6, 45, 1], [8, 38, 2], [14, 40, 2]],
+  [[0, 40, 2], [6, 43, 1], [8, 36, 2], [12, 43, 2]],
+  [[0, 36, 2], [6, 43, 1], [8, 36, 2], [14, 47, 2]],
+  [[0, 45, 2], [6, 45, 1], [8, 43, 2], [12, 41, 2], [14, 40, 2]],
+];
+// B: Re La Re Mi | Mi Si Mi Fa# | Fa# La Mi Re | Do Sol Mi Fa | Sol Si Sol La | Si Fa# Si La | La Mi La Sol | La La Sol Fa Mi -> Re
+const YBASB = [
+  [[0, 38, 2], [6, 45, 1], [8, 38, 2], [14, 40, 2]],
+  [[0, 40, 2], [6, 47, 1], [8, 40, 2], [14, 42, 2]],
+  [[0, 42, 2], [6, 45, 1], [8, 40, 2], [12, 38, 2]],
+  [[0, 36, 2], [6, 43, 1], [8, 36, 2], [12, 40, 2], [14, 41, 2]],
+  [[0, 43, 2], [6, 47, 1], [8, 43, 2], [14, 45, 2]],
+  [[0, 47, 2], [6, 42, 1], [8, 47, 2], [14, 45, 2]],
+  [[0, 45, 2], [6, 40, 1], [8, 45, 2], [14, 43, 2]],
+  [[0, 45, 2], [6, 45, 1], [8, 43, 2], [12, 41, 2], [14, 40, 2]],
+];
+// A' (6. ölçü Sib) ve C (5. ölçü Mi minör, 6. ölçü Re majör): A'nın satırları + kendi ölçüleri
+const YBAS_A2 = YBAS.slice(0, 6).concat([[[0, 46, 2], [6, 41, 1], [8, 46, 2], [12, 41, 2]], YBAS[7]]);
+const YBAS_C = YBAS.slice(0, 4).concat([[[0, 40, 2], [6, 47, 1], [8, 43, 2], [14, 40, 2]], [[0, 38, 2], [6, 45, 1], [8, 42, 2], [14, 43, 2]], [[0, 45, 2], [6, 40, 1], [8, 45, 2], [14, 43, 2]], YBAS[7]]);
+const YBAS_SEC = [YBAS, YBASB, YBAS_A2, YBAS_C];
+// v270 menü (klasik): cümle sonlarında ölçü ortası akor; A'nın ikinci yarısı ilkini tekrar etmesin; 2. turda birkaç ölçü başka akor (tekrar hissi azalsın)
+const YARIM = { 0: { 3: 'F', 6: 'Am' }, 1: { 1: 'G', 3: 'Am', 7: 'A7' } };   // A: 4. ölçü Dm->F, 7. ölçü C->Am; B: 2. ölçü Em->G, 4. ölçü C->Am, 8. ölçü A->A7
+const FARKLI = { 0: { 4: 'F', 6: ['Am', 'F'] } };
+const FARKLI2 = { 0: { 2: 'Em' }, 1: { 2: 'Bm', 4: 'Em' } };
+let menuTur2 = 0;
+function menuAkorAd(si, bi, h) {
+  let o = h ? (YARIM[si] || {})[bi] || null : null;
+  const f = (menuTur2 % 2 === 0 ? (FARKLI2[si] || {})[bi] : undefined) || (FARKLI[si] || {})[bi];
+  if (f) o = Array.isArray(f) ? f[h] : f;
+  return o;
+}
 const SEC_START = [];
 let TOTAL_BARS = 0;
 for (const s of SECTIONS) { SEC_START.push(TOTAL_BARS); TOTAL_BARS += s.chords.length; }   // 32 ölçü = ~1 dk
@@ -181,7 +223,7 @@ let bassBus = null, dfade = null, dryBus = null, sendG = null, fbG = null, dlyLp
 // Tehlike (0..1): hedef + yumuşatılmış değer (ctx.currentTime ile; duraklatılınca donar)
 let tensTarget = 0, tens = 0, tensT = 0;
 const T_UP = 0.65, T_DOWN = 1.3;   // zaman sabitleri (sn): ~1.5 sn'de yükselir, ~3 sn'de gevşer
-const LP_LO = 5200, LP_HI = 8000;  // ana alçak geçiren: sakin -> gergin (parlaklık artar)
+const LP_LO = 11000, LP_HI = 15000;  // ana alçak geçiren: sakin -> gergin (parlaklık artar). v270: 5200/8000'den açıldı (ölçüm: 10 kHz üstü neredeyse yoktu, müzik boğuktu)
 const TRIM = 0.08;                 // gergin müzikte genel seviye payı
 const R = {};        // katman rampaları: ad -> {v0, v1, t0, t1}
 let muted = false, running = false, paused = false;
@@ -194,6 +236,7 @@ let wetIn = null, duckG = null, holdG = null, sfxIn = null, sfxMaster = null, me
 const LS_SFX = 'lexstack.sfx';
 const MUSIC_GAIN = 0.12;   // müzik veriyolu
 const SFX_GAIN = 0.5;      // efekt veriyolu (müzikten belirgin yüksek; hepsi aynı sınırlayıcıdan geçer)
+const GAME_VOL = 2.8;      // v270: oyun müziği +9 dB (ölçüm: müzik -33 LUFS, efektlerin ~16 dB altında kalıyordu; hedef ~7 dB altı)
 const MENU_VOL = 10.2;       // menü müziği seviyesi (fade düğümü; kullanıcı müzik sesi master'da, buradan bağımsız). Menü örnekleri sessiz kaydı için yükseltilmiş
 // Menü: 16 ölçülük büyük yay (açılış seyrek/yumuşak -> ortası dolgun -> dönüşten önce hafif çekilme) ve ölçü başına katman girişleri / çıkışları
 const ARC = [[0, 0.56], [3, 0.64], [4, 0.7], [7, 0.82], [8, 0.9], [10, 1], [12.5, 1.06], [14, 0.92], [16, 0.58]];   // ölçü konumu -> genlik çarpanı (16 = 0. ölçü: kesintisiz)
@@ -207,7 +250,15 @@ const ML = {
   spk:  [0, 0, 0.3, 0.5, 0.5, 0.4, 0.6, 0.7, 0.8, 0.8, 0.8, 0.9, 1, 1, 0.5, 0.6],
   rec:  [0.9, 0.9, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 0.9, 0.9, 0, 0.55],   // 7. ve 14. ölçüde flüt susar (harp ezgiyi alır)
 };
-let menuDyn = 1;           // menü: o adımdaki yay x cümle nefesi çarpanı (sPlay'de menüde uygulanır)
+let menuDyn = 1;
+// v270: oyunda da dinamik: 32 ölçülük döngü yayı (A sade -> B kabarır -> A' tam -> C doruk, dönüşte yumuşar) x 4 ölçülük cümle nefesi x vuruş vurgusu
+const GARC = [[0, 0.86], [4, 0.9], [8, 0.98], [12, 1.02], [16, 0.96], [20, 1.04], [24, 1.06], [28, 1.12], [31, 1.14], [32, 0.86]];
+let gameDyn = 1;
+function gameLevel(pos, s) {
+  let a = GARC[GARC.length - 1][1];
+  for (let i = 1; i < GARC.length; i++) if (pos <= GARC[i][0]) { const p = GARC[i - 1], q = GARC[i]; a = p[1] + (q[1] - p[1]) * (pos - p[0]) / (q[0] - p[0]); break; }
+  return a * (0.9 + 0.18 * Math.sin(Math.PI * ((pos % 4) / 4))) * (s % 4 === 0 ? 1.06 : s % 2 === 1 ? 0.94 : 1);
+}           // menü: o adımdaki yay x cümle nefesi çarpanı (sPlay'de menüde uygulanır)
 try { muted = localStorage.getItem(LS_KEY) === 'off'; } catch (_) { muted = false; }
 try { sfxMuted = localStorage.getItem(LS_SFX) === 'off'; } catch (_) { sfxMuted = false; }
 
@@ -283,10 +334,10 @@ function ensureMenuRev() {
 }
 function menuRev(on) {
   if (!ctx) return;
-  if (on) ensureMenuRev();
+  ensureMenuRev();   // v270: oyunda da kullanılır (düşük gönderim)
   if (!mrevB) return;
   const t = ctx.currentTime;
-  mrevB.gain.setTargetAtTime(on ? ((MZ && MZ.yanki) || 0.34) : 0, t, 0.3); mrevD.gain.setTargetAtTime(on ? 0.1 : 0, t, 0.3);
+  mrevB.gain.setTargetAtTime(on ? ((MZ && MZ.yanki) || 0.34) : 0.12, t, 0.3); mrevD.gain.setTargetAtTime(on ? 0.1 : 0.04, t, 0.3);   // v270: oyunda da düşük gönderimle (stereo genişlik)
 }
 // Efekt veriyolu: yumuşak sınırlama (tanh) + kısa oda yankısı + kendi seviyesi
 function buildSfxBus(lim) {
@@ -357,7 +408,8 @@ function newSession(target, inDur) {
     lp.connect(fm); fm.connect(ig); ig.connect(fade);
     const lfo = ctx.createOscillator(), lg = ctx.createGain(); lfo.frequency.value = 0.21; lg.gain.value = 1.6;   // ~±1,6 Hz: canlı ses titreşimi
     lfo.connect(lg);
-    for (const [f, ty, g] of [[MZ.ison, 'sawtooth', 0.55], [MZ.ison * 1.003, 'sawtooth', 0.35], [MZ.ison / 2, 'sine', 0.6]]) {
+    const f0 = MZ.ison;
+    for (const [f, ty, g] of [[f0, 'sawtooth', 0.55], [f0 * 1.003, 'sawtooth', 0.35], [f0 / 2, 'sine', 0.6]]) {
       const o = ctx.createOscillator(), og = ctx.createGain(); o.type = ty; o.frequency.value = f; og.gain.value = g;
       lg.connect(o.frequency); o.connect(og); og.connect(lp); o.start(t); isonNodes.push(o);
     }
@@ -676,7 +728,7 @@ const rrs = {};
 const rr = (k) => (rrs[k] = (rrs[k] || 0) ^ 1) + 1;   // 1,2,1,2... (aynı vuruş tekrarında makine tüfeği etkisi olmasın)
 // Örnek sesi: hold>0 ise o süre sonra rel sn'de söner; 0 ise doğal uzunluğunda. prio: düşük öncelikli sesler kalabalıkta susar
 function sPlay(P, t, peak, hold, rel, atk, dest, pan, prio, sus) {
-  if (mode === 'menu') peak *= menuDyn;
+  if (mode === 'menu') peak *= menuDyn; else peak *= gameDyn;
   if (!P || peak < 0.004 || live > (prio ? MAX_V - 14 : MAX_V)) return false;
   const smp = P[0], rate = P[1];
   const src = ctx.createBufferSource(); src.buffer = smp.b; src.playbackRate.value = rate;
@@ -708,7 +760,7 @@ const drum = (name, t, v, rate, pan) => !SESSIZ.has('davul') && !!SMP[name] && s
 // ---- Ses rolleri: örnekler hazırsa gerçek çalgı, değilse eski sentez (bar başında yapılan geçiş) ----
 // folk harp (lir / kithara): dur sn'de yumuşakça söner
 function vLyre(t, m, vel, dur, lowPrio) { if (SESSIZ.has('harp')) return;
-  if (useSamp) { const P = pick('harp', fold(m, 48, 92)); if (P && sPlay(P, t, vel * G.harp, dur || 1.1, 0.3, 0.002, fade, mode === 'menu' ? -0.3 : 0, lowPrio)) return; }
+  if (useSamp) { const P = pick('harp', fold(m, 48, 92)); if (P && sPlay(P, t, vel * G.harp, dur || 1.1, 0.3, 0.002, fade, mode === 'menu' ? -0.3 : (lowPrio ? -0.42 : -0.24), lowPrio)) return; }
   lyre(t, m, vel);
 }
 // blok flüt (aulos rolü): len >= 3 adımda uzun (sustain) örnek, aksi halde kısa (staccato)
@@ -719,7 +771,7 @@ function vLead(t, m, len, vel, sd) { if (SESSIZ.has('flut')) return;
     const P = menu ? ((long && pick('recLA', mm)) || pick('recSA', mm)) : ((long && pick('recL', mm)) || pick('recS', mm));
     // oyunda (hızlı) yalnız uzun notalarda, daha hafif kayma/titreşim
     const sus = !VIP_MUZ || !MZ.sus ? null : CPL() && len >= 2 ? { gl: long ? 1.6 : 0.9, glT: long ? 0.11 : 0.06, vib: long ? 22 : 0 } : VIP_MUZ && !menu && long ? { gl: 1.1, glT: 0.06, vib: 12 } : null;
-    if (P && sPlay(P, t, vel * G.rec * (menu ? REC_MENU_K : 1), long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, menu && recBus ? recBus : fade, menu ? 0.26 : 0, false, sus)) return;
+    if (P && sPlay(P, t, vel * G.rec * (menu ? REC_MENU_K : 1), long ? dur : dur * 1.2, long ? 0.09 : 0.05, long ? 0.014 : 0.004, menu && recBus ? recBus : fade, menu ? 0.26 : 0.22, false, sus)) return;
   }
   aulos(t, m, len * sd * 0.9, vel);
 }
@@ -731,8 +783,9 @@ function vBass(t, m, dur, vol) { if (SESSIZ.has('bas')) return;
 // zemin: yaylı psaltery (yumuşak uzun nota); yedek: boş beşli drone
 function vPad(t, m, dur, k) { if (SESSIZ.has('zemin')) return;
   if (useSamp) {
-    const P = pick('psalb', fold(m + 24, 72, 88));
-    if (P && mode === 'menu') {   // geniş zemin: hafif akortsuz iki kopya sol / sağda (tek kanala toplanınca da uyumlu, faz iptali yok)
+    let P = pick('psalb', fold(m + 24, 72, 88));
+    if (P && mode === 'menu') P = [P[0], P[1] * 0.5];   // v270: menüde bir oktav pes (tiz değil, alçak sıcak zemin)
+    if (P) {   // geniş zemin (v270: oyunda da): hafif akortsuz iki kopya sol / sağda (tek kanala toplanınca da uyumlu, faz iptali yok)
       const h = Math.max(0.5, dur - 0.1);
       sPlay(P, t, k * G.pad * 0.56, h, 0.6, 0.3, fade, -0.55, true);
       sPlay([P[0], P[1] * 1.0021], t + 0.006, k * G.pad * 0.56, h, 0.6, 0.3, fade, 0.55, true);
@@ -745,7 +798,7 @@ function vPad(t, m, dur, k) { if (SESSIZ.has('zemin')) return;
 // ışıltı: çekilmiş psaltery; yedek: crotale
 let sparkSide = 1;
 function vSpark(t, m, v) { if (SESSIZ.has('isilti')) return;
-  if (useSamp) { const P = pick('psal', fold(m, 72, 90)); if (P && sPlay(P, t, v * G.psal, 0, 0, 0.002, fade, mode === 'menu' ? (sparkSide = -sparkSide) * 0.55 : 0.25, true)) return; }
+  if (useSamp) { const P = pick('psal', fold(m, 72, 90)); if (P && sPlay(P, t, v * G.psal, 0, 0, 0.002, fade, (sparkSide = -sparkSide) * (mode === 'menu' ? 0.55 : 0.45), true)) return; }
   crotale(t, m, v);
 }
 // klavsen (lute stop; lavta / kithara rengi): kısa, kuru, hafif sağda; yedek yok (örnek yoksa susar)
@@ -763,14 +816,14 @@ function vTak(t, v) { if (useSamp && drum('fdrum_tak1', t, v * G.tek)) return; s
 function vDar(t, kind, v) {
   if (useSamp) {
     const nm = kind === 'slap' ? 'dar_slap1' : 'dar_' + kind + (kind === 'doum' || kind === 'tek' || kind === 'ka' ? rr('d' + kind) : '');
-    if (drum(nm, t, v * G.dar * (kind === 'doum' ? 1.1 : 1), 1, kind === 'ka' ? -0.2 : 0.15)) return;
+    if (drum(nm, t, v * G.dar * (kind === 'doum' ? 1.1 : 1), 1, kind === 'ka' ? -0.36 : kind === 'doum' ? 0 : 0.3)) return;
   }
   slap(t, v * 0.6);
 }
 function vClap(t, v) { if (useSamp && drum('clap' + rr('cl'), t, v * G.clap, 1, 0)) return; clap(t, v); }
 function vFc(t, v) { if (SESSIZ.has('zil')) return; if (useSamp && drum('fcym1', t, v * G.fc, Math.random() < 0.5 ? 1 : 1.12, 0.3)) return; fcym(t, v); }
-function vTamb(t, v, shake) { if (SESSIZ.has('tef')) return; if (useSamp && drum(shake ? 'tamb_shake1' : 'tamb_hit' + rr('tb'), t, v * G.tamb, 1, -0.25)) return; nz(t, 'highpass', 6500, 0.7, 0.05, 0.03 * v, dfade); }
-function vShk(t, v) { if (SESSIZ.has('shaker')) return; if (useSamp && drum('shk' + (1 + Math.floor(Math.random() * 4)), t, v * G.shk, 1, -0.35)) return; nz(t, 'highpass', 7500, 0.7, 0.03, 0.02 * v, dfade); }
+function vTamb(t, v, shake) { if (SESSIZ.has('tef')) return; if (useSamp && drum(shake ? 'tamb_shake1' : 'tamb_hit' + rr('tb'), t, v * G.tamb, 1, -0.42)) return; nz(t, 'highpass', 6500, 0.7, 0.05, 0.03 * v, dfade); }
+function vShk(t, v) { if (SESSIZ.has('shaker')) return; if (useSamp && drum('shk' + (1 + Math.floor(Math.random() * 4)), t, v * G.shk, 1, 0.45)) return; nz(t, 'highpass', 7500, 0.7, 0.03, 0.02 * v, dfade); }
 
 // ---- Katman rampaları (ölçü sınırında çapraz solma) ----
 function val(name, t) {
@@ -813,17 +866,32 @@ function menuLevel(pos, s) {
   return a * (0.93 + 0.14 * Math.sin(Math.PI * ((pos % 4) / 4))) * (s % 4 === 0 ? 1.04 : s % 4 === 2 ? 0.97 : 1);
 }
 
+// v270 menü (klasik): bas yerine ölçü başında tek, çınlayan alçak arp notası; akor ölçü ortasında değişirse ikinci nota
+function menuAltArp(tt0, s, bi, si, c, key, sd) {
+  const bar = sd * SPB, o0 = menuAkorAd(si, bi, 0), o1 = menuAkorAd(si, bi, 1), base = SECTIONS[si].chords[bi];
+  const r = o0 ? wrapTo(CH[o0].r + key, 38) : YBAS_SEC[si][bi][0][1] + key;
+  if (s === 0) vBass(tt0, r, bar * 1.6, 0.5);
+  const r0 = o0 ? CH[o0].r : base.r, r1 = o1 ? CH[o1].r : base.r;
+  if (s === 8 && r1 !== r0) vBass(tt0, wrapTo(r1 + key, 40), bar * 0.9, 0.42);
+}
+
 function scheduleStep(t, s, b) {
   let lvUp = false;
   if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(curLevel <= 2 ? 0.04 : 0.0001, t, 1.5); }   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
   // v143: tema Hicaz'ı oyunda da çalar (sıra B, A, A', C: asıl Hicaz bölümü önce)
   const sec = (VIP_MUZ ? SEC_VIP[MZ.sira[si]] : SECTIONS[si]), bi = b - SEC_START[si];
-  const c = sec.chords[bi], tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur(), menu = mode === 'menu';
+  let c = sec.chords[bi]; if (Array.isArray(c)) c = c[s < 8 ? 0 : 1];
+  if (mode === 'menu' && !VIP_MUZ && si <= 1) {   // v270: menü akor değişiklikleri (ölçü ortası + farklı akorlar + 2. tur)
+    if (s === 0 && si === 0 && bi === 0) menuTur2++;
+    const o = menuAkorAd(si, bi, s >= 8 ? 1 : 0); if (o) c = CH[o];
+  }
+  const tri = TRI[c.q], key = keyOf(curLevel), sd = stepDur(), menu = mode === 'menu';
   const hot = clamp01((tens - 0.3) / 0.7);
   const tt0 = t + (s % 2 ? sd * 0.1 : 0);   // hafif swing: tek 16'lıklar biraz geç (zıplama)
   const mb = b % MENU_BARS;
   if (menu) menuDyn = menuLevel(mb + s / SPB, s);
+  else gameDyn = gameLevel(b + s / SPB, s);
   const tt = menu ? tt0 + rnd(0.006) : tt0;   // menüde insan dokunuşu: ±6 ms mikro zamanlama (tt: ezgi / eşlik; davul t'de kalır)
   const fdK = val('fd', t), darK = val('dar', t), clapK = val('clap', t), fcK = val('fcym', t), spK = val('psal', t);
   const tbK = val('tamb', t), shK = val('shk', t), lyK = val('lyre', t), auK = val('rec', t), brK = val('brs', t);
@@ -934,11 +1002,21 @@ function scheduleStep(t, s, b) {
   // Bas (konser harbi)
   const root = wrapTo(c.r + key, 40);
   const bsm = menu ? ML.bass[mb] : 1;
-  if (bsm > 0) for (const [bs, iv, len] of (menu ? BASS_MENU : BASS[bi % 2])) if (bs === s && (!menu || bsm >= 0.5 || s === 0)) vBass(tt0, root + iv, len * sd * 0.9, menu ? 0.6 * bsm : 1);
+  if (menu && !VIP_MUZ && si <= 1) menuAltArp(tt0, s, bi, si, c, key, sd);   // v270: klasik menüde bas yerine durağan alçak arp
+  else if (!menu && !VIP_MUZ && YBAS_SEC[si]) { for (const [bs, m, len] of YBAS_SEC[si][bi]) if (bs === s) vBass(tt0, m + key, len * sd * 0.9, 1); }   // v270: klasik oyunda yürüyen bas
+  else if (bsm > 0) for (const [bs, iv, len] of (menu ? BASS_MENU : BASS[bi % 2])) if (bs === s && (!menu || bsm >= 0.5 || s === 0)) vBass(tt0, root + iv, len * sd * 0.9, menu ? 0.6 * bsm : 1);
+  // v270 bölüm sonu geçişleri (klasik). Menü: A -> B (8. ölçü) alçak arpta yükselen La7 koşusu + hafif kabaran çerçeve davulu; B -> A (16. ölçü) inen koşu (üstteki yükselen ışıltıya karşıt).
+  // Oyun: her bölümün son ölçüsünde alçak, hızlı yükselen La7 koşusu (sonraki bölüme hazırlık)
+  if (!VIP_MUZ && useSamp && s >= 12) {
+    if (menu && (mb === 7 || mb === 15)) {
+      vLyre(tt0, (mb === 7 ? [57, 61, 64, 67] : [67, 64, 61, 57])[s - 12] + key, 0.5 + 0.04 * (s - 12), 0.7, true);
+      if (mb === 7 && s % 2 === 0) vTek(t, 0.12 + 0.06 * (s - 12));
+    } else if (!menu && bi === 7) vLyre(tt0, [57, 61, 64, 67][s - 12] + key, 0.55, 0.5, true);
+  }
 
   // Zemin: yaylı psaltery (boş beşli). Menüde YOK (v69): iki oktav yukarıdaki sürekli, akortsuz çift kopya kulağı tırmalıyordu (kullanıcı ?sessiz=zemin ile doğruladı)
-  if (s === 0 && !menu) {
-    const pr = wrapTo(c.r + key, 50), k = val('pad', t) * (menu ? 1.5 : 0.7);
+  if (s === 0 && (!menu || (!VIP_MUZ && mb >= 1))) {   // v270: klasik menüde de alçak zemin
+    const pr = wrapTo(c.r + key, 50), k = val('pad', t) * (menu ? 0.75 : 0.7);
     if (useSamp) { vPad(t, pr, sd * SPB, k); vPad(t, pr + 7, sd * SPB, k * 0.8); }
     else [0, 7, 12].forEach((i) => vPad(t, pr + i, sd * SPB, k));
   }
@@ -1164,7 +1242,7 @@ export const music = {
       clearTimeout(menuTm); menuTm = null;
       mode = 'game';
       menuRev(false);
-      newSession(1, 1.0);
+      newSession(GAME_VOL, 1.0);
       resetPlayback();
     } catch (_) { /* yoksay */ }
   },
