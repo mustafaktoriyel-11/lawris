@@ -3,7 +3,7 @@ import { Board, COLS, ROWS, nextId } from './board.js';
 import { TYPES, WEIGHTS, cellsOf, sizeOf, clearSpriteCache } from './pieces.js';
 import { Renderer, oyunKapat } from './render.js';
 import { CONCILIUM } from './sahne.js';
-import { setLevelColors, tickColors } from './theme.js';
+import { setLevelColors, tickColors, cssYaz, hedefRenk } from './theme.js';
 import { initInput } from './input.js';
 import { music } from './music.js';
 import { sfx, sfxHazirla } from './sfx.js';
@@ -307,11 +307,17 @@ function ilerle(n) {
     const stageUp = si > prevStage; prevStage = si;
     if (window.__lsOlay) window.__lsOlay('sil' + n + (stageUp ? ' aşama' : '') + (nl > level ? ' seviye' : ''));   // v111: ?fps=1 donma günlüğü
     if (nl > level) {
-      level = nl; music.setLevel(level); if (!daily) { placeToast(level); if (level === PLACES) setTimeout(() => { if (state === 'play') flash(t('court.end.full')); }, REDUCED_MOTION ? 0 : 750); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
+      level = nl; music.setLevel(level); if (!daily) { if (window.__lsAzBellek) { const lv = level; setTimeout(() => { if (state === 'play' && level === lv) placeToast(lv); }, 480); } else placeToast(level); if (level === PLACES) setTimeout(() => { if (state === 'play') flash(t('court.end.full')); }, REDUCED_MOTION ? 0 : 750); const hd = den.seviye(level); if (hd) aslanSoyle(t('den.hediye', { n: hd }), 3200); } sfx.levelUp(level, 0.45);
       // 8. satır: eski mekân tamamen renklenir, kısa parıltı, ardından yeni mekâna geçiş
       clearTimeout(levelTimer);
       // v201 (kullanıcı seçimi): 2 GB telefonlarda (J8) mekân geçiş efekti yok: eski mekânın renklenip parlaması ve 0,7 sn bekleme atlanır, yeni mekân doğrudan gelir
-      if (window.__lsAzBellek && !window.__lsEfGecis) { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }
+      if (window.__lsAzBellek && !window.__lsEfGecis) {
+        // v287: J8'de kalan takılmaların 16/20'si mekân geçişiydi (hepsi tek karede, ~250 ms). Silme bitince tahta, sonra sayfa rengi, sonra tomar; sıradaki çerçeve önceden hazır
+        levelTimer = setTimeout(() => {
+          levelTimer = 0; visLevel = level; setLevelColors(sc(level), true, true); renderer.setFrameTier(level, true); syncProg(true);
+          setTimeout(cssYaz, 170); siradakiCerceve();
+        }, 130);
+      }
       else {
         const old = visLevel; renderer.setProgress(scK(old), 8); renderer.shimmer();
         levelTimer = setTimeout(() => { levelTimer = 0; visLevel = level; setLevelColors(sc(level)); renderer.setFrameTier(level); syncProg(true); }, REDUCED_MOTION ? 0 : 700);
@@ -319,6 +325,12 @@ function ilerle(n) {
     } else { syncProg(); if (stageUp) stagePop(); }
 }
 
+// v287: düşük bellekli telefonda sıradaki mekânın çerçevesi, geçişten 3 sn sonra boş bir anda hazırlanır
+let cerTm = 0;
+function siradakiCerceve() {
+  clearTimeout(cerTm); if (!window.__lsAzBellek || daily) return;
+  cerTm = setTimeout(() => { const is = () => { if (state === 'play') renderer.cerceveHazirla(hedefRenk(sc(level + 1)).bg, level + 1); }; if (window.requestIdleCallback) requestIdleCallback(is, { timeout: 4000 }); else is(); }, 3000);
+}
 const grounded = () => board.collides(piece, piece.x, piece.y + 1);
 function fell() {
   // Yalnız gerçekten daha aşağı inince kilit sayacı ve yenileme hakkı sıfırlanır
@@ -417,7 +429,7 @@ function startGame(d) {
   score = 0; rows = 0; level = d ? 0 : DEBUG_LV; slowMs = 0; hakNo = 0;
   if (level) rows = level * PLACE_ROWS;
   prevStage = stageIdx(rows);
-  setLevelColors(sc(level), true); renderer.setFrameTier(level, true); resetReveal();
+  setLevelColors(sc(level), true); renderer.setFrameTier(level, true); resetReveal(); siradakiCerceve();
   queue = []; held = null; holdUsed = false; piece = null;
   for (const id of ['menu', 'over', 'pause', 'rehber', 'mag', 'album', 'azat', 'temyiz']) $(id).hidden = true;
   atrium(false);

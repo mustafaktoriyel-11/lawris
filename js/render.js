@@ -934,6 +934,16 @@ export class Renderer {
 
   // Çerçeve (alınlık + iki sütun + basamaklı kaide): taş hacmi gradyan, gölge ve ışık kenarıyla verilir.
   // Kod çizimi pahalı olduğu için boyuta/temaya göre bir kez ayrı tuvale çizilir, her karede kopyalanır.
+  _cerceveK(s, W, H, bg, g, m) { return [s, W, H, TH.f, TH.fD, bg, TH.band, g.toFixed(3), m.toFixed(3)].join('|'); }
+  // v287: sıradaki mekânın çerçevesini (alınlık rengi + yaldız kademesi) boş anda ayrı tuvale çizer; geçiş anında yalnız tuvaller yer değiştirir
+  cerceveHazirla(bg, level) {
+    const s = this.s, W = this.cv.width, H = this.cv.height, g = level >= 4 ? 1 : 0, m = level >= 8 ? 1 : 0, key = this._cerceveK(s, W, H, bg, g, m);
+    if (this._frmK === key || (this._frmN && this._frmN.key === key)) return;
+    const cv = (this._frmN && this._frmN.cv) || document.createElement('canvas'), eski = TH.bg; cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.clearRect(0, 0, W, H);
+    try { TH.bg = bg; this._paintFrame(x, s, W, H, g, m); } finally { TH.bg = eski; }
+    this._frmN = { cv, key };
+  }
   drawFrame(c, s, W, H) {
     // kademe geçişi (yaldız g, metal m) ~1,5 sn'de yumuşakça ilerler
     const ft = this.ftier || (this.ftier = { g: 0, m: 0, tg: 0, tm: 0, t0: 0 }), now = performance.now();
@@ -944,7 +954,8 @@ export class Renderer {
     }
     ft.last = now;
     if (ft.g !== ft.tg || ft.m !== ft.tm || ft.glint) this._dyn = true;
-    const key = [s, W, H, TH.f, TH.fD, TH.bg, TH.band, ft.g.toFixed(3), ft.m.toFixed(3)].join('|');
+    const key = this._cerceveK(s, W, H, TH.bg, ft.g, ft.m), N = this._frmN;
+    if (this._frm && this._frmK !== key && N && N.key === key) { const e = this._frm; this._frm = N.cv; this._frmK = key; this._frmN = { cv: e, key: '' }; }   // v287: sıradaki mekânın çerçevesi önceden hazırdı
     if (!this._frm || this._frmK !== key) {
       const cv = this._frm || (this._frm = document.createElement('canvas'));
       cv.width = W; cv.height = H; this._frmK = key;

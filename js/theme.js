@@ -70,20 +70,25 @@ const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - 
 let from = null, to = null, t = 1, fromLv = 0, toLv = 0;
 // Arka plan geçişi için: önceki/sonraki seviye ve 0..1 yumuşatılmış ilerleme
 export function levelFade() { return { a: fromLv, b: toLv, e: t * t * (3 - 2 * t) }; }
-export function setLevelColors(level, instant) {
+// cssSonra: yalnız tahta renkleri (THEME) değişir; sayfanın renk değişkenleri cssYaz() ile sonraki bir karede yazılır (v287)
+export function hedefRenk(level) { return (isNight() && EXTRA_NIGHT[level]) || EXTRA_COLORS[level] || (VIP_ZEMIN || LEVEL_COLORS)[sceneOf(level)]; }
+export function setLevelColors(level, instant, cssSonra) {
   if (THEME.name !== 'b') return;
-  const target = (isNight() && EXTRA_NIGHT[level]) || EXTRA_COLORS[level] || (VIP_ZEMIN || LEVEL_COLORS)[sceneOf(level)];
+  const target = hedefRenk(level);
   fromLv = toLv; toLv = sceneOf(level); if (instant) fromLv = toLv;
   // v130: düşük bellekli cihazda / Orta grafikte zemin rengi anında değişir. 1,5 sn'lik geçişte --bg her karede değişince
   // bütün sayfanın stili yeniden hesaplanıyor, gövde zemini yeniden boyanıyor ve çerçeve (alınlık rengi) her karede yeniden çiziliyordu (J8 mekân geçişi takılması).
   if (!instant) try { if (window.__lsAzBellek || window.__lsGrafikDusuk) instant = true; } catch (_) { /* yoksay */ }
   from = { bg: THEME.bg, grid: THEME.grid }; to = target; t = instant ? 1 : 0;
-  if (instant) apply(target.bg, target.grid);
+  if (instant) apply(target.bg, target.grid, cssSonra);
 }
-function apply(bg, grid) {
+function apply(bg, grid, cssSonra) {
   THEME.bg = bg; THEME.grid = grid; THEME.panel = grid;
-  document.documentElement.style.setProperty('--bg', bg);
-  document.documentElement.style.setProperty('--panel', grid);
+  if (!cssSonra) cssYaz();
+}
+export function cssYaz() {
+  document.documentElement.style.setProperty('--bg', THEME.bg);
+  document.documentElement.style.setProperty('--panel', THEME.panel);
 }
 // her karede çağrılır; geçiş ~1,5 sn sürer
 export function tickColors(dt) {
