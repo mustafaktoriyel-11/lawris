@@ -155,16 +155,22 @@ export const deneme = {
 };
 
 // v289: ses kesintisi: ses saati gerçek zamanın gerisinde kalırsa (tampon boşaldı) duyulan takılmadır. Tarayıcı destekliyorsa kendi sayacı da (playbackStats)
-let sesT = 0, sesC = 0;
+// v290: ses saati tampon tampon (85 ms'ye varan adımlarla) ilerlediği için tek okuma yanıltır: 4 sn'lik pencerenin EN KÜÇÜK farkı bir öncekine göre büyüdüyse gerçekten geride kalınmıştır
+let sesW = null;
 function sesOlc() {
   try {
-    const k = music.core(), c = k && k.ctx; if (!c || c.state !== 'running') { sesT = 0; return; }
-    const n = performance.now(), z = c.currentTime; const S = cur.ses || (cur.ses = [0, 0, 0, null]);
-    if (sesT) { const g = (n - sesT) - (z - sesC) * 1000; if (n - sesT < 2000) return; if (g > 25) { S[0]++; S[1] += Math.round(g); S[2] = Math.max(S[2], Math.round(g)); } }
-    sesT = n; sesC = z;
+    const k = music.core(), c = k && k.ctx; if (!c || c.state !== 'running' || document.hidden) { sesW = null; return; }
+    const n = performance.now(), f = n - c.currentTime * 1000, S = cur.ses || (cur.ses = [0, 0, 0, null]);
+    if (!sesW) sesW = { t: n, min: f, once: null };
+    if (f < sesW.min) sesW.min = f;
+    if (n - sesW.t >= 4000) {
+      if (sesW.once !== null) { const g = sesW.min - sesW.once; if (g > 12) { S[0]++; S[1] += Math.round(g); S[2] = Math.max(S[2], Math.round(g)); } }
+      sesW = { t: n, min: f, once: sesW.min };
+    }
     const p = c.playbackStats; if (p) { const e = p.underrunEvents, d = p.underrunDuration * 1000; if (!S[3]) S[3] = [e, d, 0, 0]; S[3][2] = e - S[3][0]; S[3][3] = Math.round(d - S[3][1]); }
   } catch (_) { /* yoksay */ }
 }
+
 // kare süresi ölçümü (yalnız OLCUM_ACIK iken)
 function kareOlc(t, dt) {
     sesOlc();
@@ -368,7 +374,7 @@ function gameLine(g, i) {
   if (g.ch && g.ch.length > 1) s += ` | geçişler: ` + g.ch.slice(1).map((c) => `${mmss(c[0])} ${pStage(c[1], c[2])} ${c[3]}ms`).join(', ');
   if (g.kt) s += (window.__lsEfektTest ? ' | EFEKT TESTİ: ' : window.__lsHudTest ? ' | ÜST BİLGİ/EFEKT TESTİ: ' : window.__lsArkaTest ? ' | ARKA PLAN TESTİ: ' : ' | KARE TESTİ: ') + Object.entries(g.kt).map(([k, v]) => `${k}${/^\d+$/.test(k) ? ' kare' : ''} ${mmss(Math.round(v[0] / 1000))} ${v[1]} uzun (${(v[1] / Math.max(0.1, v[0] / 60000)).toFixed(1)}/dk)${v[2] != null ? `, 50ms+ ${v[2]}` : ''}`).join(', ');
   if (g.pf) s += ` | perf ${g.pf.fps}fps p5 ${g.pf.p5}fps uzun ${g.pf.lg} en kötü ${g.pf.w}ms${g.pf.hp ? ' heap ' + g.pf.hp + 'MB' : ''}${g.pf.dus ? (g.pf.k30 ? ' çizim 30 (60 taşınamadı)' : ' çizim 60') : ''}`;
-  if (g.ses) s += ` | SES kesintisi: ${g.ses[0]} kez, toplam ${g.ses[1]}ms, en uzun ${g.ses[2]}ms${g.ses[3] ? `, tarayıcı sayacı ${g.ses[3][2]} kez ${g.ses[3][3]}ms` : ''}`;
+  if (g.ses) s += ` | SES kesintisi: ${g.ses[0]} bölümde (4 sn), toplam ${g.ses[1]}ms, en uzun ${g.ses[2]}ms${g.ses[3] ? `, tarayıcı sayacı ${g.ses[3][2]} kez ${g.ses[3][3]}ms` : ''}`;
   if (g.uk) s += ' | 100ms+ kareler: ' + Object.entries(g.uk).sort((a, b) => b[1][0] - a[1][0]).map(([k, v]) => `${k} x${v[0]} (en kötü ${v[1]}${v[2] ? ', ana iş %' + Math.round(100 * (v[3] || 0) / v[2]) : ''})`).join(', ');
   if (g.um) s += ' | uzun kare mekânda (adet/toplam ms): ' + Object.entries(g.um).sort((a, b) => a[0] - b[0]).map(([p, v]) => `${placeName(+p)} ${v[0]}/${v[1]}`).join(', ');
   if (g.uh) s += ' | yığına göre 0-5/6-11/12+: ' + g.uh.map((v) => `${v[0]}/${v[1]}`).join(', ');
