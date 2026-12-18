@@ -928,6 +928,7 @@ function isitListe() {
   const boy = [...new Set([...prevCvs, holdCv].map((cv) => cv.width + 'x' + cv.height))].map((k) => k.split('x').map(Number)).filter(([w, h]) => w > 0 && h > 0);
   return { ilk, isler: ilk.concat(renderer.isitIsleri(boy, GOLD_TYPES)) };
 }
+window.__lsDususSesi = () => { music.init(); sfxHazirla(); return sfxYuklendi(); };   // v291: logo düşerken yalnız efekt örnekleri hazır olsun
 // v289: yükleme ekranındaki işler (js/acilis.js bekler). ilerle(0..1); sure: en çok ms
 window.__lsHazirla = async (ilerle, sure) => {
   const t0 = performance.now(), kalan = () => sure - (performance.now() - t0), bek = (ms) => new Promise((r) => setTimeout(r, ms));

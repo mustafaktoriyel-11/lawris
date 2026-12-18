@@ -292,7 +292,8 @@ function build() {
     const rlp = ctx.createBiquadFilter(); rlp.type = 'lowpass'; rlp.frequency.value = 4200;
     bus.connect(rs); dryBus.connect(rd); rs.connect(cv); rd.connect(cv); cv.connect(rlp); rlp.connect(lp);
   } catch (_) { /* yankısız devam */ }
-  setTimeout(loadSamples, 60);   // açılışı bloklama: örnekler arka planda yüklenir
+  if (!document.documentElement.classList.contains('ac-yuk')) setTimeout(loadSamples, 60);   // v291: yükleme ekranında sırası gelince (yukle)
+  //   // açılışı bloklama: örnekler arka planda yüklenir
   return true;
 }
 // Menü stereo yankısı: yalnızca menüde açılır. Girişler tek kanala indirilir (explicit mono) -> iki kanallı dürtü yanıtı sol/sağ'ı

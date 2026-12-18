@@ -1222,16 +1222,16 @@ html.yilbasi #menu .mm-yil { display: none; }   /* v75: MMXXVII artık aslanın 
 /* ---- v76: açılış animasyonu (js/acilis.js). Zemin logo levhasıyla aynı şarap tonu (v128); Android açılış ekranı #46191E. ----
    Zaman çizelgesi: taş 0-.45 sn belirir; A .35 sn'de düşmeye başlar, .66 sn'de yuvaya çarpar (ses + sarsıntı), sekip menüdeki
    "eksik taş" duruşuna yükselir (1,1 sn). Sonra logo menüdeki yerine kayar. JS çalışmazsa 5 sn'de CSS kendisi kapatır. */
-#acilis { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; touch-action: manipulation; animation: acYedek .45s ease 22s forwards; }   /* v289: yükleme ekranı (en çok 10 sn) + animasyon; JS hiç çalışmazsa yine açılır */
+#acilis { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; overflow: hidden; touch-action: manipulation; animation: acYedek .45s ease 34s forwards; }   /* v289: yükleme ekranı (en çok 10 sn) + animasyon; JS hiç çalışmazsa yine açılır */
 #acilis::before { content: ""; position: absolute; inset: 0; background: radial-gradient(85% 60% at 50% 46%, #5e2329 0%, #46191e 55%, #2e0f13 100%);   /* v128: logo levhasıyla aynı şarap tonu */ transition: opacity var(--ac-sure, .7s) ease; }
 #acilis.gidiyor::before { opacity: 0; }
 #acilis.gidiyor { pointer-events: none; }
 #acilis.bitti { display: none; }
 html.acilis #menu .mm-title { visibility: hidden; }
 /* v289 yükleme çubuğu: ince altın çizgi; dolunca söner, logo düşer */
-.ac-cubuk { position: absolute; left: 50%; top: 50%; width: min(46vw, 260px); height: 4px; margin-left: calc(min(46vw, 260px) / -2); border-radius: 2px; background: rgba(240,217,138,.16); overflow: hidden; opacity: 0; transition: opacity .25s ease; }
+.ac-cubuk { position: absolute; left: 50%; top: calc(50% + min(78vw, 560px) * .174 + 34px); width: min(46vw, 260px); height: 4px; margin-left: calc(min(46vw, 260px) / -2); border-radius: 2px; background: rgba(240,217,138,.16); overflow: hidden; opacity: 0; transition: opacity .25s ease; }
 .ac-cubuk i { display: block; height: 100%; border-radius: 2px; background: linear-gradient(90deg, #b98a34, #f0d98a); transform: scaleX(.03); transform-origin: 0 50%; transition: transform .35s ease-out; will-change: transform; }
-html.ac-yuk .ac-cubuk { opacity: 1; }
+html.ac-bar .ac-cubuk { opacity: 1; }
 /* zayıf telefonda menü açılırken tam ekran bulanıklık yok: yalnız perde söner */
 html.az-bellek.acilis #menu .mm-bg { filter: none; transition: none; }
 .ac-logo { position: relative; width: min(78vw, 560px); aspect-ratio: 1300 / 451; transform-origin: 0 0; }

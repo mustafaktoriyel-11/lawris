@@ -285,7 +285,7 @@ export class Renderer {
     // v198: zorlamalı zaman aşımı yok: yalnız gerçek boş anda ve en az 12 ms boş süre varsa (J8'de oyun ortasında 'ısıtma' 667 ms takılma)
     // v200: piksel işi işçide olduğundan ana iş payı küçük: yine zaman aşımlı (J8 oyunda hiç boş kalmıyor, ısıtma yetişmiyordu)
     const bosta = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 400 }) : (f) => setTimeout(f, 150);
-    const bos = (f) => (document.documentElement.classList.contains('ac-yuk') ? setTimeout(f, 0) : bosta(f));
+    const bos = (f) => (!document.documentElement.classList.contains('ac-yuk') ? bosta(f) : window.__lsYukle ? setTimeout(f, 0) : setTimeout(() => bos(f), 120));   // v291: logo düşerken bekler
     // v199: piksel hesabı işçide (pieces.js marbleHazirla): ana iş parçacığında yalnız okuma/yazma kalır; sırayla, biri bitince sıradaki
     const adim = (dl) => {
       if (this.s !== s || !is.length) { bitti(); return; }
