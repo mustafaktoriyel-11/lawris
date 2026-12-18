@@ -10,7 +10,10 @@ const $ = (id) => document.getElementById(id);
 
 // v235: ÖLÇÜM ANAHTARI (kullanıcı, 15 Ara: ölçümler en son yapılacak; kapat ama silme). false iken menüdeki "Otomatik oyun…" test düğmeleri çıkmaz,
 // kare süresi / uzun kare kaydı tutulmaz. Yeniden açmak için yalnız bu satırı true yap. Web'de ?oto=1 ile açılan otomatik oyun ölçmeye devam eder.
-const OLCUM_ACIK = false || (typeof location !== 'undefined' && /[?&]oto=1(&|$)/.test(location.search));
+const OTO = typeof location !== 'undefined' && /[?&]oto=1(&|$)/.test(location.search);
+// v293: Deneme modu açıkken elle oynanan oyun da ölçülür (fps, takılma, ses kesintisi); eski beş test düğmesi TEST_DUGME ile kapalı kalır
+const OLCUM_ACIK = OTO || (() => { try { return /[?&]deneme=1(&|$)/.test(location.search) || localStorage.getItem('lexstack.deneme') === '1'; } catch (_) { return false; } })();
+const TEST_DUGME = false;
 let on = false, cfg = null, cur = null, log = [];
 const OLCUM = typeof location !== 'undefined' && /[?&]olcum=1(&|$)/.test(location.search);
 let pt = 0, spawnPt = 0, keep = false, lastRaf = 0, wasPlaying = false, sampAcc = 0;
@@ -259,7 +262,7 @@ function enableUi() {
     yaz(); $('menu').appendChild(d); saatUygula();
   }
   // v288: uygulamada (APK) adres yazılamaz: Deneme modu açıkken menüde tek düğme, web'deki ?oto=1&deneme=1 ile aynı ölçümü açar (bitince Kapat normal açılışa döner)
-  if (window.Capacitor && !OLCUM_ACIK && $('menu') && !$('denemeApk')) {
+  if (window.Capacitor && !OTO && $('menu') && !$('denemeApk')) {
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'denemeApk'; b.className = 'deneme-ui'; b.textContent = 'Otomatik oyun (ölçüm)';
     b.style.cssText = 'position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;font:600 14px system-ui,sans-serif;padding:10px 18px;border-radius:18px;border:1px solid #c9a227;background:rgba(40,14,18,.92);color:#f3e6c4';
@@ -268,7 +271,7 @@ function enableUi() {
   }
   // v213: menüde "Otomatik oyun" (uygulamada adres parametresi verilemiyor): bot oynar, sonunda rapor (otobot.js)
   const menu = $('menu');
-  if (OLCUM_ACIK && menu && !$('denemeOto')) {
+  if (TEST_DUGME && menu && !$('denemeOto')) {
     const b = document.createElement('button');
     b.type = 'button'; b.id = 'denemeOto'; b.className = 'deneme-ui'; b.textContent = 'Otomatik oyun';
     b.style.cssText = 'position:absolute;left:50%;bottom:calc(6px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:5;font:12px system-ui,sans-serif;padding:6px 12px;border-radius:14px;border:1px solid #c9a227;background:rgba(40,14,18,.85);color:#f3e6c4';
