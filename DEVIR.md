@@ -1,6 +1,19 @@
-# Lex Stack — Devir notu (18 Aralık 2026, 14:10)
+# Lex Stack — Devir notu (18 Aralık 2026, 16:55)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v278, APK v267** (APK 17 Ara 14:39). Ayrıntılı sürüm geçmişi aşağıdaki bölümlerde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v281, APK v267** (APK 17 Ara 14:39). Ayrıntılı sürüm geçmişi aşağıdaki bölümlerde (en yenisi üstte).
+
+## 18 Ara 16:55 — YAPILANLAR / YAPILACAKLAR ÖZETİ (ÖNCE BUNU OKU)
+**Durum:** web v281, APK v267 (APK yalnız kullanıcı "derle" derse).
+
+**Bugün yapılanlar (18 Ara):** v268–v269 gladyatör müziği denendi ve `muzik-arsiv` dalına kaldırıldı · v270 müzik iyileştirmesi (süzgeç açık, oyun müziği +9 dB, stereo, cümle dinamiği, klasik menüde ölçü ortası/farklı akorlar, geçişler) · v271 Constantinopolis Bizans müziği · v272 Stonehenge müziği · v273 tema renkleri ayrıştırıldı · v274–v276 yürüyen bas, alçak arp, menü/oyun zemini ve oyundaki ison kaldırıldı (kullanıcı rahatsız oldu) · v277–v278 tahtada aureus (2. mekândan itibaren) + her ekranda sabit aureus göstergesi · v279–v281 performans aşama 1–3 (ayrıntılar aşağıda "PERFORMANS PLANI").
+
+**Yapılacaklar (sırayla):**
+1. **Performans Aşama 0 — J8 ölçümü** (kullanıcı akşam yapabileceğini söyledi; o yazınca başla). Kullanıcıya tek bağlantı ver: `https://lexstack.lexodak.com/?oto=1&deneme=1` — telefonu şarjda masaya bırakır, bot oyuncu hızında oynar (en çok 11 dk), oyun bitince ekrana Deneme raporu gelir, **"Paylaş"/"Kopyala" ile sohbete yapıştırır**. İstersen önce `?olcum=1` (katman katman tablo). Rapordaki perf satırı: fps, p5, uzun kare, en kötü, heap.
+2. **Aşama 4 — kendiliğinden kalite ayarı** (J8 sonucuna göre; mevcut `__lsGrafikDusuk`/`__lsKare30` geliştirilecek).
+3. **Aşama 5 — açılış/paket** (JS/CSS sıkıştır-birleştir, görseller APK içinde, yavaş başlangıç).
+4. **Aşama 6 — ses motoru düğüm havuzu** (müzik aynı kalır, sürekli arka plan sesi ekleme).
+5. Açık küçük kararlar (kullanıcı sormadıkça dayatma, uygun anda tek cümleyle hatırlat): aureus ödülü 1 az olabilir (artan ödül önerildi); aureus günlük davada da çıkıyor (kapatılabilir); geniş ekranda sabit sikke tahta çatısına biniyor; Constantinopolis ve Stonehenge **menülerinde** ison (sürekli pes ses) hâlâ var — kullanıcı dinlemedi, sürekli seslerden rahatsız olduğu için sorulabilir; bu dosyanın 17 Ara 11:05 bölümünde çok kişisel bir cümle var (depo herkese açık) — kullanıcıya çıkarmayı önerdim, cevap gelmedi.
+6. Play Store öncesi: APK'yı yeni sürümle derlemek (kullanıcı "derle" deyince).
 
 ## 18 Ara 14:10 — MÜZİK, TEMA MÜZİKLERİ, TEMA RENKLERİ, AUREUS (v265–v278) — ÖNCE BUNU OKU
 - **Sıradaki iş (kullanıcı, 14:09): "Performans için oyunu elden geçir."** Önce ölç (fps, kare süresi, bellek, ses düğümü sayısı), bulguları kısaca söyle, onay alınca düzelt. Telefonda (Android WebView/APK) düşük güçlü cihaz varsay.
