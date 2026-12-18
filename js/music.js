@@ -386,7 +386,7 @@ function newSession(target, inDur) {
   isonNodes = [];
   isonG = null;
   if (VIP_MUZ && MZ.ison) {
-    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(mode === 'menu' ? 0.05 : 0.04, t + 2.5); isonG = ig;
+    const ig = ctx.createGain(); ig.gain.setValueAtTime(0.0001, t); ig.gain.linearRampToValueAtTime(mode === 'menu' ? 0.05 : 0.0001, t + 2.5); isonG = ig;
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 620; lp.Q.value = 0.7;
     const fm = ctx.createBiquadFilter(); fm.type = 'peaking'; fm.frequency.value = 420; fm.Q.value = 1.2; fm.gain.value = 4;   // "o" sesli harfi gibi gövde
     lp.connect(fm); fm.connect(ig); ig.connect(fade);
@@ -851,7 +851,7 @@ function menuLevel(pos, s) {
 
 function scheduleStep(t, s, b) {
   let lvUp = false;
-  if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(curLevel <= 2 ? 0.04 : 0.0001, t, 1.5); }   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
+  if (s === 0) { lvUp = applyLevel(t); useSamp = sampReady; if (isonG && mode === 'game') isonG.gain.setTargetAtTime(0.0001, t, 1.5); }   // v276: oyunda ison (sürekli pes uğultu) da yok   // v143: ison yalnız sakin mekânlarda (Forum–Rostra)
   let si = SECTIONS.length - 1; while (SEC_START[si] > b) si--;
   // v143: tema Hicaz'ı oyunda da çalar (sıra B, A, A', C: asıl Hicaz bölümü önce)
   const sec = (VIP_MUZ ? SEC_VIP[MZ.sira[si]] : SECTIONS[si]), bi = b - SEC_START[si];
@@ -994,7 +994,7 @@ function scheduleStep(t, s, b) {
   }
 
   // Zemin: yaylı psaltery (boş beşli). Menüde YOK (v69): iki oktav yukarıdaki sürekli, akortsuz çift kopya kulağı tırmalıyordu (kullanıcı ?sessiz=zemin ile doğruladı)
-  if (s === 0 && !menu) {   // v275 kullanıcı: klasik menüdeki alçak zemin (v270) arka planda sürekli ses olarak huzursuz etti -> menüde zemin yine yok
+  if (false && s === 0 && !menu) {   // v276 kullanıcı: arka planda sürekli çalan zemin huzursuz etti -> menüde (v275) ve oyunda (v276) kaldırıldı
     const pr = wrapTo(c.r + key, 50), k = val('pad', t) * (menu ? 0.75 : 0.7);
     if (useSamp) { vPad(t, pr, sd * SPB, k); vPad(t, pr + 7, sd * SPB, k * 0.8); }
     else [0, 7, 12].forEach((i) => vPad(t, pr + i, sd * SPB, k));
