@@ -251,8 +251,8 @@ function build() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return false;
   // büyük tampon: cızırtıya karşı. v110: düşük bellekli cihazda 24 kHz (örnekler 32 kHz kayıt; çözülmüş PCM ve yankı/işlem yükü yarıya iner)
-  // v289: örnekler 32 kHz kayıt: bütün cihazlarda ses motoru 32 kHz (48 kHz'e göre ~1/3 az işlem, duyulan içerik aynı). Zayıf telefonda ayrıca daha büyük tampon (~85 ms): kesinti (cızırtı/takılma) olmasın
-  const opt = { latencyHint: 'playback', sampleRate: 32000 }; if (window.__lsAzBellek) { opt.sampleRate = 24000; opt.latencyHint = 0.085; }
+  // v289: örnekler 32 kHz kayıt: bütün cihazlarda ses motoru 32 kHz (48 kHz'e göre ~1/3 az işlem, duyulan içerik aynı). Zayıf telefonda ayrıca 2 kat tampon (~43 ms; v292: 85 ms oyunda sesleri geç duyuruyordu): kesinti (cızırtı/takılma) olmasın
+  const opt = { latencyHint: 'playback', sampleRate: 32000 }; if (window.__lsAzBellek) { opt.sampleRate = 24000; opt.latencyHint = 0.043; }
   try { ctx = new AC(opt); } catch (_) { try { ctx = new AC({ latencyHint: 'playback' }); } catch (__) { ctx = new AC(); } }
   master = ctx.createGain(); master.gain.value = muted ? 0 : MUSIC_GAIN;
   const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = LP_LO; lp.Q.value = 0.4; mainLp = lp;

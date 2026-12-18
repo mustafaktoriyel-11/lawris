@@ -4,6 +4,7 @@
 // bulanık hâlden netleşir. Ekrana dokunmak atlar (atlama düğmesi yok, kullanıcı kararı).
 // Bitince <html class="acilis"> kalkar ve 'lex-acilis' olayı yayınlanır (menusoz.js bunu bekler).
 import { sfx } from './sfx.js';
+import { music } from './music.js';
 import { haptic } from './haptic.js';
 
 const root = document.documentElement;
@@ -36,9 +37,11 @@ else {
   const sinir = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(r, ms))]);
 
   // (2) Başlat: açılış ekranı kalktı + logo katmanları çözüldü
+  // v292: ses, görüntüyle aynı anda duyulsun: hardDrop'ta tok vuruş hışırtıdan ~104 ms sonra gelir, üstüne telefonun ses çıkış gecikmesi eklenir; ses o kadar erken istenir
+  const sesOnce = () => { let g = 0.1; try { const k = music.core(), c = k && k.ctx; if (c) g = c.outputLatency > 0 ? c.outputLatency : (c.baseLatency || 0.03) * 3; } catch (_) { /* yoksay */ } return 104 + Math.max(20, Math.min(400, g * 1000)); };
+  const vurus = () => { try { sfx.hardDrop('kanun', 6); } catch (_) { /* ses hazır değil */ } };
   const carp = () => {
     logo.classList.add('sars');
-    try { sfx.hardDrop('kanun', 6); } catch (_) { /* ses hazır değil */ }
     try { haptic.lock(); } catch (_) { /* yoksay */ }
   };
   // v291 (kullanıcı fikri): logo hemen düşer (o sırada hiçbir iş çalışmaz), sonra duran logonun altında altın çubukla yüklenir, bitince logo menüdeki yerine çıkar
@@ -46,7 +49,7 @@ else {
     if (basladi || bitiyor) return;
     basladi = true; t0 = performance.now();
     root.classList.add('ac-basla');
-    sesTm = setTimeout(carp, CARPMA);
+    sesTm = setTimeout(carp, CARPMA); setTimeout(vurus, Math.max(0, CARPMA - sesOnce()));
     setTimeout(yukleme, A_SON + BEKLE);
   };
   const cubuk = ov.querySelector('.ac-cubuk i'), ilerle = (k) => { if (cubuk) cubuk.style.transform = 'scaleX(' + Math.max(0.03, Math.min(1, k)).toFixed(3) + ')'; };
