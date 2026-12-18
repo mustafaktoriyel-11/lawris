@@ -239,6 +239,14 @@ function enableUi() {
     d.addEventListener('click', (e) => { e.stopPropagation(); const y = SIRA[al()]; if (y === 'oto') ls.del(KEY_SAAT); else ls.set(KEY_SAAT, y); yaz(); saatUygula(); });
     yaz(); $('menu').appendChild(d); saatUygula();
   }
+  // v288: uygulamada (APK) adres yazılamaz: Deneme modu açıkken menüde tek düğme, web'deki ?oto=1&deneme=1 ile aynı ölçümü açar (bitince Kapat normal açılışa döner)
+  if (window.Capacitor && !OLCUM_ACIK && $('menu') && !$('denemeApk')) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.id = 'denemeApk'; b.className = 'deneme-ui'; b.textContent = 'Otomatik oyun (ölçüm)';
+    b.style.cssText = 'position:absolute;left:50%;top:calc(96px + env(safe-area-inset-top));transform:translateX(-50%);z-index:5;font:600 14px system-ui,sans-serif;padding:10px 18px;border-radius:18px;border:1px solid #c9a227;background:rgba(40,14,18,.92);color:#f3e6c4';
+    b.addEventListener('click', (e) => { e.stopPropagation(); location.href = location.pathname + '?oto=1&deneme=1'; });
+    $('menu').appendChild(b);
+  }
   // v213: menüde "Otomatik oyun" (uygulamada adres parametresi verilemiyor): bot oynar, sonunda rapor (otobot.js)
   const menu = $('menu');
   if (OLCUM_ACIK && menu && !$('denemeOto')) {
