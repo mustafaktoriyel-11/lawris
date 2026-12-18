@@ -114,17 +114,18 @@ const VIP_TEMA = {
   },  // Petra (v180 taslak): katmanlı kumtaşı. Kilitli taşlar açık kum-gül, üstünde dalgalı kızıl/mor/aşı/açık tabakalar (damar yerine `bant`),
   // semboller koyu kızıl-kahve oyma. Sabit paletle karışmasın diye açık tutuldu (tokmak cevizi koyu kahve, kalem Tyros moru).
   petra: {
-    ramp: [[0x5C, 0x2A, 0x22], [0xC4, 0x8C, 0x76], [0xF4, 0xE0, 0xD0]],
-    edge: [0x6A, 0x32, 0x26], hi: [0xFF, 0xFF, 0xFF], tint: {},
-    bant: { renkler: ['176,70,54', '128,72,118', '212,150,76', '255,238,222'], k: 1 },   // v180 kumtaşı tabakaları (veins yerine)
+    // v273: Efes'in pembe mermerine fazla benziyordu -> daha kızıl ve koyu kumtaşı (Hazine binasının gül-kızıl kayası); tokmak cevizinden yine açık ve kızıl
+    ramp: [[0x50, 0x1C, 0x14], [0xAE, 0x62, 0x4A], [0xE2, 0xB0, 0x94]],
+    edge: [0x5C, 0x22, 0x18], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    bant: { renkler: ['164,52,36', '118,56,96', '204,128,60', '248,214,190'], k: 1.15 },   // v180 kumtaşı tabakaları (veins yerine)
     ring: ['rgba(44,14,8,0.9)', '#E8C25A'],
-    plain: ['#F2DCCB', '#DCB29A'],
+    plain: ['#E2B094', '#C07A5E'],
     // çerçeve: kayaya oyulmuş kumtaşı; oluksuz, tabakalı sütun gövdesi, Nebati boynuzlu başlık, arşitravda ve kaidede basamaklı mazgal frizi;
     // 8+ kademede zemin koyu kök boya kızılı, desen altın
     // v186: çerçeve taşlardan belirgin koyu (gölgedeki kızıl kaya); kullanıcı: bloklar, sütun, çerçeve, düğmeler hepsi aynı renk
     frame: { desen: 'nebati', base: '#9A5440', L0: '#E9B497', D0: '#2A0D07', mBase: '#5E2418', mL0: '#D99A78', mD0: '#1A0604',
       motif: '#7C3A46', mMotif: '#D9B04A', dot: '#C88A44', shade: '74,32,22' },
-    oyma: { altin: false, kenarIsik: [0xFF, 0xEE, 0xE0], golge: 'rgba(124,58,42,0.30)' },
+    oyma: { altin: false, kenarIsik: [0xFF, 0xE2, 0xD0], golge: 'rgba(110,40,26,0.32)' },
   },
   // Segovia: Guadarrama graniti (su kemerinin taşı). Kilitli taşlar açık gri, üstünde koyu biyotit, beyaz feldispat ve parlak mika benekleri
   // (damar yerine `benek`), semboller koyu arduvaz grisi oyma. Sabit paletin sırlı beyaz sütunu ve seladon kanunuyla karışmasın diye orta-açık gri.
@@ -142,13 +143,14 @@ const VIP_TEMA = {
   },
   // v263 Stonehenge: sarsen (gri-yeşil kumtaşı). Kilitli taşlar orta-açık gri-yeşil, ince koyu damar, alt kenarlarda soluk sarı liken lekeleri; semboller koyu gri-yeşil oyma
   stonehenge: {
-    ramp: [[0x3E, 0x44, 0x3E], [0x96, 0x9A, 0x8E], [0xD6, 0xD6, 0xCA]],
-    edge: [0x3A, 0x40, 0x3A], hi: [0xFF, 0xFF, 0xFF], tint: {},
-    damar: { koyu: '56,64,56', acik: '244,244,232', k: 1.2 },
-    yosun: { renk: '176,170,104', acik: '226,222,182', k: 0.9 },   // liken
+    // v273: klasiğe ve Segovia'ya fazla benziyordu -> daha koyu, sıcak sarsen grisi (Segovia granitinin soğuk grisinden, Atlantis'in yeşil mermerinden ayrı); sarı liken lekeleri belirgin
+    ramp: [[0x36, 0x32, 0x2B], [0x8A, 0x84, 0x76], [0xC6, 0xC0, 0xAE]],
+    edge: [0x33, 0x2F, 0x28], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    damar: { koyu: '54,50,42', acik: '238,232,216', k: 1.2 },
+    yosun: { renk: '190,176,92', acik: '232,224,170', k: 1.5 },   // liken
     ring: ['rgba(14,18,14,0.9)', '#E8C25A'],
-    plain: ['#D4D5C9', '#A9ACA0'],
-    oyma: { altin: false, kenarIsik: [0xF2, 0xF2, 0xE8], golge: 'rgba(52,60,52,0.30)' },
+    plain: ['#C6C0AE', '#9A9382'],
+    oyma: { altin: false, kenarIsik: [0xEE, 0xE8, 0xDA], golge: 'rgba(52,46,38,0.34)' },
   },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
