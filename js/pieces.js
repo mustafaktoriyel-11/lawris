@@ -152,6 +152,16 @@ const VIP_TEMA = {
     plain: ['#C6C0AE', '#9A9382'],
     oyma: { altin: false, kenarIsik: [0xEE, 0xE8, 0xDA], golge: 'rgba(52,46,38,0.34)' },
   },
+  // v301 Alexandria: pembe Asvan graniti (Pharos'un kapı söveleri ve Mısır dikilitaşlarının taşı). İri pembe feldispat kristalleri (`iri`), aralarında siyah biyotit ve beyaz kuvars benekleri;
+  // semboller koyu mürdüm oyma. Efes'in damarlı açık pembe mermerinden ve Petra'nın bantlı kızıl kumtaşından taneli yapısıyla ayrılır
+  alexandria: {
+    ramp: [[0x3C, 0x20, 0x2C], [0xAA, 0x78, 0x72], [0xDC, 0xB0, 0xA6]],
+    edge: [0x4A, 0x28, 0x30], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    benek: { koyu: '36,24,30', acik: '255,240,232', mika: '255,250,240', k: 1.25, iri: ['236,150,138', '250,204,190', '190,104,104'] },
+    ring: ['rgba(14,18,44,0.9)', '#E8C25A'],
+    plain: ['#DAACA2', '#B4847E'],
+    oyma: { altin: false, kenarIsik: [0xFF, 0xE6, 0xDE], golge: 'rgba(84,44,52,0.32)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)
@@ -545,9 +555,15 @@ function bantlar(cv, seed, s) {
 const BENEK = VIP && VIP.benek;
 function benekler(cv, seed, s) {
   const c = cv.getContext('2d'), R = seeded(seed * 3 + 7), w = cv.width, h = cv.height, B = BENEK, n = Math.round((w * h) / (s * s) * 90 * B.k);
+  if (B.iri) for (let i = Math.round(n * 0.42); i > 0; i--) {   // v301 iri feldispat kristalleri: köşeli, yarı saydam taneler
+    const x = R() * w, y = R() * h, r = s * (0.018 + R() * 0.034), a0 = R() * 6.3, k = 4 + ((R() * 2) | 0);
+    c.fillStyle = 'rgba(' + B.iri[(R() * B.iri.length) | 0] + ',' + (0.2 + R() * 0.24).toFixed(3) + ')'; c.beginPath();
+    for (let j = 0; j < k; j++) { const a = a0 + j / k * 6.283, q = r * (0.65 + R() * 0.5); j ? c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.8) : c.moveTo(x + Math.cos(a) * q, y + Math.sin(a) * q * 0.8); }
+    c.closePath(); c.fill();
+  }
   for (let i = 0; i < n; i++) {
-    const x = R() * w, y = R() * h, v = R(), r = Math.max(0.5, s * (0.005 + R() * 0.011));
-    if (v < 0.5) { c.fillStyle = 'rgba(' + B.koyu + ',' + (0.18 + R() * 0.22).toFixed(3) + ')'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+    const x = R() * w, y = R() * h, v = R(), r = Math.max(0.5, s * (0.005 + R() * 0.011) * (B.iri ? 1.5 : 1));
+    if (v < 0.5) { c.fillStyle = 'rgba(' + B.koyu + ',' + ((0.18 + R() * 0.22) * (B.iri ? 1.5 : 1)).toFixed(3) + ')'; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
     else if (v < 0.88) { c.fillStyle = 'rgba(' + B.acik + ',' + (0.14 + R() * 0.2).toFixed(3) + ')'; c.beginPath(); c.ellipse(x, y, r * 1.5, r, R() * 3.1, 0, Math.PI * 2); c.fill(); }
     else { c.fillStyle = 'rgba(' + B.mika + ',0.7)'; c.fillRect(x, y, 1, 1); }
   }

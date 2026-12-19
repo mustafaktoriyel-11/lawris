@@ -55,6 +55,11 @@ const ZEMINLER = {
     { bg: '#1E2628', grid: '#2D383B' }, { bg: '#1C2A2E', grid: '#2A3E44' }, { bg: '#1A2A36', grid: '#273E50' }, { bg: '#232724', grid: '#343A35' },
     { bg: '#2A2522', grid: '#3E3632' }, { bg: '#202624', grid: '#303836' }, { bg: '#1E2034', grid: '#2D304D' }, { bg: '#10162A', grid: '#1A2340' },
   ],
+  // v301 Alexandria: lapis laciverti ve Nil turkuazı; akşamda hurma kahvesi, gece liman laciverdi. Pembe granit taşlar öne çıksın diye kızıl yok; gün sırası tonda korunur
+  alexandria: [
+    { bg: '#182848', grid: '#253A62' }, { bg: '#122F48', grid: '#1D4563' }, { bg: '#123056', grid: '#1D4776' }, { bg: '#26272C', grid: '#383A41' },
+    { bg: '#2E2430', grid: '#433646' }, { bg: '#26241F', grid: '#39372F' }, { bg: '#1E1F42', grid: '#2D2F5E' }, { bg: '#0D1430', grid: '#172148' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

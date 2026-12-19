@@ -68,6 +68,7 @@ const VIP_GORSEL = {
   petra: { onek: 'ptr', boyut: '170% auto', konum: '50% 46%' },   // dağa oyulmuş Manastır
   segovia: { onek: 'sgv', boyut: '170% auto', konum: '50% 44%' },   // iki katlı su kemeri
   stonehenge: { onek: 'sth', boyut: '170% auto', konum: '50% 46%' },   // v263: sarsen halkası, kuzeydoğudan
+  alexandria: { onek: 'alx', boyut: '170% auto', konum: '50% 42%' },   // v301: Pharos feneri, Büyük Liman'dan
 };
 function onYukle(id) {
   const g = VIP_GORSEL[id], K = g ? ['', '-uzak', '-gece', '-gece-uzak'].map((e) => 'img/menu-' + g.onek + e + '.webp') : [];
@@ -75,8 +76,8 @@ function onYukle(id) {
 }
 const temaAd = (id) => t('tema.' + id);
 // Küçük resim: temanın menü görseli (üst kısım: gök + tapınak)
-const KUCUK = { klasik: 'img/menu-tapinak.webp', yilbasi: 'img/menu-tapinak-kis.webp' };
-for (const id in VIP_GORSEL) KUCUK[id] = 'img/menu-' + VIP_GORSEL[id].onek + '.webp';
+const KUCUK = { klasik: 'img/kucuk/tapinak.webp', yilbasi: 'img/kucuk/tapinak-kis.webp' };   // v301: gerçekten küçük (400 px); eskiden 9 tam boy menü görseli belleğe açılıyordu
+for (const id in VIP_GORSEL) KUCUK[id] = 'img/kucuk/' + VIP_GORSEL[id].onek + '.webp';
 
 // ---- Panel çizimi ----
 function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }

@@ -77,6 +77,13 @@ const MUZIK = {
     dizi: [2, 5, 7, 9, 0], pc: { 4: 5, 11: 12, 10: 9, 3: 2, 1: 0, 6: 5, 8: 7 }, ch: { Dm: 'D5', D: 'D5', C: 'C5', G: 'G5', A: 'A5', Eb: 'F5', Bb: 'F5' },
     sira: [0, 1, 2, 3], tempo: 0.9, ison: 146.83, menuDavul: false, kalp: true, klavsen: false, ruzgar: true, yanki: 0.3,
   },
+  // v301 Alexandria: yükseltilmiş 4. dereceli Re minör (Re Mi Fa Sol# La Si Do; Fa–Sol# arası geniş adım Nil kıyısı rengi verir; Hicaz değil: pes ikinci derece, yani Mib, yok).
+  // Akorlar Dm / Am / E / F (hepsi dizinin içinden). Menüde davul ve flüt yok: ezgi harpte (Mısır'ın çalgısı), ölçü başında yumuşak çerçeve davulu, vuruş aralarında sistrum (tapınak çıngırağı).
+  // Sürekli fon sesi yok. Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  alexandria: {
+    dizi: [2, 4, 5, 8, 9, 11, 0], pc: { 3: 4, 10: 11, 6: 5, 1: 0, 7: 8 }, ch: { G: 'E', C: 'Am', A: 'Am', D: 'Dm', Eb: 'F', Bb: 'F' },
+    sira: [0, 1, 2, 3], tempo: 0.94, ison: 0, menuDavul: false, menuFlut: false, sistrum: true, yanki: 0.42,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -138,7 +145,7 @@ const SECTIONS = [
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Dm', 'C', 'Bb', 'A'), lead: HA2, who: 'llaallaa', dbl: true, march: true },
   { chords: mk('Dm', 'C', 'G', 'Dm', 'Eb', 'D', 'A', 'A'), lead: HC, who: 'aaaaaaaa', run: true, march: true },
 ];
-CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' }; CH.Am = { r: 9, q: 'm' };
+CH.F = { r: 5, q: 'M' }; CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' }; CH.Am = { r: 9, q: 'm' };
 TRI.p5 = [0, 7, 12]; CH.D5 = { r: 2, q: 'p5' }; CH.C5 = { r: 0, q: 'p5' }; CH.G5 = { r: 7, q: 'p5' }; CH.A5 = { r: 9, q: 'p5' }; CH.F5 = { r: 5, q: 'p5' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
 // Segovia: B bölümü (si 1) kendi eşlemesiyle (pcB/chB), diğer temalarda bütün bölümler aynı eşlemede
 const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, CHM = B ? MZ.chB : MZ.ch, PCM = B ? MZ.pcB : MZ.pc; return { ...sec,
@@ -925,6 +932,7 @@ function scheduleStep(t, s, b) {
         if (s === 0) vGavel(t, 'sfx_wood2', (mb % 4 === 0 ? 0.34 : 0.2) * Math.max(0.6, fm), 0.62);
         if (mb % 4 === 0 && (s === 6 || s === 9 || s === 11)) vGavel(t, 'sfx_wood1', (s === 6 ? 0.2 : 0.15) * Math.max(0.6, fm), 0.7);
       }
+      if (MZ.sistrum) { if (s === 4 || s === 12) vShk(t, 0.3 * fm); if (s === 8) vTamb(t, 0.2 * fm, true); if (mb % 4 === 3 && (s === 13 || s === 14)) vTamb(t, 0.12 * fm, true); }   // v301 sistrum
       if (MZ.su && s === 8) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[mb % 3]), 0.03);
     }
     // Segovia: ölçüde hafif rasgueado: 1. vuruş aşağı, 2½ yukarı, 3 aşağı (kısık), 4 yukarı (kısık); ilk ölçü sessiz giriş
