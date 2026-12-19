@@ -22,6 +22,7 @@ import './menuyigin.js';
 import './menusoz.js';
 import './acilis.js';
 import './menupisir.js';
+import './menusu.js';
 import { deneme } from './deneme.js';
 import { initAureus } from './aureus.js';
 

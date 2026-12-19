@@ -68,6 +68,7 @@ function birlestir() {
   cv = e; bgEl.insertBefore(e, bgEl.firstChild);
   anahtar = k;
   root.classList.add('pis', 'pis2');
+  dispatchEvent(new Event('lex-pis'));   // v302: menü denizi (menusu.js) dokusunu yeniler
   if (AZ) { kaynak = null; sonK = kaynakK; kaynakK = ''; }   // v110: tam boy ara görseller (~10 MB) tutulmaz; ekran boyu değişirse yeniden yüklenir
 }
 // Tema tablosu: VIP tema kodu -> menü görseli öneki (img/menu-<önek>*.webp). v151: Constantinopolis = Ayasofya'lı görseller (ays).
@@ -120,4 +121,4 @@ new MutationObserver(() => { const k = (root.className.match(/(saat-\w+|kis\b|vi
 // İlk pişirme açılış animasyonunu takıltmasın: açılış bitince ya da boş anda
 if (root.classList.contains('acilis')) { /* v289: yükleme ekranında main.js __lsHazirla çağırır */ }
 else pisir();
-window.__menuPisir = { pisir, get anahtar() { return anahtar; } };
+window.__menuPisir = { pisir, get anahtar() { return anahtar; }, get tuval() { return cv; } };

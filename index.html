@@ -9,7 +9,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<script src="js/00-android.js?v=301"></script>
+<script src="js/00-android.js?v=302"></script>
 <script>(function(){var m=/[?&]ui=([123])(&|$)/.exec(location.search);document.documentElement.classList.add(m?"ui-"+m[1]:"ui-mix");})();</script>
 <!-- v84 performans ölçeri: ?fps=1 sol üstte yenileme hızı, atlanan kare, rAF içindeki JS süresi (geri çağrı adına göre), uzun görevler. Yalnız adreste verilirse -->
 <script>(function(){if(!/[?&]fps=1(&|$)/.test(location.search))return;
@@ -33,8 +33,8 @@ this.addEventListener('contextlost',function(){T.kayip++;T.olay.push(['kayip',pe
 T.alan=function(){var t=0,k=[];T.ref.forEach(function(r){var c=r.deref&&r.deref();if(c){t+=c.width*c.height;k.push(r)}});T.ref=k;return t}})();</script>
 <!-- v83/v88 performans testi: ?kapat=canli,yigin,aslan,parilti,soz,css,far,bg,isik,renk (hepsi = ilk altısı) menü katmanlarını kapatır; yalnız adreste verilirse -->
 <script>(function(){try{var m=/[?&]kapat=([a-z,]+)/.exec(location.search);if(!m)return;var k=m[1].split(",");if(k.indexOf("hepsi")>=0)k=["canli","yigin","aslan","parilti","soz","css"];for(var i=0;i<k.length;i++)if(k[i])document.documentElement.classList.add("k-"+k[i]);}catch(e){}})();</script>
-<link rel="stylesheet" href="stil.css?v=301">
-<link rel="modulepreload" href="js/oyun.js?v=301">
+<link rel="stylesheet" href="stil.css?v=302">
+<link rel="modulepreload" href="js/oyun.js?v=302">
 <style id="aslan-css">
 .ls-lion .ls-br{transform-box:fill-box;transform-origin:50% 100%;animation:ls-nefes 3.6s ease-in-out infinite}
 .ls-lion .ls-kuyruk{transform-box:fill-box;transform-origin:0% 100%;animation:ls-kuyruk 2.8s ease-in-out infinite}
@@ -53,7 +53,7 @@ html.aslan-dur .ls-lion .ls-br,html.aslan-dur .ls-lion .ls-kuyruk,html.aslan-dur
 <!-- v277: sabit aureus sayacı; menüde, oyunda ve her pencerenin üstünde ekranda aynı yerde durur (js/aureus.js) -->
 <div id="aurChip" aria-hidden="true"><span id="aurIc" class="aur-ic"></span><b id="aurNum">0</b></div>
 <!-- Açılış (v76): taş belirir, A düşer, tok sesi, logo menüdeki yerine kayar. Dokununca atlanır. Yönetim: js/acilis.js; JS çalışmazsa CSS 5 sn'de kendisi kapanır -->
-<div id="acilis" aria-hidden="true"><div class="ac-cubuk"><i></i></div><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=301" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=301" alt="" width="1300" height="451" decoding="sync"></div></div>
+<div id="acilis" aria-hidden="true"><div class="ac-cubuk"><i></i></div><div class="ac-logo"><img class="ac-tas" src="img/logo-tas.svg?v=302" alt="" width="1300" height="451" decoding="sync"><img class="ac-a" src="img/logo-a.svg?v=302" alt="" width="1300" height="451" decoding="sync"></div></div>
 <!-- v202: tema/aslan değişiminde yenileme örtüsü: bulanık ekran + aslan + yazı. Yenilemeden önce ve sonra aynı görünür (magaza.js uygula / gecisBitir) -->
 <div id="gecis" hidden aria-live="polite"><svg class="gc-aslan" viewBox="0 0 240 240" aria-hidden="true"><use href="#mf-aslan"/></svg><p class="gc-yazi"></p><div class="gc-cubuk"><i></i></div></div>
 <script>(function(){try{var g=JSON.parse(sessionStorage.getItem('lexstack.gecis')||'null');if(!g)return;if(Date.now()-g.t>20000){sessionStorage.removeItem('lexstack.gecis');return;}var e=document.getElementById('gecis');e.querySelector('.gc-yazi').textContent=g.y||'';e.hidden=false;var a=document.getElementById('acilis');if(a)a.classList.add('bitti');document.documentElement.classList.add('gecis');}catch(x){}})();</script>
@@ -89,7 +89,7 @@ html.aslan-dur .ls-lion .ls-br,html.aslan-dur .ls-lion .ls-kuyruk,html.aslan-dur
     <section id="menu" class="overlay mm">
       <div class="mm-bg" aria-hidden="true"><i class="mm-far"></i><i class="mm-img"></i><i class="mm-far mm-nfar"></i><i class="mm-img mm-nimg"></i></div>
       <p class="mm-yil" aria-hidden="true">MMXXVII</p>
-      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=301" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
+      <h1 class="mm-title"><img src="img/logo-lexstack.svg?v=302" alt="LEX STACK" width="1300" height="451" decoding="async"></h1>
       <div class="mm-lion" aria-hidden="true"><svg viewBox="0 0 240 240"><use href="#mf-aslan" width="240" height="240"/></svg></div>
       <div id="mmSettings" class="mm-set" role="dialog" aria-labelledby="mmSetTitle" hidden>
         <div class="mm-set-h"><b id="mmSetTitle" data-i18n="menu.settings">Ayarlar</b><button id="mmSetX" class="mm-x" type="button" data-i18n-attr="aria-label:aria.close" aria-label="Kapat">&times;</button></div>
@@ -260,6 +260,6 @@ html.aslan-dur .ls-lion .ls-br,html.aslan-dur .ls-lion .ls-kuyruk,html.aslan-dur
   </nav>
 </div>
 <!-- Paket (v282): js/oyun.js = js/main.js + bütün modüller, stil.css = style.css; kaynakları düzenle, sonra "node araclar/paketle.mjs --surum N" (v= ve sw.js CACHE birlikte artar) -->
-<script type="module" src="js/oyun.js?v=301"></script>
+<script type="module" src="js/oyun.js?v=302"></script>
 </body>
 </html>

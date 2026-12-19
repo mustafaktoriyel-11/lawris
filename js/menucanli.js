@@ -691,6 +691,7 @@ function gemiCiz(X, Y, k, yon, sal) {
 function fener(dt, gd) {
   if (!FENER) return;
   const q = iw / 1438, X0 = PX(0.5), YF = PY(731 / 2576), f = 0.5 + 0.5 * gur(T, 5.3, 0.7), fs = 0.5 + 0.5 * gur(T, 1.7, 2.1);
+  if (window.__menuSu) window.__menuSu.ciz(T, f, geceA);   // v302: dalgalanan deniz
   // yelkenli: ufukta, kalenin ardından geçer (yalnız gündüz; kale duvarlarının arası kırpılır)
   if (!gemiS) { gemiBekle -= dt; if (gemiBekle <= 0 && gd > 0.5) { const lo = Math.max(0, -ix / iw), hi = Math.min(1, (W - ix) / iw); gemiS = { yon: Math.random() < 0.5 ? 1 : -1, t: 0, sure: rnd(62, 80), lo: lo - 0.04, hi: hi + 0.04, ph: rnd(0, TAU), k: rnd(0.98, 1.12) }; } }
   else {
