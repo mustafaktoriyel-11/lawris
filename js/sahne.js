@@ -11,6 +11,8 @@ export const CONCILIUM = 101;
 const EXTRA = { [SATURN]: { file: '10-saturn', gece: '10-saturn-gece', thumb: 't10' }, [CONCILIUM]: { file: '11-concilium', thumb: 't11' } };
 // Normal döngüde sıradaki mekân (önceden yükleme / ön pişirme): Pantheon'dan sonra Concilium; ek sahnelerin sıradakisi yok
 export const nextOf = (lv) => (EXTRA[lv] ? -1 : mod(lv) === SCENE_COUNT - 1 ? CONCILIUM : mod(lv) + 1);
+// v309: Concilium sabah sisiyle değil, doğrudan öğle ışığıyla (görselin kendi rengi) açılır, sonra ikindi altınına döner: zirve girildiği anda görünsün (27 aşama ölçümü: giriş renkleri Forum I ile %95 aynıydı)
+export const asamaTaban = (lv) => (lv === CONCILIUM ? 1 : 0);
 const geceMi = () => { try { return (window.__lsSaat ? window.__lsSaat() : '') === 'gece'; } catch (_) { return false; } };
 const extraFile = (x) => (x.gece && geceMi() ? x.gece : x.file);
 export const isNight = (lv) => { const x = EXTRA[lv]; return !!(x && x.gece && geceMi()); };
@@ -99,6 +101,7 @@ function grade(c, w, h, stage) {
 // bekle: önceden hazırlama çağrısı: taban henüz yoksa ve arka plan bitmap'i hazır değilse eşzamanlı kurma, null dön (v208)
 export function variants(lv, w, h, stage, keep, bekle) {
   lv = mod(lv); stage = stage === 0 || stage === 2 ? stage : 1;
+  if (stage < asamaTaban(lv)) stage = asamaTaban(lv);
   if (isNight(lv)) stage = 1;   // gece görseli kendi ışığıyla: sabah/ikindi derecesi uygulanmaz
   // v133: Orta grafikte (J8 gibi telefonlarda Otomatik) sabah/ikindi derecesi pişirilmez: her pişirme J8'de 100–200 ms takılmaydı (Deneme raporu önPişirme x8)
   try { if (window.__lsGrafikDusuk) stage = 1; } catch (_) { /* yoksay */ }
@@ -119,7 +122,7 @@ export function variants(lv, w, h, stage, keep, bekle) {
     v = cache[lv] = { key, base, g: {} };
   }
   // sıradaki aşama da saklanır; son aşamada sıradaki mekân yoksa (Concilium: sonsuz turlar aynı sahnede) yeni turun sabahı
-  const keepSet = new Set([stage, stage < 2 ? stage + 1 : nextOf(lv) < 0 ? 0 : 2, ...(keep || [])]);
+  const keepSet = new Set([stage, stage < 2 ? stage + 1 : nextOf(lv) < 0 ? asamaTaban(lv) : 2, ...(keep || [])]);
   for (const k in v.g) if (!keepSet.has(+k)) delete v.g[k];
   let r = v.g[stage];
   if (r) return r;

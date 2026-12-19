@@ -142,7 +142,7 @@ export class Renderer {
     const ss = sahne.status(lv);
     if (ss === 'load') { this._dyn = true; return; }
     // gün ışığı aşaması (I sabah / II öğle / III ikindi): mekândaki ilerlemeden; değişince eski ve yeni dereceler çapraz solar
-    const pr = this.progT[lv] || 0, stg = pr < 3 ? 0 : pr < 6 ? 1 : 2;
+    const pr = this.progT[lv] || 0, stg = Math.max(sahne.asamaTaban(lv), pr < 3 ? 0 : pr < 6 ? 1 : 2);
     const td = this.tod || (this.tod = {});
     let T = td[lv];
     if (!T) T = td[lv] = { cur: stg, from: stg, t0: -1e9 };
