@@ -84,6 +84,13 @@ const MUZIK = {
     dizi: [2, 4, 5, 8, 9, 11, 0], pc: { 3: 4, 10: 11, 6: 5, 1: 0, 7: 8 }, ch: { G: 'E', C: 'Am', A: 'Am', D: 'Dm', Eb: 'F', Bb: 'F' },
     sira: [0, 1, 2, 3], tempo: 0.94, ison: 0, menuDavul: false, menuFlut: false, sistrum: true, yanki: 0.42,
   },
+  // v305 Colosseum: Re armonik minör (Re Mi Fa Sol La Sib Do#), ağırbaşlı ve görkemli; kullanıcının sevmediği pes ikinci derece (Mib) yok. Akorlar Dm / A7 / Gm / Bb.
+  // Menüde flüt ve klasik davul yok: ezgi harpte, ölçüde iki vuruşlu tören yürüyüşü (çerçeve davulu), dört ölçüde bir uzaktan cornu çağrısı (Re–La; arenada çalınan tunç boru).
+  // Sürekli fon sesi yok. Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  colosseum: {
+    dizi: [2, 4, 5, 7, 9, 10, 1], pc: { 3: 4, 11: 10, 6: 5, 0: 1, 8: 9 }, ch: { G: 'Gm', C: 'A7', D: 'Dm', Eb: 'Gm' },
+    sira: [0, 1, 2, 3], tempo: 0.96, ison: 0, menuDavul: false, menuFlut: false, boru: true, yanki: 0.44,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -147,6 +154,7 @@ const SECTIONS = [
 ];
 CH.F = { r: 5, q: 'M' }; CH.Em = { r: 4, q: 'm' }; CH.Bm = { r: 11, q: 'm' }; CH.E = { r: 4, q: 'M' }; CH.Am = { r: 9, q: 'm' };
 TRI.p5 = [0, 7, 12]; CH.D5 = { r: 2, q: 'p5' }; CH.C5 = { r: 0, q: 'p5' }; CH.G5 = { r: 7, q: 'p5' }; CH.A5 = { r: 9, q: 'p5' }; CH.F5 = { r: 5, q: 'p5' };   // tema akor eşlemesi için (v141 bloğu da aynılarını kullanır)
+TRI.d7 = [0, 4, 7, 10]; CH.A7 = { r: 9, q: 'd7' };   // v305 Colosseum
 // Segovia: B bölümü (si 1) kendi eşlemesiyle (pcB/chB), diğer temalarda bütün bölümler aynı eşlemede
 const SEC_VIP = MZ ? SECTIONS.map((sec, si) => { const B = si === 1 && MZ.chB, CHM = B ? MZ.chB : MZ.ch, PCM = B ? MZ.pcB : MZ.pc; return { ...sec,
   chords: sec.chords.map((c) => { const ad = Object.keys(CH).find((k) => CH[k] === c); return CH[CHM[ad] || ad]; }),
@@ -933,6 +941,10 @@ function scheduleStep(t, s, b) {
         if (mb % 4 === 0 && (s === 6 || s === 9 || s === 11)) vGavel(t, 'sfx_wood1', (s === 6 ? 0.2 : 0.15) * Math.max(0.6, fm), 0.7);
       }
       if (MZ.sistrum) { if (s === 4 || s === 12) vShk(t, 0.3 * fm); if (s === 8) vTamb(t, 0.2 * fm, true); if (mb % 4 === 3 && (s === 13 || s === 14)) vTamb(t, 0.12 * fm, true); }   // v301 sistrum
+      if (MZ.boru) {   // v305 tören yürüyüşü + uzaktan cornu çağrısı (akorun kökü ve beşlisi)
+        const k = Math.max(0.5, fm); if (s === 8) vDoum(t, 0.17 * k); if (s === 12 || s === 14) vTek(t, (s === 12 ? 0.12 : 0.08) * k);
+        if (mb % 4 === 0) { const r = wrapTo(c.r + key, 50); if (s === 0) brass(t, r, sd * 2.6, 0.42); if (s === 3) brass(t, r, sd * 0.8, 0.3); if (s === 4) brass(t, r + 7, sd * 6.5, 0.46); }
+      }
       if (MZ.su && s === 8) damla(tt0, hz(wrapTo(c.r + key, 79) + tri[mb % 3]), 0.03);
     }
     // Segovia: ölçüde hafif rasgueado: 1. vuruş aşağı, 2½ yukarı, 3 aşağı (kısık), 4 yukarı (kısık); ilk ölçü sessiz giriş

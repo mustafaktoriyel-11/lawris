@@ -60,6 +60,11 @@ const ZEMINLER = {
     { bg: '#182848', grid: '#253A62' }, { bg: '#122F48', grid: '#1D4563' }, { bg: '#123056', grid: '#1D4776' }, { bg: '#26272C', grid: '#383A41' },
     { bg: '#2E2430', grid: '#433646' }, { bg: '#26241F', grid: '#39372F' }, { bg: '#1E1F42', grid: '#2D2F5E' }, { bg: '#0D1430', grid: '#172148' },
   ],
+  // v305 Colosseum: arenanın gölgesi (kızıl toprak, yanık kahve), öğlede gölgelik altı zeytini, akşamda Pompei kızılı, gece Roma laciverdi; gün sırası tonda korunur
+  colosseum: [
+    { bg: '#2E2027', grid: '#453139' }, { bg: '#2B231C', grid: '#41362B' }, { bg: '#22292E', grid: '#343E45' }, { bg: '#28241A', grid: '#3D3729' },
+    { bg: '#341C18', grid: '#4F2D26' }, { bg: '#2C1D15', grid: '#442F23' }, { bg: '#261A2E', grid: '#3A2A46' }, { bg: '#12152C', grid: '#1D2244' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

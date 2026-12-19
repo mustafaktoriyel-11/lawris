@@ -162,6 +162,16 @@ const VIP_TEMA = {
     plain: ['#DAACA2', '#B4847E'],
     oyma: { altin: false, kenarIsik: [0xFF, 0xE6, 0xDE], golge: 'rgba(84,44,52,0.32)' },
   },
+  // v305 Colosseum: traverten (Tivoli'den gelen asıl taşı). Sıcak bal-kum rengi, yatay ince tabakalar ve tabakalar boyunca uzanan koyu gözenekler (`traverten`);
+  // semboller yanık kahve oyma. Klasiğin damarlı ak mermerinden, Stonehenge'in gri sarseninden gözenekleri ve sıcak tonuyla ayrılır; altın parçadan soluk kalır
+  colosseum: {
+    ramp: [[0x50, 0x34, 0x26], [0xB6, 0xA0, 0x80], [0xEA, 0xDC, 0xC0]],
+    edge: [0x54, 0x3C, 0x28], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    traverten: { koyu: '92,64,40', orta: '184,146,98', acik: '255,250,236', k: 1 },
+    ring: ['rgba(34,16,8,0.9)', '#E8C25A'],
+    plain: ['#E8DABE', '#BEA988'],
+    oyma: { altin: false, kenarIsik: [0xFF, 0xF2, 0xD8], golge: 'rgba(96,58,28,0.32)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)
@@ -584,7 +594,28 @@ function kitap(cv, seed, s) {
     c.lineWidth = Math.max(0.7, kal); c.stroke();
   }
 }
+// v305 Colosseum: traverten. Yatay, hafif dalgalı ince tabakalar; aralarında yatayda uzayan koyu gözenekler, alt dudağında ışık
+const TRAVERTEN = VIP && VIP.traverten;
+function traverten(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 13 + 9), w = cv.width, h = cv.height, K = TRAVERTEN;
+  const f = (0.5 + R() * 0.5) / s, p = R() * 6.3, Y = (x, y0) => y0 + Math.sin(x * f + p + y0 * 0.5 / s) * s * 0.05;
+  for (let i = Math.round((w * h) / (s * s) * 9); i > 0; i--) {   // bulut gibi yumuşak, yatayda basık tabaka lekeleri (düz çizgi yok: ahşaba benzemesin)
+    const x = R() * w, y = Y(x, R() * h), a = s * (0.22 + R() * 0.5), q = 0.16 + R() * 0.16, v = R(), al = (0.12 + R() * 0.2) * K.k, col = v < 0.55 ? K.orta : K.acik;
+    c.save(); c.translate(x, y); c.scale(1, q); const g = c.createRadialGradient(0, 0, 0, 0, 0, a); g.addColorStop(0, 'rgba(' + col + ',' + al.toFixed(3) + ')'); g.addColorStop(0.55, 'rgba(' + col + ',' + (al * 0.6).toFixed(3) + ')'); g.addColorStop(1, 'rgba(' + col + ',0)');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, a, 0, Math.PI * 2); c.fill(); c.restore();
+  }
+  for (let i = Math.round((w * h) / (s * s) * 11); i > 0; i--) {   // gözenekler: tabaka boyunca dağınık, yuvarlakça oyuklar
+    const x = R() * w, y = Y(x, R() * h), n = 1 + ((R() * 3) | 0);
+    for (let j = 0, xx = x; j < n; j++) {
+      const a = s * (0.010 + R() * R() * 0.034), b = Math.max(0.55, a * (0.5 + R() * 0.45)), yy = y + (R() - 0.5) * s * 0.02;
+      c.fillStyle = 'rgba(' + K.acik + ',0.34)'; c.beginPath(); c.ellipse(xx, yy + b * 0.9, a, b, 0, 0, Math.PI * 2); c.fill();
+      c.fillStyle = 'rgba(' + K.koyu + ',' + ((0.4 + R() * 0.3) * K.k).toFixed(3) + ')'; c.beginPath(); c.ellipse(xx, yy, a, b, 0, 0, Math.PI * 2); c.fill();
+      xx += a + s * (0.03 + R() * 0.05);
+    }
+  }
+}
 function veins(cv, seed, s) {
+  if (TRAVERTEN) return traverten(cv, seed, s);
   if (KITAP) return kitap(cv, seed, s);
   if (BENEK) return benekler(cv, seed, s);
   if (BANT) return bantlar(cv, seed, s);

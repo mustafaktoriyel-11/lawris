@@ -1,7 +1,8 @@
 // Lex Stack - menü denizi (v302, Alexandria): pişmiş menü zemininin (menupisir.js .mm-tek) yalnız su şeridi ekran kartında küçük kaydırmalarla dalgalandırılır.
 // Renk kaynağı pişmiş tuvalin kendisi: gündüz/gece kendiliğinden uyar. Maske (img/menu-alx-su.png): su beyaz; ada, kale ve heykeller siyah.
 // Kendi döngüsü yok: menucanli.js her karesinde ciz() çağırır (menü gizliyken, pencere arkadayken o döngü zaten durur). WebGL yoksa hiçbir şey yapmaz.
-const SU = { alexandria: { maske: 'img/menu-alx-su.png', y0: 1500, y1: 1708, ufuk: 1506, kiyi: 1704, ates: 719 } };   // 1438x2576 görsel pikseli
+const SU = { alexandria: { maske: 'img/menu-alx-su.png', y0: 1500, y1: 1708, ufuk: 1506, kiyi: 1704, ates: 719 },
+  colosseum: { maske: 'img/menu-kol-bez.png', y0: 730, y1: 900, ufuk: 730, kiyi: 900, bez: true } };   // 1438x2576 görsel pikseli. v305 bez: Kolezyum'un gölgelik bezleri (maske R: kabarma ağırlığı, G: sınır, B: göz sırası)
 const S = (() => { try { return SU[window.__lsVip] || null; } catch (_) { return null; } })();
 const AZ = !!window.__lsAzBellek;
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,12 +23,22 @@ void main(){
   float y=exp(-pow((q.x-719.)/(34.+60.*d),2.))*smoothstep(.45,.6,d);   // gece ateşin yansıma yolu
   o+=gc*y*smoothstep(.18,.6,L)*(f-.45)*.42*vec3(1.,.74,.34);
   gl_FragColor=vec4(o*a,a);}`;
+// v305 gölgelik: her göz iki direğe bağlı; esinti soldan sağa geçer, bezin üst kenarı kabarıp iner, yüzünden ışık-gölge kayar
+const FSB = `precision highp float;varying vec2 v;uniform sampler2D g,m;uniform vec4 k;uniform vec4 s;uniform float t,f,gc;
+void main(){
+  vec2 q=vec2(k.x+v.x*k.z,k.y+v.y*k.w);vec3 a=texture2D(m,vec2(q.x/1438.,(q.y-s.x)/(s.y-s.x))).rgb;if(a.g<.01){gl_FragColor=vec4(0.);return;}
+  float e=.55+.45*sin(t*.42-q.x*.0042)*sin(t*.27+1.3),p=t*(1.5+a.b*.5)+a.b*6.283-q.x*.010;
+  float y=(sin(p)*.72+sin(p*1.9+1.7)*.28)*e,x=sin(p*.8+2.1)*e;
+  vec3 o=texture2D(g,clamp(v+vec2(x*2.6,y*8.5)*a.r/k.zw,0.,1.)).rgb;
+  float n=o.r-o.b,bz=smoothstep(-.02,.1,n+gc*.08);                 // yalnız bez (sıcak renk) gölgelenir, gök değil
+  o*=1.+a.r*bz*(sin(p*1.15+(q.y-s.x)*.05)*.10+y*.06);
+  gl_FragColor=vec4(o*a.g,a.g);}`;
 let cv = null, gl = null, U = null, mask = null, dk = null, sonAnahtar = '', pis = null, kirli = true;
 function birak() { if (gl) { const e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } if (cv) cv.remove(); cv = gl = U = dk = null; }
 function kur() {
   cv = document.createElement('canvas'); cv.className = 'mm-su'; cv.setAttribute('aria-hidden', 'true');
   gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) throw new Error('webgl');
-  const p = gl.createProgram(); for (const [t, c] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); gl.attachShader(p, x); }
+  const p = gl.createProgram(); for (const [t, c] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, S.bez ? FSB : FS]]) { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); gl.attachShader(p, x); }
   gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader');
   gl.useProgram(p); U = {}; for (const a of ['g', 'm', 'k', 's', 't', 'f', 'gc']) U[a] = gl.getUniformLocation(p, a);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);

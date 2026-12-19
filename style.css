@@ -1863,6 +1863,56 @@ html.vip-alexandria.ui-mix #pad button:not(.rot):active { background: radial-gra
 html.vip-alexandria.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(4,7,20,.55), 0 0 0 4px rgba(214,176,90,.6), 0 6px 14px rgba(0,0,0,.55); }
 html.vip-alexandria.ui-mix #menu .mm-ust .mm-gear { color: #f0dca8; background: radial-gradient(circle at 30% 25%, rgba(214,226,255,.18), transparent 40%), radial-gradient(circle at 50% 28%, #4264b6 0%, #27418c 48%, #101a44 100%); box-shadow: inset 0 2px 0 rgba(214,226,255,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(214,176,90,.6); }
 html.vip-alexandria.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(214,176,90,.55), transparent); }
+html.vip-colosseum .mm-img:not(.mm-nimg) { background-image: url("img/menu-kol.webp"); }
+html.vip-colosseum .mm-far:not(.mm-nfar) { background-image: url("img/menu-kol-uzak.webp"); }
+html.vip-colosseum { --gece-img: url("img/menu-kol-gece.webp"); --gece-uzak: url("img/menu-kol-gece-uzak.webp"); }
+html.vip-colosseum.ui-mix .overlay:not(#menu) {   /* v305 Colosseum: klasik pencere yapısı; gölgelik bezinin ve boyalı koridorların Pompei kızılı, altın vurgu */
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(255,220,190,.12), transparent 65%),
+    var(--noise),
+    linear-gradient(172deg, #9a3a20 0%, #6c2512 45%, #341008 100%);
+  background-blend-mode: normal, normal, normal, normal, normal, normal, normal, normal, normal, multiply, normal;
+  box-shadow: 0 0 0 100vmax rgba(20,7,3,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(26,9,4,.6), inset 0 0 0 5px rgba(214,176,90,.55), inset 0 1px 0 6px rgba(255,220,160,.05);
+}
+html.vip-colosseum.ui-mix #azat.overlay, html.vip-colosseum.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(20,7,3,.18), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4), inset 0 0 0 4px rgba(26,9,4,.6), inset 0 0 0 5px rgba(214,176,90,.55);
+}
+html.vip-colosseum.ui-mix .overlay:not(#menu) h2::after { background: linear-gradient(90deg, transparent, rgba(222,186,100,.9), transparent); }   
+html.vip-colosseum.ui-mix .overlay:not(#menu) button.big { box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(26,9,4,.6), 0 0 0 4px rgba(214,176,90,.55), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-colosseum.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(214,176,90,.10); box-shadow: inset 0 0 12px rgba(214,176,90,.18); }
+html.vip-colosseum.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(255,220,190,.12), transparent 65%), linear-gradient(172deg, #9a3a20 0%, #6c2512 45%, #341008 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(26,9,4,.6), inset 0 0 0 5px rgba(214,176,90,.55);
+}
+html.vip-colosseum.ui-mix {
+  --plate: linear-gradient(180deg, rgba(255,226,200,.10), rgba(255,226,200,0) 45%), linear-gradient(180deg, #a8442a 0%, #7c2c18 55%, #431509 100%);   /* v253: klasik yapı */
+  --plate-sh: inset 0 0 0 3px rgba(26,9,4,.55), inset 0 0 0 4px rgba(214,176,90,.6), 0 0 0 2px rgba(20,7,3,.6), 0 6px 16px rgba(0,0,0,.55);
+  --rim: #d6b05a;   
+}
+html.vip-colosseum.ui-mix #menu .mm-ust, html.vip-colosseum.ui-mix #menu .mm-ust .mm-gear, html.vip-colosseum.ui-mix #menu .mm-ust .mm-vest { border-color: #d6b05a; }
+html.vip-colosseum.ui-mix:not(.rails) #hud .box { border-left-color: rgba(26,9,4,.6); box-shadow: inset 1px 0 0 rgba(214,176,90,.18); }
+html.vip-colosseum.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+html.vip-colosseum.ui-mix #hud .lbl, html.vip-colosseum.ui-mix #hud .sub { color: #e6d3a0; }
+html.vip-colosseum.ui-mix #hold, html.vip-colosseum.ui-mix #next, html.vip-colosseum.ui-mix #next2, html.vip-colosseum.ui-mix #next3,
+html.vip-colosseum.ui-mix #holdBox.empty canvas {
+  border-color: rgba(214,176,90,.45); background: radial-gradient(120% 120% at 50% 35%, #4a1f13 0%, #220b05 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(214,176,90,.14), 0 1px 0 rgba(214,176,90,.14);
+}
+html.vip-colosseum.ui-mix #pad button:not(.rot), html.vip-colosseum.ui-mix #hud button {
+  color: #f0dca8; background: radial-gradient(circle at 30% 25%, rgba(255,226,200,.18), transparent 40%), radial-gradient(circle at 50% 28%, #b9532f 0%, #85321a 48%, #3b1208 100%);
+  box-shadow: inset 0 2px 0 rgba(255,226,200,.2), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(214,176,90,.65), 0 0 0 4px rgba(20,7,3,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-colosseum.ui-mix #pad button:not(.rot)::before { border-color: rgba(214,176,90,.55); }
+html.vip-colosseum.ui-mix #pad button:not(.rot), html.vip-colosseum.ui-mix #hud button { border-color: #d6b05a; }
+html.vip-colosseum.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #963e20 0%, #6a2713 50%, #2c0d05 100%); }
+html.vip-colosseum.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(20,7,3,.55), 0 0 0 4px rgba(214,176,90,.6), 0 6px 14px rgba(0,0,0,.55); }
+html.vip-colosseum.ui-mix #menu .mm-ust .mm-gear { color: #f0dca8; background: radial-gradient(circle at 30% 25%, rgba(255,226,200,.18), transparent 40%), radial-gradient(circle at 50% 28%, #b9532f 0%, #85321a 48%, #3b1208 100%); box-shadow: inset 0 2px 0 rgba(255,226,200,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(214,176,90,.6); }
+html.vip-colosseum.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(214,176,90,.55), transparent); }
 /* v195: açık pencerenin arkasındaki görünmez perde (main.js): arkadaki düğmeler basılmaz, dışarı dokunmak pencereyi kapatır */
 #perde { position: fixed; inset: 0; z-index: 5; background: transparent; touch-action: none; }
 #perde[hidden] { display: none; }

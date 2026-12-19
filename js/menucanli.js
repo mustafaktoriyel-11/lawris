@@ -133,16 +133,19 @@ const GECE = {
   stonehenge: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false },
   // v301 Alexandria: ay görünmez; tek ışık Pharos'un tepesindeki ateş (hale ve denizdeki yansıma görselde; alev, titreme, duman ve su pırıltısı kodla: fener())
   alexandria: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false },
+  // v305 Colosseum: ay ve alev görünmez; ışık kemerlerin içinden (görselde boyalı). Kod her kemerin ışığını ayrı ayrı titretir (mum, 1438x2576); heykellerin arkasındaki kemerler listede yok
+  colosseum: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false, zerre: false, mum: [[128,1214,44],[225,1214,44],[331,1214,44],[453,1214,44],[583,1214,44],[717,1214,44],[853,1214,44],[983,1214,44],[1102,1214,44],[1212,1214,44],[1306,1214,44],[128,1429,44],[225,1429,44],[331,1429,44],[453,1429,44],[583,1429,44],[717,1429,44],[853,1429,44],[983,1429,44],[1102,1429,44],[1212,1429,44],[1306,1429,44],[331,1652,52],[453,1652,52],[583,1652,52],[853,1652,52],[983,1652,52],[1099,1652,52]] },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
 // v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
 // v250 Segovia: ebabil (vencejo; su kemerinin kovuklarında yuva yapar, şehrin simgesi). Hızlı, orak kanatlı, dağınık sürü; 30 sn'de bir; biri ara sıra kemere doğru dalar
 //   kusY: (isteğe bağlı) klasik kuş sürüsünün dikey aralığı, resim oranı
-const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kus: 'ebabil' }, petra: { deve: true }, stonehenge: { kus: 'cavka' }, alexandria: { kus: 'aynak', fener: true } };
+const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kus: 'ebabil' }, petra: { deve: true }, stonehenge: { kus: 'cavka' }, alexandria: { kus: 'aynak', fener: true }, colosseum: { kus: 'kerkenez', bez: true } };
 const KUSY = (GUNDUZ[VIPM] || {}).kusY || null;
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
 const AYNAK = (GUNDUZ[VIPM] || {}).kus === 'aynak';   // v301 Alexandria: kutsal aynak (Threskiornis aethiopicus), Mısır'ın kuşu
+const KERKENEZ = (GUNDUZ[VIPM] || {}).kus === 'kerkenez', BEZ = !!(GUNDUZ[VIPM] || {}).bez;   // v305 Colosseum: kerkenez (Falco tinnunculus; Kolezyum'un deliklerinde yuva yapar), gölgelik bezleri (menusu.js)
 const MARTI = (GUNDUZ[VIPM] || {}).kus === 'marti';
 const EBABIL = (GUNDUZ[VIPM] || {}).kus === 'ebabil';
 const CAVKA = (GUNDUZ[VIPM] || {}).kus === 'cavka';   // v263 Stonehenge: çavka (Corvus monedula; dikme ile lento taşı arasındaki boşluklarda yuva yapar)   // v236 Constantinopolis: Boğaz martısı
@@ -192,6 +195,11 @@ function birds(n) {
     const sol = Math.random() < 0.5, k = n || 7 + ((Math.random() * 6) | 0);
     flock = { balik: true, dir: sol ? 1 : -1, t: 0, sure: rnd(13, 18), y0: rnd(0.3, 0.4), amp: rnd(0.006, 0.012), f: rnd(0.5, 0.9), ph: rnd(0, TAU), sz: rnd(0.9, 1.15),
       b: Array.from({ length: k }, () => ({ ox: -rnd(0, 0.16), oy: rnd(-0.035, 0.035), s: rnd(0.75, 1.1), fph: rnd(0, TAU), ff: rnd(9, 13) })) };
+    return;
+  }
+  if (KERKENEZ) {   // v305: tek kerkenez; gelir, tepenin üstünde rüzgâra karşı asılı kalıp hızlı çırpar, sonra süzülüp gider
+    const yon = Math.random() < 0.5 ? 1 : -1, lo = Math.max(0, -ix / iw), hi = Math.min(1, (W - ix) / iw), a = 3.4, b = rnd(4.5, 7), z = 3.6;
+    flock = { kerkenez: true, dir: yon, t: 0, sure: a + b + z, a, asi: b, z, u0: yon > 0 ? lo - 0.06 : hi + 0.06, u1: rnd(0.33, 0.67), u2: yon > 0 ? hi + 0.06 : lo - 0.06, v0: rnd(0.225, 0.245), v1: rnd(0.248, 0.262), v2: rnd(0.2, 0.23), sz: rnd(1.15, 1.3), ph: rnd(0, TAU), b: [] };
     return;
   }
   if (AYNAK) {   // v301: 4–6 aynak, V düzeninde, fenerin üst katları hizasında; düzenli çırpış, kısa süzülme
@@ -263,6 +271,24 @@ function leylek(x, y, s, flap, yon) {
   c.restore();
 }
 
+// v305 kerkenez (yandan): kızıl kahve benekli sırt, gri baş ve kuyruk, kuyruk ucunda kara bant, sivri kanat; ac 0..1 yelpaze açıklığı (asılıyken 1), egim: gövde dikliği
+function kerkenez(x, y, s, flap, yon, egim, ac) {
+  c.save(); c.translate(x, y); c.scale(yon, 1); c.rotate(-egim); c.lineJoin = 'round'; c.lineCap = 'round';
+  const S = '#A65B33', U = '#4A2E26', G = '#8E99A8', K = '#231C20', B = '#F0DDBF', L = Math.max(0.5, s * 0.2); c.strokeStyle = 'rgba(40,24,22,0.6)'; c.lineWidth = L;
+  const kanat = (ofs, a) => {
+    const h = 13 * s * flap, kx = 0.9 * s + ofs, tx = -3.4 * s + ofs, g0 = c.globalAlpha; c.globalAlpha = g0 * a;
+    c.fillStyle = S; c.beginPath(); c.moveTo(kx + 1.5 * s, -0.5 * s); c.quadraticCurveTo(kx + 2 * s, -h * 0.55, tx, -h); c.quadraticCurveTo(kx - 3.2 * s, -h * 0.4, kx - 2.2 * s, -0.2 * s); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle = U; c.beginPath(); c.moveTo(tx, -h); c.quadraticCurveTo(kx + 1.2 * s, -h * 0.72, kx + 0.9 * s, -h * 0.5); c.lineTo(kx - 1.9 * s, -h * 0.42); c.quadraticCurveTo(kx - 2.6 * s, -h * 0.6, tx, -h); c.fill(); c.globalAlpha = g0;
+  };
+  kanat(0.7 * s, 0.8);
+  const kw = (0.55 + 1.5 * ac) * s; c.fillStyle = G; c.beginPath(); c.moveTo(-2.6 * s, -0.4 * s); c.lineTo(-7.6 * s, -kw * 0.6); c.lineTo(-7.8 * s, kw); c.lineTo(-2.6 * s, 0.7 * s); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle = K; c.lineWidth = s * 0.75; c.beginPath(); c.moveTo(-7.1 * s, -kw * 0.5); c.lineTo(-7.25 * s, kw * 0.85); c.stroke(); c.strokeStyle = 'rgba(40,24,22,0.6)'; c.lineWidth = L;
+  c.fillStyle = S; c.beginPath(); c.ellipse(0, 0, 3.4 * s, 1.45 * s, 0, 0, TAU); c.fill(); c.stroke();
+  c.fillStyle = B; c.beginPath(); c.ellipse(0.5 * s, 0.6 * s, 2.5 * s, 0.75 * s, 0, 0, TAU); c.fill();
+  c.save(); c.translate(3.5 * s, -0.5 * s); c.rotate(egim * 0.85); c.fillStyle = G; c.beginPath(); c.arc(0, 0, 1.25 * s, 0, TAU); c.fill(); c.stroke();   // baş: gövde eğilse de yere paralel
+  c.fillStyle = K; c.beginPath(); c.arc(0.4 * s, -0.15 * s, 0.32 * s, 0, TAU); c.fill(); c.beginPath(); c.moveTo(1.05 * s, -0.25 * s); c.quadraticCurveTo(2 * s, -0.15 * s, 1.75 * s, 0.75 * s); c.lineTo(1 * s, 0.4 * s); c.closePath(); c.fill(); c.restore();
+  kanat(0, 1); c.restore();
+}
 // v301 kutsal aynak (yandan, uçarken): beyaz gövde, siyah çıplak baş ve boyun, aşağı kıvrık uzun gaga, kuyruğu az geçen koyu bacaklar; kanat beyaz, uç ve arka kenarı ince siyah
 function aynak(x, y, s, flap, yon) {
   c.save(); c.translate(x, y); c.scale(yon, 1);
@@ -885,12 +911,13 @@ function ciz(dt) {
   yapraklar(dt);
   deve(dt, gd);
   fener(dt, gd);
+  if (BEZ && window.__menuSu) window.__menuSu.ciz(T, 0, geceA);   // v305 gölgelik bezleri
   // Kuşlar
   if (!flock && geceH) nextBird = Math.max(nextBird, 3);
   if (!flock && !geceH) { nextBird -= dt; if (nextBird <= 0) birds(); }
   if (flock) {
     const f = flock; f.t += dt; const p = f.t / f.sure;
-    if (p > 1.15 && !(f.k && !f.k.bitti)) { flock = null; nextBird = f.ebabil || f.cavka ? Math.max(5, 30 - f.t) : rnd(15, 35); return; }   // ebabil, çavka: sürüler 30 sn arayla
+    if (p > 1.15 && !(f.k && !f.k.bitti) || (f.kerkenez && p >= 1)) { flock = null; nextBird = f.ebabil || f.cavka ? Math.max(5, 30 - f.t) : rnd(15, 35); return; }   // ebabil, çavka: sürüler 30 sn arayla
     c.lineWidth = Math.max(1, iw * 0.0028); c.lineCap = 'round'; c.strokeStyle = 'rgba(58,42,40,0.62)';
     if (f.balik) {   // v167 balık sürüsü: koyu deniz yeşili siluetler, kuyruk sallanır, sürü dalgalanır
       c.fillStyle = 'rgba(16,58,66,0.55)';
@@ -914,6 +941,13 @@ function ciz(dt) {
         c.globalAlpha = Math.max(0, edge) * gd; ebabil(PX(pp), PY(v), f.sz * b.s * (iw / 330), fl, f.dir, egim);
       }
       c.globalAlpha = 1; return;
+    }
+    if (f.kerkenez) {
+      const S = f.sz * (iw / 330), e = (q) => q * q * (3 - 2 * q); let u, v, fl, eg, ac;
+      if (f.t < f.a) { const q = f.t / f.a, k = Math.sin(q * Math.PI / 2); u = f.u0 + (f.u1 - f.u0) * k; v = f.v0 + (f.v1 - f.v0) * e(q) + Math.sin(q * 5 + f.ph) * 0.003; ac = e(Math.max(0, q * 2 - 1)); fl = (q < 0.5 && Math.sin(f.t * 2.2 + f.ph) > 0.2 ? 0.46 : Math.sin(T * 15) * 0.7 + 0.25); eg = 0.05 + 0.45 * ac; }
+      else if (f.t < f.a + f.asi) { const r = f.t - f.a; u = f.u1 + Math.sin(r * 1.1) * 0.0035 * Math.min(1, r); v = f.v1 + Math.sin(r * 1.7) * 0.0012 * Math.min(1, r); ac = 1; fl = Math.sin(T * 21) * 0.34 + 0.72; eg = 0.5; }
+      else { const q = Math.min(1.1, (f.t - f.a - f.asi) / f.z); u = f.u1 + (f.u2 - f.u1) * q * q; v = f.v1 + Math.sin(Math.min(1, q * 2.2) * Math.PI) * 0.012 + (f.v2 - f.v1) * e(Math.min(1, q)); ac = Math.max(0, 1 - q * 3); fl = q < 0.35 ? 0.5 : Math.sin(T * 14) * 0.7 + 0.25; eg = 0.5 * ac - 0.2 * Math.sin(Math.min(1, q * 2.2) * Math.PI); }
+      c.globalAlpha = gd; kerkenez(PX(u), PY(v), S, fl, f.dir, eg, ac); c.globalAlpha = 1; return;
     }
     if (f.cavka) {
       for (const b of f.b) {
