@@ -1,8 +1,37 @@
-# Lex Stack — Devir notu (18 Aralık 2026, 16:55)
+# Lex Stack — Devir notu (19 Aralık 2026, 11:15)
 
-Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v281, APK v281** (APK 18 Ara 16:55). Ayrıntılı sürüm geçmişi aşağıdaki bölümlerde (en yenisi üstte).
+Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktoriyel-11/lawris`. **Durum: web'de v311; APK v311 için derleme 19 Ara 11:15'te başlatıldı** (bağlantı: https://github.com/mustafaktoriyel-11/lawris/releases/download/android-test/lex-stack-test.apk). Ayrıntılı sürüm geçmişi aşağıdaki bölümlerde (en yenisi üstte).
 
-## 18 Ara 16:55 — YAPILANLAR / YAPILACAKLAR ÖZETİ (ÖNCE BUNU OKU)
+## 19 Ara 11:15 — v282–v311 ÖZETİ (ÖNCE BUNU OKU)
+**Yarım kalan iş yok.** Kullanıcı "yeni sohbette devam ederiz" dedi. Yeni iş gelene kadar kendiliğinden bir şey değiştirme.
+
+**Çalışma kuralları (güncel):**
+- Web'e yayın: "Gönder göndermek için sorma" → iş bitip denenince sormadan yayınla, sonra kısaca söyle. Mevcut bir şeyin görünüşünü değiştirirken önce yan yana göster, onay al. APK yalnız kullanıcı "derle" derse. Bu dosya yalnız istenirse güncellenir.
+- Türkçe, kısa, sade. En çok bir soru. Seçenek listesi yok. İstenmeyeni değiştirme. Görsel kanıt göster. Ölçmeden iddia etme. Kullanıcı "objektif ol, beni tasdik etme" dedi: kusuru kendiliğinden söyle. Kişisel konuları bu dosyaya yazma (depo herkese açık).
+- Sürekli arka plan sesi yok; müzikte pes ikinci derece (Mib) yok.
+- Her heykel işleminden sonra iki heykelin yüzüne ve saçına yakından bak (gündüz ve gece).
+- **Gemini promptu:** tam ve tek parça ver (kullanıcı birleştirmesin), İngilizce; üç ek: heykelli boş sahne + gerçek fotoğraf + `cizim-stili.jpg`. Zemin öbür temalardan farklı olsun. Bina tam karşıdan. Gece promptu seçilen gündüz görselinden, yalnız ışık değişir.
+- Yeni tema/mekân önce TEK BAŞINA değil, komşularıyla yan yana değerlendirilir (Vesta dersi, aşağıda).
+
+**Yayın adımları:** kaynaklar `js/*.js`, `style.css` → `node araclar/paketle.mjs --surum N` → `--kontrol` → test → commit → `git push origin HEAD:main` → Pages dağıtımını `gh api repos/mustafaktoriyel-11/lawris/actions/runs` ile doğrula. Paketlemeden sonra test sunucusunu yeniden başlat (önbellekler).
+
+**Yapılanlar:**
+- **v282–v293 performans/açılış:** tek dosyalı paket (`js/oyun.js`, `stil.css`), sw yalnız değişen dosyayı indirir, yükleme ekranı (logo hemen düşer, altında yüklenir), ses motoru hafifledi, uygulamada Deneme kipinde "Otomatik oyun (ölçüm)". Kullanıcı J8'de: "Isınma düzeldi, uzun bir el oynadım, ses hiç kesilmedi."
+- **v294** tema/aslan değişiminde yükleme çubuğu. **v295–v299** rehberde bütün mekân görselleri canlı (`js/mekancanli.js`). **v297–v304** menülerde yeni Iustitia heykeli, magistratın saçı/başı düzeltildi.
+- **Beş yeni tema (artık klasikle 12):** v301 `alexandria` (pembe granit, fener ateşi, deniz `js/menusu.js`), v305 `colosseum` (traverten, gölgelik), v306 `babylon` (çivi yazılı bazalt, palmiye, güvercin), v307 `chichen` (yeşim mozaik, ekinoks ışık yılanı, kızıl ara, ateş böcekleri, tunkul), v308 `gugong` = **Yasak Şehir** (mavi-beyaz porselen; gece **yıldızlardan ejderha** belirip kaybolur, çizgileri kullanıcının Gemini'ye çizdirdiği resimden; sallanan fenerler, turnalar, tütsü, guzheng ve kısık gong). Her temanın kendi müziği, kartı, aslan sözü (4 dil), zemin renkleri ve kırpışan ışıkları var. Hepsi şu an ücretsiz "Kullan".
+- **27 aşama incelemesi** (9 mekân × I sabah / II öğle / III ikindi), sunum: https://claude.ai/artifact/4NJ1b9ZBZnkmcEhvEXcPBU (v308 hâlini gösterir, bilerek güncellenmedi). Bulgular: ışık döngüsü tutarlılığı sağlıyor; Senato–Vesta renkleri %97 aynıydı; Concilium en soluk ışıkla açılıyordu.
+  - **v309** Concilium sissiz açılır (`asamaTaban` sahne.js): satır 0–5 öğle, 6–7 altın, yeni turda öğleye döner.
+  - **v310 → v311** Vesta: v310 (koyu mor, parlak ateş) yama gibi durdu (gruba renk benzerliği %43). v311 ölçülü: taş doğal, gök yumuşak leylak, ateş ışığı kısık (%62; Senato ile %62). Kullanıcı onayladı.
+  - Yapılmayan tek öneri: Senato'da (5. mekân) başlayan yaldız çok küçük, alınlığa da taşınabilir. Kullanıcı istemedi/sormadı.
+- Orta grafikte (J8) yalnız öğle ışığı gösterilir: o oyuncular 27 değil 9 görüntü görür.
+
+**Denenmeyenler (dürüstçe söylendi):** yeni temaların gerçek J8'de gece menüsü (bilgisayarda J8 kipi: Yasak Şehir gece 38–48 fps, Babylon 40–41, aynı koşuda); müzikler yalnız "çalıyor" diye ölçüldü, kulakla dinlenmedi.
+
+**Fikirler (istenirse):** Balkan teması sorulursa Split, Diocletianus Sarayı (peristil avlu; ilk büyük kanun derlemeleri onun dönemi). Aşağıdaki performans planından kalan: J8 raporuna göre kendiliğinden kalite ayarı, ses düğüm havuzu.
+
+**Yeni tema nasıl eklenir:** `araclar/tema/BENIOKU.md` (betikler, heykel araçları, örnek promptlar için görseller). Dokunulan yerler: `00-android.js` tema listesi, `denarius.js` TEMALAR, `menupisir.js` GORSEL, `magaza.js` VIP_GORSEL, `theme.js` ZEMINLER (8 renk), `pieces.js` VIP_TEMA + taş dokusu (`veins` başındaki kanca), `i18n.js` (`tema.X`, `mg.tema.X`, `soz.tema.X`, 4 dil), `style.css` `html.vip-X` bloğu, `music.js` MUZIK.X, `menucanli.js` (GECE `mum` ışıkları, GUNDUZ kuş ve özel hareket), gerekirse `menusu.js` (WebGL şerit + maske); `img/menu-XXX{,-gece}{,-uzak}.webp`, `img/kucuk/XXX.webp`.
+
+## 18 Ara 16:55 — YAPILANLAR / YAPILACAKLAR ÖZETİ
 **Durum:** web v281, APK v281 (APK yalnız kullanıcı "derle" derse).
 
 **Bugün yapılanlar (18 Ara):** v268–v269 gladyatör müziği denendi ve `muzik-arsiv` dalına kaldırıldı · v270 müzik iyileştirmesi (süzgeç açık, oyun müziği +9 dB, stereo, cümle dinamiği, klasik menüde ölçü ortası/farklı akorlar, geçişler) · v271 Constantinopolis Bizans müziği · v272 Stonehenge müziği · v273 tema renkleri ayrıştırıldı · v274–v276 yürüyen bas, alçak arp, menü/oyun zemini ve oyundaki ison kaldırıldı (kullanıcı rahatsız oldu) · v277–v278 tahtada aureus (2. mekândan itibaren) + her ekranda sabit aureus göstergesi · v279–v281 performans aşama 1–3 (ayrıntılar aşağıda "PERFORMANS PLANI").
@@ -15,7 +44,7 @@ Yeni oturum bu dosyayı okuyup kaldığı yerden devam etsin. Depo: `mustafaktor
 5. Açık küçük kararlar (kullanıcı sormadıkça dayatma, uygun anda tek cümleyle hatırlat): aureus ödülü 1 az olabilir (artan ödül önerildi); aureus günlük davada da çıkıyor (kapatılabilir); geniş ekranda sabit sikke tahta çatısına biniyor; Constantinopolis ve Stonehenge **menülerinde** ison (sürekli pes ses) hâlâ var — kullanıcı dinlemedi, sürekli seslerden rahatsız olduğu için sorulabilir; bu dosyanın 17 Ara 11:05 bölümünde çok kişisel bir cümle var (depo herkese açık) — kullanıcıya çıkarmayı önerdim, cevap gelmedi.
 6. Play Store öncesi: APK v281 derlendi (18 Ara 16:55); sonraki değişikliklerden sonra kullanıcı "derle" derse yeniden.
 
-## 18 Ara 14:10 — MÜZİK, TEMA MÜZİKLERİ, TEMA RENKLERİ, AUREUS (v265–v278) — ÖNCE BUNU OKU
+## 18 Ara 14:10 — MÜZİK, TEMA MÜZİKLERİ, TEMA RENKLERİ, AUREUS (v265–v278)
 - **Sıradaki iş (kullanıcı, 14:09): "Performans için oyunu elden geçir."** Önce ölç (fps, kare süresi, bellek, ses düğümü sayısı), bulguları kısaca söyle, onay alınca düzelt. Telefonda (Android WebView/APK) düşük güçlü cihaz varsay.
 - **PERFORMANS PLANI (kullanıcı onayladı 18 Ara 14:52; oyun Play Store'a çıkacak — uzun ve önemli iş, aşama aşama ilerle, her aşamadan sonra ölç ve kısaca sonucu söyle; "gönder" gelmeden push yok).** Test cihazı: kullanıcının elindeki **Samsung J8** (zayıf, 2018). Hedef: ortalama 60 fps; zayıf telefonda p5 ≥ 30 fps; Play Console Android vitals (yavaş kare, donma, yavaş başlangıç) temiz.
   - **Ölçüm bulgusu (18 Ara, headless Chrome, yazılımla çizim, CPU ×4; mutlak değerler karamsar, oranlara bak):** menü gündüz 43 fps, gece 37; oyun L0 29, L5 21 (%40 kare >33 ms); **satır silme/altın patlama 9 fps (%79)**. CPU örneklerinin %72–77'si JS değil "(program)" = raster/kompozit. #board arka tamponu 781×1434 (DPR 2,625); menü tuvalleri (mm-tek 892×1935, menu-yigin-fx 822×1040, mm-canli 514×1114) oyunda gizliyken de duruyor/çiziliyor; tahta her karede baştan çiziliyor (duraklatmada bile ~1000 çağrı/sn); satır silmede ~1300 çizim çağrısı/sn + ikinci tam boy tuval + saniyede ~96 gain/68 kaynak/34 biquad; gece menüsü mm-canli ~1900 çağrı/sn; müzik kapalıyken zamanlayıcı çalışmaya devam ediyor (yalnız ses kısılıyor); ilk yük 2,6 MB/176 istek, gündüz açılışında gece görseli ve 9-atrium.webp gereksiz iniyor. Bellek sızıntısı YOK (2 dk'da heap 5,5→6,5 MB sabit, DOM ~1210). Betikler/çıktılar /tmp/perf'teydi (depoda değil).
