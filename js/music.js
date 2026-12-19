@@ -91,6 +91,13 @@ const MUZIK = {
     dizi: [2, 4, 5, 7, 9, 10, 1], pc: { 3: 4, 11: 10, 6: 5, 0: 1, 8: 9 }, ch: { G: 'Gm', C: 'A7', D: 'Dm', Eb: 'Gm' },
     sira: [0, 1, 2, 3], tempo: 0.96, ison: 0, menuDavul: false, menuFlut: false, boru: true, yanki: 0.44,
   },
+  // v306 Babylon: Re Miksolidya b6 (Re Mi Fa# Sol La Sib Do): majör üçlü ile pes altıncı yan yana, sıcak ve eski; pes ikinci derece (Mib) yok. Akorlar D / C / Gm / Am.
+  // Menüde flüt ve klasik davul yok: ezgi harpte (Ur lirinin akrabası), altında iki tel pes lir eşliği (kök ve beşli), ölçü başında yumuşak çerçeve davulu, dört ölçüde bir küçük zil.
+  // Sürekli fon sesi yok. Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  babylon: {
+    dizi: [2, 4, 6, 7, 9, 10, 0], pc: { 3: 4, 5: 6, 11: 10, 1: 0, 8: 9 }, ch: { Dm: 'D', G: 'Gm', A: 'Am', Eb: 'Gm', Bb: 'Gm' },
+    sira: [0, 1, 2, 3], tempo: 0.92, ison: 0, menuDavul: false, menuFlut: false, lir: true, yanki: 0.46,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -941,6 +948,10 @@ function scheduleStep(t, s, b) {
         if (mb % 4 === 0 && (s === 6 || s === 9 || s === 11)) vGavel(t, 'sfx_wood1', (s === 6 ? 0.2 : 0.15) * Math.max(0.6, fm), 0.7);
       }
       if (MZ.sistrum) { if (s === 4 || s === 12) vShk(t, 0.3 * fm); if (s === 8) vTamb(t, 0.2 * fm, true); if (mb % 4 === 3 && (s === 13 || s === 14)) vTamb(t, 0.12 * fm, true); }   // v301 sistrum
+      if (MZ.lir) {   // v306 pes lir: 1½'de kök, 2½'de beşli, 4'te oktav; dört ölçüde bir küçük zil
+        const r = wrapTo(c.r + key, 45); if (s === 4) vLyre(t, r, 0.42, 1.6, true); if (s === 7) vLyre(t, r + 7, 0.3, 1.2, true); if (s === 12) vLyre(t, r + 12, 0.3, 1.2, true);
+        if (mb % 4 === 2 && s === 0) vFc(t, 0.22);
+      }
       if (MZ.boru) {   // v305 tören yürüyüşü + uzaktan cornu çağrısı (akorun kökü ve beşlisi)
         const k = Math.max(0.5, fm); if (s === 8) vDoum(t, 0.17 * k); if (s === 12 || s === 14) vTek(t, (s === 12 ? 0.12 : 0.08) * k);
         if (mb % 4 === 0) { const r = wrapTo(c.r + key, 50); if (s === 0) brass(t, r, sd * 2.6, 0.42); if (s === 3) brass(t, r, sd * 0.8, 0.3); if (s === 4) brass(t, r + 7, sd * 6.5, 0.46); }

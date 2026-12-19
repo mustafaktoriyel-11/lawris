@@ -70,6 +70,7 @@ const VIP_GORSEL = {
   stonehenge: { onek: 'sth', boyut: '170% auto', konum: '50% 46%' },   // v263: sarsen halkası, kuzeydoğudan
   alexandria: { onek: 'alx', boyut: '170% auto', konum: '50% 42%' },   // v301: Pharos feneri, Büyük Liman'dan
   colosseum: { onek: 'kol', boyut: '170% auto', konum: '50% 47%' },   // v305: Kolezyum, kısa eksendeki giriş
+  babylon: { onek: 'bbl', boyut: '150% auto', konum: '50% 47%' },   // v306: İştar Kapısı
 };
 function onYukle(id) {
   const g = VIP_GORSEL[id], K = g ? ['', '-uzak', '-gece', '-gece-uzak'].map((e) => 'img/menu-' + g.onek + e + '.webp') : [];

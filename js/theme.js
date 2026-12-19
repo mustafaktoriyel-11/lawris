@@ -65,6 +65,11 @@ const ZEMINLER = {
     { bg: '#2E2027', grid: '#453139' }, { bg: '#2B231C', grid: '#41362B' }, { bg: '#22292E', grid: '#343E45' }, { bg: '#28241A', grid: '#3D3729' },
     { bg: '#341C18', grid: '#4F2D26' }, { bg: '#2C1D15', grid: '#442F23' }, { bg: '#261A2E', grid: '#3A2A46' }, { bg: '#12152C', grid: '#1D2244' },
   ],
+  // v306 Babylon: sırlı tuğlanın lapis gölgeleri, öğlede Fırat kamışı, akşamda kızıl kerpiç, gece çivit; gün sırası tonda korunur
+  babylon: [
+    { bg: '#1C2340', grid: '#2B3558' }, { bg: '#1A2A3C', grid: '#283F55' }, { bg: '#17274A', grid: '#243A69' }, { bg: '#2A261C', grid: '#3E392B' },
+    { bg: '#33231A', grid: '#4C362A' }, { bg: '#2A2018', grid: '#403226' }, { bg: '#1E1B3E', grid: '#2E2A5A' }, { bg: '#0E122C', grid: '#181E46' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

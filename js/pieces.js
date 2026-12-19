@@ -172,6 +172,15 @@ const VIP_TEMA = {
     plain: ['#E8DABE', '#BEA988'],
     oyma: { altin: false, kenarIsik: [0xFF, 0xF2, 0xD8], golge: 'rgba(96,58,28,0.32)' },
   },
+  // v306 Babylon: Hammurabi stelinin koyu, cilalı bazaltı (diyorit). Üstünde sütun sütun soluk çivi yazısı (`civi`); semboller pirinç rengi oyma (koyu taşta koyu oyma okunmaz: rampanın oyma ucu açık).
+  babylon: {
+    ramp: [[0xF0, 0xCF, 0x86], [0x9A, 0x8A, 0x6C], [0x52, 0x5A, 0x6C]],
+    edge: [0x17, 0x1A, 0x22], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    civi: { koyu: '14,16,24', acik: '176,186,206', k: 1 },
+    ring: ['rgba(10,14,32,0.9)', '#E8C25A'],
+    plain: ['#5C6578', '#3C4352'],
+    oyma: { altin: false, kenarIsik: [0xB8, 0xC2, 0xD6], golge: 'rgba(8,10,18,0.42)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)
@@ -614,7 +623,28 @@ function traverten(cv, seed, s) {
     }
   }
 }
+// v306 Babylon: çivi yazısı. Yatay satırlarda küçük kamalar (üçgen baş + ince kuyruk), alt kenarında ışık; satır aralarında ince çizgi
+const CIVI = VIP && VIP.civi;
+function civi(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 17 + 3), w = cv.width, h = cv.height, K = CIVI, sat = s * 0.25, a = s * 0.03;
+  const kama = (x, y, ac, boy) => {
+    const ca = Math.cos(ac), sa = Math.sin(ac), P = (u, v) => [x + u * ca - v * sa, y + u * sa + v * ca];
+    for (const [o, col, al] of [[Math.max(0.6, s * 0.012), K.acik, 0.16], [0, K.koyu, 0.2]]) {
+      c.fillStyle = 'rgba(' + col + ',' + (al * K.k).toFixed(3) + ')'; c.beginPath();
+      let p = P(0, -a); c.moveTo(p[0] + o, p[1] + o); p = P(a * 1.5, 0); c.lineTo(p[0] + o, p[1] + o); p = P(boy, 0); c.lineTo(p[0] + o, p[1] + o); p = P(a * 1.3, a * 0.4); c.lineTo(p[0] + o, p[1] + o); p = P(0, a); c.lineTo(p[0] + o, p[1] + o); c.closePath(); c.fill();
+    }
+  };
+  for (let y = sat * 0.5; y < h; y += sat) {
+    c.fillStyle = 'rgba(' + K.acik + ',0.07)'; c.fillRect(0, y + sat * 0.46, w, Math.max(0.6, s * 0.008));
+    for (let x = s * R() * 0.1; x < w;) {
+      const n = 2 + ((R() * 3) | 0), v = R();
+      for (let j = 0; j < n; j++) v < 0.45 ? kama(x + j * a * 2.3, y - sat * 0.28, Math.PI / 2, sat * (0.45 + R() * 0.2)) : v < 0.8 ? kama(x, y - sat * 0.26 + j * sat * 0.2, 0, sat * (0.6 + R() * 0.3)) : kama(x + j * a * 2, y + (j % 2 ? 1 : -1) * sat * 0.1, 0.7, sat * 0.3);
+      x += sat * (0.75 + n * 0.16) + s * R() * 0.05;
+    }
+  }
+}
 function veins(cv, seed, s) {
+  if (CIVI) return civi(cv, seed, s);
   if (TRAVERTEN) return traverten(cv, seed, s);
   if (KITAP) return kitap(cv, seed, s);
   if (BENEK) return benekler(cv, seed, s);
