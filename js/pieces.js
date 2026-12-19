@@ -181,6 +181,16 @@ const VIP_TEMA = {
     plain: ['#5C6578', '#3C4352'],
     oyma: { altin: false, kenarIsik: [0xB8, 0xC2, 0xD6], golge: 'rgba(8,10,18,0.42)' },
   },
+  // v307 Chichen Itza: yeşim mozaik (Maya maskelerindeki gibi küçük, düzensiz yeşim parçaları: `mozaik`). Doygun orta yeşil; semboller koyu orman yeşili oyma.
+  // Atlantis'in beyaza yakın, yeşil damarlı mermerinden rengi ve parçalı dokusuyla ayrılır
+  chichen: {
+    ramp: [[0x05, 0x22, 0x18], [0x3C, 0x82, 0x62], [0x7C, 0xC0, 0x98]],
+    edge: [0x10, 0x34, 0x28], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    mozaik: { koyu: '10,62,44', acik: '214,250,222', derz: '8,44,32' },
+    ring: ['rgba(6,22,16,0.9)', '#E8C25A'],
+    plain: ['#7FBF9A', '#4F9272'],
+    oyma: { altin: false, kenarIsik: [0xDC, 0xFA, 0xE6], golge: 'rgba(6,40,28,0.36)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)
@@ -643,7 +653,23 @@ function civi(cv, seed, s) {
     }
   }
 }
+// v307 Chichen Itza: yeşim mozaik. Köşeleri oynatılmış ızgara (komşu parçalar ortak köşeli), her parça kendi tonunda; ince derz, üst-sol kenarda cila ışığı
+const MOZAIK = VIP && VIP.mozaik;
+function mozaik(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 19 + 5), w = cv.width, h = cv.height, K = MOZAIK, a = s * 0.3, nx = Math.ceil(w / a) + 2, ny = Math.ceil(h / a) + 2, V = [];
+  const ox = -a * (0.3 + R() * 0.5), oy = -a * (0.3 + R() * 0.5);
+  for (let j = 0; j <= ny; j++) for (let i = 0; i <= nx; i++) V.push([ox + (i + (j % 2) * 0.42 + (R() - 0.5) * 0.46) * a, oy + (j + (R() - 0.5) * 0.4) * a]);
+  c.lineJoin = 'round';
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    const p = [V[j * (nx + 1) + i], V[j * (nx + 1) + i + 1], V[(j + 1) * (nx + 1) + i + 1], V[(j + 1) * (nx + 1) + i]], v = R();
+    c.beginPath(); p.forEach((q, k) => k ? c.lineTo(q[0], q[1]) : c.moveTo(q[0], q[1])); c.closePath();
+    c.fillStyle = v < 0.55 ? 'rgba(' + K.koyu + ',' + (R() * 0.18).toFixed(3) + ')' : 'rgba(' + K.acik + ',' + (R() * 0.17).toFixed(3) + ')'; c.fill();
+    c.strokeStyle = 'rgba(' + K.derz + ',0.22)'; c.lineWidth = Math.max(0.6, s * 0.013); c.stroke();
+    const o = s * 0.018; c.strokeStyle = 'rgba(' + K.acik + ',0.15)'; c.lineWidth = Math.max(0.5, s * 0.011); c.beginPath(); c.moveTo(p[3][0] + o, p[3][1] - o); c.lineTo(p[0][0] + o, p[0][1] + o); c.lineTo(p[1][0] - o, p[1][1] + o); c.stroke();
+  }
+}
 function veins(cv, seed, s) {
+  if (MOZAIK) return mozaik(cv, seed, s);
   if (CIVI) return civi(cv, seed, s);
   if (TRAVERTEN) return traverten(cv, seed, s);
   if (KITAP) return kitap(cv, seed, s);

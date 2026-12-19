@@ -101,7 +101,7 @@
 /* VIP tema (taslak, 12 Ara): arayüz + parça renkleri + çerçeve malzemesi. Satın alma/Hazine bağlantısı onaydan sonra.
    Deneme: Ayarlar > "Tema dene" anahtarı (yalnız Deneme modu açıkken geçerli; v131) ya da adres ?vip=constantinopolis (?vip=0 kapatır).
    <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur (sayfa yüklenirken; değişince sayfa yenilenir). */
-window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia','stonehenge','alexandria','colosseum','babylon'];
+window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia','stonehenge','alexandria','colosseum','babylon','chichen'];
 (function(){
   /* v150 sıra: adres ?vip= (test) > Deneme modundaki "Tema dene" (vipTest: 'klasik' ya da tema adı) > Vestiarium'daki 15 sn önizleme (sessionStorage)
      > satın alınmış ve seçilmiş tema (lexstack.tema + sahiplik, __lsTema) */

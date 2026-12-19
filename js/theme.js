@@ -70,6 +70,11 @@ const ZEMINLER = {
     { bg: '#1C2340', grid: '#2B3558' }, { bg: '#1A2A3C', grid: '#283F55' }, { bg: '#17274A', grid: '#243A69' }, { bg: '#2A261C', grid: '#3E392B' },
     { bg: '#33231A', grid: '#4C362A' }, { bg: '#2A2018', grid: '#403226' }, { bg: '#1E1B3E', grid: '#2E2A5A' }, { bg: '#0E122C', grid: '#181E46' },
   ],
+  // v307 Chichen Itza: yağmur ormanının gölgesi (yosun, nemli yaprak), akşamda kızıl toprak, gece derin çamgöbeği lacivert; yeşim taşlar karışmasın diye koyu ve az doygun
+  chichen: [
+    { bg: '#1B2723', grid: '#2A3A34' }, { bg: '#1C2A1E', grid: '#2C3F2E' }, { bg: '#1A2B30', grid: '#284047' }, { bg: '#29281A', grid: '#3E3C28' },
+    { bg: '#332119', grid: '#4C3328' }, { bg: '#271F18', grid: '#3C3026' }, { bg: '#1B2036', grid: '#2A3150' }, { bg: '#0A1822', grid: '#142836' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

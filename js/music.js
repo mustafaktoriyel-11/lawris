@@ -98,6 +98,13 @@ const MUZIK = {
     dizi: [2, 4, 6, 7, 9, 10, 0], pc: { 3: 4, 5: 6, 11: 10, 1: 0, 8: 9 }, ch: { Dm: 'D', G: 'Gm', A: 'Am', Eb: 'Gm', Bb: 'Gm' },
     sira: [0, 1, 2, 3], tempo: 0.92, ison: 0, menuDavul: false, menuFlut: false, lir: true, yanki: 0.46,
   },
+  // v307 Chichen Itza: Re majör pentatonik (Re Mi Fa# La Si): ormanın aydınlık, yarım sessiz dili; Stonehenge'in minör pentatoniğinden sıcak. Akorlar D / Bm / A5.
+  // Menüde: ezgi flütte, klasik davul yok; yerine tunkul (Maya'nın iki dilli yarık tahta davulu: pes–tiz iki ahşap ses) ve hafif tohum çıngırağı.
+  // Sürekli fon sesi yok. Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  chichen: {
+    dizi: [2, 4, 6, 9, 11], pc: { 3: 4, 5: 6, 7: 6, 10: 9, 0: 11, 1: 2, 8: 9 }, ch: { Dm: 'D', C: 'A5', G: 'Bm', A: 'A5', Eb: 'Bm', Bb: 'Bm' },
+    sira: [0, 1, 2, 3], tempo: 0.95, ison: 0, menuDavul: false, klavsen: false, tunkul: true, yanki: 0.36,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -640,6 +647,15 @@ function thud(t, v) {
   freeAfter(o, [g]);
   nz(t, 'lowpass', 900, 0.7, 0.04, 0.05 * v, dfade);   // deri tıkı
 }
+// v307 tunkul: yarık tahta davulun dili (kısa, yuvarlak ahşap ses): ana ses + kısa üst ses + tokmak tıkı
+function tunkul(t, f, v) {
+  if (SESSIZ.has('davul') || live > MAX_OSC - 3) return;
+  for (const [k, a, sn] of [[1, 0.34, 0.3], [2.76, 0.09, 0.07]]) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(a * v, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + sn);
+    const o = osc('sine', f * k, t, t + sn + 0.03, g); g.connect(dfade); freeAfter(o, [g]);
+  }
+  nz(t, 'bandpass', 900, 1.2, 0.025, 0.05 * v, dfade);
+}
 function slap(t, v) {
   nz(t, 'bandpass', 2000, 1.1, 0.07, 0.15 * v, dfade);
   nz(t + 0.002, 'bandpass', 1000, 1.5, 0.1, 0.06 * v, dfade);
@@ -951,6 +967,9 @@ function scheduleStep(t, s, b) {
       if (MZ.lir) {   // v306 pes lir: 1½'de kök, 2½'de beşli, 4'te oktav; dört ölçüde bir küçük zil
         const r = wrapTo(c.r + key, 45); if (s === 4) vLyre(t, r, 0.42, 1.6, true); if (s === 7) vLyre(t, r + 7, 0.3, 1.2, true); if (s === 12) vLyre(t, r + 12, 0.3, 1.2, true);
         if (mb % 4 === 2 && s === 0) vFc(t, 0.22);
+      }
+      if (MZ.tunkul) {   // v307: 1'de davulla birlikte pes dil, 3'te tiz dil, çift ölçülerde 3½'de kısık pes; 2'de tohum çıngırağı
+        const k = Math.max(0.55, fm); if (s === 0) tunkul(t, 196, 0.3 * k); if (s === 8) tunkul(t, 261.6, 0.24 * k); if (s === 11 && mb % 2) tunkul(t, 196, 0.13 * k); if (s === 4) vShk(t, 0.2 * fm);
       }
       if (MZ.boru) {   // v305 tören yürüyüşü + uzaktan cornu çağrısı (akorun kökü ve beşlisi)
         const k = Math.max(0.5, fm); if (s === 8) vDoum(t, 0.17 * k); if (s === 12 || s === 14) vTek(t, (s === 12 ? 0.12 : 0.08) * k);

@@ -14,7 +14,7 @@ export const EKSTRA = 20;         // günde bir kişi sınırını aşma: 'bugü
 export const HOSGELDIN = 10;      // ilk açılışta bir kez
 // Menü temaları (v71): klasik ücretsiz; diğerleri tek seferlik satın alınır. v253: Yılbaşı (kış) teması kaldırıldı; eski 'kis'/'yilbasi' seçimi klasiğe döner.
 // v150: Constantinopolis (VIP: menü + arayüz + parçalar + çerçeve + müzik) ◎300 = orta paket; reklamla ~2 hafta
-export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'constantinopolis', fiyat: 300, vip: true }, { id: 'ephesus', fiyat: 300, vip: true }, { id: 'atlantis', fiyat: 300, vip: true }, { id: 'petra', fiyat: 300, vip: true }, { id: 'segovia', fiyat: 300, vip: true }, { id: 'stonehenge', fiyat: 300, vip: true }, { id: 'alexandria', fiyat: 300, vip: true }, { id: 'colosseum', fiyat: 300, vip: true }, { id: 'babylon', fiyat: 300, vip: true }];
+export const TEMALAR = [{ id: 'klasik', fiyat: 0 }, { id: 'constantinopolis', fiyat: 300, vip: true }, { id: 'ephesus', fiyat: 300, vip: true }, { id: 'atlantis', fiyat: 300, vip: true }, { id: 'petra', fiyat: 300, vip: true }, { id: 'segovia', fiyat: 300, vip: true }, { id: 'stonehenge', fiyat: 300, vip: true }, { id: 'alexandria', fiyat: 300, vip: true }, { id: 'colosseum', fiyat: 300, vip: true }, { id: 'babylon', fiyat: 300, vip: true }, { id: 'chichen', fiyat: 300, vip: true }];
 // v192 Adsessores (Taberna): aslanın görünümü. Sacerdos Iustitiae ücretsiz (varsayılan), Iudex = Lex Odak'ın cübbeli aslanı ◎200.
 // v193 Liberator: Hukukun Ufku'nun Iurisconsultus giydirmesi + kırık zincir; satılmaz, Liberati'de 30 kişiyi kurtaran kazanır.
 export const ADSESSORES = [{ id: 'sacerdos', fiyat: 0 }, { id: 'iudex', fiyat: 200 }, { id: 'liberator', fiyat: 0, kazan: 30 }];

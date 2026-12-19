@@ -3,7 +3,8 @@
 // Kendi döngüsü yok: menucanli.js her karesinde ciz() çağırır (menü gizliyken, pencere arkadayken o döngü zaten durur). WebGL yoksa hiçbir şey yapmaz.
 const SU = { alexandria: { maske: 'img/menu-alx-su.png', y0: 1500, y1: 1708, ufuk: 1506, kiyi: 1704, ates: 719 },
   colosseum: { maske: 'img/menu-kol-bez.png', y0: 730, y1: 900, ufuk: 730, kiyi: 900, bez: true },
-  babylon: { maske: 'img/menu-bbl-palm.png', y0: 1020, y1: 1330, ufuk: 1020, kiyi: 1330, fs: 'palm' } };   // 1438x2576 görsel pikseli. v305 bez: Kolezyum'un gölgelik bezleri (maske R: kabarma ağırlığı, G: sınır, B: göz sırası)
+  babylon: { maske: 'img/menu-bbl-palm.png', y0: 1020, y1: 1330, ufuk: 1020, kiyi: 1330, fs: 'palm' },
+  chichen: { maske: 'img/menu-chi-orman.png', y0: 1180, y1: 1500, ufuk: 1180, kiyi: 1500, fs: 'palm' } };   // v307: ağaç tepeleri   // 1438x2576 görsel pikseli. v305 bez: Kolezyum'un gölgelik bezleri (maske R: kabarma ağırlığı, G: sınır, B: göz sırası)
 const S = (() => { try { return SU[window.__lsVip] || null; } catch (_) { return null; } })();
 const AZ = !!window.__lsAzBellek;
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
