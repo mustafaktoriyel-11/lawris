@@ -139,17 +139,20 @@ const GECE = {
   babylon: { ay: null, mangal: 'bbl', deniz: null, atesBocegi: false, kapi: false },
   // v307 Chichen Itza: ay görünmez; tek sıcak ışık tepedeki tapınağın üç kapısından (görselde boyalı), kod titretir; ateş böcekleri kendi işlevinde (orman)
   chichen: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false, zerre: false, mum: [[671,993,34],[719,993,52],[766,993,34]] },
+  // v308 Yasak Şehir: ay görünmez; sekiz kırmızı fener ve üç açık kapının ışığı (görselde boyalı), kod titretir; ateş böceği yok, gökte yıldızlardan ejderha (ejder)
+  gugong: { ay: null, mangal: null, deniz: null, atesBocegi: false, kapi: false, zerre: false, mum: [[244,1372,38],[345,1372,38],[459,1372,38],[575,1372,38],[862,1372,38],[977,1372,38],[1090,1372,38],[1193,1372,38],[719,1432,56],[585,1428,34],[856,1428,34]] },
 };
 const VG = GECE[VIPM] || null;
 // v166 tema tablosu (gündüz): klasik kuş sürüsü yerine temaya özgü kuş. Efes: leylek (Selçuk'un simgesi; Efes'in sütun ve kemerlerinde yuva yaparlar)
 // v167 Atlantis: sualti = yıldız/yıldız kayması yok, ateş böcekleri plankton (camgöbeği), kabarcıklar; kuş yerine balık sürüsü, gece canlı denizanaları
 // v250 Segovia: ebabil (vencejo; su kemerinin kovuklarında yuva yapar, şehrin simgesi). Hızlı, orak kanatlı, dağınık sürü; 30 sn'de bir; biri ara sıra kemere doğru dalar
 //   kusY: (isteğe bağlı) klasik kuş sürüsünün dikey aralığı, resim oranı
-const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kus: 'ebabil' }, petra: { deve: true }, stonehenge: { kus: 'cavka' }, alexandria: { kus: 'aynak', fener: true }, colosseum: { kus: 'kerkenez', bez: true }, babylon: { kus: 'guvercin', bez: true }, chichen: { kus: 'ara', bez: true, yilan: true } };
+const GUNDUZ = { constantinopolis: { kus: 'marti', yaprak: true }, ephesus: { kus: 'leylek' }, atlantis: { kus: 'balik', sualti: true }, segovia: { kus: 'ebabil' }, petra: { deve: true }, stonehenge: { kus: 'cavka' }, alexandria: { kus: 'aynak', fener: true }, colosseum: { kus: 'kerkenez', bez: true }, babylon: { kus: 'guvercin', bez: true }, chichen: { kus: 'ara', bez: true, yilan: true }, gugong: { kus: 'turna', bez: true, tutsu: true } };
 const KUSY = (GUNDUZ[VIPM] || {}).kusY || null;
 const LEYLEK = (GUNDUZ[VIPM] || {}).kus === 'leylek';
 const AYNAK = (GUNDUZ[VIPM] || {}).kus === 'aynak';   // v301 Alexandria: kutsal aynak (Threskiornis aethiopicus), Mısır'ın kuşu
 let bezS = 0;
+const TURNA = (GUNDUZ[VIPM] || {}).kus === 'turna', TUTSU = !!(GUNDUZ[VIPM] || {}).tutsu;   // v308 Yasak Şehir: turnalar, tütsü dumanı, yıldızlardan ejderha
 const ARA = (GUNDUZ[VIPM] || {}).kus === 'ara', YILAN = !!(GUNDUZ[VIPM] || {}).yilan;   // v307 Chichen Itza: kızıl ara papağanları, ekinoks yılanı
 const GUVERCIN = (GUNDUZ[VIPM] || {}).kus === 'guvercin';   // v306 Babylon: ak güvercinler (İştar'ın kuşu)
 const KERKENEZ = (GUNDUZ[VIPM] || {}).kus === 'kerkenez', BEZ = !!(GUNDUZ[VIPM] || {}).bez;   // v305 Colosseum: kerkenez (Falco tinnunculus; Kolezyum'un deliklerinde yuva yapar), gölgelik bezleri (menusu.js)
@@ -202,6 +205,12 @@ function birds(n) {
     const sol = Math.random() < 0.5, k = n || 7 + ((Math.random() * 6) | 0);
     flock = { balik: true, dir: sol ? 1 : -1, t: 0, sure: rnd(13, 18), y0: rnd(0.3, 0.4), amp: rnd(0.006, 0.012), f: rnd(0.5, 0.9), ph: rnd(0, TAU), sz: rnd(0.9, 1.15),
       b: Array.from({ length: k }, () => ({ ox: -rnd(0, 0.16), oy: rnd(-0.035, 0.035), s: rnd(0.75, 1.1), fph: rnd(0, TAU), ff: rnd(9, 13) })) };
+    return;
+  }
+  if (TURNA) {   // v308: 3 turna, kama dizilişi; ağır, derin kanat çırpışı
+    const k = n || 3;
+    flock = { turna: true, dir: Math.random() < 0.5 ? 1 : -1, t: 0, sure: rnd(17, 20), y0: rnd(0.235, 0.265), am: rnd(0.01, 0.02), sz: rnd(0.98, 1.08),
+      b: Array.from({ length: k }, (_, i) => ({ ox: -Math.ceil(i / 2) * rnd(0.12, 0.145), oy: i ? (i % 2 ? 1 : -1) * Math.ceil(i / 2) * rnd(0.013, 0.018) : 0, s: rnd(0.93, 1.04), fph: -i * 0.8, ff: rnd(3.1, 3.5), gph: rnd(0, TAU) })) };
     return;
   }
   if (ARA) {   // v307: 2–3 kızıl ara; yan yana, düz ve hızlı uçar
@@ -290,6 +299,23 @@ function leylek(x, y, s, flap, yon) {
   c.restore();
 }
 
+// v308 kızıl tepeli turna (yandan): ak gövde ve kanat, kara uç telekler, kara boyun, kızıl tepe, geride uzanan uzun kara bacaklar
+function turna(x, y, s, flap, yon, egim) {
+  c.save(); c.translate(x, y); c.scale(yon, 1); c.rotate(egim); c.lineCap = c.lineJoin = 'round'; const A = '#FBFAF6', K = '#23222A', H = 'rgba(52,58,84,0.6)', lw = Math.max(0.45, s * 0.16);
+  const kanat = (ofs, arka) => {
+    const h = 10.5 * s * flap, kx = 1.2 * s + ofs, tx = -1.6 * s + ofs;
+    c.fillStyle = K; c.beginPath(); c.moveTo(kx - 1.4 * s, -0.2 * s); c.quadraticCurveTo(kx - 4.4 * s, -0.1 * s - h * 0.18, kx - 4 * s, -h * 0.3); c.quadraticCurveTo(tx - 2.6 * s, -h * 0.7, tx - 1.1 * s, -h * 1.02); c.lineTo(tx + 0.8 * s, -h * 0.8); c.closePath(); c.fill();
+    c.fillStyle = arka ? '#DDDFE8' : A; c.strokeStyle = H; c.lineWidth = lw; c.beginPath(); c.moveTo(kx + 1.8 * s, -0.5 * s); c.quadraticCurveTo(kx + 2 * s, -h * 0.55, tx + 0.2 * s, -h); c.quadraticCurveTo(kx - 2.6 * s, -h * 0.55, kx - 2.9 * s, -h * 0.2); c.quadraticCurveTo(kx - 2.6 * s, -0.2 * s, kx - 1.6 * s, 0); c.closePath(); c.fill(); c.stroke();
+  };
+  c.strokeStyle = K; c.lineWidth = Math.max(0.6, s * 0.42); c.beginPath(); c.moveTo(-3.6 * s, 0.35 * s); c.lineTo(-10.6 * s, 0.75 * s); c.moveTo(-3.6 * s, 0.6 * s); c.lineTo(-10 * s, 1.25 * s); c.stroke();
+  kanat(0.9 * s, true);
+  c.fillStyle = A; c.strokeStyle = H; c.lineWidth = lw; c.beginPath(); c.ellipse(0, 0, 4.3 * s, 1.45 * s, -0.04, 0, TAU); c.fill(); c.stroke();
+  c.strokeStyle = A; c.lineWidth = Math.max(0.9, s * 1.05); c.beginPath(); c.moveTo(3.4 * s, -0.4 * s); c.quadraticCurveTo(6 * s, -0.3 * s, 9.2 * s, -1.2 * s); c.stroke();
+  c.strokeStyle = K; c.lineWidth = Math.max(0.7, s * 0.8); c.beginPath(); c.moveTo(5.2 * s, -0.35 * s); c.quadraticCurveTo(7 * s, -0.4 * s, 9 * s, -1.05 * s); c.stroke();
+  c.fillStyle = A; c.beginPath(); c.arc(9.4 * s, -1.3 * s, 0.85 * s, 0, TAU); c.fill(); c.fillStyle = '#D3202A'; c.beginPath(); c.ellipse(9.6 * s, -1.95 * s, 0.75 * s, 0.4 * s, 0.1, 0, TAU); c.fill();
+  c.strokeStyle = '#8C8466'; c.lineWidth = Math.max(0.5, s * 0.4); c.beginPath(); c.moveTo(10.2 * s, -1.25 * s); c.lineTo(13 * s, -0.95 * s); c.stroke();
+  kanat(0, false); c.restore();
+}
 // v307 kızıl ara (yandan): kızıl gövde, çok uzun sivri kuyruk, kızıl–sarı–mavi kanat, ak yüz, kanca gaga
 function ara(x, y, s, flap, yon, egim) {
   c.save(); c.translate(x, y); c.scale(yon, 1); c.rotate(egim); c.lineJoin = 'round'; c.strokeStyle = 'rgba(70,14,16,0.65)'; c.lineWidth = Math.max(0.5, s * 0.2);
@@ -761,6 +787,54 @@ function gemiCiz(X, Y, k, yon, sal) {
   c.strokeStyle = 'rgba(255,255,255,0.75)'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(-32, 1.5); c.lineTo(-10, 1.5); c.moveTo(0, 1.5); c.lineTo(30, 1.5); c.stroke();
   c.restore();
 }
+// ---- v308 Yasak Şehir: iki tunç kaptan ince tütsü dumanı (gece daha soluk)
+const dumG = TUTSU ? radial(64, [[0, 'rgba(255,255,255,0.9)'], [0.45, 'rgba(250,250,255,0.4)'], [1, 'rgba(245,245,255,0)']]) : null;
+const dumK = TUTSU ? radial(64, [[0, 'rgba(122,120,128,0.72)'], [0.5, 'rgba(128,126,134,0.36)'], [1, 'rgba(132,130,138,0)']]) : null;
+function tutsu(gd) {
+  if (!TUTSU) return;
+  const n = AZ ? 6 : 14, al = 0.95 * gd + 0.42 * geceA;
+  for (const [u, f] of [[0.2878, 0], [0.7129, 0.5]]) for (let i = 0; i < n; i++) {
+    const p = (T * 0.075 + i / n + f) % 1, a = Math.min(1, p * 30) * Math.pow(1 - p, 1.3) * al; if (a < 0.008) continue;
+    const r = iw * (0.0075 + 0.027 * p), x = PX(u) + iw * (Math.sin(T * 0.7 - p * 6.5 + f * 9) * 0.013 * p + 0.028 * p * p), y = PY(0.6135 - 0.125 * p);
+    c.globalAlpha = Math.min(1, a); c.drawImage(geceA > 0.5 ? dumG : dumK, x - r, y - r * 1.7, 2 * r, 3.4 * r);
+  }
+  c.globalAlpha = 1;
+}
+// ---- v308 yıldızlardan ejderha (gece; Gök Ejderi, Çin göğünün doğu takımyıldızı). Çizgiler kullanıcının çizdirdiği ejderhadan noktaya çevrildi (EJC: 1288x552 alanda çizgi dizileri, iki harf = bir sayı).
+// Yıldızlar kuyruktan başa tek tek yanar, gövde arkalarından belirir, hafifçe dalgalanıp kalır, sonra kuyruktan başa söner; bir süre boş gökyüzü, sonra yeniden
+const EJY = [[138,237],[191,273],[253,274],[326,231],[394,236],[451,303],[515,330],[571,317],[627,249],[702,221],[775,251],[841,333],[903,369],[971,330],[940,222],[995,175],[1054,186],[967,105],[1089,175],[1197,240],[476,363],[428,362],[396,402],[576,381],[626,402],[832,388],[812,438],[1009,388],[1063,375]], EJB = [[0,1],[1,2],[2,3],[3,4],[4,5],[5,6],[6,7],[7,8],[8,9],[9,10],[10,11],[11,12],[12,13],[13,14],[14,15],[15,16],[6,20],[20,21],[21,22],[7,23],[23,24],[12,25],[25,26],[13,27],[27,28]];
+const EJC = 'BKCvBMCv.BKCvBKCxBLCx.BLCxBPC5BUDKBXDSBdDZBpDhBqDjBrDmBoDnBiDmBWDfBSDe.BLCxBMCv.BMCvBXC1BhDDBnDIBuDLB0DLB1DKB2DHBuC9BsC5BsC0.BSDeBSDhBbDtBiD1BqD4B5D5B9D7B_D9B-D_B8EABwD_BtEABsEC.BsC0B1C7B_C_CEDDCIDHCMDRCQDTCSDSCSDNCNDA.BsECB7EKCDENCKEOCZELCgEL.CCDrB-DhB-DfB_DeCDDfCIDiCZDwCmD5CtD8CxD9.CLD1CfEICgEL.CNDACRDBCaDKCdDQCeDfChDjCjDkClDiCmDZ.CgELCkEMCzEVC-EaDKEeDUEgDqEiEDEe.CmDZCpDbCsDgCtDmCtDyCxD9.CxD9C1EADCEFDNEHDWEH.DWEHDeEIDpEHD1EED_EAEOD4ExDgFEDXFQDTFcDRFvDRGCDVGTDdGcDjGvD0HPEaHdEmHvEuH8EwIHEwIZEsIhEoItEhI1EaI_EQJXD1JlDoJ0DcJ9DXKRDNKiDIKwDGLJDGLdDKLqDOL4DVMIDfMYDsMlD6NMEtNbE9NnFGNyFMN9FPOKFQOWFNOeFJOkFBOnE5OnEtOmEnOZEDOWD2OWDkOZDVOfDIOpC6OzCxO_Cp.DWEHDdECDdD8DfD6DjD6DzD-D5D9D9D7D_D5D_D2D9DyD-DwEIDuERDuEYDrEbDpEcDmEbDjEYDfEZDdEjDZExDZE3DXE5DVE6DSE2DM.EDEeEHEeEHEd.EDEeEDEcEEEbEHEb.EHEbEHEd.EHEbEZETE0EDFHD6FSD2FaD1FjD1FvD3F_D-GKEGGXEUGnEsG1E-G-FGHJFP.EHEdEMEcEaEXE7EHFLEAFXD-FkD-FsEAF5EFGIERGTEeGkE4GtFEHAFX.E2DME5DKE-DJFFDJFVDMFaDMFcDJFbDC.FbDCFeDBFjDBFrDFF1DMF8DOGADMGBDIGADDGDDCGJDFGODKGWDXGaDbGeDcGhDbGiDU.FwF_FzF-F0F6.FwF_FqF-FqF8FvF5F0F6.FwF_FxGEF5GLF7GRF8GhF5GtF0G1F1G4.F0F6F4F6F6F7GBGFGEGGGHGFGMGBGYFrGZFn.F1G4F6G6F7G9.F1G4F0G7FxG-FxG_F2HAF7G9.F7G9F_G8GBG6GDGuGEGsGGGr.GGGrGLG1GKG-GNHB.GGGrGGGnGIGj.GLHLGPHKGSHIGUHFGUHB.GLHLGNHB.GNHBGRG_GUHB.GRGjGRGpGTGt.GTGtGVGtGVGu.GTGtGTGv.GTGvGVGu.GTGvGYG8GXHAGUHB.GVGuGbGxGfG5GjG6.GYGfGaGiGdGl.GZFnGbFmGfFeGjFaGoFYGvFY.GZFnGWFkGTFfGTFdGWFaGVFTGWFMGZFMGcFSGfFTGhFTGgFNGhFMGpFPGuFTGvFY.GdGlGgGpGpGwGqG2.GdGlGgGkGkGlGqGpGvGo.GiDUGlDVGpDZGsDfGvDqGzDwG2DxG6DwG8Do.GjG6GlG9GlHCGmHDGoHCGqG_GqG2.GjG6GmG3GqG2.GvFYG2FaG8FZHAFX.GvGoGvGlGwGjGxGj.GvGoG1Gt.GxGjGzGkG1GmG2GqG1Gt.GxGjGwGfGuGdGlGcGcGZGZGWGYGRGaGMGgGGGyF3G1F1G5F1HMF5HfF5HrF2H6FuH9Ft.G8DoHADqHDDxHFD7HFECHHEIHLELHOEMHQEKHSEFHTEEHVEGHaEOHcEZHgEgHkEiHpEiHrEeHqEYHsEYHyEbH8EnIBEpIGEpIIEoIJEkIIEfIJEdIPEdIcEhIiEhIlEgInEdIoEaImEXIjEUIjESIsEOI6ELI9EJI_EGJAECI_D_I7D9I3D8.HAFXHGFUHJFSHJFP.HJFPHMFOHRFIHWFF.H9FtIAFuIRFuIrFp.H9FtH-FqIGFiIKFg.IKFgIVFfIkFbIvFXI5FS.IKFgIOFV.IdGRIfGR.IdGRIdGPIeGP.IeGPIlGLInGIImGFIhGEIiGBIoF9IuF8.IeGPIfGR.IfGRIoGSIwGQIwGRIwGV.IrFpI6Fj.IrFpIvFyIvF5IuF8.IuF8IuGDIxGHI1GKI-GN.IwGVI0GVI4GTI-GN.I3D8I5D4I_D0JTDuJZDrJbDmJaDiJXDgJQDf.I-GNJEGNJQGPJbGSJhGVJiGYJhGcJXGiJXGkJYGn.JAFOJRFBJ6EXKMEJKbEBKmD9KyD7LED7LPD-LbECLpEKL0ETMEElMaFEMqFYMyFhNEFw.JCFfJaFP.JQDfJRDdJWDZJfDVJyDUJ4DSJ6DQJ7DMJ5DJJ1DG.JYGnJcGoJeGr.JYGnJXGqJXGuJbGy.JaFPKBEmKTEWKiEOKqELK2EJLDEJLPEMLaEQLlEXLuEfL9EvMgFfMnFnMqFp.JaFPJcFXJcFcJZFoJRF1JRF3JTF5JpGGJuGHJ1GHJ7GGJ-GEKDF_KJF3KQF2.JbGyJbGzJdGzJdGx.JbGyJdGx.JdGxJdGsJeGr.JeGrJjGqJpGiJxGfJ_GgKJGhKQGmKWGm.J1DGJ3DDJ-DBKHDBKXDEKeDDKhDBKhC8KgC5KcCz.KAGLKIGK.KBGVKJGW.KIGKKNGJKZGFKcGGKeGJ.KIGKKLGEKSGBKTF8.KJGWKLGYKTGYKXGaKZGbKaGg.KJGWKLGUKRGSKaGSKdGQ.KQF2KYF2KbF4KcF7.KQF2KQF4KSF8KTF8.KTF8KcF7.KWGmKbGrKdGqKdGlKaGg.KWGmKXGiKaGg.KcCzKgCxKpCyKwC1K9C-LFDALIC_LKC9LJCzLNCyLSC0LYC4LmDFLrDHLvDGLxDELwC5.KdGQKnGS.KdGQKdGKKeGJ.KeGJKhGKKkGMKnGS.LwC5L2C7L8DAMBDHMHDUMMDZMQDaMTDZMVDUMVDP.MBGuMKGt.MBGuMCGrMEGpMIGmMMGm.MKGtMNGxMUGzMcG4MeHAMkHIMnHTMnHcMqHf.MKGtMMGm.MMGmMPGkMSGkMcGrMgGsMjGqMnGjMrGJ.MVDPMaDSMeDZMhDfMjDsMnDzMqD1MuD0MvDzMxDuMyDuM1DwM6D8M6EFM7ELM_ERNDETNGESNJEPNKEINMEINOEJNREPNTEZNTEoNXEvNaExNdEwNfEuNhEo.MgFuMmFyMrFy.MgFuMfFwMfF0MlF8MkF-MgF-.MgF-MhGBMkGFMoGIMrGJ.MnHoMrHoMuHmMxHg.MnHoMqHf.MqFpMrFy.MqFpMqFmMsFm.MqHfMuHeMxHg.MrGJMuGDMwF8MyF3M2FzM8Fx.MsFmMwFpM5FtM7FvM8Fx.MwHLM0HMM8HSNBHbNHHd.MwHLM1HaM0HeMxHg.M6HBM9HFNBHH.M8FxNCFxNEFw.NBHHNJHINQHMNVHL.NBHHNDHLNNHSNOHVNOHZ.NEFwNKFvNaFmNhFk.NHHdNJHaNOHZ.NHHdNIHmNKHmNNHiNOHZ.NVHLNVHINYHF.NVHLNbHRNdHQNcHKNbHHNYHF.NYHFNXHBNUG_NHG-NAG7M8G5M4GzM5GrNKGRNNGPNUGONqGR.NhEoNkEqNnEtNtE-NxFEN2FGN7FFN8FAN6E6.NqGRN9GOOOGH.NqGRNtGUN6GXODGYOZGYOvGTO5GQPHGJPLGI.N6E6N7E6N8E4.N6E6N6E4N8E4.N8E4OCE6OQFEOYFEOcFCOdE-OcE5OZE3OTE3OTE2OUEyOcEqOdElOcEhOaEeOXEdOUEeOREi.OFEEODEBODD5OHDxOODlOPDfOODcONDbOKDaOEDcODDbODDZOGDUOKDPOYDGObDBObC9OZC7OVC5OSC6.OFEEOMD_OPD_OSEBOSEJOOEZOOEgOREi.OOGHOVGHOhGFOpGCO2F8O-F3PGFvPMFnPSFc.OOGHOYF5.OQC6OSC6.OQC6OQC4ORC4.ORC4OUC0OaCwOhCuOsCtOwCrOxCpOxCmOtChOuCfOzCd.ORC4OSC6.OzCcO0Cc.OzCcOzCd.OzCdO0Cd.O0CcO9Cd.O0CcO0Cd.O0CdO4CiO_Cp.O7C5O-C6PHC6PNC8.O7C5O-C2PICxPUCv.O9CdO-CfPECgPKCgPOCe.O9CdPACbPHCa.O_CpPPCrPTCtPUCv.PACPPKCSPUCSPXCR.PACPPBCUPHCa.PCBhOyBOOwBNOuBNOtBQOuBUO3BjPABtPRB5PSB8PRB9PLB9O9B6O7B7O6B8O7B_PCCDPLCFPhCFPnCGPtCJPvCL.PHCaPMCcPOCe.PIDRPKDR.PIDRPIDPPJDP.PJDPPMDMPUDJPfDK.PJDPPKDR.PKDRPTDRPXDU.PLGIPMGFPWF9PfFx.PLGIPUGNPWGQ.POCePaCdPhCf.PPBsPfB1PnB5PrB5PsB3PsB0PoBt.PRGgPYGfPZGgPZGjPUGoPTGs.PRGgPWGQ.PTGsPgGnPnGhPpGhPpGl.PUDAPcDGPfDK.PVFTPWFAPVE1PSErPEEIPCD-PCD2PDDtPHDkPNDdPXDU.PWGQPZGRPgGXPkGZPnGZPzGW.PXCRPUCOPVCLPqCMPvCL.PXDUPbDVPiDa.PfDKPoDMPuDM.PfDnPqDmP-Dr.PfDnPhDjPqDe.PiDaPnDcPqDe.PiDaPZDgPTDnPQDvPQD5PTEEPhEgPnEuPqE4PrFAPrFQPnFl.PkFpPlFlPnFl.PnBlPrBlPyBq.PnBlPhBkPgBkPfBmPiBqPoBt.PnBlPoBt.PnFlPrFoPxF1P1F3QKF1QYFyQeFwQjFqQlFiQkFUQmFRQqFP.PpGlPsGkPvGiPzGW.PqDeP2Dd.PvCLP1CMP6CPQBCVQCCY.PvCbQBCgQFCiQGCl.PyBqP0BpP0BoPmBVPgBIPeBCPfBAPhA_PlBBPuBRP2BcP_BkQHBrQKBsQMBrQNBoQLBdQNBbQQBcQZBzQlCB.PyBqP0BwP2Bz.PzGWP-GSQVGGQcGFQfGGQhGJQfGWQhGYQkGZ.P2BzP4Bz.P2BzP2B1P3B1.P2DEQADEQEDC.P2DEP3DHP7DLQHDQ.P3B1P6B8P_B-.P3B1P4Bz.P4BzQAB1QIB5QMB8QNB_.P4D0QBDyQUDyQaDxQbDyQaD2.P4D0P-Dr.P-DVP_DYQDDaQKDbQQDbQQDdQNDj.P-DVQFDSQHDQ.P-DrQCDpQFDp.P_B-QJB-QNB_.P_B-P_CBQCCDQLCIQRCK.QCCYQJCY.QCCYP0CXPqCUPpCVPoCWPpCaPrCgPyCpP6CuQACvQGCv.QEDCP-C8P-C5QAC4QIC5.QFEXQHETQNEM.QGClQICnQICpQGCqQDCpQDCn.QJCYQKCbQQCgQRCk.QJCYQOCWQQCTQRCK.QNB_QTCBQZCH.QNDjQQDkQYDjQZDkQZDnQaDoQmDmQrDmQxDoQ2Dr.QNEMQPEMQPEL.QNEMQNEKQOEK.QOEKQTEGQaEDQxECQ4EAQ_D6RCD2RDDz.QOEKQPEL.QPELQcEHQvEHQ3EFQ_EBRID5.QRCKQWCK.QWCKQeCQ.QWCKQWCJQZCH.QZCHQhCH.QaD2QiD1QvDuQ1Dt.QhCHQuCLQyCLQ0CK.QhCHQlCB.QhCiQoCiQmCcQnCbQzCd.QhCiQiCmQmCqQsCrQyCq.QkGZQnGXQrGX.QkGZQlGcQoGeQuGf.QlCBQpCBQtCDQyCHQ0CK.QqFPQrFRQwFR.QqFPQsFMQwFKQ1FK.QrGXQsGWQtGTQrGKQuGDQ1F-Q6F5REFzRMFyRPFv.QrGXQuGf.QvDWQxDVQyDTQ0DNQ0DI.QvDWQvDa.QvDWQrDRQrDNQvDIQyDHQ0DI.QvDaQwDa.QvDaQsDaQoDYQlDVQjDQQjDMQmDGQqDDQvDBQyDBREDHRQDI.QwDaQxDaQxDZQ2DY.QwDaQzDdRHDm.QwFRQxFXQuFeQwFl.QwFRQ1FK.QwFlQ0FhQ7FUQ-FTRCFT.QyCqQ8CnRGCq.QyCqQzCuQ1CzQ4C0Q9C2RCC1RFCzRHCwRGCq.QzCdQzCZQ0CZQ_Ce.Q0CKQ7CKRBCMRHCPRRCXRSCWRTCU.Q0DIQ4DJQ_DM.Q0FvQ6Fs.Q1DtQ3Dt.Q1DtQ2Dr.Q2DYQ8DSQ_DM.Q2DYRIDg.Q2DrQ3DrQ3Dt.Q3DtQ8DuRDDz.Q6FsQ8FsQ8Fr.Q6FsQ6FqQ7Fq.Q7FqQ-FjRFFdRGFY.Q7FqQ8Fr.Q8FrRAFqRJFlRMFlROFo.Q_DMRHDO.RCCaRJCfRLCjRKCoRJCpRGCq.RCFTRJFRROFUROFWRGFY.RCFTRCFVRGFY.RDDzRGDvRHDm.RHDORMDO.RHDORHDRRKDRRLDS.RHDmRIDmRIDg.RIDgRLDS.RID5RJD1RMDv.RID5RLD-RLEERLEIRJEMRKENRPEN.RLDSRMDRRMDO.RMDORODMRQDI.RMDvRQDyRWD-RbEDRjEERuEBRyEC.RMDvRMDqRODo.RNBiRSBkRWBpRZBuRaB0.RODoRSDrRYD2RbD5.RODoRPDcRQDXRSDV.ROEXRPEWRREW.ROEXRNEURPEN.ROFoRSFoRVFqRXFtRYFx.ROFoROFuRPFv.RPFvRYFx.RQDIRbC_RkC7.RRCsRXCp.RREWRREVRTEV.RREWRSEX.RSDVRTDRRWDM.RSDVRYDaRfDjRjDlRsDmR4DkR8DlR_DoR_DqR4DpR1DqRzDs.RSEXRTEXRTEV.RSEXRTEl.RTCURWCVRdCbRdChRZCn.RTEVRZEP.RTElRVEm.RTElRTEn.RTEnRVEnRVEm.RUCeRXCn.RVEmRYEkReEZRqES.RWDMRhDPRqDO.RWDMRYDJRbDI.RXCnRZCn.RXCnRXCp.RXCpRZCp.RXDrRcDuRiDw.RZCnRZCp.RZCpRbCpReCt.RaB0RcB2RhB_RmCERwCHR8CISCCKSJCOSOCSSSCZSSCiSQCpSNCs.RaB0RZB4RcB-ReCCRjCGRqCKR_COSECQSJCUSMCZSNCeSMClSKCp.RaCyRaCxRcCwReCt.RbDIRgDERnDC.RbDIRjDKRrDJ.RbD5RfD3RiDw.RbD5RcD8RfD9RjD9RlD8.ReCtRlCsRpCu.RiDwRlDwRmDx.RlD8RuD6.RlD8RmDz.RmCzRnCxRpCwRpCu.RmDxRzDs.RmDxRmDz.RmDzRuD2.RpCuR2CsR_CnSECnSKCp.RqDORrDORrDJ.RqDORqDRRrDSRzDQ.RqESRqEURrEV.RrEVRvESRyEORyEJRyEC.RuD2RwD2RxDzRzDz.RuD2RuD6.RuD6RyD6R0D7.RyECR1EAR0D7.RzDQR1DS.RzDsRzDz.RzDzR0D1R0D7.R1DSR8DQ.R1DSR1DZR3DbR5DaR7DWR8DQ.R4CzRyC0RvC4RuC7RxC_R0DBR4DAR6C-.R6C-R6C7R7C6SDC-SHC-SLC9SNC6.R8DQR_DP.R_DPSCDPSJDL.R_DPR_DMSBDJ.SJDLSKDTSMDUSPDQSRDJ.SJDLSLDISRDJ.SKCpSLCsSNCs.SNCsSNCvSOCv.SNC6SRC5STC2.SNC6SOCv.SOCvSSCxSTC2.SRDJSSDJSSDHSTDG.STC2SdC7ScC8SYC_SbDESbDFSTDG.SYDrSYDzSdD8SiEBSrEES0ECS7D_S-D6TBDyTADpS9DiS4DeSxDbSpDbSiDeSdDj';
+let ejT = -2.5, ejS = null, ejW = 0;
+const ejN = TUTSU ? EJY.map(() => [rnd(0, TAU), rnd(1.6, 3.2)]) : null, ejG = TUTSU ? radial(64, [[0, 'rgba(255,255,255,1)'], [0.1, 'rgba(255,250,232,0.95)'], [0.24, 'rgba(255,226,160,0.4)'], [1, 'rgba(190,200,255,0)']]) : null;
+function ejHazir(w) {   // gövde bir kez çizilir
+  const D = AZ ? 1 : Math.max(DPR, 1.5), k = w / 1288, o = document.createElement('canvas'); o.width = Math.ceil(w * D); o.height = Math.ceil(w * D * 552 / 1288);
+  const x = o.getContext('2d'); x.scale(D * k, D * k); x.lineCap = x.lineJoin = 'round';
+  const A = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_', z = {}; for (let i = 0; i < 64; i++) z[A[i]] = i;
+  const yol = new Path2D(); for (const q of EJC.split('.')) for (let i = 0; i < q.length; i += 4) { const X = z[q[i]] * 64 + z[q[i + 1]], Y = z[q[i + 2]] * 64 + z[q[i + 3]]; i ? yol.lineTo(X, Y) : yol.moveTo(X, Y); }
+  x.strokeStyle = 'rgba(120,160,255,0.16)'; x.lineWidth = 4.2 / k; x.stroke(yol); x.strokeStyle = 'rgba(214,226,255,0.8)'; x.lineWidth = 0.85 / k; x.stroke(yol);
+  x.strokeStyle = 'rgba(255,224,150,0.6)'; x.lineWidth = 0.8 / k; x.beginPath(); for (const [a, b] of EJB) { x.moveTo(EJY[a][0], EJY[a][1]); x.lineTo(EJY[b][0], EJY[b][1]); } x.stroke();
+  ejS = o; ejW = w;
+}
+function ejder(dt) {
+  if (!TUTSU) return;
+  if (geceA < 0.5) { ejT = -2.5; if (ejS) { ejS = null; } return; }
+  ejT += dt; const GIR = 5.5, KAL = 9, CIK = 4.5, SUR = GIR + KAL + CIK; if (ejT > SUR) { ejT = -rnd(13, 20); return; } if (ejT < 0) return;
+  const w = Math.min(W * 0.94, iw * 0.8), h = w * 552 / 1288; if (!ejS || ejW !== w) ejHazir(w);
+  const e = (q) => { q = q < 0 ? 0 : q > 1 ? 1 : q; return q * q * (3 - 2 * q); }, X0 = W / 2 - w / 2 + (ejT / SUR - 0.5) * w * 0.02, Y0 = PY(0.2835) - h / 2;
+  const gor = (u, g) => e((ejT - g - u * (GIR - 2)) / 1.3) * (1 - e((ejT - GIR - KAL - u * (CIK - 1.6) + g * 0.6) / 1.5));   // u: kuyruk 0, baş 1
+  const dal = (u) => azHareket ? 0 : (Math.sin(u * 7.2 - T * 1.05) * 0.011 + Math.sin(u * 3.1 - T * 0.6) * 0.006) * w * (1 - u * 0.45);
+  const n = AZ ? 18 : 44, sw = ejS.width, sh = ejS.height; c.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < n; i++) {
+    const a = Math.round(i * sw / n), b = Math.round((i + 1) * sw / n), u = (i + 0.5) / n, al = gor(u, 0.7) * geceA * (0.66 + 0.08 * Math.sin(T * 1.2 - u * 5)); if (al < 0.01) continue;
+    c.globalAlpha = al; c.drawImage(ejS, a, 0, b - a, sh, X0 + a / sw * w, Y0 + dal(u), (b - a) / sw * w, h);
+  }
+  for (let i = 0; i < EJY.length; i++) {
+    const u = EJY[i][0] / 1288, g = gor(u, 0); if (g < 0.01) continue;
+    const bas = i === 16 || i === 18 || i === 19, t = ejT - u * (GIR - 2), par = Math.max(0, 1 - Math.abs(t - 0.9) / 0.7), tw = azHareket ? 1 : 0.78 + 0.22 * Math.sin(T * ejN[i][1] + ejN[i][0]);
+    const R = iw * (bas ? 0.0205 : 0.0155) * (0.8 + 0.2 * tw + 0.55 * par), x = X0 + u * w, y = Y0 + EJY[i][1] / 552 * h + dal(u); c.globalAlpha = Math.min(1, g * geceA * tw); c.drawImage(ejG, x - R, y - R, 2 * R, 2 * R);
+  }
+  c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
+}
 // ---- v307 Chichen Itza: ekinoks yılanı (gündüz). Sağ korkuluğa gölge düşer, yedi ışık üçgeni tepeden aşağı tek tek belirir (Kukulkan iner), sonunda taş yılan başı ışır; sonra hepsi çekilir.
 // Gerçekte korkuluğun yan yüzünde, kuzeybatıdan görünür; burada karşıdan görünen yüze taşındı. Noktalar görsel oranında (u,v): [üst sol, üst sağ, alt sağ, alt sol]
 const YK_ = [[0.5624, 0.3946], [0.5810, 0.3946], [0.6378, 0.6164], [0.6067, 0.6164]], YBAS = [0.6288, 0.6303];
@@ -989,7 +1063,7 @@ function ciz(dt) {
   c.globalAlpha = 1; c.globalCompositeOperation = 'source-over';
   yapraklar(dt);
   deve(dt, gd);
-  fener(dt, gd); yilan(dt, gd); orman(dt);
+  fener(dt, gd); yilan(dt, gd); orman(dt); tutsu(gd); ejder(dt);
   if (BEZ && window.__menuSu && (!AZ || (bezS ^= 1))) window.__menuSu.ciz(T, 0, geceA);   // J8: iki karede bir
     // v305 gölgelik bezleri
   // Kuşlar
@@ -1019,6 +1093,14 @@ function ciz(dt) {
         const ck = Math.max(0, Math.min(1, (Math.sin(T * 1.9 + b.gph) + 0.1) * 3)), fl = ck * Math.sin(T * b.ff + b.fph) * 0.9 + (1 - ck) * 0.12;
         const edge = Math.min(1, (1.08 - pp) * 12, (pp + 0.08) * 12);
         c.globalAlpha = Math.max(0, edge) * gd; ebabil(PX(pp), PY(v), f.sz * b.s * (iw / 330), fl, f.dir, egim);
+      }
+      c.globalAlpha = 1; return;
+    }
+    if (f.turna) {
+      for (const b of f.b) {
+        const q = p * 1.5 - 0.1 + b.ox, pp = f.dir > 0 ? q : 1 - q; if (pp < -0.12 || pp > 1.12) continue;
+        const suz = Math.sin(T * 0.45 + b.gph) > 0.55, fl = suz ? 0.3 : Math.sin(T * b.ff + b.fph) * 0.72 + 0.2; b.fl = b.fl === undefined ? fl : b.fl + (fl - b.fl) * Math.min(1, dt * 9);
+        c.globalAlpha = gd; turna(PX(pp), PY(f.y0 + b.oy - Math.sin(q * Math.PI) * f.am), f.sz * b.s * (iw / 330), b.fl, f.dir, -Math.cos(q * Math.PI) * 0.05);
       }
       c.globalAlpha = 1; return;
     }

@@ -191,6 +191,16 @@ const VIP_TEMA = {
     plain: ['#7FBF9A', '#4F9272'],
     oyma: { altin: false, kenarIsik: [0xDC, 0xFA, 0xE6], golge: 'rgba(6,40,28,0.36)' },
   },
+  // v308 Yasak Şehir: mavi-beyaz porselen (qinghua): parlak beyaz sır üstüne açık kobaltla bulut kıvrımları ve dallar (`porselen`); semboller koyu kobalt.
+  // Atlantis'in yeşil damarlı mermerinden ve klasik mermerden mavisi ve sır parlaklığıyla ayrılır
+  gugong: {
+    ramp: [[0x0E, 0x22, 0x6E], [0x8E, 0xA6, 0xD4], [0xF3, 0xF6, 0xFB]],
+    edge: [0x16, 0x2C, 0x78], hi: [0xFF, 0xFF, 0xFF], tint: {},
+    porselen: { mavi: '34,74,170', acik: '255,255,255' },
+    ring: ['rgba(8,14,40,0.9)', '#E8C25A'],
+    plain: ['#F1F4FA', '#C9D4EA'],
+    oyma: { altin: false, kenarIsik: [0xFF, 0xFF, 0xFF], golge: 'rgba(16,34,96,0.30)' },
+  },
 };
 export const VIP = (() => { try { return VIP_TEMA[window.__lsVip] || null; } catch (_) { return null; } })();
 // v170: VIP.pal kaldırıldı (sabit palet)
@@ -668,7 +678,24 @@ function mozaik(cv, seed, s) {
     const o = s * 0.018; c.strokeStyle = 'rgba(' + K.acik + ',0.15)'; c.lineWidth = Math.max(0.5, s * 0.011); c.beginPath(); c.moveTo(p[3][0] + o, p[3][1] - o); c.lineTo(p[0][0] + o, p[0][1] + o); c.lineTo(p[1][0] - o, p[1][1] + o); c.stroke();
   }
 }
+// v308 Yasak Şehir: porselen boyası. Seyrek "uğurlu bulut" kıvrımları (ruyi) ve aralarında ince dal–yaprak; fırça gibi kalınlığı değişen açık kobalt, üstünde yumuşak sır parıltısı
+const PORSELEN = VIP && VIP.porselen;
+function porselen(cv, seed, s) {
+  const c = cv.getContext('2d'), R = seeded(seed * 23 + 7), w = cv.width, h = cv.height, K = PORSELEN, a = s * 0.52; c.lineCap = 'round';
+  const kivrim = (x, y, r, yon, al) => {   // sarmal
+    c.strokeStyle = 'rgba(' + K.mavi + ',' + al.toFixed(3) + ')'; let px = null, py = 0;
+    for (let i = 0; i <= 16; i++) { const t = i / 16, q = r * (1 - t * 0.86), f = yon * t * 8.2, X = x + Math.cos(f) * q, Y = y + Math.sin(f) * q; if (px !== null) { c.lineWidth = Math.max(0.6, s * 0.034 * (1 - t * 0.55)); c.beginPath(); c.moveTo(px, py); c.lineTo(X, Y); c.stroke(); } px = X; py = Y; }
+  };
+  for (let j = 0, y = a * (0.2 + R() * 0.5); y < h + a * 0.3; y += a * 0.86, j++) for (let x = a * ((j % 2) * 0.5 + R() * 0.3); x < w + a * 0.3; x += a * (1.02 + R() * 0.16)) {
+    const al = 0.24 + R() * 0.14, yon = R() < 0.5 ? 1 : -1, r = s * (0.085 + R() * 0.03);
+    if (R() < 0.62) { kivrim(x - r * 0.95, y, r, yon, al); kivrim(x + r * 0.95, y, r * 0.86, -yon, al); c.lineWidth = Math.max(0.6, s * 0.026); c.beginPath(); c.moveTo(x - r * 1.9, y + r * 1.15); c.quadraticCurveTo(x, y + r * 1.7, x + r * 2.2, y + r * 0.95); c.stroke(); }
+    else { const f = R() * 6.3, ux = Math.cos(f), uy = Math.sin(f), L = s * 0.17; c.strokeStyle = c.fillStyle = 'rgba(' + K.mavi + ',' + al.toFixed(3) + ')'; c.lineWidth = Math.max(0.5, s * 0.018); c.beginPath(); c.moveTo(x - ux * L, y - uy * L); c.quadraticCurveTo(x - uy * L * 0.4, y + ux * L * 0.4, x + ux * L, y + uy * L); c.stroke();
+      for (const [t, k] of [[-0.5, 1], [0, -1], [0.5, 1]]) { const X = x + ux * L * t - uy * L * 0.3 * k, Y = y + uy * L * t + ux * L * 0.3 * k; c.beginPath(); c.ellipse(X, Y, s * 0.05, s * 0.021, f + k * 0.9, 0, 6.3); c.fill(); } }
+  }
+  const g = c.createLinearGradient(0, 0, w * 0.6, h); g.addColorStop(0, 'rgba(' + K.acik + ',0.26)'); g.addColorStop(0.3, 'rgba(' + K.acik + ',0)'); g.addColorStop(1, 'rgba(70,100,180,0.08)'); c.fillStyle = g; c.fillRect(0, 0, w, h);   // sır
+}
 function veins(cv, seed, s) {
+  if (PORSELEN) return porselen(cv, seed, s);
   if (MOZAIK) return mozaik(cv, seed, s);
   if (CIVI) return civi(cv, seed, s);
   if (TRAVERTEN) return traverten(cv, seed, s);

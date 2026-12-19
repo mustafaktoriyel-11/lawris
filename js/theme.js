@@ -75,6 +75,11 @@ const ZEMINLER = {
     { bg: '#1B2723', grid: '#2A3A34' }, { bg: '#1C2A1E', grid: '#2C3F2E' }, { bg: '#1A2B30', grid: '#284047' }, { bg: '#29281A', grid: '#3E3C28' },
     { bg: '#332119', grid: '#4C3328' }, { bg: '#271F18', grid: '#3C3026' }, { bg: '#1B2036', grid: '#2A3150' }, { bg: '#0A1822', grid: '#142836' },
   ],
+  // v308 Yasak Şehir: mürekkep taşı grisi, avlu tuğlası, kiriş boyası (koyu çini yeşili), cila kırmızısının gölgesi, gece laciverdi; beyaz porselen taşlar parlasın diye koyu
+  gugong: [
+    { bg: '#22262C', grid: '#343A42' }, { bg: '#1C2B33', grid: '#2A3F4A' }, { bg: '#16302F', grid: '#234644' }, { bg: '#33241A', grid: '#4C3729' },
+    { bg: '#3A1A18', grid: '#552A27' }, { bg: '#2B1520', grid: '#422435' }, { bg: '#1B1D3C', grid: '#2A2D58' }, { bg: '#0D1230', grid: '#191F4A' },
+  ],
 };
 const VIP_ZEMIN = (() => { try { return ZEMINLER[window.__lsVip] || null; } catch (_) { return null; } })();
 // Ek sahneler (id >= 100, sahne.js EXTRA): 100 Satürn Tapınağı (sıcak taş / bronz)

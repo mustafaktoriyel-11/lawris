@@ -2013,6 +2013,56 @@ html.vip-chichen.ui-mix #pad button:not(.rot):active { background: radial-gradie
 html.vip-chichen.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(3,14,9,.55), 0 0 0 4px rgba(214,176,90,.6), 0 6px 14px rgba(0,0,0,.55); }
 html.vip-chichen.ui-mix #menu .mm-ust .mm-gear { color: #f0dca8; background: radial-gradient(circle at 30% 25%, rgba(218,248,228,.18), transparent 40%), radial-gradient(circle at 50% 28%, #3b9068 0%, #206045 48%, #092418 100%); box-shadow: inset 0 2px 0 rgba(218,248,228,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(214,176,90,.6); }
 html.vip-chichen.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(214,176,90,.55), transparent); }
+html.vip-gugong .mm-img:not(.mm-nimg) { background-image: url("img/menu-gug.webp"); }
+html.vip-gugong .mm-far:not(.mm-nfar) { background-image: url("img/menu-gug-uzak.webp"); }
+html.vip-gugong { --gece-img: url("img/menu-gug-gece.webp"); --gece-uzak: url("img/menu-gug-gece-uzak.webp"); }
+html.vip-gugong.ui-mix .overlay:not(#menu) {   /* v308 Yasak Şehir: klasik pencere yapısı; saray cilasının parlak kırmızısı, altın vurgu (klasiğin koyu bordosundan sıcak ve canlı) */
+  background:
+    var(--kb) left 9px top 9px / 14px 2px no-repeat, var(--kb) left 9px top 9px / 2px 14px no-repeat,
+    var(--kb) right 9px top 9px / 14px 2px no-repeat, var(--kb) right 9px top 9px / 2px 14px no-repeat,
+    var(--kb) left 9px bottom 9px / 14px 2px no-repeat, var(--kb) left 9px bottom 9px / 2px 14px no-repeat,
+    var(--kb) right 9px bottom 9px / 14px 2px no-repeat, var(--kb) right 9px bottom 9px / 2px 14px no-repeat,
+    radial-gradient(120% 55% at 50% 0%, rgba(255,226,206,.12), transparent 65%),
+    var(--noise),
+    linear-gradient(172deg, #bb3823 0%, #842215 45%, #320a07 100%);
+  background-blend-mode: normal, normal, normal, normal, normal, normal, normal, normal, normal, multiply, normal;
+  box-shadow: 0 0 0 100vmax rgba(22,5,3,.55), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4),
+    inset 0 0 0 4px rgba(30,7,4,.6), inset 0 0 0 5px rgba(214,176,90,.55), inset 0 1px 0 6px rgba(255,220,160,.05);
+}
+html.vip-gugong.ui-mix #azat.overlay, html.vip-gugong.ui-mix #album.overlay {
+  box-shadow: 0 0 0 100vmax rgba(22,5,3,.18), 0 18px 40px rgba(0,0,0,.7), 0 2px 0 rgba(0,0,0,.4), inset 0 0 0 4px rgba(30,7,4,.6), inset 0 0 0 5px rgba(214,176,90,.55);
+}
+html.vip-gugong.ui-mix .overlay:not(#menu) h2::after { background: linear-gradient(90deg, transparent, rgba(222,186,100,.9), transparent); }   
+html.vip-gugong.ui-mix .overlay:not(#menu) button.big { box-shadow: inset 0 1px 0 rgba(255,251,230,.85), inset 0 -2px 0 rgba(90,60,5,.45), 0 0 0 3px rgba(30,7,4,.6), 0 0 0 4px rgba(214,176,90,.55), 0 5px 12px rgba(0,0,0,.5); }
+html.vip-gugong.ui-mix .overlay:not(#menu):not(#rehber) button.mini { background: rgba(214,176,90,.10); box-shadow: inset 0 0 12px rgba(214,176,90,.18); }
+html.vip-gugong.ui-mix .mm-set {
+  background: radial-gradient(120% 55% at 50% 0%, rgba(255,226,206,.12), transparent 65%), linear-gradient(172deg, #bb3823 0%, #842215 45%, #320a07 100%);
+  box-shadow: 0 14px 32px rgba(0,0,0,.6), inset 0 0 0 4px rgba(30,7,4,.6), inset 0 0 0 5px rgba(214,176,90,.55);
+}
+html.vip-gugong.ui-mix {
+  --plate: linear-gradient(180deg, rgba(255,230,212,.10), rgba(255,230,212,0) 45%), linear-gradient(180deg, #c84029 0%, #932817 55%, #420e09 100%);   /* v253: klasik yapı */
+  --plate-sh: inset 0 0 0 3px rgba(30,7,4,.55), inset 0 0 0 4px rgba(214,176,90,.6), 0 0 0 2px rgba(22,5,3,.6), 0 6px 16px rgba(0,0,0,.55);
+  --rim: #d6b05a;   
+}
+html.vip-gugong.ui-mix #menu .mm-ust, html.vip-gugong.ui-mix #menu .mm-ust .mm-gear, html.vip-gugong.ui-mix #menu .mm-ust .mm-vest { border-color: #d6b05a; }
+html.vip-gugong.ui-mix:not(.rails) #hud .box { border-left-color: rgba(30,7,4,.6); box-shadow: inset 1px 0 0 rgba(214,176,90,.18); }
+html.vip-gugong.ui-mix:not(.rails) #hud .box:first-child { box-shadow: none; }
+html.vip-gugong.ui-mix #hud .lbl, html.vip-gugong.ui-mix #hud .sub { color: #e6d3a0; }
+html.vip-gugong.ui-mix #hold, html.vip-gugong.ui-mix #next, html.vip-gugong.ui-mix #next2, html.vip-gugong.ui-mix #next3,
+html.vip-gugong.ui-mix #holdBox.empty canvas {
+  border-color: rgba(214,176,90,.45); background: radial-gradient(120% 120% at 50% 35%, #5c160e 0%, #1c0503 100%);
+  box-shadow: inset 0 2px 5px rgba(0,0,0,.75), inset 0 -1px 0 rgba(214,176,90,.14), 0 1px 0 rgba(214,176,90,.14);
+}
+html.vip-gugong.ui-mix #pad button:not(.rot), html.vip-gugong.ui-mix #hud button {
+  color: #f0dca8; background: radial-gradient(circle at 30% 25%, rgba(255,230,212,.18), transparent 40%), radial-gradient(circle at 50% 28%, #d64a30 0%, #a52c1a 48%, #3c0c08 100%);
+  box-shadow: inset 0 2px 0 rgba(255,230,212,.2), inset 0 -4px 7px rgba(0,0,0,.5), 0 0 0 2px rgba(214,176,90,.65), 0 0 0 4px rgba(22,5,3,.62), 0 5px 12px rgba(0,0,0,.55);
+}
+html.vip-gugong.ui-mix #pad button:not(.rot)::before { border-color: rgba(214,176,90,.55); }
+html.vip-gugong.ui-mix #pad button:not(.rot), html.vip-gugong.ui-mix #hud button { border-color: #d6b05a; }
+html.vip-gugong.ui-mix #pad button:not(.rot):active { background: radial-gradient(circle at 50% 30%, #b53522 0%, #7c1f13 50%, #280705 100%); }
+html.vip-gugong.ui-mix #pad button.rot { box-shadow: inset 0 2px 0 rgba(255,252,232,.9), inset 0 -5px 9px rgba(90,58,4,.5), 0 0 0 2px rgba(22,5,3,.55), 0 0 0 4px rgba(214,176,90,.6), 0 6px 14px rgba(0,0,0,.55); }
+html.vip-gugong.ui-mix #menu .mm-ust .mm-gear { color: #f0dca8; background: radial-gradient(circle at 30% 25%, rgba(255,230,212,.18), transparent 40%), radial-gradient(circle at 50% 28%, #d64a30 0%, #a52c1a 48%, #3c0c08 100%); box-shadow: inset 0 2px 0 rgba(255,230,212,.2), inset 0 -3px 6px rgba(0,0,0,.5), 0 0 0 1px rgba(214,176,90,.6); }
+html.vip-gugong.ui-mix #menu .mm-ay { background: linear-gradient(180deg, transparent, rgba(214,176,90,.55), transparent); }
 /* v195: açık pencerenin arkasındaki görünmez perde (main.js): arkadaki düğmeler basılmaz, dışarı dokunmak pencereyi kapatır */
 #perde { position: fixed; inset: 0; z-index: 5; background: transparent; touch-action: none; }
 #perde[hidden] { display: none; }

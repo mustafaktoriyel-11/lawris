@@ -4,7 +4,9 @@
 const SU = { alexandria: { maske: 'img/menu-alx-su.png', y0: 1500, y1: 1708, ufuk: 1506, kiyi: 1704, ates: 719 },
   colosseum: { maske: 'img/menu-kol-bez.png', y0: 730, y1: 900, ufuk: 730, kiyi: 900, bez: true },
   babylon: { maske: 'img/menu-bbl-palm.png', y0: 1020, y1: 1330, ufuk: 1020, kiyi: 1330, fs: 'palm' },
-  chichen: { maske: 'img/menu-chi-orman.png', y0: 1180, y1: 1500, ufuk: 1180, kiyi: 1500, fs: 'palm' } };   // v307: ağaç tepeleri   // 1438x2576 görsel pikseli. v305 bez: Kolezyum'un gölgelik bezleri (maske R: kabarma ağırlığı, G: sınır, B: göz sırası)
+  chichen: { maske: 'img/menu-chi-orman.png', y0: 1180, y1: 1500, ufuk: 1180, kiyi: 1500, fs: 'palm' },
+  gugong: { maske: 'img/menu-gug-fener.png', y0: 1330, y1: 1430, ufuk: 1330, kiyi: 1430, fs: 'fener' } };   // v308: kırmızı fenerler
+    // v307: ağaç tepeleri   // 1438x2576 görsel pikseli. v305 bez: Kolezyum'un gölgelik bezleri (maske R: kabarma ağırlığı, G: sınır, B: göz sırası)
 const S = (() => { try { return SU[window.__lsVip] || null; } catch (_) { return null; } })();
 const AZ = !!window.__lsAzBellek;
 const azHareket = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,12 +44,21 @@ void main(){
   float e=.6+.4*sin(t*.31+q.x*.002),p=a.b*6.283;
   vec2 z=vec2(sin(t*.95+p)*4.2+sin(t*2.5+q.y*.07+p)*1.5,sin(t*1.3+q.x*.045+p)*2.6+sin(t*3.1+q.x*.09)*.8)*e*a.r;
   gl_FragColor=vec4(texture2D(g,clamp(v+z/k.zw,0.,1.)).rgb*a.g,a.g);}`;
+// v308 Yasak Şehir fenerleri: asıldığı yerden sarkaç gibi sallanır. Maske R: fenerin biçimi, B: evresi. Yalnız fener kayar; açılan ince boşluk yandaki kafes deseninden dolar, arkası kımıldamaz
+const FSF = `precision highp float;varying vec2 v;uniform sampler2D g,m;uniform vec4 k;uniform vec4 s;uniform float t,f,gc;
+vec4 M(vec2 q){return texture2D(m,vec2(q.x/1438.,(q.y-s.x)/(s.y-s.x)));}
+void main(){
+  vec2 q=vec2(k.x+v.x*k.z,k.y+v.y*k.w);vec4 a=M(q);if(a.b<.005){gl_FragColor=vec4(0.);return;}
+  float p=a.b*6.283,e=.5+.5*sin(t*.37-q.x*.003),x=(sin(t*1.35+p)*5.2+sin(t*2.2+p*2.)*1.1)*e*clamp((q.y-1347.)/46.,0.,1.);
+  float l=M(q+vec2(x,0.)).r,u=max(l,a.r);if(u<.01){gl_FragColor=vec4(0.);return;}
+  vec3 o=mix(texture2D(g,v).rgb,texture2D(g,v+vec2((x>0.?15.:-15.)/k.z,0.)).rgb,a.r);
+  o=mix(o,texture2D(g,v+vec2(x/k.z,0.)).rgb,l);gl_FragColor=vec4(o*u,u);}`;
 let cv = null, gl = null, U = null, mask = null, dk = null, sonAnahtar = '', pis = null, kirli = true;
 function birak() { if (gl) { const e = gl.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } if (cv) cv.remove(); cv = gl = U = dk = null; }
 function kur() {
   cv = document.createElement('canvas'); cv.className = 'mm-su'; cv.setAttribute('aria-hidden', 'true');
   gl = cv.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'low-power' }); if (!gl) throw new Error('webgl');
-  const p = gl.createProgram(); for (const [t, c] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, S.fs === 'palm' ? FSP : S.bez ? FSB : FS]]) { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); gl.attachShader(p, x); }
+  const p = gl.createProgram(); for (const [t, c] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, S.fs === 'fener' ? FSF : S.fs === 'palm' ? FSP : S.bez ? FSB : FS]]) { const x = gl.createShader(t); gl.shaderSource(x, c); gl.compileShader(x); gl.attachShader(p, x); }
   gl.bindAttribLocation(p, 0, 'p'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error('shader');
   gl.useProgram(p); U = {}; for (const a of ['g', 'm', 'k', 's', 't', 'f', 'gc']) U[a] = gl.getUniformLocation(p, a);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);

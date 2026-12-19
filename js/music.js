@@ -105,6 +105,13 @@ const MUZIK = {
     dizi: [2, 4, 6, 9, 11], pc: { 3: 4, 5: 6, 7: 6, 10: 9, 0: 11, 1: 2, 8: 9 }, ch: { Dm: 'D', C: 'A5', G: 'Bm', A: 'A5', Eb: 'Bm', Bb: 'Bm' },
     sira: [0, 1, 2, 3], tempo: 0.95, ison: 0, menuDavul: false, klavsen: false, tunkul: true, yanki: 0.36,
   },
+  // v308 Yasak Şehir: Çin'in beş sesli dizisi, Re–Mi–Sol–La–Do (shang kipi; üçlü yok, açık ve havadar). Stonehenge'in Fa'lı minör, Chichen'in Fa#'lı majör pentatoniğinden ayrı. Akorlar D5 / C / G5 / Am.
+  // Menüde flüt ve klasik davul yok: ezgi harpte, altında guzheng: ölçü başında pes tel, dört ölçüde bir hızlı tel süpürmesi; sekiz ölçüde bir kısık gong.
+  // Sürekli fon sesi yok. Oyunda yalnız dizi/akor değişir (v164 kuralı).
+  gugong: {
+    dizi: [2, 4, 7, 9, 0], pc: { 3: 4, 5: 4, 6: 7, 8: 9, 10: 9, 11: 12, 1: 2 }, ch: { Dm: 'D5', D: 'D5', G: 'G5', A: 'Am', Eb: 'C', Bb: 'C' },
+    sira: [0, 1, 2, 3], tempo: 0.92, ison: 0, menuDavul: false, menuFlut: false, guzheng: true, yanki: 0.46,
+  },
 };
 const MZ = (() => { try { return MUZIK[window.__lsVip] || null; } catch (_) { return null; } })();
 const VIP_MUZ = !!MZ;
@@ -647,6 +654,14 @@ function thud(t, v) {
   freeAfter(o, [g]);
   nz(t, 'lowpass', 900, 0.7, 0.04, 0.05 * v, dfade);   // deri tıkı
 }
+// v308 gong: kısık, uyumsuz üst sesli, yavaş sönen tunç (tek vuruş; sürekli ses değil)
+function gong(t, v) {
+  if (SESSIZ.has('davul') || live > MAX_OSC - 6) return;
+  for (const [f, a, sn] of [[98, 0.2, 3.4], [146, 0.12, 2.6], [203, 0.08, 2.0], [287, 0.05, 1.3], [421, 0.025, 0.8]]) {
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(a * v, t + 0.03); g.gain.exponentialRampToValueAtTime(0.0001, t + sn);
+    const o = osc('sine', f, t, t + sn + 0.05, g); g.connect(dfade); freeAfter(o, [g]);
+  }
+}
 // v307 tunkul: yarık tahta davulun dili (kısa, yuvarlak ahşap ses): ana ses + kısa üst ses + tokmak tıkı
 function tunkul(t, f, v) {
   if (SESSIZ.has('davul') || live > MAX_OSC - 3) return;
@@ -967,6 +982,11 @@ function scheduleStep(t, s, b) {
       if (MZ.lir) {   // v306 pes lir: 1½'de kök, 2½'de beşli, 4'te oktav; dört ölçüde bir küçük zil
         const r = wrapTo(c.r + key, 45); if (s === 4) vLyre(t, r, 0.42, 1.6, true); if (s === 7) vLyre(t, r + 7, 0.3, 1.2, true); if (s === 12) vLyre(t, r + 12, 0.3, 1.2, true);
         if (mb % 4 === 2 && s === 0) vFc(t, 0.22);
+      }
+      if (MZ.guzheng) {   // v308: 1½'de kök, 2½'de beşli, 4'te oktav; her 4. ölçünün sonunda aşağıdan yukarı tel süpürmesi; 8 ölçüde bir gong
+        const r = wrapTo(c.r + key, 45); if (s === 2) vLyre(t, r, 0.4, 1.8, true); if (s === 6) vLyre(t, r + 7, 0.28, 1.3, true); if (s === 12 && mb % 4 !== 3) vLyre(t, r + 12, 0.26, 1.2, true);
+        if (mb % 4 === 3 && s === 12) [62, 64, 67, 69, 72, 74, 76, 79].forEach((n, i) => vLyre(t + i * 0.062, n + key, 0.16 + i * 0.022, 1.1, true));
+        if (mb % 8 === 1 && s === 0) gong(t, 0.3);
       }
       if (MZ.tunkul) {   // v307: 1'de davulla birlikte pes dil, 3'te tiz dil, çift ölçülerde 3½'de kısık pes; 2'de tohum çıngırağı
         const k = Math.max(0.55, fm); if (s === 0) tunkul(t, 196, 0.3 * k); if (s === 8) tunkul(t, 261.6, 0.24 * k); if (s === 11 && mb % 2) tunkul(t, 196, 0.13 * k); if (s === 4) vShk(t, 0.2 * fm);

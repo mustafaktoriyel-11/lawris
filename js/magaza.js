@@ -72,6 +72,7 @@ const VIP_GORSEL = {
   colosseum: { onek: 'kol', boyut: '170% auto', konum: '50% 47%' },   // v305: Kolezyum, kısa eksendeki giriş
   babylon: { onek: 'bbl', boyut: '150% auto', konum: '50% 47%' },   // v306: İştar Kapısı
   chichen: { onek: 'chi', boyut: '130% auto', konum: '50% 49%' },   // v307: Kukulkan Piramidi, kuzey cephe
+  gugong: { onek: 'gug', boyut: '128% auto', konum: '50% 50%' },   // v308: Yasak Şehir, Yüce Uyum Salonu
 };
 function onYukle(id) {
   const g = VIP_GORSEL[id], K = g ? ['', '-uzak', '-gece', '-gece-uzak'].map((e) => 'img/menu-' + g.onek + e + '.webp') : [];
