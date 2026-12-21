@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lex Stack Beta</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4D1722">
+<meta name="description" content="Lex Stack kapalı testine katıl: Roma temalı blok bulmacayı herkesten önce oyna.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Lex Stack kapalı test: herkesten önce oyna">
+<meta property="og:description" content="Roma temalı blok bulmaca Lex Stack'in kapalı testine iki adımda katıl.">
+<meta property="og:image" content="https://lexstack.lexodak.com/icons/icon-512.png">
+<meta property="og:url" content="https://lexstack.lexodak.com/beta/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="/icons/icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+@font-face{font-family:Cz;src:url(/fonts/cinzel-bold.woff) format('woff');font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0}
+html{background:#F4EEEA;color-scheme:light}
+body{min-height:100vh;font-family:Roboto,-apple-system,"Segoe UI",Arial,sans-serif;color:#2A1418;background:#F4EEEA;-webkit-tap-highlight-color:transparent;padding:0 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:480px;margin:0 auto}
+[hidden]{display:none!important}
+.hero{text-align:center;color:#fff;margin:0 -16px 20px;padding:calc(26px + env(safe-area-inset-top)) 20px 26px;background:linear-gradient(160deg,#6A2030 0%,#2A0D15 100%);border-radius:0 0 28px 28px;box-shadow:0 6px 20px rgba(42,13,21,.35);border-bottom:3px solid #C9A24A}
+.hero img{width:84px;height:84px;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.4);display:block;margin:0 auto 12px;border:2px solid #C9A24A}
+.hero h1{font-family:Cz,Georgia,serif;font-size:28px;font-weight:700;color:#F1D58A;letter-spacing:.03em}
+.hero .tag{font-size:14px;margin-top:4px;color:#E8C87A}
+.rozet{display:inline-block;background:#C9A24A;color:#2A0D15;font-weight:800;font-size:12px;letter-spacing:.06em;padding:5px 12px;border-radius:999px;margin:14px 0 10px;text-transform:uppercase}
+.hero h2{font-size:19px;font-weight:700;line-height:1.3}
+.hero p{font-size:14px;opacity:.88;margin-top:8px;line-height:1.45}
+.kart{background:#fff;border:1px solid rgba(77,23,34,.12);border-radius:16px;box-shadow:0 2px 10px rgba(77,23,34,.08);padding:16px;margin:0 0 14px}
+.kart h3{font-size:18px;color:#6A2030;margin-bottom:6px}
+.kart p{font-size:14px;line-height:1.5;color:#2A1418}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border-radius:14px;border:0;background:#6A2030;color:#fff;font:inherit;font-weight:700;font-size:17px;text-decoration:none;padding:12px 16px;margin-top:12px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.btn svg{width:22px;height:22px;flex:none}
+.btn.altin{background:#C9A24A;color:#2A0D15}
+.link{display:block;text-align:center;margin-top:12px;color:#6A2030;background:none;border:0;font:inherit;font-size:13px;text-decoration:underline;width:100%;min-height:44px;cursor:pointer}
+.kucuk{font-size:12.5px!important;color:#7A6A6D!important;margin-top:10px}
+.adim{display:flex;gap:12px;align-items:flex-start;opacity:.55;transition:opacity .2s}
+.adim.aktif,.adim.bitti{opacity:1}
+.adim .no{flex:none;width:34px;height:34px;border-radius:50%;background:#F3E4E2;color:#6A2030;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:2px}
+.adim.aktif .no{background:#6A2030;color:#F1D58A}
+.adim.bitti .no{background:#2E7D4F;color:#fff}
+.adim .no svg{width:18px;height:18px}
+.adim .ic{flex:1;min-width:0}
+.adim .hint{font-size:13.5px;color:#5E4A4E;line-height:1.45}
+.adim .btn{margin-top:8px}
+.adim.bitti .btn{background:#F3E4E2;color:#6A2030}
+.bitti-kart{border:2px solid #C9A24A}
+.sss{padding:6px 16px}
+.sss details{border-top:1px solid #EBDDDB;padding:10px 0}
+.sss details:first-of-type{border-top:0}
+.sss summary{font-weight:700;color:#6A2030;cursor:pointer;font-size:15px;min-height:32px;display:flex;align-items:center}
+.sss p{font-size:14px;margin-top:4px;line-height:1.5}
+.sss a{color:#6A2030;font-weight:600}
+.sss-baslik{color:#4D1722;font-weight:700;margin:20px 4px 8px;font-size:15px}
+.not{color:#7A6A6D;font-size:12.5px;text-align:center;margin:14px 8px 0;line-height:1.5}
+.dil{text-align:center;margin-top:10px;font-size:12.5px}
+.dil button{background:none;border:0;color:#6A2030;font:inherit;text-decoration:underline;cursor:pointer;min-height:36px;padding:0 6px}
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <img src="/icons/icon-192.png" alt="Lex Stack" width="84" height="84">
+    <h1>Lex Stack</h1>
+    <div class="tag" data-t="tag"></div>
+    <span class="rozet" data-t="rozet"></span>
+    <h2 data-t="h2"></h2>
+    <p data-t="giris"></p>
+  </header>
+
+  <!-- Uygulama içi tarayıcı (Android) -->
+  <section class="kart" id="webview" hidden>
+    <h3 data-t="wvBaslik"></h3>
+    <p data-t="wvMetin"></p>
+    <a class="btn" id="chromeBtn" href="#">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+      <span data-t="wvBtn"></span>
+    </a>
+    <p class="kucuk" data-t="wvNot"></p>
+    <button class="link" id="yineDe" type="button" data-t="wvYine"></button>
+  </section>
+
+  <!-- iOS -->
+  <section class="kart" id="ios" hidden>
+    <h3 data-t="iosBaslik"></h3>
+    <p data-t="iosMetin"></p>
+    <a class="btn" href="#" id="pwaBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18a14 14 0 0 1 0-18z"/></svg>
+      <span data-t="iosBtn"></span>
+    </a>
+  </section>
+
+  <!-- Kapalı test açılmadan önce -->
+  <section class="kart" id="yakinda" hidden>
+    <h3 data-t="yakBaslik"></h3>
+    <p class="hint" data-t="yakMetin"></p>
+  </section>
+
+  <!-- Adımlar -->
+  <div id="adimlar" hidden>
+    <p class="not" id="masaustu" hidden style="margin:0 0 14px" data-t="masaustu"></p>
+    <section class="kart">
+      <div class="adim aktif" id="a1">
+        <div class="no" id="n1">1</div>
+        <div class="ic">
+          <h3 data-t="a1Baslik"></h3>
+          <a class="btn" id="b1" target="_blank" rel="noopener" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M19 8v6M16 11h6"/></svg>
+            <span data-t="a1Btn"></span>
+          </a>
+          <p class="hint" style="margin-top:8px" data-t="a1Not"></p>
+        </div>
+      </div>
+    </section>
+    <section class="kart">
+      <div class="adim" id="a2">
+        <div class="no" id="n2">2</div>
+        <div class="ic">
+          <h3 data-t="a2Baslik"></h3>
+          <a class="btn" id="b2" target="_blank" rel="noopener" href="#">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+            <span data-t="a2Btn"></span>
+          </a>
+          <p class="hint" style="margin-top:8px" data-t="a2Not"></p>
+        </div>
+      </div>
+    </section>
+    <section class="kart bitti-kart" id="bitti" hidden>
+      <h3 data-t="bitBaslik"></h3>
+      <p data-t="bitMetin"></p>
+      <a class="btn altin" id="magaza" href="#">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 3.5v17a1 1 0 0 0 1.5.86l14-8.5a1 1 0 0 0 0-1.72l-14-8.5A1 1 0 0 0 5 3.5z"/></svg>
+        <span data-t="bitBtn"></span>
+      </a>
+    </section>
+  </div>
+
+  <h4 class="sss-baslik" data-t="sss"></h4>
+  <section class="kart sss">
+    <details><summary data-t="s1"></summary><p data-t="c1"></p></details>
+    <details><summary data-t="s2"></summary><p data-t="c2"></p></details>
+    <details><summary data-t="s3"></summary><p data-t="c3"></p></details>
+    <details><summary data-t="s4"></summary><p data-t="c4"></p></details>
+    <details><summary data-t="s5"></summary><p data-t="c5"></p></details>
+  </section>
+  <p class="not" data-t="alt"></p>
+  <p class="dil"><button type="button" data-d="tr">Türkçe</button> · <button type="button" data-d="en">English</button></p>
+</main>
+
+<script>
+// Kapalı test Google incelemesinden geçip katılma bağlantısı açılınca true yap.
+var ACIK = false;
+var GRUP = 'https://groups.google.com/g/lexstack-testers';
+var TEST = 'https://play.google.com/apps/testing/com.lexodak.lexstack';
+var MAGAZA = 'https://play.google.com/store/apps/details?id=com.lexodak.lexstack';
+var WEB = 'https://lexstack.lexodak.com/';
+
+var METIN = {
+  tr: {
+    tag: 'Roma hukukunun taşlarını diz', rozet: 'Kapalı test',
+    h2: "Lex Stack'i herkesten önce oyna",
+    giris: 'Roma temalı blok bulmacanın kapalı testine katıl. Test sürümü olduğu için yer yer pürüz çıkabilir; geri bildirimin oyunu şekillendirecek.',
+    wvBaslik: "Devam etmek için Chrome'da aç",
+    wvMetin: "Bu uygulamanın içindeki tarayıcı Google girişini engelliyor. Chrome'da açınca iki adımda hallolur.",
+    wvBtn: "Chrome'da aç", wvNot: "Olmazsa sağ üstteki ⋮ menüsünden 'Tarayıcıda aç'ı seç.", wvYine: 'yine de burada devam et',
+    iosBaslik: "Test şimdilik Android'de",
+    iosMetin: "iPhone'da web sürümünü oynayabilirsin. Safari'de aç, sonra Paylaş → Ana Ekrana Ekle'ye dokun.",
+    iosBtn: 'Web sürümünü aç',
+    yakBaslik: 'Kapalı test çok yakında açılıyor',
+    yakMetin: 'Kayıtlar birkaç gün içinde başlayacak. Bu sayfayı kaydet; açıldığında aynı bağlantıdan katılabilirsin.',
+    masaustu: 'Oyun Android telefonlar için. Bu adımları telefonundan yapman gerekecek.',
+    a1Baslik: 'Test grubuna katıl', a1Btn: 'Gruba katıl',
+    a1Not: "Açılan sayfada 'Gruba katıl'a dokun, sonra buraya dön.",
+    a2Baslik: 'Oyunu indir', a2Btn: 'Oyunu indir',
+    a2Not: "Google'ın sayfasında 'Test kullanıcısı ol'a, sonra 'Google Play'den indir'e dokun.",
+    bitBaslik: 'Hepsi bu kadar',
+    bitMetin: "Test 14 gün sürüyor: bu sürede oyunu ara ara aç ve silme. Güncellemeler otomatik gelir.",
+    bitBtn: "Play Store'da aç",
+    sss: 'Sık sorulanlar',
+    s1: "Oyun Play Store'da neden görünmüyor?", c1: "Önce iki adımı da tamamla. Google'ın seni tanıması birkaç dakika sürebilir.",
+    s2: 'Testte ne yapmam gerekiyor?', c2: 'Oyunu 14 gün boyunca ara ara oyna ve silme. Aklına gelen her şeyi <a href="mailto:lexodak@gmail.com">lexodak@gmail.com</a> adresine yaz ya da Play Store\'daki oyun sayfasından test geri bildirimi gönder.',
+    s3: 'Ücretli mi?', c3: 'Hayır, oyun ücretsiz. Test sürümünde gerçek reklam gösterilmez.',
+    s4: 'Hangi Google hesabıyla?', c4: "Play Store'da kullandığın hesapla aynı olmalı.",
+    s5: 'Verilerim nereye gider?', c5: 'İlerlemen, aureus\'un ve ayarların cihazında kalır; hesap yok. Ayrıntı için <a href="/privacy.html">gizlilik politikası</a>.',
+    alt: 'Lex Stack · Roma hukukunun taşlarını diz'
+  },
+  en: {
+    tag: 'Lay the stones of Roman law', rozet: 'Closed test',
+    h2: 'Play Lex Stack before everyone else',
+    giris: 'Join the closed test of this Roman block puzzle. It is a test version, so expect a few rough edges; your feedback will shape the game.',
+    wvBaslik: 'Open in Chrome to continue',
+    wvMetin: "This app's built-in browser blocks Google sign-in. In Chrome it takes two steps.",
+    wvBtn: 'Open in Chrome', wvNot: "If that fails, choose 'Open in browser' from the ⋮ menu at the top right.", wvYine: 'continue here anyway',
+    iosBaslik: 'The test is Android only for now',
+    iosMetin: 'On iPhone you can play the web version. Open it in Safari, then tap Share → Add to Home Screen.',
+    iosBtn: 'Open the web version',
+    yakBaslik: 'The closed test opens very soon',
+    yakMetin: 'Sign-ups start in a few days. Save this page; you can join from the same link when it opens.',
+    masaustu: 'The game is for Android phones. You will need to do these steps on your phone.',
+    a1Baslik: 'Join the test group', a1Btn: 'Join the group',
+    a1Not: "On the page that opens, tap 'Join group', then come back here.",
+    a2Baslik: 'Download the game', a2Btn: 'Download the game',
+    a2Not: "On Google's page, tap 'Become a tester', then 'Download it on Google Play'.",
+    bitBaslik: "That's it",
+    bitMetin: 'The test runs for 14 days: open the game now and then, and keep it installed. Updates arrive automatically.',
+    bitBtn: 'Open in Play Store',
+    sss: 'Questions',
+    s1: "Why can't I see the game in the Play Store?", c1: 'Finish both steps first. Google may take a few minutes to recognise you.',
+    s2: 'What do I need to do in the test?', c2: 'Play now and then for 14 days and keep the game installed. Send anything you notice to <a href="mailto:lexodak@gmail.com">lexodak@gmail.com</a>, or use the test feedback option on the game\'s Play Store page.',
+    s3: 'Does it cost anything?', c3: 'No, the game is free. The test version shows no real ads.',
+    s4: 'Which Google account?', c4: 'The same one you use in the Play Store.',
+    s5: 'Where does my data go?', c5: 'Your progress, aurei and settings stay on your device; there is no account. Details in the <a href="/privacy-en.html">privacy policy</a>.',
+    alt: 'Lex Stack · Lay the stones of Roman law'
+  }
+};
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var ua = navigator.userAgent || '';
+  var android = /Android/i.test(ua);
+  var ios = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var inApp = /Instagram|FBAN|FBAV|FB_IAB|musical_ly|TikTok/i.test(ua);
+
+  function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  function dilSec() {
+    var q = /[?&]dil=(tr|en)/.exec(location.search); if (q) return q[1];
+    var k = get('lsbetaDil'); if (k === 'tr' || k === 'en') return k;
+    var l = (navigator.languages && navigator.languages[0]) || navigator.language || 'en';
+    return /^tr/i.test(l) ? 'tr' : 'en';
+  }
+  function yaz(d) {
+    var M = METIN[d]; document.documentElement.lang = d;
+    var el = document.querySelectorAll('[data-t]');
+    for (var i = 0; i < el.length; i++) { var v = M[el[i].getAttribute('data-t')]; if (v != null) el[i].innerHTML = v; }
+    document.title = d === 'tr' ? 'Lex Stack kapalı test' : 'Lex Stack closed test';
+  }
+  var dil = dilSec(); yaz(dil);
+  var db = document.querySelectorAll('[data-d]');
+  for (var j = 0; j < db.length; j++) db[j].addEventListener('click', function () { dil = this.getAttribute('data-d'); set('lsbetaDil', dil); yaz(dil); render(); });
+
+  $('b1').href = GRUP;
+  $('b2').href = TEST;
+  $('magaza').href = MAGAZA;
+  $('pwaBtn').href = WEB;
+
+  var CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  function render() {
+    var s1 = get('lsbeta1') === '1', s2 = get('lsbeta2') === '1';
+    var a1 = $('a1'), a2 = $('a2');
+    a1.className = 'adim ' + (s1 ? 'bitti' : 'aktif');
+    a2.className = 'adim' + (s1 ? ' aktif' : '');
+    if (s2) a2.className = 'adim bitti';
+    $('n1').innerHTML = s1 ? CHECK : '1';
+    $('n2').innerHTML = s2 ? CHECK : '2';
+    $('bitti').hidden = !s2;
+  }
+
+  function showSteps() {
+    if (!ACIK) { $('yakinda').hidden = false; return; }
+    $('adimlar').hidden = false;
+    render();
+  }
+
+  $('b1').addEventListener('click', function () { set('lsbeta1', '1'); setTimeout(render, 300); });
+  $('b2').addEventListener('click', function () { set('lsbeta1', '1'); set('lsbeta2', '1'); setTimeout(render, 300); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) render(); });
+  window.addEventListener('pageshow', render);
+
+  if (ios) {
+    $('ios').hidden = false;
+  } else if (android && inApp && ACIK) {
+    var url = 'https://lexstack.lexodak.com/beta/';
+    var intent = 'intent://lexstack.lexodak.com/beta/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    $('chromeBtn').href = intent;
+    $('webview').hidden = false;
+    $('yineDe').addEventListener('click', function () {
+      $('webview').hidden = true;
+      showSteps();
+    });
+    try { location.href = intent; } catch (e) {}
+  } else {
+    if (!android) $('masaustu').hidden = false;
+    showSteps();
+  }
+})();
+</script>
+</body>
+</html>
