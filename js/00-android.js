@@ -102,15 +102,20 @@
 /* VIP tema (taslak, 12 Ara): arayüz + parça renkleri + çerçeve malzemesi. Satın alma/Hazine bağlantısı onaydan sonra.
    Deneme: Ayarlar > "Tema dene" anahtarı (yalnız Deneme modu açıkken geçerli; v131) ya da adres ?vip=constantinopolis (?vip=0 kapatır).
    <html class="vip vip-<id>">; pieces.js ve render.js window.__lsVip okur (sayfa yüklenirken; değişince sayfa yenilenir). */
+/* v322 yayın ayarı: test araçları (test cüzdanı, Tema dene, ?vip=) yalnız test APK'sında (derleme index.html'e window.__lsTest=1 ekler)
+   ya da sahip kipinde. Web ve Play sürümünde kapalı. <html class="test-izin"> */
+window.__lsTestIzin=(function(){var t=!!window.__lsTest;try{if(localStorage.getItem('lexstack.sahip')==='1')t=true;}catch(e){}return t;})();
+if(window.__lsTestIzin){try{document.documentElement.classList.add('test-izin');}catch(e){}}
 window.__lsVipler=['constantinopolis','ephesus','atlantis','petra','segovia','stonehenge','alexandria','colosseum','babylon','chichen','gugong'];
 (function(){
   /* v150 sıra: adres ?vip= (test) > Deneme modundaki "Tema dene" (vipTest: 'klasik' ya da tema adı) > Vestiarium'daki 15 sn önizleme (sessionStorage)
      > satın alınmış ve seçilmiş tema (lexstack.tema + sahiplik, __lsTema) */
   var V=window.__lsVipler,v='',test=null;
   try{var q=/[?&]vip=([a-z0-9]+)/.exec(location.search);
-    var acik=localStorage.getItem('lexstack.deneme')==='1'||localStorage.getItem('lexstack.sahip')==='1';   /* v321: ?vip= yalnız Deneme ya da sahip kipinde (temalar artık ücretli) */
+    var TI=window.__lsTestIzin,dn=localStorage.getItem('lexstack.deneme')==='1';
+    var acik=TI&&(dn||localStorage.getItem('lexstack.sahip')==='1');   /* v321: ?vip= yalnız Deneme ya da sahip kipinde; v322: ayrıca test izni (test APK'sı ya da sahip) */
     if(q&&acik){test=V.indexOf(q[1])>=0?q[1]:'klasik';localStorage.setItem('lexstack.vipTest',test);}
-    else if(localStorage.getItem('lexstack.deneme')==='1'){test=localStorage.getItem('lexstack.vipTest')||null;}
+    else if(TI&&dn){test=localStorage.getItem('lexstack.vipTest')||null;}
     if(test!==null)v=test==='klasik'?'':test;
     else{var d=null;try{d=JSON.parse(sessionStorage.getItem('lexstack.vipDene')||'null');}catch(e){d=null;}
       if(d&&V.indexOf(d.id)>=0&&Date.now()-d.t<120000)v=d.id;
