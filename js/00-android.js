@@ -45,6 +45,42 @@
   var CAP=window.Capacitor;if(!CAP)return;
   var P=CAP.Plugins||{},APP=P.App,SS=P.SplashScreen;
   try{document.documentElement.classList.add('ls-uygulama');}catch(e){}
+  /* v325 Android otomatik yedeği: oyun kaydı localStorage'a ek olarak Capacitor Preferences'a (CapacitorStorage.xml) yazılır; Google yedeği yalnız o dosyayı
+     alır (android-ayar/res/xml). Yazma: uygulama arka plana geçince ve satın almadan sonra (oyun sırasında iş yok).
+     Geri okuma: yalnız kayıt hiç yokken (ilk açılış / yeniden kurulum); yedek varsa localStorage'a konur ve sayfa bir kez yenilenir.
+     Listede OLMAYANLAR bilerek dışarıda: sahip kipi, deneme/test kayıtları, reklam izni, cihaza bağlı grafik ölçümü. */
+  (function(){
+    var PR=P.Preferences,AD='lexstack.yedek',DEN='lexstack.denarius',ls=null,hazir=false,son=null;
+    var K=[DEN,'lexstack.liberti','lexstack.gunluk','lexstack.best','lexstack.skorlar','lexstack.ad','lexstack.tema','lexstack.adsessor','lexstack.rehber',
+      'lexstack.istinafHediye','lexstack.dil','lexstack.music','lexstack.sfx','lexstack.vib','lexstack.grafik'];
+    try{ls=window.localStorage;}catch(e){}
+    if(!PR||!ls)return;
+    function topla(){
+      var o={},i,v,t=null;
+      for(i=0;i<K.length;i++){v=ls.getItem(K[i]);if(v!==null)o[K[i]]=v;}
+      v=ls.getItem('lexstack.testYedek');   /* test cüzdanı açık: gerçek kayıt yedeklenir */
+      if(v!==null){try{t=JSON.parse(v);}catch(e){}
+        if(!t)return null;
+        if(t.den)o[DEN]=t.den;else delete o[DEN];
+        if(t.lib)o['lexstack.liberti']=t.lib;else delete o['lexstack.liberti'];}
+      return o[DEN]?JSON.stringify({v:1,k:o}):null;
+    }
+    window.__lsYedekYaz=function(){
+      if(!hazir)return;   /* geri okuma bitmeden yazma: yeni kurulumun boş kaydı yedeğin üstüne geçmesin */
+      try{var y=topla();if(!y||y===son)return;son=y;PR.set({key:AD,value:y}).catch(function(){son=null;});}catch(e){}
+    };
+    document.addEventListener('visibilitychange',function(){if(document.hidden)window.__lsYedekYaz();});
+    var kayitVar=true;try{kayitVar=ls.getItem(DEN)!==null;}catch(e){}
+    if(kayitVar){hazir=true;return;}
+    try{PR.get({key:AD}).then(function(r){
+      var y=null,i,v;try{y=JSON.parse((r&&r.value)||'null');}catch(e){}
+      if(y&&y.k&&typeof y.k[DEN]==='string'){
+        for(i=0;i<K.length;i++){v=y.k[K[i]];if(typeof v==='string')try{ls.setItem(K[i],v);}catch(e){}}
+        if(ls.getItem(DEN)===y.k[DEN]){location.reload();return;}
+      }
+      hazir=true;
+    }).catch(function(){});}catch(e){}   /* okunamadı: bu oturumda yedeğe dokunulmaz */
+  })();
   /* Açılış ekranı ilk karede kapanır (altında aynı bordo açılış zemini var); kapanması bitince window.__lsSplash çözülür,
      açılış animasyonu (js/acilis.js) ancak o zaman başlar ki A'nın düşüşü perdenin arkasında kalmasın. */
   window.__lsSplash=new Promise(function(res){
